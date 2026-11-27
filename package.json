@@ -1,22 +1,21 @@
 {
-  "dependencies": {
-    "chak": "^0.0.1-security",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
   "name": "ptpmudw",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Website quan ly toa nha",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "vite frontend"
+    "dev": "nodemon backend/app.js",
+    "start": "node backend/app.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "mssql": "^12.2.0"
+  },
   "devDependencies": {
-    "vite": "^8.3.8"
-  }
+    "nodemon": "^3.1.14"
+  },
+  "type": "module"
 }
