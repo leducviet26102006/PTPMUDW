@@ -36,10 +36,10 @@ app.use(session({
     }
 }));
 
+app.get("/", (req, res) => {
+    res.sendFile(path.join(frontendPath, "index.html"));
+});
 app.use("/assets", express.static(path.join(frontendPath, "assets")));
-
-
-
 
 app.use(login);
 app.use("/admin" , requireAuth, requireRole(4), express.static(path.join(frontendPath, "admin")));
