@@ -31,8 +31,8 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: false, // Chỉ dùng false khi chạy HTTP local
-        maxAge: 1000 * 60 * 60 * 8 // 8 tiếng
+        secure: false, 
+        maxAge: 1000 * 60 * 60 * 8
     }
 }));
 
