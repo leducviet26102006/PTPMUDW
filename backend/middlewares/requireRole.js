@@ -1,5 +1,5 @@
 // Kiểm tra quyền theo vai trò
-export const requireRole = (...roles) => {
+const requireRole = (...roles) => {
     return (req, res, next) => {
         const user = req.session.user;
 
@@ -18,3 +18,5 @@ export const requireRole = (...roles) => {
         next();
     };
 };
+
+export default requireRole;
