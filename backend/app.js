@@ -8,7 +8,8 @@ import requireAuth from "./middlewares/requireAuth.js";
 import requireRole from "./middlewares/requireRole.js";
 import { connectDB } from "./config/database.js";
 import login from "./routes/login.js";
-
+import logout from "./routes/logout.js"
+import { noCache } from "./middlewares/noCache.js";
 // Xác định đường dẫn thư mục hiện tại
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,13 +43,14 @@ app.get("/", (req, res) => {
 app.use("/assets", express.static(path.join(frontendPath, "assets")));
 
 app.use(login);
-app.use("/admin" , requireAuth, requireRole(4), express.static(path.join(frontendPath, "admin")));
+app.use(logout);
+app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
 
-app.use("/resident" , requireAuth , requireRole(1) , express.static(path.join(frontendPath, "resident")));
+app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));
 
-app.use("/company" , requireAuth , requireRole(2) , express.static(path.join(frontendPath, "company")));
+app.use("/company" , requireAuth , requireRole(2) ,noCache, express.static(path.join(frontendPath, "company")));
 
-app.use("/technical" , requireAuth , requireRole(3) , express.static(path.join(frontendPath, "technical")));
+app.use("/technical" , requireAuth , requireRole(3) ,noCache, express.static(path.join(frontendPath, "technical")));
 
 const PORT = process.env.PORT || 3000;
 const startServer = async () => {
