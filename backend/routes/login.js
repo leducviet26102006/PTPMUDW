@@ -40,10 +40,10 @@ router.post('/api/login', async (req, res) => {
         authLogin(req,account);
         //Đưa tài khoản đến đúng trang đã phân quyền
         const roleRedirect = {
-            1: '/resident/home.html',
-            2: '/company/home.html',
-            3: '/technical/home.html',
-            4: '/admin/home.html'
+            1: '/resident/pages/home.html',
+            2: '/company/pages/home.html',
+            3: '/technical/pages/home.html',
+            4: 'admin/pages/home.html'
         };
         return res.status(200).json({
             success: true,

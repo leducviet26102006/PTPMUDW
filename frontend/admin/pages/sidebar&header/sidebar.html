@@ -1,0 +1,48 @@
+<aside id="sidebar"
+    class="w-60 shrink-0 bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+    <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+        <div
+            class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+            <i data-lucide="building-2"></i>
+        </div>
+        <div class="sidebar-label">
+            <div class="font-bold text-lg tracking-wide">QLTN</div>
+            <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+        </div>
+    </div>
+    <nav class="p-3 space-y-1 text-sm flex-1">
+        <a href="#overview"
+            class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm"><i
+                data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="sidebar-label">Tổng quan</span></a>
+        <a href="#residents" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="users" class="w-5 h-5"></i><span class="sidebar-label">Cư dân</span></a>
+        <a href="#companies" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="briefcase-business" class="w-5 h-5"></i><span class="sidebar-label">Doanh nghiệp</span></a>
+        <a href="#apartments" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="house" class="w-5 h-5"></i><span class="sidebar-label">Căn hộ</span></a>
+        <a href="#contracts" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="file-text" class="w-5 h-5"></i><span class="sidebar-label">Hợp đồng</span></a>
+        <a href="#services" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="heart-handshake" class="w-5 h-5"></i><span class="sidebar-label">Dịch vụ</span></a>
+        <a href="#finance" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="wallet" class="w-5 h-5"></i><span class="sidebar-label">Tài chính</span></a>
+        <a href="#staff" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="contact-round" class="w-5 h-5"></i><span class="sidebar-label">Nhân viên</span></a>
+        <a href="#reports" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="chart-column" class="w-5 h-5"></i><span class="sidebar-label">Báo cáo</span></a>
+        <a href="#settings" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+                data-lucide="settings" class="w-5 h-5"></i><span class="sidebar-label">Cài đặt</span></a>
+    </nav>
+    <!-- Thông tin tòa nhà -->
+    <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+
+        <!-- Ảnh tòa nhà -->
+        <div class="building-image-container h-28 overflow-hidden">
+            <img src="../assets/Images/building.webp" class="w-full h-full object-cover">
+        </div>
+
+    </div>
+    <button id="collapseBtn"
+        class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2"><i
+            data-lucide="chevrons-left" class="w-4 h-4"></i><span class="sidebar-label">Thu gọn</span></button>
+</aside>
