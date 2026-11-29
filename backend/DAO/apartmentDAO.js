@@ -6,7 +6,7 @@ import sql from "mssql";
    ===================================================== */
 
 export const getAllApartments = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -39,7 +39,7 @@ export const getAllApartments = async () => {
    ===================================================== */
 
 export const getApartmentById = async (maMatBang) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, maMatBang)
@@ -75,7 +75,7 @@ export const getApartmentById = async (maMatBang) => {
    ===================================================== */
 
 export const getApartmentsByFloor = async (soTang) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("SoTang", sql.Int, soTang)
@@ -106,7 +106,7 @@ export const getApartmentsByFloor = async (soTang) => {
    ===================================================== */
 
 export const getApartmentsByStatus = async (trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("TrangThai", sql.VarChar(20), trangThai)
@@ -136,7 +136,7 @@ export const getApartmentsByStatus = async (trangThai) => {
    ===================================================== */
 
 export const insertApartment = async (apartment) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaTang", sql.Int, apartment.MaTang)
@@ -175,7 +175,7 @@ export const insertApartment = async (apartment) => {
    ===================================================== */
 
 export const updateApartment = async (maMatBang, apartment) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, maMatBang)
@@ -207,7 +207,7 @@ export const updateApartment = async (maMatBang, apartment) => {
    ===================================================== */
 
 export const deleteApartment = async (maMatBang) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, maMatBang)
@@ -226,7 +226,7 @@ export const deleteApartment = async (maMatBang) => {
    ===================================================== */
 
 export const searchApartments = async (keyword) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
@@ -259,7 +259,7 @@ export const searchApartments = async (keyword) => {
    ===================================================== */
 
 export const countApartmentsByStatus = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -279,7 +279,7 @@ export const countApartmentsByStatus = async () => {
    ===================================================== */
 
 export const countApartments = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS TongSoCanHo

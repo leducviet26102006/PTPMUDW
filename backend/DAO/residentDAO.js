@@ -6,7 +6,7 @@ import sql from "mssql";
    ===================================================== */
 
 export const getAllResidents = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -32,7 +32,7 @@ export const getAllResidents = async () => {
    ===================================================== */
 
 export const getResidentById = async (maCuDan) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
@@ -51,7 +51,7 @@ export const getResidentById = async (maCuDan) => {
    ===================================================== */
 
 export const getResidentByCCCD = async (cccd) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("CCCD", sql.VarChar(20), cccd)
@@ -70,7 +70,7 @@ export const getResidentByCCCD = async (cccd) => {
    ===================================================== */
 
 export const insertResident = async (resident) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("HoTen", sql.NVarChar(100), resident.HoTen)
@@ -112,7 +112,7 @@ export const insertResident = async (resident) => {
    ===================================================== */
 
 export const updateResident = async (maCuDan, resident) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
@@ -143,7 +143,7 @@ export const updateResident = async (maCuDan, resident) => {
    ===================================================== */
 
 export const updateResidentStatus = async (maCuDan, trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
@@ -163,7 +163,7 @@ export const updateResidentStatus = async (maCuDan, trangThai) => {
    ===================================================== */
 
 export const deleteResident = async (maCuDan) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
@@ -181,7 +181,7 @@ export const deleteResident = async (maCuDan) => {
    ===================================================== */
 
 export const searchResidents = async (keyword) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
@@ -213,7 +213,7 @@ export const searchResidents = async (keyword) => {
    ===================================================== */
 
 export const countResidents = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS TongSoCuDan
@@ -230,7 +230,7 @@ export const countResidents = async () => {
    ===================================================== */
 
 export const countResidentsByStatus = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT

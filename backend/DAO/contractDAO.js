@@ -6,7 +6,7 @@ import sql from "mssql";
 // 1. LẤY TOÀN BỘ HỢP ĐỒNG
 // =====================================================
 export const getAllContracts = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT 
@@ -66,7 +66,7 @@ export const getAllContracts = async () => {
 // 2. LẤY HỢP ĐỒ THEO MÃ
 // =====================================================
 export const getContractById = async (maHopDong) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHopDong", sql.Int, maHopDong)
@@ -110,7 +110,7 @@ export const getContractById = async (maHopDong) => {
 // 3. LẤY HỢP ĐỒ THEO TRẠNG THÁI
 // =====================================================
 export const getContractsByStatus = async (trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("TrangThai", sql.VarChar(20), trangThai)
@@ -155,7 +155,7 @@ export const getContractsByStatus = async (trangThai) => {
 // 4. LẤY HỢP ĐỒ THEO MẶT BẰNG
 // =====================================================
 export const getContractsByApartment = async (maMatBang) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, maMatBang)
@@ -196,7 +196,7 @@ export const getContractsByApartment = async (maMatBang) => {
 // 5. LẤY HỢP ĐỒ THEO CƯ DÂN
 // =====================================================
 export const getContractsByResident = async (maCuDan) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
@@ -228,7 +228,7 @@ export const getContractsByResident = async (maCuDan) => {
 // 6. LẤY HỢP ĐỒ THEO CÔNG TY
 // =====================================================
 export const getContractsByCompany = async (maCongTy) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCongTy", sql.Int, maCongTy)
@@ -260,7 +260,7 @@ export const getContractsByCompany = async (maCongTy) => {
 // 7. THÊM HỢP ĐỒ
 // =====================================================
 export const insertContract = async (contract) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, contract.MaMatBang)
@@ -310,7 +310,7 @@ export const insertContract = async (contract) => {
 // 8. CẬP NHẬT HỢP ĐỒNG
 // =====================================================
 export const updateContract = async (maHopDong, contract) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHopDong", sql.Int, maHopDong)
@@ -346,7 +346,7 @@ export const updateContract = async (maHopDong, contract) => {
 // 9. CẬP NHẬT TRẠNG THÁI HỢP ĐỒ
 // =====================================================
 export const updateContractStatus = async (maHopDong, trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHopDong", sql.Int, maHopDong)
@@ -365,7 +365,7 @@ export const updateContractStatus = async (maHopDong, trangThai) => {
 // 10. XÓA HỢP ĐỒ
 // =====================================================
 export const deleteContract = async (maHopDong) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHopDong", sql.Int, maHopDong)
@@ -382,7 +382,7 @@ export const deleteContract = async (maHopDong) => {
 // 11. TÌM KIẾM HỢP ĐỒ
 // =====================================================
 export const searchContracts = async (keyword) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
@@ -430,7 +430,7 @@ export const searchContracts = async (keyword) => {
 // 12. THỐNG KÊ SỐ LƯỢNG HỢP ĐỒ THEO TRẠNG THÁI
 // =====================================================
 export const countContractsByStatus = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT 
@@ -450,7 +450,7 @@ export const countContractsByStatus = async () => {
 // 13. ĐẾM HỢP ĐỒ ĐANG HIỆU LỰC
 // =====================================================
 export const countActiveContracts = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong

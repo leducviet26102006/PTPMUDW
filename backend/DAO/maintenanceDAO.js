@@ -6,7 +6,7 @@ import sql from "mssql";
 // 1. LẤY TOÀN BỘ YÊU CẦU SỬA CHỮA
 // =====================================================
 export const getAllMaintenanceRequests = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -74,7 +74,7 @@ export const getAllMaintenanceRequests = async () => {
 // 2. LẤY YÊU CẦU THEO MÃ
 // =====================================================
 export const getMaintenanceRequestById = async (maYeuCau) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaYeuCau", sql.Int, maYeuCau)
@@ -118,7 +118,7 @@ export const getMaintenanceRequestById = async (maYeuCau) => {
 // 3. LẤY YÊU CẦU THEO TRẠNG THÁI
 // =====================================================
 export const getMaintenanceRequestsByStatus = async (trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("TrangThai", sql.VarChar(30), trangThai)
@@ -163,7 +163,7 @@ export const getMaintenanceRequestsByStatus = async (trangThai) => {
 // 4. LẤY YÊU CẦU THEO MỨC ĐỘ ƯU TIÊN
 // =====================================================
 export const getMaintenanceRequestsByPriority = async (mucDoUuTien) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MucDoUuTien", sql.VarChar(20), mucDoUuTien)
@@ -203,7 +203,7 @@ export const getMaintenanceRequestsByPriority = async (mucDoUuTien) => {
 // 5. LẤY YÊU CẦU THEO MẶT BẰNG
 // =====================================================
 export const getMaintenanceRequestsByApartment = async (maMatBang) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, maMatBang)
@@ -242,7 +242,7 @@ export const getMaintenanceRequestsByApartment = async (maMatBang) => {
 // 6. LẤY YÊU CẦU THEO CƯ DÂN
 // =====================================================
 export const getMaintenanceRequestsByResident = async (maCuDan) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
@@ -273,7 +273,7 @@ export const getMaintenanceRequestsByResident = async (maCuDan) => {
 // 7. LẤY YÊU CẦU THEO CÔNG TY
 // =====================================================
 export const getMaintenanceRequestsByCompany = async (maCongTy) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaCongTy", sql.Int, maCongTy)
@@ -304,7 +304,7 @@ export const getMaintenanceRequestsByCompany = async (maCongTy) => {
 // 8. TẠO YÊU CẦU SỬA CHỮA
 // =====================================================
 export const insertMaintenanceRequest = async (request) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaMatBang", sql.Int, request.MaMatBang)
@@ -348,7 +348,7 @@ export const insertMaintenanceRequest = async (request) => {
 // 9. CẬP NHẬT NỘI DUNG YÊU CẦU
 // =====================================================
 export const updateMaintenanceRequest = async (maYeuCau, request) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaYeuCau", sql.Int, maYeuCau)
@@ -380,7 +380,7 @@ export const updateMaintenanceRequestStatus = async (
     ngayHoanThanh = null,
     ketQuaXuLy = null
 ) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaYeuCau", sql.Int, maYeuCau)
@@ -405,7 +405,7 @@ export const updateMaintenanceRequestStatus = async (
 // 11. XÓA YÊU CẦU SỬA CHỮA
 // =====================================================
 export const deleteMaintenanceRequest = async (maYeuCau) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaYeuCau", sql.Int, maYeuCau)
@@ -422,7 +422,7 @@ export const deleteMaintenanceRequest = async (maYeuCau) => {
 // 12. PHÂN CÔNG KỸ THUẬT VIÊN
 // =====================================================
 export const assignTechnician = async (assignment) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaYeuCau", sql.Int, assignment.MaYeuCau)
@@ -454,7 +454,7 @@ export const assignTechnician = async (assignment) => {
 // 13. LẤY DANH SÁCH PHÂN CÔNG THEO YÊU CẦU
 // =====================================================
 export const getAssignmentsByRequest = async (maYeuCau) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaYeuCau", sql.Int, maYeuCau)
@@ -489,7 +489,7 @@ export const getAssignmentsByRequest = async (maYeuCau) => {
 // 14. LẤY DANH SÁCH PHÂN CÔNG THEO KỸ THUẬT VIÊN
 // =====================================================
 export const getAssignmentsByTechnician = async (maKyThuat) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaKyThuat", sql.Int, maKyThuat)
@@ -542,7 +542,7 @@ export const updateAssignmentStatus = async (
     ngayHoanThanh = null,
     ghiChu = null
 ) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaPhanCong", sql.Int, maPhanCong)
@@ -567,7 +567,7 @@ export const updateAssignmentStatus = async (
 // 16. XÓA PHÂN CÔNG
 // =====================================================
 export const deleteAssignment = async (maPhanCong) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaPhanCong", sql.Int, maPhanCong)
@@ -586,7 +586,7 @@ export const deleteAssignment = async (maPhanCong) => {
 // tên cư dân hoặc tên công ty
 // =====================================================
 export const searchMaintenanceRequests = async (keyword) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
@@ -636,7 +636,7 @@ export const searchMaintenanceRequests = async (keyword) => {
 // 18. THỐNG KÊ YÊU CẦU THEO TRẠNG THÁI
 // =====================================================
 export const countMaintenanceByStatus = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -656,7 +656,7 @@ export const countMaintenanceByStatus = async () => {
 // 19. THỐNG KÊ YÊU CẦU THEO MỨC ĐỘ ƯU TIÊN
 // =====================================================
 export const countMaintenanceByPriority = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -676,7 +676,7 @@ export const countMaintenanceByPriority = async () => {
 // 20. ĐẾM TỔNG SỐ YÊU CẦU SỬA CHỮA
 // =====================================================
 export const countMaintenanceRequests = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
@@ -691,7 +691,7 @@ export const countMaintenanceRequests = async () => {
 // 21. ĐẾM SỐ YÊU CẦU ĐANG XỬ LÝ
 // =====================================================
 export const countMaintenanceInProgress = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
@@ -707,7 +707,7 @@ export const countMaintenanceInProgress = async () => {
 // 22. ĐẾM SỐ YÊU CẦU CHƯA TIẾP NHẬN
 // =====================================================
 export const countMaintenancePending = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong

@@ -6,7 +6,7 @@ import sql from "mssql";
 // 1. LẤY TOÀN BỘ HÓA ĐƠN
 // =====================================================
 export const getAllInvoices = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -56,7 +56,7 @@ export const getAllInvoices = async () => {
 // 2. LẤY HÓA ĐƠN THEO MÃ
 // =====================================================
 export const getInvoiceById = async (maHoaDon) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, maHoaDon)
@@ -105,7 +105,7 @@ export const getInvoiceById = async (maHoaDon) => {
 // 3. LẤY HÓA ĐƠN THEO TRẠNG THÁI
 // =====================================================
 export const getInvoicesByStatus = async (trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("TrangThai", sql.VarChar(30), trangThai)
@@ -149,7 +149,7 @@ export const getInvoicesByStatus = async (trangThai) => {
 // 4. LẤY HÓA ĐƠN THEO HỢP ĐỒ
 // =====================================================
 export const getInvoicesByContract = async (maHopDong) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHopDong", sql.Int, maHopDong)
@@ -168,7 +168,7 @@ export const getInvoicesByContract = async (maHopDong) => {
 // 5. LẤY HÓA ĐƠN THEO THÁNG THANH TOÁN
 // =====================================================
 export const getInvoicesByMonth = async (thang, nam) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Thang", sql.Int, thang)
@@ -214,7 +214,7 @@ export const getInvoicesByMonth = async (thang, nam) => {
 // 6. LẤY CHI TIẾT HÓA ĐƠN
 // =====================================================
 export const getInvoiceDetails = async (maHoaDon) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, maHoaDon)
@@ -242,7 +242,7 @@ export const getInvoiceDetails = async (maHoaDon) => {
 // 7. TẠO HÓA ĐƠN
 // =====================================================
 export const insertInvoice = async (invoice) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHopDong", sql.Int, invoice.MaHopDong)
@@ -280,7 +280,7 @@ export const insertInvoice = async (invoice) => {
 // 8. THÊM KHOẢN THU VÀO HÓA ĐƠN
 // =====================================================
 export const insertInvoiceDetail = async (detail) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, detail.MaHoaDon)
@@ -314,7 +314,7 @@ export const insertInvoiceDetail = async (detail) => {
 // 9. CẬP NHẬT THÔNG TIN HÓA ĐƠN
 // =====================================================
 export const updateInvoice = async (maHoaDon, invoice) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, maHoaDon)
@@ -341,7 +341,7 @@ export const updateInvoice = async (maHoaDon, invoice) => {
 // 10. CẬP NHẬT TRẠNG THÁI HÓA ĐƠN
 // =====================================================
 export const updateInvoiceStatus = async (maHoaDon, trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, maHoaDon)
@@ -361,7 +361,7 @@ export const updateInvoiceStatus = async (maHoaDon, trangThai) => {
 // Tính tổng dựa trên ChiTietHoaDon
 // =====================================================
 export const updateInvoiceTotal = async (maHoaDon) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, maHoaDon)
@@ -383,7 +383,7 @@ export const updateInvoiceTotal = async (maHoaDon) => {
 // 12. XÓA CHI TIẾT HÓA ĐƠN
 // =====================================================
 export const deleteInvoiceDetail = async (maChiTiet) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaChiTiet", sql.Int, maChiTiet)
@@ -400,7 +400,7 @@ export const deleteInvoiceDetail = async (maChiTiet) => {
 // 13. XÓA HÓA ĐƠN
 // =====================================================
 export const deleteInvoice = async (maHoaDon) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaHoaDon", sql.Int, maHoaDon)
@@ -418,7 +418,7 @@ export const deleteInvoice = async (maHoaDon) => {
 // Tìm theo mã hóa đơn, mã mặt bằng, tên người thuê
 // =====================================================
 export const searchInvoices = async (keyword) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
@@ -466,7 +466,7 @@ export const searchInvoices = async (keyword) => {
 // 15. THỐNG KÊ SỐ HÓA ĐƠN THEO TRẠNG THÁI
 // =====================================================
 export const countInvoicesByStatus = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -486,7 +486,7 @@ export const countInvoicesByStatus = async () => {
 // 16. ĐẾM TỔNG SỐ HÓA ĐƠN
 // =====================================================
 export const countInvoices = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
@@ -503,7 +503,7 @@ export const countInvoices = async () => {
 // thực tế đã thu được.
 // =====================================================
 export const getInvoiceTotalByMonth = async (thang, nam) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Thang", sql.Int, thang)

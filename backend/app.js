@@ -10,6 +10,8 @@ import { connectDB } from "./config/database.js";
 import login from "./routes/login.js";
 import logout from "./routes/logout.js"
 import { noCache } from "./middlewares/noCache.js";
+
+import homeRouter from "./routes/admin/homeRouter.js"
 // Xác định đường dẫn thư mục hiện tại
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +46,7 @@ app.use("/assets", express.static(path.join(frontendPath, "assets")));
 
 app.use(login);
 app.use(logout);
+app.use('/api/admin',homeRouter);
 app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
 
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));

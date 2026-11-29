@@ -1,12 +1,12 @@
 
-import { pool } from "../config/database.js";
+import { connectDB } from "../config/database.js";
 import sql from "mssql";
 
 // =====================================================
 // 1. LẤY TOÀN BỘ DỊCH VỤ
 // =====================================================
 export const getAllServices = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -29,7 +29,7 @@ export const getAllServices = async () => {
 // 2. LẤY DỊCH VỤ THEO MÃ
 // =====================================================
 export const getServiceById = async (maDichVu) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaDichVu", sql.Int, maDichVu)
@@ -55,7 +55,7 @@ export const getServiceById = async (maDichVu) => {
 // HOAT_DONG / NGUNG
 // =====================================================
 export const getServicesByStatus = async (trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("TrangThai", sql.VarChar(20), trangThai)
@@ -81,7 +81,7 @@ export const getServicesByStatus = async (trangThai) => {
 // 4. LẤY DỊCH VỤ THEO LOẠI
 // =====================================================
 export const getServicesByType = async (loaiDichVu) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("LoaiDichVu", sql.NVarChar(50), loaiDichVu)
@@ -107,7 +107,7 @@ export const getServicesByType = async (loaiDichVu) => {
 // 5. THÊM DỊCH VỤ
 // =====================================================
 export const insertService = async (service) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("TenDichVu", sql.NVarChar(100), service.TenDichVu)
@@ -145,7 +145,7 @@ export const insertService = async (service) => {
 // 6. CẬP NHẬT THÔNG TIN DỊCH VỤ
 // =====================================================
 export const updateService = async (maDichVu, service) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaDichVu", sql.Int, maDichVu)
@@ -174,7 +174,7 @@ export const updateService = async (maDichVu, service) => {
 // HOAT_DONG / NGUNG
 // =====================================================
 export const updateServiceStatus = async (maDichVu, trangThai) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaDichVu", sql.Int, maDichVu)
@@ -193,7 +193,7 @@ export const updateServiceStatus = async (maDichVu, trangThai) => {
 // 8. XÓA DỊCH VỤ
 // =====================================================
 export const deleteService = async (maDichVu) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("MaDichVu", sql.Int, maDichVu)
@@ -211,7 +211,7 @@ export const deleteService = async (maDichVu) => {
 // Tìm theo mã, tên, loại hoặc đơn vị tính
 // =====================================================
 export const searchServices = async (keyword) => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request()
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
@@ -241,7 +241,7 @@ export const searchServices = async (keyword) => {
 // 10. ĐẾM TỔNG SỐ DỊCH VỤ
 // =====================================================
 export const countServices = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
@@ -256,7 +256,7 @@ export const countServices = async () => {
 // 11. THỐNG KÊ DỊCH VỤ THEO TRẠNG THÁI
 // =====================================================
 export const countServicesByStatus = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -274,7 +274,7 @@ export const countServicesByStatus = async () => {
 // 12. THỐNG KÊ DỊCH VỤ THEO LOẠI
 // =====================================================
 export const countServicesByType = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT
@@ -293,7 +293,7 @@ export const countServicesByType = async () => {
 // 13. ĐẾM SỐ DỊCH VỤ ĐANG HOẠT ĐỘNG
 // =====================================================
 export const countActiveServices = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
@@ -309,7 +309,7 @@ export const countActiveServices = async () => {
 // 14. ĐẾM SỐ DỊCH VỤ ĐANG NGỪNG
 // =====================================================
 export const countInactiveServices = async () => {
-    const db = await pool;
+    const db = await connectDB();
 
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
