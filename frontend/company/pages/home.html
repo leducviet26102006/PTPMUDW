@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - QLTN</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+    <div class="min-h-screen flex">
+
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-slate-900 text-white p-5">
+            <h1 class="text-xl font-bold mb-2">QLTN</h1>
+            <p class="text-sm text-slate-400 mb-8">
+                Cổng thông tin công ty
+            </p>
+
+            <nav class="space-y-2">
+                <a href="#" class="block bg-blue-600 p-3 rounded-lg">
+                    Tổng quan
+                </a>
+
+                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
+                    Thông tin công ty
+                </a>
+
+                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
+                    Hợp đồng
+                </a>
+
+                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
+                    Hóa đơn
+                </a>
+
+                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
+                    Yêu cầu bảo trì
+                </a>
+
+                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
+                    Thông báo
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-8">
+
+            <!-- HEADER -->
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold">
+                        Tổng quan
+                    </h2>
+                    <p class="text-slate-500 mt-1">
+                        Chào mừng bạn đến với hệ thống quản lý tòa nhà
+                    </p>
+                </div>
+
+                <div class="bg-white p-3 rounded-lg shadow-sm">
+                    Công ty
+                </div>
+            </header>
+
+            <!-- STATISTICS -->
+            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <p class="text-slate-500">Hợp đồng đang hoạt động</p>
+                    <h3 class="text-3xl font-bold mt-3">02</h3>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <p class="text-slate-500">Hóa đơn chưa thanh toán</p>
+                    <h3 class="text-3xl font-bold mt-3">03</h3>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <p class="text-slate-500">Yêu cầu bảo trì</p>
+                    <h3 class="text-3xl font-bold mt-3">01</h3>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <p class="text-slate-500">Dịch vụ đang sử dụng</p>
+                    <h3 class="text-3xl font-bold mt-3">04</h3>
+                </div>
+
+            </section>
+
+            <!-- INFORMATION -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-8">
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">
+                        Thông tin công ty
+                    </h3>
+
+                    <p class="mb-3">
+                        <strong>Tên công ty:</strong>
+                        Công ty ABC
+                    </p>
+
+                    <p class="mb-3">
+                        <strong>Mã công ty:</strong>
+                        CT001
+                    </p>
+
+                    <p class="mb-3">
+                        <strong>Địa chỉ:</strong>
+                        Tòa nhà QLTN
+                    </p>
+
+                    <p>
+                        <strong>Trạng thái:</strong>
+                        <span class="text-green-600 font-medium">
+                            Đang hoạt động
+                        </span>
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">
+                        Hoạt động gần đây
+                    </h3>
+
+                    <div class="border-b py-3">
+                        <p class="font-medium">Hợp đồng thuê văn phòng</p>
+                        <p class="text-sm text-slate-500">
+                            Hợp đồng đang có hiệu lực
+                        </p>
+                    </div>
+
+                    <div class="border-b py-3">
+                        <p class="font-medium">Hóa đơn tháng này</p>
+                        <p class="text-sm text-slate-500">
+                            Chờ thanh toán
+                        </p>
+                    </div>
+
+                    <div class="py-3">
+                        <p class="font-medium">Yêu cầu bảo trì</p>
+                        <p class="text-sm text-slate-500">
+                            Đang được xử lý
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>
