@@ -12,203 +12,325 @@
 
 <body class="bg-slate-100 text-slate-800">
 
-    <div class="min-h-screen flex">
+<div class="min-h-screen flex">
 
-        <!-- SIDEBAR -->
-        <aside class="w-64 bg-slate-900 text-white p-5">
-            <h1 class="text-xl font-bold mb-2">QLTN</h1>
-            <p class="text-sm text-slate-400 mb-8">
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-[#102344] text-white flex flex-col p-4 shrink-0">
+
+        <div class="px-3 py-4 mb-5">
+            <h1 class="text-2xl font-bold tracking-wide">QLTN</h1>
+            <p class="text-sm text-slate-400 mt-1">
                 Cổng thông tin công ty
             </p>
+        </div>
 
-            <nav class="space-y-2">
-                <a href="home.html"
-                   class="block p-3 rounded-lg hover:bg-slate-700">
-                    Tổng quan
-                </a>
+        <nav class="space-y-2 flex-1">
 
-                <a href="company-info.html"
-                   class="block bg-blue-600 p-3 rounded-lg">
-                    Thông tin công ty
-                </a>
+            <a href="home.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Tổng quan</span>
+            </a>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Hợp đồng
-                </a>
+            <a href="company-info.html"
+               class="flex items-center gap-3 bg-blue-600 p-3 rounded-xl">
+                <i data-lucide="building-2"></i>
+                <span>Thông tin công ty</span>
+            </a>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Hóa đơn
-                </a>
+            <a href="contracts.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="file-text"></i>
+                <span>Hợp đồng</span>
+            </a>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Yêu cầu bảo trì
-                </a>
+            <a href="invoices.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="wallet"></i>
+                <span>Hóa đơn</span>
+            </a>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Thông báo
-                </a>
-            </nav>
-        </aside>
+            <a href="maintenance.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="wrench"></i>
+                <span>Yêu cầu bảo trì</span>
+            </a>
 
-        <!-- MAIN CONTENT -->
-        <main class="flex-1 p-8">
+            <a href="notifications.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="bell"></i>
+                <span>Thông báo</span>
+            </a>
 
-            <!-- HEADER -->
-            <header class="flex justify-between items-center mb-8">
-                <div>
-                    <h2 class="text-2xl font-bold">
-                        Thông tin công ty
-                    </h2>
+        </nav>
 
-                    <p class="text-slate-500 mt-1">
-                        Quản lý và theo dõi thông tin doanh nghiệp
-                    </p>
+        <div class="mt-6 rounded-xl overflow-hidden">
+            <img src="../../assets/Images/building.webp"
+                 alt="Tòa nhà"
+                 class="w-full h-32 object-cover">
+
+            <p class="text-xs text-slate-400 mt-3">
+                Hệ thống quản lý tòa nhà QLTN
+            </p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white h-20 px-6 flex items-center justify-between border-b border-slate-200">
+
+            <div class="flex items-center gap-3">
+
+                <button class="text-slate-600">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search"
+                       class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
+
+                    <input type="text"
+                           placeholder="Tìm kiếm thông tin..."
+                           class="bg-slate-100 rounded-full pl-10 pr-5 py-2.5 w-72 outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
-                <div class="bg-white px-4 py-3 rounded-lg shadow-sm">
-                    Công ty
-                </div>
-            </header>
+            </div>
 
-            <!-- COMPANY PROFILE -->
-            <section class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center gap-5">
 
-                <div class="flex justify-between items-center border-b pb-5 mb-6">
-                    <div>
-                        <h3 class="text-xl font-bold">
-                            Hồ sơ doanh nghiệp
-                        </h3>
+                <button class="relative">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                </button>
 
-                        <p class="text-sm text-slate-500 mt-1">
-                            Thông tin được quản lý từ hệ thống
-                        </p>
+                <div class="flex items-center gap-3">
+
+                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                        <i data-lucide="building-2"></i>
                     </div>
 
-                    <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium">
-                        Đang hoạt động
-                    </span>
+                    <div>
+                        <p class="font-semibold text-sm">Công ty</p>
+                        <p class="text-xs text-slate-500">Doanh nghiệp</p>
+                    </div>
+
+                </div>
+
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="p-6 lg:p-8">
+
+            <!-- PAGE TITLE -->
+            <section class="mb-6">
+                <h2 class="text-2xl font-bold">
+                    Thông tin công ty
+                </h2>
+
+                <p class="text-slate-500 mt-1">
+                    Quản lý và theo dõi thông tin doanh nghiệp
+                </p>
+            </section>
+
+            <!-- COMPANY PROFILE -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200">
+
+                <!-- PROFILE HEADER -->
+                <div class="p-6 border-b border-slate-200">
+
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+
+                        <div class="flex items-center gap-4">
+
+                            <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="building-2" class="w-9 h-9"></i>
+                            </div>
+
+                            <div>
+                                <h3 class="text-xl font-bold">
+                                    Hồ sơ doanh nghiệp
+                                </h3>
+
+                                <p class="text-sm text-slate-500 mt-1">
+                                    Thông tin được quản lý từ hệ thống
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <span class="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium w-fit">
+                            <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                            Đang hoạt động
+                        </span>
+
+                    </div>
+
                 </div>
 
                 <!-- INFORMATION -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6">
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Mã công ty
-                        </label>
-
-                        <input type="text"
-                               value="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="clipboard-list" class="text-blue-600"></i>
+                        <h3 class="font-bold text-lg">
+                            Thông tin chi tiết
+                        </h3>
                     </div>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Tên công ty
-                        </label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
 
-                        <input type="text"
-                               placeholder="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- COMPANY ID -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Mã công ty
+                            </label>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Mã số thuế
-                        </label>
+                            <input type="text"
+                                   value="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <input type="text"
-                               placeholder="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- COMPANY NAME -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Tên công ty
+                            </label>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Người đại diện
-                        </label>
+                            <input type="text"
+                                   placeholder="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <input type="text"
-                               placeholder="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- TAX CODE -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Mã số thuế
+                            </label>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Số điện thoại
-                        </label>
+                            <input type="text"
+                                   placeholder="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <input type="text"
-                               placeholder="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- REPRESENTATIVE -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Người đại diện
+                            </label>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Email
-                        </label>
+                            <input type="text"
+                                   placeholder="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <input type="email"
-                               placeholder="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- PHONE -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Số điện thoại
+                            </label>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Ngày đăng ký
-                        </label>
+                            <input type="text"
+                                   placeholder="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <input type="text"
-                               placeholder="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- EMAIL -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Email
+                            </label>
 
-                    <div>
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Trạng thái
-                        </label>
+                            <input type="email"
+                                   placeholder="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <input type="text"
-                               value="Chưa có dữ liệu"
-                               readonly
-                               class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    </div>
+                        <!-- REGISTER DATE -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Ngày đăng ký
+                            </label>
 
-                    <div class="md:col-span-2">
-                        <label class="block text-sm text-slate-500 mb-2">
-                            Địa chỉ
-                        </label>
+                            <input type="text"
+                                   placeholder="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
 
-                        <textarea rows="3"
-                                  readonly
-                                  placeholder="Chưa có dữ liệu"
-                                  class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 resize-none"></textarea>
+                        <!-- STATUS -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Trạng thái
+                            </label>
+
+                            <input type="text"
+                                   value="Chưa có dữ liệu"
+                                   readonly
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none">
+                        </div>
+
+                        <!-- ADDRESS -->
+                        <div class="md:col-span-2">
+
+                            <label class="block text-sm font-medium text-slate-600 mb-2">
+                                Địa chỉ
+                            </label>
+
+                            <textarea rows="3"
+                                      readonly
+                                      placeholder="Chưa có dữ liệu"
+                                      class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 resize-none outline-none"></textarea>
+
+                        </div>
+
                     </div>
 
                 </div>
 
-                <div class="mt-6 border-t pt-5">
-                    <p class="text-sm text-slate-500">
-                        <i data-lucide="info" class="inline w-4 h-4"></i>
-                        Thông tin công ty sẽ được hiển thị từ tài khoản
-                        công ty đang đăng nhập.
-                    </p>
+                <!-- FOOTER -->
+                <div class="px-6 py-5 bg-blue-50 border-t border-slate-200 rounded-b-2xl">
+
+                    <div class="flex items-start gap-3 text-blue-700">
+
+                        <i data-lucide="info" class="w-5 h-5 mt-0.5 shrink-0"></i>
+
+                        <div>
+                            <p class="font-medium text-sm">
+                                Lưu ý về thông tin doanh nghiệp
+                            </p>
+
+                            <p class="text-sm text-slate-600 mt-1">
+                                Thông tin công ty sẽ được hiển thị từ tài khoản
+                                công ty đang đăng nhập. Các dữ liệu hiện tại
+                                chưa được kết nối với cơ sở dữ liệu.
+                            </p>
+                        </div>
+
+                    </div>
+
                 </div>
 
             </section>
 
         </main>
+
     </div>
 
-    <script>
-        lucide.createIcons();
-    </script>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
 
 </body>
 </html>

@@ -4,159 +4,348 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Company Dashboard - QLTN</title>
+    <title>Tổng quan công ty - QLTN</title>
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body class="bg-slate-100 text-slate-800">
 
-    <div class="min-h-screen flex">
+<div class="min-h-screen flex">
 
-        <!-- SIDEBAR -->
-        <aside class="w-64 bg-slate-900 text-white p-5">
-            <h1 class="text-xl font-bold mb-2">QLTN</h1>
-            <p class="text-sm text-slate-400 mb-8">
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-[#102344] text-white flex flex-col p-4 shrink-0">
+
+        <div class="px-3 py-4 mb-5">
+            <h1 class="text-2xl font-bold tracking-wide">QLTN</h1>
+            <p class="text-sm text-slate-400 mt-1">
                 Cổng thông tin công ty
             </p>
+        </div>
 
-            <nav class="space-y-2">
-                <a href="#" class="block bg-blue-600 p-3 rounded-lg">
+        <nav class="space-y-2 flex-1">
+
+            <a href="home.html"
+               class="flex items-center gap-3 bg-blue-600 p-3 rounded-xl">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Tổng quan</span>
+            </a>
+
+            <a href="company-info.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="building-2"></i>
+                <span>Thông tin công ty</span>
+            </a>
+
+            <a href="contracts.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="file-text"></i>
+                <span>Hợp đồng</span>
+            </a>
+
+            <a href="invoices.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="wallet"></i>
+                <span>Hóa đơn</span>
+            </a>
+
+            <a href="maintenance.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="wrench"></i>
+                <span>Yêu cầu bảo trì</span>
+            </a>
+
+            <a href="notifications.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="bell"></i>
+                <span>Thông báo</span>
+            </a>
+
+        </nav>
+
+        <div class="mt-6 rounded-xl overflow-hidden">
+            <img
+                src="../../assets/Images/building.webp"
+                alt="Tòa nhà"
+                class="w-full h-32 object-cover"
+            >
+            <p class="text-xs text-slate-400 mt-3">
+                Hệ thống quản lý tòa nhà QLTN
+            </p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white h-20 px-6 flex items-center justify-between
+                       border-b border-slate-200">
+
+            <div class="flex items-center gap-3">
+                <button class="text-slate-600">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search"
+                       class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
+
+                    <input
+                        type="text"
+                        placeholder="Tìm kiếm thông tin..."
+                        class="bg-slate-100 rounded-full pl-10 pr-5 py-2.5
+                               w-72 outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                </div>
+            </div>
+
+            <div class="flex items-center gap-5">
+
+                <button class="relative">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5
+                                 bg-red-500 rounded-full"></span>
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-blue-100
+                                flex items-center justify-center text-blue-600">
+                        <i data-lucide="building-2"></i>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold text-sm">Công ty</p>
+                        <p class="text-xs text-slate-500">Doanh nghiệp</p>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="p-6 lg:p-8">
+
+            <!-- PAGE TITLE -->
+            <section class="mb-6">
+                <h2 class="text-2xl font-bold">
                     Tổng quan
-                </a>
+                </h2>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Thông tin công ty
-                </a>
+                <p class="text-slate-500 mt-1">
+                    Tổng quan tình hình hoạt động của công ty
+                </p>
+            </section>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Hợp đồng
-                </a>
+            <!-- WELCOME -->
+            <section class="bg-gradient-to-r from-blue-700 to-blue-500
+                            rounded-2xl p-7 text-white mb-6">
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Hóa đơn
-                </a>
+                <h3 class="text-xl font-bold">
+                    Chào mừng đến với hệ thống QLTN
+                </h3>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Yêu cầu bảo trì
-                </a>
+                <p class="text-blue-100 mt-2">
+                    Quản lý thông tin, hợp đồng và các dịch vụ của công ty
+                    tại tòa nhà.
+                </p>
 
-                <a href="#" class="block p-3 rounded-lg hover:bg-slate-700">
-                    Thông báo
-                </a>
-            </nav>
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <main class="flex-1 p-8">
-
-            <!-- HEADER -->
-            <header class="flex justify-between items-center mb-8">
-                <div>
-                    <h2 class="text-2xl font-bold">
-                        Tổng quan
-                    </h2>
-                    <p class="text-slate-500 mt-1">
-                        Chào mừng bạn đến với hệ thống quản lý tòa nhà
-                    </p>
+                <div class="flex items-center gap-2 mt-5 text-sm text-blue-100">
+                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    <span>Thông tin tổng quan hoạt động</span>
                 </div>
 
-                <div class="bg-white p-3 rounded-lg shadow-sm">
-                    Công ty
-                </div>
-            </header>
+            </section>
 
             <!-- STATISTICS -->
-            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
 
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <p class="text-slate-500">Hợp đồng đang hoạt động</p>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <p class="text-slate-500">Hợp đồng hoạt động</p>
+                        <div class="p-3 rounded-xl bg-blue-100 text-blue-600">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                    </div>
                     <h3 class="text-3xl font-bold mt-3">02</h3>
+                    <p class="text-sm text-slate-400 mt-2">Hợp đồng có hiệu lực</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <p class="text-slate-500">Hóa đơn chưa thanh toán</p>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <p class="text-slate-500">Hóa đơn chưa trả</p>
+                        <div class="p-3 rounded-xl bg-orange-100 text-orange-600">
+                            <i data-lucide="wallet"></i>
+                        </div>
+                    </div>
                     <h3 class="text-3xl font-bold mt-3">03</h3>
+                    <p class="text-sm text-slate-400 mt-2">Đang chờ thanh toán</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <p class="text-slate-500">Yêu cầu bảo trì</p>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <p class="text-slate-500">Yêu cầu bảo trì</p>
+                        <div class="p-3 rounded-xl bg-red-100 text-red-600">
+                            <i data-lucide="wrench"></i>
+                        </div>
+                    </div>
                     <h3 class="text-3xl font-bold mt-3">01</h3>
+                    <p class="text-sm text-slate-400 mt-2">Yêu cầu đang xử lý</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <p class="text-slate-500">Dịch vụ đang sử dụng</p>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <p class="text-slate-500">Dịch vụ sử dụng</p>
+                        <div class="p-3 rounded-xl bg-green-100 text-green-600">
+                            <i data-lucide="layers"></i>
+                        </div>
+                    </div>
                     <h3 class="text-3xl font-bold mt-3">04</h3>
+                    <p class="text-sm text-slate-400 mt-2">Dịch vụ đang đăng ký</p>
                 </div>
 
             </section>
 
             <!-- INFORMATION -->
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-8">
+            <section class="grid grid-cols-1 xl:grid-cols-2 gap-5 mt-6">
 
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h3 class="font-bold text-lg mb-4">
-                        Thông tin công ty
-                    </h3>
+                <!-- COMPANY INFO -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200">
 
-                    <p class="mb-3">
-                        <strong>Tên công ty:</strong>
-                        Công ty ABC
-                    </p>
+                    <div class="p-5 border-b flex items-center gap-3">
+                        <i data-lucide="building-2" class="text-blue-600"></i>
+                        <h3 class="font-bold text-lg">Thông tin công ty</h3>
+                    </div>
 
-                    <p class="mb-3">
-                        <strong>Mã công ty:</strong>
-                        CT001
-                    </p>
+                    <div class="p-5 space-y-4">
 
-                    <p class="mb-3">
-                        <strong>Địa chỉ:</strong>
-                        Tòa nhà QLTN
-                    </p>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Tên công ty</span>
+                            <span class="font-medium">Công ty ABC</span>
+                        </div>
 
-                    <p>
-                        <strong>Trạng thái:</strong>
-                        <span class="text-green-600 font-medium">
-                            Đang hoạt động
-                        </span>
-                    </p>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Mã công ty</span>
+                            <span class="font-medium">CT001</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Địa chỉ</span>
+                            <span class="font-medium">Tòa nhà QLTN</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Trạng thái</span>
+                            <span class="text-green-600 font-semibold">
+                                Đang hoạt động
+                            </span>
+                        </div>
+
+                        <a href="company-info.html"
+                           class="inline-flex items-center gap-2 text-blue-600
+                                  font-medium text-sm hover:underline">
+                            Xem thông tin chi tiết
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+
+                    </div>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h3 class="font-bold text-lg mb-4">
-                        Hoạt động gần đây
-                    </h3>
+                <!-- RECENT ACTIVITIES -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200">
 
-                    <div class="border-b py-3">
-                        <p class="font-medium">Hợp đồng thuê văn phòng</p>
-                        <p class="text-sm text-slate-500">
-                            Hợp đồng đang có hiệu lực
-                        </p>
+                    <div class="p-5 border-b flex items-center gap-3">
+                        <i data-lucide="clock" class="text-blue-600"></i>
+                        <h3 class="font-bold text-lg">Hoạt động gần đây</h3>
                     </div>
 
-                    <div class="border-b py-3">
-                        <p class="font-medium">Hóa đơn tháng này</p>
-                        <p class="text-sm text-slate-500">
-                            Chờ thanh toán
-                        </p>
-                    </div>
+                    <div class="p-5 space-y-5">
 
-                    <div class="py-3">
-                        <p class="font-medium">Yêu cầu bảo trì</p>
-                        <p class="text-sm text-slate-500">
-                            Đang được xử lý
-                        </p>
+                        <div class="flex gap-3">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-xl h-fit">
+                                <i data-lucide="file-text"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">Hợp đồng thuê mặt bằng</p>
+                                <p class="text-sm text-slate-500 mt-1">
+                                    Hợp đồng đang có hiệu lực
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <div class="bg-orange-100 text-orange-600 p-3 rounded-xl h-fit">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">Hóa đơn tháng này</p>
+                                <p class="text-sm text-slate-500 mt-1">
+                                    Chờ thanh toán
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <div class="bg-red-100 text-red-600 p-3 rounded-xl h-fit">
+                                <i data-lucide="wrench"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium">Yêu cầu bảo trì</p>
+                                <p class="text-sm text-slate-500 mt-1">
+                                    Đang được xử lý
+                                </p>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
             </section>
 
+            <!-- QUICK ACTIONS -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 mt-6">
+
+                <div class="p-5 border-b flex items-center gap-3">
+                    <i data-lucide="zap" class="text-orange-500"></i>
+                    <h3 class="font-bold text-lg">Truy cập nhanh</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5">
+
+                    <a href="contracts.html"
+                       class="bg-blue-50 hover:bg-blue-100 text-blue-700
+                              rounded-xl p-5 text-center transition">
+                        <i data-lucide="file-text" class="mx-auto w-7 h-7"></i>
+                        <p class="font-medium mt-3">Xem hợp đồng</p>
+                    </a>
+
+                    <a href="invoices.html"
+                       class="bg-orange-50 hover:bg-orange-100 text-orange-700
+                              rounded-xl p-5 text-center transition">
+                        <i data-lucide="wallet" class="mx-auto w-7 h-7"></i>
+                        <p class="font-medium mt-3">Xem hóa đơn</p>
+                    </a>
+
+                    <a href="maintenance.html"
+                       class="bg-green-50 hover:bg-green-100 text-green-700
+                              rounded-xl p-5 text-center transition">
+                        <i data-lucide="wrench" class="mx-auto w-7 h-7"></i>
+                        <p class="font-medium mt-3">Yêu cầu bảo trì</p>
+                    </a>
+
+                </div>
+            </section>
+
         </main>
     </div>
+
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
 
 </body>
 </html>
