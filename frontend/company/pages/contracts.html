@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý hợp đồng - QLTN</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+<div class="min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-900 text-white p-5 shrink-0">
+        <h1 class="text-xl font-bold mb-2">QLTN</h1>
+        <p class="text-sm text-slate-400 mb-8">
+            Cổng thông tin công ty
+        </p>
+
+        <nav class="space-y-2">
+            <a href="home.html"
+               class="block p-3 rounded-lg hover:bg-slate-700">
+                Tổng quan
+            </a>
+
+            <a href="company-info.html"
+               class="block p-3 rounded-lg hover:bg-slate-700">
+                Thông tin công ty
+            </a>
+
+            <a href="contracts.html"
+               class="block bg-blue-600 p-3 rounded-lg">
+                Hợp đồng
+            </a>
+
+            <a href="#"
+               class="block p-3 rounded-lg hover:bg-slate-700">
+                Hóa đơn
+            </a>
+
+            <a href="#"
+               class="block p-3 rounded-lg hover:bg-slate-700">
+                Yêu cầu bảo trì
+            </a>
+
+            <a href="#"
+               class="block p-3 rounded-lg hover:bg-slate-700">
+                Thông báo
+            </a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-8 min-w-0">
+
+        <!-- HEADER -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="text-2xl font-bold">
+                    Quản lý hợp đồng
+                </h2>
+
+                <p class="text-slate-500 mt-1">
+                    Theo dõi thông tin và tình trạng hợp đồng thuê mặt bằng
+                </p>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg shadow-sm">
+                Công ty
+            </div>
+        </header>
+
+        <!-- STATISTICS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <p class="text-slate-500">Tổng hợp đồng</p>
+                <h3 id="totalContracts" class="text-3xl font-bold mt-3">03</h3>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <p class="text-slate-500">Chờ hiệu lực</p>
+                <h3 id="waitingContracts" class="text-3xl font-bold mt-3 text-yellow-600">01</h3>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <p class="text-slate-500">Đang hiệu lực</p>
+                <h3 id="activeContracts" class="text-3xl font-bold mt-3 text-green-600">01</h3>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm">
+                <p class="text-slate-500">Đã hết hạn / hủy</p>
+                <h3 id="expiredContracts" class="text-3xl font-bold mt-3 text-red-600">01</h3>
+            </div>
+
+        </section>
+
+        <!-- CONTRACT LIST -->
+        <section class="bg-white p-6 rounded-xl shadow-sm">
+
+            <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
+                <div>
+                    <h3 class="text-lg font-bold">
+                        Danh sách hợp đồng
+                    </h3>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Danh sách hợp đồng của công ty
+                    </p>
+                </div>
+
+                <!-- SEARCH -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Tìm mã hợp đồng..."
+                        class="border border-slate-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+
+                    <!-- FILTER -->
+                    <select
+                        id="statusFilter"
+                        class="border border-slate-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="CHO_HIEU_LUC">Chờ hiệu lực</option>
+                        <option value="HIEU_LUC">Có hiệu lực</option>
+                        <option value="HET_HAN">Hết hạn</option>
+                        <option value="DA_HUY">Đã hủy</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-sm">
+                            <th class="p-4 border-b">Mã hợp đồng</th>
+                            <th class="p-4 border-b">Mã mặt bằng</th>
+                            <th class="p-4 border-b">Ngày ký</th>
+                            <th class="p-4 border-b">Ngày bắt đầu</th>
+                            <th class="p-4 border-b">Ngày kết thúc</th>
+                            <th class="p-4 border-b">Giá thuê</th>
+                            <th class="p-4 border-b">Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="contractTable">
+
+                        <!-- DỮ LIỆU MINH HỌA -->
+                        <tr class="contract-row hover:bg-slate-50"
+                            data-status="HIEU_LUC">
+                            <td class="p-4 border-b font-medium">1</td>
+                            <td class="p-4 border-b">VP01</td>
+                            <td class="p-4 border-b">01/01/2026</td>
+                            <td class="p-4 border-b">01/01/2026</td>
+                            <td class="p-4 border-b">31/12/2026</td>
+                            <td class="p-4 border-b">8.000.000 đ</td>
+                            <td class="p-4 border-b">
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                    Có hiệu lực
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr class="contract-row hover:bg-slate-50"
+                            data-status="CHO_HIEU_LUC">
+                            <td class="p-4 border-b font-medium">2</td>
+                            <td class="p-4 border-b">VP02</td>
+                            <td class="p-4 border-b">15/11/2026</td>
+                            <td class="p-4 border-b">01/12/2026</td>
+                            <td class="p-4 border-b">30/11/2027</td>
+                            <td class="p-4 border-b">10.000.000 đ</td>
+                            <td class="p-4 border-b">
+                                <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm">
+                                    Chờ hiệu lực
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr class="contract-row hover:bg-slate-50"
+                            data-status="HET_HAN">
+                            <td class="p-4 border-b font-medium">3</td>
+                            <td class="p-4 border-b">VP03</td>
+                            <td class="p-4 border-b">01/01/2025</td>
+                            <td class="p-4 border-b">01/01/2025</td>
+                            <td class="p-4 border-b">31/12/2025</td>
+                            <td class="p-4 border-b">7.000.000 đ</td>
+                            <td class="p-4 border-b">
+                                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
+                                    Hết hạn
+                                </span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="emptyMessage"
+               class="hidden text-center text-slate-500 py-8">
+                Không tìm thấy hợp đồng phù hợp.
+            </p>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const contractRows = document.querySelectorAll(".contract-row");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    function filterContracts() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const selectedStatus = statusFilter.value;
+
+        let visibleCount = 0;
+
+        contractRows.forEach(row => {
+            const contractCode = row.cells[0].textContent.toLowerCase();
+            const status = row.dataset.status;
+
+            const matchKeyword = contractCode.includes(keyword);
+            const matchStatus =
+                selectedStatus === "" || status === selectedStatus;
+
+            if (matchKeyword && matchStatus) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        emptyMessage.classList.toggle("hidden", visibleCount > 0);
+    }
+
+    searchInput.addEventListener("input", filterContracts);
+    statusFilter.addEventListener("change", filterContracts);
+</script>
+
+</body>
+</html>
