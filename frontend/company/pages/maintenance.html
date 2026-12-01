@@ -1,0 +1,603 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yêu cầu sửa chữa - Company</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 shrink-0 bg-[#102344] text-white flex flex-col">
+        <div class="p-6 border-b border-white/10">
+            <h1 class="text-xl font-bold">QLTN</h1>
+            <p class="text-xs text-blue-200 mt-1">Company Management</p>
+        </div>
+
+        <nav class="p-4 space-y-2 text-sm">
+            <a href="home.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="layout-dashboard"></i>
+                Tổng quan
+            </a>
+
+            <a href="company-info.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="building-2"></i>
+                Thông tin công ty
+            </a>
+
+            <a href="contracts.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="file-text"></i>
+                Hợp đồng
+            </a>
+
+            <a href="invoices.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="receipt"></i>
+                Hóa đơn
+            </a>
+
+            <a href="services.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="package"></i>
+                Dịch vụ
+            </a>
+
+            <a href="maintenance.html"
+               class="flex items-center gap-3 p-3 rounded-lg bg-blue-600">
+                <i data-lucide="wrench"></i>
+                Yêu cầu sửa chữa
+            </a>
+
+            <a href="notifications.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="bell"></i>
+                Thông báo
+            </a>
+        </nav>
+
+        <div class="mt-auto p-4 border-t border-white/10">
+            <p class="text-sm font-medium">Công ty ABC</p>
+            <p class="text-xs text-blue-200 mt-1">Tài khoản công ty</p>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white px-5 md:px-8 py-4 flex justify-between items-center shadow-sm">
+            <div>
+                <h2 class="text-xl font-bold">Yêu cầu sửa chữa</h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Theo dõi và quản lý các yêu cầu sửa chữa
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center bg-slate-100 rounded-lg px-3 py-2">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+                    <input type="text"
+                           id="topSearch"
+                           placeholder="Tìm kiếm..."
+                           class="bg-transparent outline-none text-sm ml-2 w-36">
+                </div>
+
+                <a href="notifications.html"
+                   class="relative p-2 hover:bg-slate-100 rounded-full">
+                    <i data-lucide="bell"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+
+                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700
+                            flex items-center justify-center font-bold">
+                    A
+                </div>
+            </div>
+        </header>
+
+        <div class="p-5 md:p-8">
+
+            <!-- PAGE TITLE -->
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold">Danh sách yêu cầu sửa chữa</h3>
+                    <p class="text-gray-500 text-sm mt-1">
+                        Quản lý các sự cố và yêu cầu sửa chữa của công ty
+                    </p>
+                </div>
+
+                <button onclick="openCreateModal()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3
+                               rounded-lg flex items-center justify-center gap-2 text-sm font-medium">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Tạo yêu cầu mới
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Tổng yêu cầu</p>
+                        <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+                    </div>
+                    <h3 id="totalCount" class="text-2xl font-bold mt-3">3</h3>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Chờ xử lý</p>
+                        <div class="p-2 bg-yellow-100 text-yellow-600 rounded-lg">
+                            <i data-lucide="clock"></i>
+                        </div>
+                    </div>
+                    <h3 id="pendingCount" class="text-2xl font-bold mt-3">1</h3>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Đang xử lý</p>
+                        <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                            <i data-lucide="wrench"></i>
+                        </div>
+                    </div>
+                    <h3 id="processingCount" class="text-2xl font-bold mt-3">1</h3>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Đã hoàn thành</p>
+                        <div class="p-2 bg-green-100 text-green-600 rounded-lg">
+                            <i data-lucide="check-circle"></i>
+                        </div>
+                    </div>
+                    <h3 id="completedCount" class="text-2xl font-bold mt-3">1</h3>
+                </div>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+
+                <div class="p-5 border-b flex flex-col md:flex-row gap-3 md:justify-between md:items-center">
+                    <div>
+                        <h3 class="font-bold">Danh sách yêu cầu</h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Thông tin các yêu cầu sửa chữa của công ty
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input id="searchInput"
+                               type="text"
+                               placeholder="Tìm mã hoặc nội dung..."
+                               oninput="filterRequests()"
+                               class="border rounded-lg px-3 py-2 text-sm outline-none
+                                      focus:ring-2 focus:ring-blue-500">
+
+                        <select id="statusFilter"
+                                onchange="filterRequests()"
+                                class="border rounded-lg px-3 py-2 text-sm outline-none">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="CHO_XU_LY">Chờ xử lý</option>
+                            <option value="DANG_XU_LY">Đang xử lý</option>
+                            <option value="HOAN_THANH">Đã hoàn thành</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-gray-500">
+                            <tr>
+                                <th class="px-6 py-4">Mã yêu cầu</th>
+                                <th class="px-6 py-4">Khu vực</th>
+                                <th class="px-6 py-4">Nội dung</th>
+                                <th class="px-6 py-4">Ngày gửi</th>
+                                <th class="px-6 py-4">Mức độ</th>
+                                <th class="px-6 py-4">Trạng thái</th>
+                                <th class="px-6 py-4">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requestTable" class="divide-y">
+
+                            <tr data-status="CHO_XU_LY">
+                                <td class="px-6 py-4 font-semibold">YC001</td>
+                                <td class="px-6 py-4">Tầng 2</td>
+                                <td class="px-6 py-4">Hệ thống đèn bị hỏng</td>
+                                <td class="px-6 py-4">25/11/2026</td>
+                                <td class="px-6 py-4">
+                                    <span class="text-red-600 bg-red-50 px-3 py-1 rounded-full text-xs">
+                                        Cao
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-yellow-700 bg-yellow-50 px-3 py-1 rounded-full text-xs">
+                                        Chờ xử lý
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <button onclick="showDetail(this)"
+                                            class="text-blue-600 hover:underline">
+                                        Chi tiết
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="DANG_XU_LY">
+                                <td class="px-6 py-4 font-semibold">YC002</td>
+                                <td class="px-6 py-4">Tầng 3</td>
+                                <td class="px-6 py-4">Điều hòa không hoạt động</td>
+                                <td class="px-6 py-4">27/11/2026</td>
+                                <td class="px-6 py-4">
+                                    <span class="text-orange-600 bg-orange-50 px-3 py-1 rounded-full text-xs">
+                                        Trung bình
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-blue-700 bg-blue-50 px-3 py-1 rounded-full text-xs">
+                                        Đang xử lý
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <button onclick="showDetail(this)"
+                                            class="text-blue-600 hover:underline">
+                                        Chi tiết
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="HOAN_THANH">
+                                <td class="px-6 py-4 font-semibold">YC003</td>
+                                <td class="px-6 py-4">Tầng 1</td>
+                                <td class="px-6 py-4">Kiểm tra hệ thống nước</td>
+                                <td class="px-6 py-4">28/11/2026</td>
+                                <td class="px-6 py-4">
+                                    <span class="text-green-600 bg-green-50 px-3 py-1 rounded-full text-xs">
+                                        Thấp
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-green-700 bg-green-50 px-3 py-1 rounded-full text-xs">
+                                        Đã hoàn thành
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <button onclick="showDetail(this)"
+                                            class="text-blue-600 hover:underline">
+                                        Chi tiết
+                                    </button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 border-t text-sm text-gray-500">
+                    Hiển thị <span id="visibleCount">3</span> yêu cầu
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- CREATE MODAL -->
+<div id="createModal"
+     class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+
+    <div class="bg-white rounded-xl w-full max-w-lg p-6">
+        <div class="flex justify-between items-center mb-5">
+            <h3 class="text-xl font-bold">Tạo yêu cầu sửa chữa</h3>
+
+            <button type="button"
+                    onclick="closeCreateModal()"
+                    class="text-gray-500 hover:text-gray-800">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="requestForm" class="space-y-4">
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Khu vực</label>
+                <input id="areaInput"
+                       type="text"
+                       required
+                       maxlength="100"
+                       placeholder="Ví dụ: Tầng 2"
+                       class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Nội dung yêu cầu</label>
+                <textarea id="contentInput"
+                          required
+                          maxlength="500"
+                          rows="3"
+                          placeholder="Mô tả sự cố cần sửa chữa..."
+                          class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Mức độ ưu tiên</label>
+                <select id="priorityInput"
+                        class="w-full border rounded-lg px-3 py-2">
+                    <option value="Thấp">Thấp</option>
+                    <option value="Trung bình">Trung bình</option>
+                    <option value="Cao">Cao</option>
+                </select>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3">
+                <button type="button"
+                        onclick="closeCreateModal()"
+                        class="px-4 py-2 border rounded-lg hover:bg-slate-50">
+                    Hủy
+                </button>
+
+                <button type="submit"
+                        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    Gửi yêu cầu
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal"
+     class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+
+    <div class="bg-white rounded-xl w-full max-w-md p-6">
+        <div class="flex justify-between items-center mb-5">
+            <h3 class="text-xl font-bold">Chi tiết yêu cầu</h3>
+
+            <button type="button"
+                    onclick="closeDetailModal()"
+                    class="text-gray-500 hover:text-gray-800">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div id="detailContent" class="space-y-4 text-sm"></div>
+
+        <div class="flex justify-end mt-6">
+            <button type="button"
+                    onclick="closeDetailModal()"
+                    class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // Cập nhật số liệu thống kê
+    function updateStatistics() {
+        const rows = [...document.querySelectorAll("#requestTable tr")];
+
+        document.getElementById("totalCount").textContent = rows.length;
+
+        document.getElementById("pendingCount").textContent =
+            rows.filter(row => row.dataset.status === "CHO_XU_LY").length;
+
+        document.getElementById("processingCount").textContent =
+            rows.filter(row => row.dataset.status === "DANG_XU_LY").length;
+
+        document.getElementById("completedCount").textContent =
+            rows.filter(row => row.dataset.status === "HOAN_THANH").length;
+    }
+
+    // Tìm kiếm và lọc yêu cầu
+    function filterRequests() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+        const status = document.getElementById("statusFilter").value;
+        const rows = document.querySelectorAll("#requestTable tr");
+
+        let count = 0;
+
+        rows.forEach(row => {
+            const content = row.textContent.toLowerCase();
+
+            const matchKeyword = content.includes(keyword);
+            const matchStatus = !status || row.dataset.status === status;
+
+            if (matchKeyword && matchStatus) {
+                row.style.display = "";
+                count++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        document.getElementById("visibleCount").textContent = count;
+    }
+
+    // Đồng bộ ô tìm kiếm trên thanh đầu trang
+    document.getElementById("topSearch").addEventListener("input", function() {
+        document.getElementById("searchInput").value = this.value;
+        filterRequests();
+    });
+
+    // Mở form tạo yêu cầu
+    function openCreateModal() {
+        document.getElementById("createModal").classList.remove("hidden");
+        document.getElementById("createModal").classList.add("flex");
+    }
+
+    // Đóng form tạo yêu cầu
+    function closeCreateModal() {
+        document.getElementById("createModal").classList.add("hidden");
+        document.getElementById("createModal").classList.remove("flex");
+    }
+
+    // Hiển thị chi tiết yêu cầu
+    function showDetail(button) {
+        const row = button.closest("tr");
+        const cells = row.querySelectorAll("td");
+
+        const details = [
+            ["Mã yêu cầu:", cells[0].textContent.trim()],
+            ["Khu vực:", cells[1].textContent.trim()],
+            ["Nội dung:", cells[2].textContent.trim()],
+            ["Ngày gửi:", cells[3].textContent.trim()],
+            ["Mức độ:", cells[4].textContent.trim()],
+            ["Trạng thái:", cells[5].textContent.trim()]
+        ];
+
+        const detailContent = document.getElementById("detailContent");
+        detailContent.replaceChildren();
+
+        details.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + " ";
+            paragraph.appendChild(strong);
+            paragraph.appendChild(document.createTextNode(value));
+
+            detailContent.appendChild(paragraph);
+        });
+
+        document.getElementById("detailModal").classList.remove("hidden");
+        document.getElementById("detailModal").classList.add("flex");
+    }
+
+    // Đóng chi tiết
+    function closeDetailModal() {
+        document.getElementById("detailModal").classList.add("hidden");
+        document.getElementById("detailModal").classList.remove("flex");
+    }
+
+    // Tạo mã yêu cầu tiếp theo
+    function generateRequestCode() {
+        const rows = document.querySelectorAll("#requestTable tr");
+        let maxNumber = 0;
+
+        rows.forEach(row => {
+            const code = row.cells[0].textContent.trim();
+            const number = parseInt(code.replace("YC", ""), 10);
+
+            if (!isNaN(number) && number > maxNumber) {
+                maxNumber = number;
+            }
+        });
+
+        return "YC" + String(maxNumber + 1).padStart(3, "0");
+    }
+
+    // Thêm yêu cầu mới
+    document.getElementById("requestForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const area = document.getElementById("areaInput").value.trim();
+        const content = document.getElementById("contentInput").value.trim();
+        const priority = document.getElementById("priorityInput").value;
+
+        if (!area || !content) {
+            return;
+        }
+
+        const code = generateRequestCode();
+
+        const today = new Date();
+        const date = today.toLocaleDateString("vi-VN");
+
+        const newRow = document.createElement("tr");
+        newRow.dataset.status = "CHO_XU_LY";
+
+        const priorityClass = priority === "Cao"
+            ? "text-red-600 bg-red-50"
+            : priority === "Trung bình"
+                ? "text-orange-600 bg-orange-50"
+                : "text-green-600 bg-green-50";
+
+        // Tạo từng ô bằng textContent để hiển thị dữ liệu an toàn
+        const values = [code, area, content, date];
+
+        values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.className = index === 0
+                ? "px-6 py-4 font-semibold"
+                : "px-6 py-4";
+
+            cell.textContent = value;
+            newRow.appendChild(cell);
+        });
+
+        const priorityCell = document.createElement("td");
+        priorityCell.className = "px-6 py-4";
+
+        const priorityBadge = document.createElement("span");
+        priorityBadge.className = priorityClass + " px-3 py-1 rounded-full text-xs";
+        priorityBadge.textContent = priority;
+
+        priorityCell.appendChild(priorityBadge);
+        newRow.insertBefore(priorityCell, newRow.children[4]);
+
+        const statusCell = document.createElement("td");
+        statusCell.className = "px-6 py-4";
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "text-yellow-700 bg-yellow-50 px-3 py-1 rounded-full text-xs";
+        statusBadge.textContent = "Chờ xử lý";
+
+        statusCell.appendChild(statusBadge);
+        newRow.appendChild(statusCell);
+
+        const actionCell = document.createElement("td");
+        actionCell.className = "px-6 py-4";
+
+        const detailButton = document.createElement("button");
+        detailButton.type = "button";
+        detailButton.className = "text-blue-600 hover:underline";
+        detailButton.textContent = "Chi tiết";
+        detailButton.addEventListener("click", function() {
+            showDetail(this);
+        });
+
+        actionCell.appendChild(detailButton);
+        newRow.appendChild(actionCell);
+
+        document.getElementById("requestTable").appendChild(newRow);
+
+        updateStatistics();
+
+        // Hiển thị lại toàn bộ danh sách sau khi thêm
+        document.getElementById("searchInput").value = "";
+        document.getElementById("topSearch").value = "";
+        document.getElementById("statusFilter").value = "";
+
+        filterRequests();
+
+        document.getElementById("requestForm").reset();
+        closeCreateModal();
+    });
+
+    // Khởi tạo thống kê ban đầu
+    updateStatistics();
+    filterRequests();
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,604 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông báo - Company</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 shrink-0 bg-[#102344] text-white flex flex-col">
+        <div class="p-6 border-b border-white/10">
+            <h1 class="text-xl font-bold">QLTN</h1>
+            <p class="text-xs text-blue-200 mt-1">Company Management</p>
+        </div>
+
+        <nav class="p-4 space-y-2 text-sm">
+
+            <a href="home.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="layout-dashboard"></i>
+                Tổng quan
+            </a>
+
+            <a href="company-info.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="building-2"></i>
+                Thông tin công ty
+            </a>
+
+            <a href="contracts.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="file-text"></i>
+                Hợp đồng
+            </a>
+
+            <a href="invoices.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="receipt"></i>
+                Hóa đơn
+            </a>
+
+            <a href="services.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="package"></i>
+                Dịch vụ
+            </a>
+
+            <a href="maintenance.html"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="wrench"></i>
+                Yêu cầu sửa chữa
+            </a>
+
+            <a href="notifications.html"
+               class="flex items-center gap-3 p-3 rounded-lg bg-blue-600">
+                <i data-lucide="bell"></i>
+                Thông báo
+            </a>
+
+        </nav>
+
+        <div class="mt-auto p-4 border-t border-white/10">
+            <p class="text-sm font-medium">Công ty ABC</p>
+            <p class="text-xs text-blue-200 mt-1">Tài khoản công ty</p>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white px-5 md:px-8 py-4 flex justify-between items-center shadow-sm">
+            <div>
+                <h2 class="text-xl font-bold">Thông báo</h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Cập nhật thông tin từ ban quản lý
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4">
+
+                <div class="hidden md:flex items-center bg-slate-100 rounded-lg px-3 py-2">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+
+                    <input type="text"
+                           id="topSearch"
+                           placeholder="Tìm kiếm..."
+                           class="bg-transparent outline-none text-sm ml-2 w-36">
+                </div>
+
+                <button type="button"
+                        class="relative p-2 hover:bg-slate-100 rounded-full"
+                        title="Thông báo">
+                    <i data-lucide="bell"></i>
+
+                    <span id="bellDot"
+                          class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full">
+                    </span>
+                </button>
+
+                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700
+                            flex items-center justify-center font-bold">
+                    A
+                </div>
+
+            </div>
+        </header>
+
+        <div class="p-5 md:p-8">
+
+            <!-- TITLE -->
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold">Danh sách thông báo</h3>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Theo dõi các thông báo quan trọng dành cho công ty
+                    </p>
+                </div>
+
+                <button type="button"
+                        onclick="markAllRead()"
+                        class="border border-blue-600 text-blue-600 hover:bg-blue-50
+                               px-4 py-2.5 rounded-lg text-sm font-medium">
+                    Đánh dấu tất cả đã đọc
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Tổng thông báo</p>
+
+                        <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                            <i data-lucide="bell"></i>
+                        </div>
+                    </div>
+
+                    <h3 id="totalCount" class="text-2xl font-bold mt-3">4</h3>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Chưa đọc</p>
+
+                        <div class="p-2 bg-red-100 text-red-600 rounded-lg">
+                            <i data-lucide="mail"></i>
+                        </div>
+                    </div>
+
+                    <h3 id="unreadCount" class="text-2xl font-bold mt-3">3</h3>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-gray-500">Đã đọc</p>
+
+                        <div class="p-2 bg-green-100 text-green-600 rounded-lg">
+                            <i data-lucide="mail-open"></i>
+                        </div>
+                    </div>
+
+                    <h3 id="readCount" class="text-2xl font-bold mt-3">1</h3>
+                </div>
+
+            </div>
+
+            <!-- NOTIFICATION LIST -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+
+                <!-- FILTER -->
+                <div class="p-5 border-b flex flex-col md:flex-row md:justify-between gap-4">
+
+                    <div>
+                        <h3 class="font-bold">Thông báo gần đây</h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Các thông báo được gửi đến công ty
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+
+                        <input id="searchInput"
+                               type="text"
+                               oninput="filterNotifications()"
+                               placeholder="Tìm kiếm thông báo..."
+                               class="border rounded-lg px-3 py-2 text-sm outline-none
+                                      focus:ring-2 focus:ring-blue-500">
+
+                        <select id="typeFilter"
+                                onchange="filterNotifications()"
+                                class="border rounded-lg px-3 py-2 text-sm outline-none">
+                            <option value="">Tất cả loại thông báo</option>
+                            <option value="HOP_DONG">Hợp đồng</option>
+                            <option value="HOA_DON">Hóa đơn</option>
+                            <option value="BAO_TRI">Sửa chữa</option>
+                            <option value="HE_THONG">Hệ thống</option>
+                        </select>
+
+                        <select id="readFilter"
+                                onchange="filterNotifications()"
+                                class="border rounded-lg px-3 py-2 text-sm outline-none">
+                            <option value="">Tất cả</option>
+                            <option value="unread">Chưa đọc</option>
+                            <option value="read">Đã đọc</option>
+                        </select>
+
+                    </div>
+                </div>
+
+                <!-- LIST -->
+                <div id="notificationList" class="divide-y">
+
+                    <!-- ITEM 1 -->
+                    <div class="notification-item p-5 hover:bg-slate-50 flex gap-4"
+                         data-type="HOA_DON"
+                         data-read="unread">
+
+                        <div class="w-11 h-11 shrink-0 rounded-full bg-red-100 text-red-600
+                                    flex items-center justify-center">
+                            <i data-lucide="receipt"></i>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="font-semibold">Thông báo hóa đơn mới</h4>
+
+                                <span class="notification-type text-xs bg-red-50 text-red-600 px-2 py-1 rounded-full">
+                                    Hóa đơn
+                                </span>
+
+                                <span class="unread-dot w-2 h-2 bg-blue-600 rounded-full"></span>
+                            </div>
+
+                            <p class="text-sm text-gray-600 mt-2">
+                                Ban quản lý đã phát hành hóa đơn tháng 11/2026.
+                                Vui lòng kiểm tra và thực hiện thanh toán đúng hạn.
+                            </p>
+
+                            <p class="text-xs text-gray-400 mt-3">
+                                30/11/2026 - 09:30
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 shrink-0">
+                            <button onclick="showNotification(this)"
+                                    class="text-blue-600 text-sm hover:underline">
+                                Chi tiết
+                            </button>
+
+                            <button onclick="markRead(this)"
+                                    class="mark-read-btn text-gray-500 text-xs hover:text-blue-600">
+                                Đánh dấu đã đọc
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ITEM 2 -->
+                    <div class="notification-item p-5 hover:bg-slate-50 flex gap-4"
+                         data-type="HOP_DONG"
+                         data-read="unread">
+
+                        <div class="w-11 h-11 shrink-0 rounded-full bg-blue-100 text-blue-600
+                                    flex items-center justify-center">
+                            <i data-lucide="file-text"></i>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="font-semibold">Thông báo hợp đồng</h4>
+
+                                <span class="notification-type text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-full">
+                                    Hợp đồng
+                                </span>
+
+                                <span class="unread-dot w-2 h-2 bg-blue-600 rounded-full"></span>
+                            </div>
+
+                            <p class="text-sm text-gray-600 mt-2">
+                                Hợp đồng sử dụng dịch vụ của công ty đã được cập nhật.
+                                Vui lòng truy cập mục Hợp đồng để xem thông tin.
+                            </p>
+
+                            <p class="text-xs text-gray-400 mt-3">
+                                29/11/2026 - 14:15
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 shrink-0">
+                            <button onclick="showNotification(this)"
+                                    class="text-blue-600 text-sm hover:underline">
+                                Chi tiết
+                            </button>
+
+                            <button onclick="markRead(this)"
+                                    class="mark-read-btn text-gray-500 text-xs hover:text-blue-600">
+                                Đánh dấu đã đọc
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ITEM 3 -->
+                    <div class="notification-item p-5 hover:bg-slate-50 flex gap-4"
+                         data-type="BAO_TRI"
+                         data-read="unread">
+
+                        <div class="w-11 h-11 shrink-0 rounded-full bg-orange-100 text-orange-600
+                                    flex items-center justify-center">
+                            <i data-lucide="wrench"></i>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="font-semibold">Cập nhật yêu cầu sửa chữa</h4>
+
+                                <span class="notification-type text-xs bg-orange-50 text-orange-600 px-2 py-1 rounded-full">
+                                    Sửa chữa
+                                </span>
+
+                                <span class="unread-dot w-2 h-2 bg-blue-600 rounded-full"></span>
+                            </div>
+
+                            <p class="text-sm text-gray-600 mt-2">
+                                Yêu cầu sửa chữa YC002 của công ty đã được kỹ thuật viên tiếp nhận
+                                và đang trong quá trình xử lý.
+                            </p>
+
+                            <p class="text-xs text-gray-400 mt-3">
+                                28/11/2026 - 10:00
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 shrink-0">
+                            <button onclick="showNotification(this)"
+                                    class="text-blue-600 text-sm hover:underline">
+                                Chi tiết
+                            </button>
+
+                            <button onclick="markRead(this)"
+                                    class="mark-read-btn text-gray-500 text-xs hover:text-blue-600">
+                                Đánh dấu đã đọc
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ITEM 4 -->
+                    <div class="notification-item p-5 hover:bg-slate-50 flex gap-4"
+                         data-type="HE_THONG"
+                         data-read="read">
+
+                        <div class="w-11 h-11 shrink-0 rounded-full bg-green-100 text-green-600
+                                    flex items-center justify-center">
+                            <i data-lucide="info"></i>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="font-semibold">Thông báo bảo trì hệ thống</h4>
+
+                                <span class="notification-type text-xs bg-green-50 text-green-600 px-2 py-1 rounded-full">
+                                    Hệ thống
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-gray-600 mt-2">
+                                Hệ thống quản lý sẽ được bảo trì định kỳ.
+                                Một số chức năng có thể tạm thời gián đoạn.
+                            </p>
+
+                            <p class="text-xs text-gray-400 mt-3">
+                                27/11/2026 - 08:00
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-2 shrink-0">
+                            <button onclick="showNotification(this)"
+                                    class="text-blue-600 text-sm hover:underline">
+                                Chi tiết
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="p-4 border-t text-sm text-gray-500">
+                    Hiển thị <span id="visibleCount">4</span> thông báo
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal"
+     class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+
+    <div class="bg-white rounded-xl w-full max-w-lg p-6">
+
+        <div class="flex justify-between items-center mb-5">
+            <h3 class="text-xl font-bold">Chi tiết thông báo</h3>
+
+            <button onclick="closeDetailModal()"
+                    class="text-gray-500 hover:text-gray-800">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div id="detailContent" class="text-sm text-gray-600 leading-7 space-y-3"></div>
+
+        <div class="flex justify-end mt-6">
+            <button onclick="closeDetailModal()"
+                    class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                Đóng
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // Cập nhật thống kê thông báo
+    function updateStatistics() {
+        const items = document.querySelectorAll(".notification-item");
+
+        let unread = 0;
+        let read = 0;
+
+        items.forEach(item => {
+            if (item.dataset.read === "unread") {
+                unread++;
+            } else {
+                read++;
+            }
+        });
+
+        document.getElementById("totalCount").textContent = items.length;
+        document.getElementById("unreadCount").textContent = unread;
+        document.getElementById("readCount").textContent = read;
+
+        // Hiển thị chấm đỏ nếu còn thông báo chưa đọc
+        document.getElementById("bellDot").style.display =
+            unread > 0 ? "block" : "none";
+    }
+
+    // Lọc và tìm kiếm thông báo
+    function filterNotifications() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+        const type = document.getElementById("typeFilter").value;
+        const readStatus = document.getElementById("readFilter").value;
+
+        const items = document.querySelectorAll(".notification-item");
+
+        let count = 0;
+
+        items.forEach(item => {
+            const content = item.textContent.toLowerCase();
+
+            const matchKeyword = content.includes(keyword);
+            const matchType = !type || item.dataset.type === type;
+            const matchRead = !readStatus || item.dataset.read === readStatus;
+
+            if (matchKeyword && matchType && matchRead) {
+                item.style.display = "flex";
+                count++;
+            } else {
+                item.style.display = "none";
+            }
+        });
+
+        document.getElementById("visibleCount").textContent = count;
+    }
+
+    // Đánh dấu một thông báo đã đọc
+    function markRead(button) {
+        const item = button.closest(".notification-item");
+
+        if (!item || item.dataset.read === "read") {
+            return;
+        }
+
+        item.dataset.read = "read";
+
+        const dot = item.querySelector(".unread-dot");
+        if (dot) {
+            dot.remove();
+        }
+
+        button.remove();
+
+        updateStatistics();
+        filterNotifications();
+    }
+
+    // Đánh dấu tất cả thông báo đã đọc
+    function markAllRead() {
+        const items = document.querySelectorAll(".notification-item");
+
+        items.forEach(item => {
+            item.dataset.read = "read";
+
+            const dot = item.querySelector(".unread-dot");
+            if (dot) {
+                dot.remove();
+            }
+
+            const button = item.querySelector(".mark-read-btn");
+            if (button) {
+                button.remove();
+            }
+        });
+
+        updateStatistics();
+        filterNotifications();
+    }
+
+    // Hiển thị chi tiết thông báo
+    function showNotification(button) {
+        const item = button.closest(".notification-item");
+
+        const title = item.querySelector("h4").textContent.trim();
+        const category = item.querySelector(".notification-type").textContent.trim();
+
+        const description = item.querySelector(".flex-1 > p").textContent.trim();
+
+        const paragraphs = item.querySelectorAll(".flex-1 > p");
+        const date = paragraphs[paragraphs.length - 1].textContent.trim();
+
+        // Tạo nội dung chi tiết bằng textContent
+        const detailContent = document.getElementById("detailContent");
+        detailContent.replaceChildren();
+
+        const details = [
+            ["Tiêu đề:", title],
+            ["Loại thông báo:", category],
+            ["Nội dung:", description],
+            ["Thời gian:", date]
+        ];
+
+        details.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + " ";
+            paragraph.appendChild(strong);
+            paragraph.appendChild(document.createTextNode(value));
+
+            detailContent.appendChild(paragraph);
+        });
+
+        // Tự động đánh dấu đã đọc khi xem chi tiết
+        if (item.dataset.read === "unread") {
+            item.dataset.read = "read";
+
+            const dot = item.querySelector(".unread-dot");
+            if (dot) {
+                dot.remove();
+            }
+
+            const readButton = item.querySelector(".mark-read-btn");
+            if (readButton) {
+                readButton.remove();
+            }
+
+            updateStatistics();
+            filterNotifications();
+        }
+
+        document.getElementById("detailModal").classList.remove("hidden");
+        document.getElementById("detailModal").classList.add("flex");
+    }
+
+    // Đóng cửa sổ chi tiết
+    function closeDetailModal() {
+        document.getElementById("detailModal").classList.add("hidden");
+        document.getElementById("detailModal").classList.remove("flex");
+    }
+
+    // Đồng bộ ô tìm kiếm trên thanh đầu trang
+    document.getElementById("topSearch").addEventListener("input", function() {
+        document.getElementById("searchInput").value = this.value;
+        filterNotifications();
+    });
+
+    // Khởi tạo dữ liệu
+    updateStatistics();
+    filterNotifications();
+</script>
+
+</body>
+</html>
+```

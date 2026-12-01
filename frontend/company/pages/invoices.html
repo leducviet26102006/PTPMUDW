@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý hóa đơn - QLTN</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+<div class="min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-[#102344] text-white flex flex-col p-4 shrink-0">
+
+        <div class="px-3 py-4 mb-5">
+            <h1 class="text-2xl font-bold tracking-wide">QLTN</h1>
+            <p class="text-sm text-slate-400 mt-1">
+                Cổng thông tin công ty
+            </p>
+        </div>
+
+        <nav class="space-y-2 flex-1">
+
+            <a href="home.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Tổng quan</span>
+            </a>
+
+            <a href="company-info.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="building-2"></i>
+                <span>Thông tin công ty</span>
+            </a>
+
+            <a href="contracts.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="file-text"></i>
+                <span>Hợp đồng</span>
+            </a>
+
+            <a href="invoices.html"
+               class="flex items-center gap-3 bg-blue-600 p-3 rounded-xl">
+                <i data-lucide="wallet"></i>
+                <span>Hóa đơn</span>
+            </a>
+
+            <a href="services.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="concierge-bell"></i>
+                <span>Dịch vụ</span>
+            </a>
+
+            <a href="maintenance.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="wrench"></i>
+                <span>Yêu cầu sửa chữa</span>
+            </a>
+
+            <a href="notifications.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="bell"></i>
+                <span>Thông báo</span>
+            </a>
+
+        </nav>
+
+        <div class="mt-6 rounded-xl overflow-hidden">
+            <img src="../../assets/Images/building.webp"
+                 alt="Tòa nhà"
+                 class="w-full h-32 object-cover">
+
+            <p class="text-xs text-slate-400 mt-3">
+                Hệ thống quản lý tòa nhà QLTN
+            </p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white h-20 px-6 flex items-center justify-between border-b border-slate-200">
+
+            <div class="flex items-center gap-3">
+
+                <button class="text-slate-600">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search"
+                       class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
+
+                    <input type="text"
+                           placeholder="Tìm kiếm thông tin..."
+                           class="bg-slate-100 rounded-full pl-10 pr-5 py-2.5 w-72 outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+            </div>
+
+            <div class="flex items-center gap-5">
+
+                <a href="notifications.html" class="relative">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                </a>
+
+                <div class="flex items-center gap-3">
+
+                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                        <i data-lucide="building-2"></i>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold text-sm">Công ty</p>
+                        <p class="text-xs text-slate-500">Doanh nghiệp</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="p-6 lg:p-8">
+
+            <!-- TITLE -->
+            <section class="mb-6">
+                <h2 class="text-2xl font-bold">Quản lý hóa đơn</h2>
+                <p class="text-slate-500 mt-1">
+                    Theo dõi và quản lý các hóa đơn thanh toán của công ty
+                </p>
+            </section>
+
+            <!-- STATISTICS -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Tổng hóa đơn</p>
+                        <div class="w-11 h-11 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="receipt"></i>
+                        </div>
+                    </div>
+                    <h3 id="totalInvoices" class="text-3xl font-bold mt-3">0</h3>
+                    <p class="text-sm text-slate-400 mt-2">Tổng số hóa đơn</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Đã thanh toán</p>
+                        <div class="w-11 h-11 bg-green-100 text-green-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="check-circle"></i>
+                        </div>
+                    </div>
+                    <h3 id="paidInvoices" class="text-3xl font-bold mt-3 text-green-600">0</h3>
+                    <p class="text-sm text-slate-400 mt-2">Hóa đơn đã hoàn tất</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Chưa thanh toán</p>
+                        <div class="w-11 h-11 bg-yellow-100 text-yellow-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="clock"></i>
+                        </div>
+                    </div>
+                    <h3 id="unpaidInvoices" class="text-3xl font-bold mt-3 text-yellow-600">0</h3>
+                    <p class="text-sm text-slate-400 mt-2">Đang chờ thanh toán</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Quá hạn</p>
+                        <div class="w-11 h-11 bg-red-100 text-red-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="alert-circle"></i>
+                        </div>
+                    </div>
+                    <h3 id="overdueInvoices" class="text-3xl font-bold mt-3 text-red-600">0</h3>
+                    <p class="text-sm text-slate-400 mt-2">Đã quá hạn thanh toán</p>
+                </div>
+
+            </section>
+
+            <!-- INVOICE LIST -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+
+                <div class="p-6 border-b border-slate-200">
+
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+
+                        <div>
+                            <h3 class="text-lg font-bold">Danh sách hóa đơn</h3>
+                            <p class="text-sm text-slate-500 mt-1">
+                                Theo dõi các khoản thanh toán của công ty
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+
+                            <div class="relative">
+                                <i data-lucide="search"
+                                   class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
+
+                                <input id="searchInput"
+                                       type="text"
+                                       placeholder="Tìm mã hóa đơn, hợp đồng..."
+                                       class="w-full sm:w-64 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <select id="statusFilter"
+                                    class="border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-500">
+
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="DA_THANH_TOAN">Đã thanh toán</option>
+                                <option value="CHUA_THANH_TOAN">Chưa thanh toán</option>
+                                <option value="QUA_HAN">Quá hạn</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TABLE -->
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left whitespace-nowrap">
+
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-sm">
+                                <th class="px-5 py-4 font-semibold">Mã hóa đơn</th>
+                                <th class="px-5 py-4 font-semibold">Mã hợp đồng</th>
+                                <th class="px-5 py-4 font-semibold">Ngày lập</th>
+                                <th class="px-5 py-4 font-semibold">Hạn thanh toán</th>
+                                <th class="px-5 py-4 font-semibold">Tổng tiền</th>
+                                <th class="px-5 py-4 font-semibold">Trạng thái</th>
+                                <th class="px-5 py-4 font-semibold text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="invoiceTable" class="text-sm">
+
+                            <tr class="invoice-row hover:bg-slate-50 transition"
+                                data-status="DA_THANH_TOAN">
+
+                                <td class="px-5 py-4 border-b border-slate-100 font-semibold text-blue-600">HD001</td>
+                                <td class="px-5 py-4 border-b border-slate-100">1</td>
+                                <td class="px-5 py-4 border-b border-slate-100">05/11/2026</td>
+                                <td class="px-5 py-4 border-b border-slate-100">15/11/2026</td>
+                                <td class="px-5 py-4 border-b border-slate-100 font-medium">8.000.000 đ</td>
+
+                                <td class="px-5 py-4 border-b border-slate-100">
+                                    <span class="inline-flex items-center gap-2 bg-green-100 text-green-700 px-3 py-1.5 rounded-full text-xs font-medium">
+                                        <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                                        Đã thanh toán
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-4 border-b border-slate-100 text-center">
+                                    <button onclick="showInvoice('HD001')"
+                                            class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                        Chi tiết
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                            <tr class="invoice-row hover:bg-slate-50 transition"
+                                data-status="CHUA_THANH_TOAN">
+
+                                <td class="px-5 py-4 border-b border-slate-100 font-semibold text-blue-600">HD002</td>
+                                <td class="px-5 py-4 border-b border-slate-100">2</td>
+                                <td class="px-5 py-4 border-b border-slate-100">20/11/2026</td>
+                                <td class="px-5 py-4 border-b border-slate-100">10/12/2026</td>
+                                <td class="px-5 py-4 border-b border-slate-100 font-medium">10.000.000 đ</td>
+
+                                <td class="px-5 py-4 border-b border-slate-100">
+                                    <span class="inline-flex items-center gap-2 bg-yellow-100 text-yellow-700 px-3 py-1.5 rounded-full text-xs font-medium">
+                                        <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full"></span>
+                                        Chưa thanh toán
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-4 border-b border-slate-100 text-center">
+                                    <button onclick="showInvoice('HD002')"
+                                            class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                        Chi tiết
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                            <tr class="invoice-row hover:bg-slate-50 transition"
+                                data-status="QUA_HAN">
+
+                                <td class="px-5 py-4 border-b border-slate-100 font-semibold text-blue-600">HD003</td>
+                                <td class="px-5 py-4 border-b border-slate-100">3</td>
+                                <td class="px-5 py-4 border-b border-slate-100">01/10/2026</td>
+                                <td class="px-5 py-4 border-b border-slate-100">15/10/2026</td>
+                                <td class="px-5 py-4 border-b border-slate-100 font-medium">7.000.000 đ</td>
+
+                                <td class="px-5 py-4 border-b border-slate-100">
+                                    <span class="inline-flex items-center gap-2 bg-red-100 text-red-700 px-3 py-1.5 rounded-full text-xs font-medium">
+                                        <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                                        Quá hạn
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-4 border-b border-slate-100 text-center">
+                                    <button onclick="showInvoice('HD003')"
+                                            class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                        Chi tiết
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="emptyMessage"
+                   class="hidden text-center text-slate-500 py-10">
+                    Không tìm thấy hóa đơn phù hợp.
+                </p>
+
+                <div class="px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between gap-2 text-sm text-slate-500">
+                    <p>
+                        Hiển thị <span id="visibleCount">3</span> hóa đơn
+                    </p>
+                    <p>Dữ liệu minh họa</p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- INVOICE DETAIL MODAL -->
+<div id="invoiceModal"
+     class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
+
+        <div class="flex justify-between items-center p-6 border-b border-slate-200">
+
+            <div>
+                <h3 class="text-xl font-bold">Chi tiết hóa đơn</h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    Thông tin thanh toán
+                </p>
+            </div>
+
+            <button onclick="closeInvoice()"
+                    class="text-slate-500 hover:text-red-500">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+        </div>
+
+        <div id="invoiceDetail" class="p-6 space-y-4 text-sm"></div>
+
+        <div class="p-5 border-t border-slate-200">
+            <button onclick="closeInvoice()"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-medium">
+                Đóng
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Lấy các phần tử HTML
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const invoiceRows = document.querySelectorAll(".invoice-row");
+
+    // Thống kê hóa đơn
+    function updateStatistics() {
+
+        let paid = 0;
+        let unpaid = 0;
+        let overdue = 0;
+
+        invoiceRows.forEach(row => {
+
+            const status = row.dataset.status;
+
+            if (status === "DA_THANH_TOAN") paid++;
+            if (status === "CHUA_THANH_TOAN") unpaid++;
+            if (status === "QUA_HAN") overdue++;
+
+        });
+
+        document.getElementById("totalInvoices").textContent = invoiceRows.length;
+        document.getElementById("paidInvoices").textContent = paid;
+        document.getElementById("unpaidInvoices").textContent = unpaid;
+        document.getElementById("overdueInvoices").textContent = overdue;
+
+    }
+
+    // Tìm kiếm và lọc hóa đơn
+    function filterInvoices() {
+
+        const keyword = searchInput.value.trim().toLowerCase();
+        const selectedStatus = statusFilter.value;
+
+        let count = 0;
+
+        invoiceRows.forEach(row => {
+
+            const invoiceCode = row.cells[0].textContent.toLowerCase();
+            const contractCode = row.cells[1].textContent.toLowerCase();
+            const status = row.dataset.status;
+
+            const matchKeyword =
+                invoiceCode.includes(keyword) ||
+                contractCode.includes(keyword);
+
+            const matchStatus =
+                selectedStatus === "" || status === selectedStatus;
+
+            if (matchKeyword && matchStatus) {
+                row.style.display = "";
+                count++;
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+        document.getElementById("emptyMessage")
+            .classList.toggle("hidden", count > 0);
+
+        document.getElementById("visibleCount").textContent = count;
+
+    }
+
+    // Chuyển mã trạng thái thành nội dung tiếng Việt
+    function getStatusText(status) {
+
+        const statuses = {
+            "DA_THANH_TOAN": "Đã thanh toán",
+            "CHUA_THANH_TOAN": "Chưa thanh toán",
+            "QUA_HAN": "Quá hạn"
+        };
+
+        return statuses[status] || status;
+
+    }
+
+    // Hiển thị chi tiết hóa đơn
+    function showInvoice(code) {
+
+        const row = [...invoiceRows].find(
+            item => item.cells[0].textContent.trim() === code
+        );
+
+        if (!row) return;
+
+        const detail = document.getElementById("invoiceDetail");
+
+        detail.innerHTML = `
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <span class="text-slate-500">Mã hóa đơn</span>
+                <strong class="text-blue-600">${row.cells[0].textContent}</strong>
+            </div>
+
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <span class="text-slate-500">Mã hợp đồng</span>
+                <strong>${row.cells[1].textContent}</strong>
+            </div>
+
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <span class="text-slate-500">Ngày lập</span>
+                <strong>${row.cells[2].textContent}</strong>
+            </div>
+
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <span class="text-slate-500">Hạn thanh toán</span>
+                <strong>${row.cells[3].textContent}</strong>
+            </div>
+
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <span class="text-slate-500">Tổng tiền</span>
+                <strong>${row.cells[4].textContent}</strong>
+            </div>
+
+            <div class="flex justify-between">
+                <span class="text-slate-500">Trạng thái</span>
+                <strong>${getStatusText(row.dataset.status)}</strong>
+            </div>
+        `;
+
+        const modal = document.getElementById("invoiceModal");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        lucide.createIcons();
+
+    }
+
+    // Đóng cửa sổ chi tiết
+    function closeInvoice() {
+
+        const modal = document.getElementById("invoiceModal");
+
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+
+    }
+
+    // Đóng modal khi nhấn ra ngoài
+    document.getElementById("invoiceModal").addEventListener("click", function(event) {
+
+        if (event.target === this) {
+            closeInvoice();
+        }
+
+    });
+
+    // Đóng modal bằng phím Escape
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "Escape") {
+            closeInvoice();
+        }
+
+    });
+
+    // Sự kiện tìm kiếm và lọc
+    searchInput.addEventListener("input", filterInvoices);
+    statusFilter.addEventListener("change", filterInvoices);
+
+    // Khởi tạo trang
+    updateStatistics();
+    filterInvoices();
+
+    lucide.createIcons();
+
+</script>
+
+</body>
+</html>

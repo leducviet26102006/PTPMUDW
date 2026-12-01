@@ -50,10 +50,16 @@
                 <span>Hóa đơn</span>
             </a>
 
+            <a href="services.html"
+               class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
+                <i data-lucide="layers"></i>
+                <span>Dịch vụ</span>
+            </a>
+
             <a href="maintenance.html"
                class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-700">
                 <i data-lucide="wrench"></i>
-                <span>Yêu cầu bảo trì</span>
+                <span>Yêu cầu sửa chữa</span>
             </a>
 
             <a href="notifications.html"
@@ -104,11 +110,11 @@
 
             <div class="flex items-center gap-5">
 
-                <button class="relative">
+                <a href="notifications.html" class="relative">
                     <i data-lucide="bell" class="w-6 h-6"></i>
                     <span class="absolute -top-1 -right-1 w-2.5 h-2.5
                                  bg-red-500 rounded-full"></span>
-                </button>
+                </a>
 
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-blue-100
@@ -130,9 +136,7 @@
 
             <!-- PAGE TITLE -->
             <section class="mb-6">
-                <h2 class="text-2xl font-bold">
-                    Tổng quan
-                </h2>
+                <h2 class="text-2xl font-bold">Tổng quan</h2>
 
                 <p class="text-slate-500 mt-1">
                     Tổng quan tình hình hoạt động của công ty
@@ -148,8 +152,8 @@
                 </h3>
 
                 <p class="text-blue-100 mt-2">
-                    Quản lý thông tin, hợp đồng và các dịch vụ của công ty
-                    tại tòa nhà.
+                    Quản lý thông tin, hợp đồng, hóa đơn và các dịch vụ
+                    của công ty tại tòa nhà.
                 </p>
 
                 <div class="flex items-center gap-2 mt-5 text-sm text-blue-100">
@@ -175,7 +179,7 @@
 
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
                     <div class="flex justify-between items-center">
-                        <p class="text-slate-500">Hóa đơn chưa trả</p>
+                        <p class="text-slate-500">Hóa đơn chưa thanh toán</p>
                         <div class="p-3 rounded-xl bg-orange-100 text-orange-600">
                             <i data-lucide="wallet"></i>
                         </div>
@@ -186,7 +190,7 @@
 
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
                     <div class="flex justify-between items-center">
-                        <p class="text-slate-500">Yêu cầu bảo trì</p>
+                        <p class="text-slate-500">Yêu cầu sửa chữa</p>
                         <div class="p-3 rounded-xl bg-red-100 text-red-600">
                             <i data-lucide="wrench"></i>
                         </div>
@@ -221,22 +225,22 @@
 
                     <div class="p-5 space-y-4">
 
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-slate-500">Tên công ty</span>
-                            <span class="font-medium">Công ty ABC</span>
+                            <span class="font-medium text-right">Công ty ABC</span>
                         </div>
 
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-slate-500">Mã công ty</span>
                             <span class="font-medium">CT001</span>
                         </div>
 
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-slate-500">Địa chỉ</span>
-                            <span class="font-medium">Tòa nhà QLTN</span>
+                            <span class="font-medium text-right">Tòa nhà QLTN</span>
                         </div>
 
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-slate-500">Trạng thái</span>
                             <span class="text-green-600 font-semibold">
                                 Đang hoạt động
@@ -292,7 +296,7 @@
                                 <i data-lucide="wrench"></i>
                             </div>
                             <div>
-                                <p class="font-medium">Yêu cầu bảo trì</p>
+                                <p class="font-medium">Yêu cầu sửa chữa</p>
                                 <p class="text-sm text-slate-500 mt-1">
                                     Đang được xử lý
                                 </p>
@@ -312,7 +316,7 @@
                     <h3 class="font-bold text-lg">Truy cập nhanh</h3>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 p-5">
 
                     <a href="contracts.html"
                        class="bg-blue-50 hover:bg-blue-100 text-blue-700
@@ -328,11 +332,18 @@
                         <p class="font-medium mt-3">Xem hóa đơn</p>
                     </a>
 
+                    <a href="services.html"
+                       class="bg-purple-50 hover:bg-purple-100 text-purple-700
+                              rounded-xl p-5 text-center transition">
+                        <i data-lucide="layers" class="mx-auto w-7 h-7"></i>
+                        <p class="font-medium mt-3">Xem dịch vụ</p>
+                    </a>
+
                     <a href="maintenance.html"
                        class="bg-green-50 hover:bg-green-100 text-green-700
                               rounded-xl p-5 text-center transition">
                         <i data-lucide="wrench" class="mx-auto w-7 h-7"></i>
-                        <p class="font-medium mt-3">Yêu cầu bảo trì</p>
+                        <p class="font-medium mt-3">Yêu cầu sửa chữa</p>
                     </a>
 
                 </div>

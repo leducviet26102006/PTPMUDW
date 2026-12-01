@@ -1,0 +1,785 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dịch vụ</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-[#102344] text-white flex flex-col shrink-0">
+
+        <div class="p-6 border-b border-white/10">
+            <h1 class="text-xl font-bold">QL Tòa Nhà</h1>
+            <p class="text-xs text-slate-400 mt-1">Cổng quản lý công ty</p>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2">
+
+            <a href="../pages/home.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Tổng quan</span>
+            </a>
+
+            <a href="../pages/company-info.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="building-2"></i>
+                <span>Thông tin công ty</span>
+            </a>
+
+            <a href="../pages/contracts.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="file-text"></i>
+                <span>Hợp đồng</span>
+            </a>
+
+            <a href="../pages/invoices.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="receipt"></i>
+                <span>Hóa đơn</span>
+            </a>
+
+            <a href="../pages/services.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white">
+                <i data-lucide="concierge-bell"></i>
+                <span>Dịch vụ</span>
+            </a>
+
+            <a href="../pages/maintenance.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="wrench"></i>
+                <span>Yêu cầu sửa chữa</span>
+            </a>
+
+            <a href="../pages/notifications.html"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/10">
+                <i data-lucide="bell"></i>
+                <span>Thông báo</span>
+            </a>
+
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center font-bold">
+                    CT
+                </div>
+                <div>
+                    <p class="text-sm font-semibold">Công ty ABC</p>
+                    <p class="text-xs text-slate-400">Tài khoản công ty</p>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 min-w-0">
+
+        <!-- HEADER -->
+        <header class="bg-white px-8 py-4 flex items-center justify-between shadow-sm">
+            <div>
+                <h2 class="text-xl font-bold">Dịch vụ</h2>
+                <p class="text-sm text-slate-500">
+                    Quản lý và đăng ký các dịch vụ của tòa nhà
+                </p>
+            </div>
+
+            <a href="../pages/notifications.html"
+               class="p-2 rounded-full hover:bg-slate-100">
+                <i data-lucide="bell" class="w-6 h-6"></i>
+            </a>
+        </header>
+
+        <div class="p-8">
+
+            <!-- TITLE -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold">Danh sách dịch vụ</h3>
+                    <p class="text-slate-500 text-sm mt-1">
+                        Xem thông tin và đăng ký sử dụng dịch vụ tại tòa nhà.
+                    </p>
+                </div>
+
+                <button onclick="openRegisterModal()"
+                    class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                    Đăng ký dịch vụ
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm text-slate-500">Tổng số dịch vụ</p>
+                            <h3 id="totalServices" class="text-3xl font-bold mt-2">0</h3>
+                        </div>
+                        <div class="p-3 bg-blue-100 text-blue-600 rounded-lg">
+                            <i data-lucide="grid-3x3" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm text-slate-500">Đang hoạt động</p>
+                            <h3 id="activeServices" class="text-3xl font-bold mt-2 text-green-600">0</h3>
+                        </div>
+                        <div class="p-3 bg-green-100 text-green-600 rounded-lg">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+
+                <div class="flex flex-col md:flex-row gap-4">
+
+                    <div class="relative flex-1">
+                        <i data-lucide="search"
+                           class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+
+                        <input id="searchInput" type="text"
+                            placeholder="Tìm theo mã hoặc tên dịch vụ..."
+                            class="w-full border border-slate-300 rounded-lg pl-10 pr-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <select id="statusFilter"
+                        class="border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="HOAT_DONG">Đang hoạt động</option>
+                        <option value="NGUNG">Ngừng hoạt động</option>
+                    </select>
+
+                    <select id="typeFilter"
+                        class="border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Tất cả loại dịch vụ</option>
+                        <option value="GUI_XE">Gửi xe</option>
+                        <option value="VE_SINH">Vệ sinh</option>
+                        <option value="SUA_CHUA">Sửa chữa</option>
+                        <option value="TIEN_ICH">Tiện ích</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- SERVICE TABLE -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
+                <div class="p-5 border-b border-slate-200">
+                    <h4 class="font-bold text-lg">Thông tin dịch vụ</h4>
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-sm text-left">
+
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="px-6 py-4">Mã dịch vụ</th>
+                                <th class="px-6 py-4">Tên dịch vụ</th>
+                                <th class="px-6 py-4">Loại dịch vụ</th>
+                                <th class="px-6 py-4">Đơn giá</th>
+                                <th class="px-6 py-4">Đơn vị tính</th>
+                                <th class="px-6 py-4">Trạng thái</th>
+                                <th class="px-6 py-4 text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="serviceTable" class="divide-y divide-slate-100"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="emptyState" class="hidden text-center py-12 text-slate-500">
+                    <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-slate-300"></i>
+                    <p>Không tìm thấy dịch vụ phù hợp.</p>
+                </div>
+
+                <div class="px-6 py-4 border-t border-slate-200 text-sm text-slate-500">
+                    Hiển thị <span id="displayCount">0</span> dịch vụ
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal"
+     class="hidden fixed inset-0 bg-black/50 z-50 items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl w-full max-w-lg p-6">
+
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Chi tiết dịch vụ</h3>
+            <button onclick="closeDetailModal()" class="text-slate-500 hover:text-red-500">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div id="detailContent" class="space-y-4"></div>
+
+        <div class="flex justify-end mt-6">
+            <button onclick="closeDetailModal()"
+                class="px-5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg">
+                Đóng
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div id="registerModal"
+     class="hidden fixed inset-0 bg-black/50 z-50 items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto">
+
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h3 class="text-xl font-bold">Đăng ký dịch vụ</h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    Điền thông tin để gửi yêu cầu đăng ký.
+                </p>
+            </div>
+
+            <button type="button" onclick="closeRegisterModal()"
+                class="text-slate-500 hover:text-red-500">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="registerForm" class="space-y-4">
+
+            <!-- SERVICE -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    Dịch vụ <span class="text-red-500">*</span>
+                </label>
+
+                <select id="registerService" required
+                    class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- Chọn dịch vụ --</option>
+                </select>
+            </div>
+
+            <!-- CONTRACT -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    Mã hợp đồng
+                </label>
+
+                <input id="contractCode" type="number" min="1"
+                    placeholder="Nhập mã hợp đồng (nếu có)"
+                    class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+
+                <p class="text-xs text-slate-500 mt-1">
+                    Không bắt buộc nếu đăng ký không gắn với hợp đồng.
+                </p>
+            </div>
+
+            <!-- DATE -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div>
+                    <label class="block text-sm font-semibold mb-2">
+                        Ngày bắt đầu
+                    </label>
+
+                    <input id="startDate" type="date"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-2">
+                        Ngày kết thúc
+                    </label>
+
+                    <input id="endDate" type="date"
+                        class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+            </div>
+
+            <!-- QUANTITY -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    Số lượng <span class="text-red-500">*</span>
+                </label>
+
+                <input id="quantity" type="number" min="1" value="1" required
+                    class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <!-- NOTE -->
+            <div>
+                <label class="block text-sm font-semibold mb-2">
+                    Ghi chú
+                </label>
+
+                <textarea id="registerNote" rows="3"
+                    placeholder="Nhập ghi chú nếu có..."
+                    class="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+
+            <div class="bg-blue-50 text-blue-700 rounded-lg p-3 text-sm">
+                <i data-lucide="info" class="inline w-4 h-4 mr-1"></i>
+                Yêu cầu đăng ký sẽ có trạng thái ban đầu là
+                <strong>Chờ duyệt</strong>.
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="flex justify-end gap-3 pt-4">
+
+                <button type="button" onclick="closeRegisterModal()"
+                    class="px-5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">
+                    Hủy
+                </button>
+
+                <button type="submit"
+                    class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                    Gửi đăng ký
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+
+    /*
+       DỮ LIỆU MẪU THEO BẢNG DichVu TRONG SQL.
+
+       Khi tích hợp backend, thay dữ liệu này bằng API.
+    */
+
+    const services = [
+        {
+            id: 1,
+            name: "Gửi xe máy",
+            description: "Dịch vụ gửi xe máy tại tầng hầm",
+            price: 100000,
+            unit: "Xe/Tháng",
+            type: "GUI_XE",
+            status: "HOAT_DONG"
+        },
+        {
+            id: 2,
+            name: "Gửi ô tô",
+            description: "Dịch vụ gửi ô tô tại bãi xe",
+            price: 1200000,
+            unit: "Xe/Tháng",
+            type: "GUI_XE",
+            status: "HOAT_DONG"
+        },
+        {
+            id: 3,
+            name: "Dọn vệ sinh",
+            description: "Dịch vụ vệ sinh căn hộ hoặc văn phòng",
+            price: 200000,
+            unit: "Lần",
+            type: "VE_SINH",
+            status: "HOAT_DONG"
+        },
+        {
+            id: 4,
+            name: "Sửa chữa điện nước",
+            description: "Dịch vụ hỗ trợ sửa chữa điện nước",
+            price: 0,
+            unit: "Lần",
+            type: "SUA_CHUA",
+            status: "HOAT_DONG"
+        },
+        {
+            id: 5,
+            name: "Sử dụng phòng họp",
+            description: "Đăng ký sử dụng phòng họp của tòa nhà",
+            price: 200000,
+            unit: "Giờ",
+            type: "TIEN_ICH",
+            status: "HOAT_DONG"
+        },
+        {
+            id: 6,
+            name: "Nhận giữ hàng",
+            description: "Dịch vụ tiếp nhận và giữ hàng",
+            price: 0,
+            unit: "Lần",
+            type: "TIEN_ICH",
+            status: "HOAT_DONG"
+        }
+    ];
+
+    /*
+       MÃ CÔNG TY GIẢ LẬP.
+
+       Khi có đăng nhập và backend:
+       Lấy MaCongTy từ tài khoản đang đăng nhập.
+       Không cho người dùng tự chọn MaCongTy.
+    */
+    const currentCompanyId = 1;
+
+    // ĐỊNH DẠNG TIỀN
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat("vi-VN").format(amount) + " đ";
+    }
+
+    // TÊN LOẠI DỊCH VỤ
+    function getTypeLabel(type) {
+        const types = {
+            GUI_XE: "Gửi xe",
+            VE_SINH: "Vệ sinh",
+            SUA_CHUA: "Sửa chữa",
+            TIEN_ICH: "Tiện ích"
+        };
+
+        return types[type] || type;
+    }
+
+    // TÊN TRẠNG THÁI
+    function getStatusLabel(status) {
+        return status === "HOAT_DONG"
+            ? "Đang hoạt động"
+            : "Ngừng hoạt động";
+    }
+
+    // CẬP NHẬT THỐNG KÊ
+    function updateStatistics() {
+
+        document.getElementById("totalServices").textContent =
+            services.length;
+
+        document.getElementById("activeServices").textContent =
+            services.filter(s => s.status === "HOAT_DONG").length;
+    }
+
+    // HIỂN THỊ DANH SÁCH DỊCH VỤ
+    function renderServices() {
+
+        const table = document.getElementById("serviceTable");
+
+        const keyword = document.getElementById("searchInput")
+            .value.toLowerCase().trim();
+
+        const status = document.getElementById("statusFilter").value;
+        const type = document.getElementById("typeFilter").value;
+
+        const filtered = services.filter(service => {
+
+            const matchKeyword =
+                String(service.id).includes(keyword) ||
+                service.name.toLowerCase().includes(keyword);
+
+            const matchStatus =
+                !status || service.status === status;
+
+            const matchType =
+                !type || service.type === type;
+
+            return matchKeyword && matchStatus && matchType;
+        });
+
+        table.replaceChildren();
+
+        filtered.forEach(service => {
+
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50";
+
+            const values = [
+                service.id,
+                service.name,
+                getTypeLabel(service.type),
+                formatCurrency(service.price),
+                service.unit
+            ];
+
+            values.forEach(value => {
+
+                const td = document.createElement("td");
+                td.className = "px-6 py-4";
+                td.textContent = value;
+
+                tr.appendChild(td);
+            });
+
+            // TRẠNG THÁI
+            const statusTd = document.createElement("td");
+            statusTd.className = "px-6 py-4";
+
+            const badge = document.createElement("span");
+
+            badge.className = service.status === "HOAT_DONG"
+                ? "px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold"
+                : "px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-semibold";
+
+            badge.textContent = getStatusLabel(service.status);
+
+            statusTd.appendChild(badge);
+            tr.appendChild(statusTd);
+
+            // THAO TÁC
+            const actionTd = document.createElement("td");
+            actionTd.className = "px-6 py-4 text-center";
+
+            const detailButton = document.createElement("button");
+
+            detailButton.className =
+                "text-blue-600 hover:text-blue-800 font-semibold";
+
+            detailButton.textContent = "Chi tiết";
+
+            detailButton.addEventListener("click", () => {
+                openDetailModal(service.id);
+            });
+
+            actionTd.appendChild(detailButton);
+            tr.appendChild(actionTd);
+
+            table.appendChild(tr);
+        });
+
+        document.getElementById("displayCount").textContent =
+            filtered.length;
+
+        document.getElementById("emptyState").classList.toggle(
+            "hidden",
+            filtered.length > 0
+        );
+
+        updateStatistics();
+    }
+
+    // CHI TIẾT DỊCH VỤ
+    function openDetailModal(id) {
+
+        const service = services.find(s => s.id === id);
+
+        if (!service) return;
+
+        const content = document.getElementById("detailContent");
+        content.replaceChildren();
+
+        const details = [
+            ["Mã dịch vụ", service.id],
+            ["Tên dịch vụ", service.name],
+            ["Loại dịch vụ", getTypeLabel(service.type)],
+            ["Đơn giá", formatCurrency(service.price)],
+            ["Đơn vị tính", service.unit],
+            ["Mô tả", service.description],
+            ["Trạng thái", getStatusLabel(service.status)]
+        ];
+
+        details.forEach(([label, value]) => {
+
+            const div = document.createElement("div");
+            div.className = "border-b border-slate-100 pb-3";
+
+            const title = document.createElement("p");
+            title.className = "text-sm text-slate-500 mb-1";
+            title.textContent = label;
+
+            const text = document.createElement("p");
+            text.className = "font-semibold";
+            text.textContent = value;
+
+            div.append(title, text);
+            content.appendChild(div);
+        });
+
+        const modal = document.getElementById("detailModal");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+
+        const modal = document.getElementById("detailModal");
+
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+    // MỞ FORM ĐĂNG KÝ
+    function openRegisterModal() {
+
+        const select = document.getElementById("registerService");
+
+        select.replaceChildren();
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "-- Chọn dịch vụ --";
+
+        select.appendChild(defaultOption);
+
+        services
+            .filter(s => s.status === "HOAT_DONG")
+            .forEach(service => {
+
+                const option = document.createElement("option");
+
+                option.value = service.id;
+
+                option.textContent =
+                    service.name + " - " + formatCurrency(service.price);
+
+                select.appendChild(option);
+            });
+
+        const modal = document.getElementById("registerModal");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+
+    // ĐÓNG FORM ĐĂNG KÝ
+    function closeRegisterModal() {
+
+        const modal = document.getElementById("registerModal");
+
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+
+        document.getElementById("registerForm").reset();
+    }
+
+    // XỬ LÝ ĐĂNG KÝ
+    document.getElementById("registerForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const serviceId =
+                Number(document.getElementById("registerService").value);
+
+            const contractInput =
+                document.getElementById("contractCode").value.trim();
+
+            const startDate =
+                document.getElementById("startDate").value;
+
+            const endDate =
+                document.getElementById("endDate").value;
+
+            const quantity =
+                Number(document.getElementById("quantity").value);
+
+            const note =
+                document.getElementById("registerNote").value.trim();
+
+            const service = services.find(s => s.id === serviceId);
+
+            if (!service) {
+                alert("Vui lòng chọn dịch vụ.");
+                return;
+            }
+
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                alert("Số lượng phải là số nguyên lớn hơn 0.");
+                return;
+            }
+
+            if (contractInput &&
+                (!Number.isInteger(Number(contractInput)) ||
+                 Number(contractInput) <= 0)) {
+
+                alert("Mã hợp đồng phải là số nguyên dương.");
+                return;
+            }
+
+            if (startDate && endDate && endDate < startDate) {
+                alert("Ngày kết thúc không được trước ngày bắt đầu.");
+                return;
+            }
+
+            /*
+                DỮ LIỆU GỬI ĐĂNG KÝ THEO BẢNG DangKyDichVu:
+
+                MaDichVu
+                MaCuDan = NULL
+                MaCongTy = currentCompanyId
+                MaHopDong = mã hợp đồng hoặc NULL
+                NgayBatDau
+                NgayKetThuc
+                SoLuong
+                DonGia
+                TrangThai = CHO_DUYET
+                GhiChu
+
+                Hiện tại chỉ mô phỏng frontend.
+            */
+
+            const registration = {
+                MaDichVu: service.id,
+                MaCuDan: null,
+                MaCongTy: currentCompanyId,
+                MaHopDong: contractInput
+                    ? Number(contractInput)
+                    : null,
+                NgayBatDau: startDate || null,
+                NgayKetThuc: endDate || null,
+                SoLuong: quantity,
+                DonGia: service.price,
+                TrangThai: "CHO_DUYET",
+                GhiChu: note
+            };
+
+            console.log("Dữ liệu đăng ký dịch vụ:", registration);
+
+            alert(
+                "Gửi đăng ký dịch vụ thành công!\n\n" +
+                "Dịch vụ: " + service.name +
+                "\nSố lượng: " + quantity +
+                "\nĐơn giá: " + formatCurrency(service.price) +
+                "\nTrạng thái: Chờ duyệt\n\n" +
+                "Lưu ý: Đây là thao tác mô phỏng, chưa lưu vào database."
+            );
+
+            closeRegisterModal();
+        });
+
+    // TÌM KIẾM VÀ LỌC
+    document.getElementById("searchInput")
+        .addEventListener("input", renderServices);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", renderServices);
+
+    document.getElementById("typeFilter")
+        .addEventListener("change", renderServices);
+
+    // KHỞI TẠO
+    renderServices();
+    lucide.createIcons();
+
+</script>
+
+</body>
+</html>
+```
