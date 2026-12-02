@@ -242,3 +242,41 @@ export const countResidentsByStatus = async () => {
 
     return result.recordset;
 };
+
+//BIẾN ĐỘNG CƯ DÂN
+export const getResidentTrend = async () => {
+    const db = await connectDB();
+
+    const result = await db.request()
+        .query(`
+            DECLARE @StartThisMonth DATE =
+                DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+
+            DECLARE @StartLastMonth DATE =
+                DATEADD(MONTH, -1, @StartThisMonth);
+
+            SELECT
+                COUNT(CASE
+                    WHEN NgayDangKy >= @StartThisMonth
+                    THEN 1
+                END) AS ThisMonth,
+
+                COUNT(CASE
+                    WHEN NgayDangKy >= @StartLastMonth
+                     AND NgayDangKy < @StartThisMonth
+                    THEN 1
+                END) AS LastMonth
+
+            FROM CuDan;
+        `);
+
+    const data = result.recordset[0];
+
+    
+    const different = data.ThisMonth - data.LastMonth;
+    if(different>0){
+        return `Tăng ${Math.abs(different)} so với tháng trước`;
+    }else{
+        return `Giảm ${Math.abs(different)} so với tháng trước`;
+    }
+};
