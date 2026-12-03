@@ -8,14 +8,13 @@ const dashboardSlots = {
   occupancyRate: "Chưa có dữ liệu",
 
   activeContracts: "0",
-  contractTrend: "Chưa có dữ liệu",
 
   pendingRequests: "0",
   requestStatusSummary: "Chưa có dữ liệu",
 
-  floorCount: "0",
-  apartmentCount: "0",
-  companyCount: "0",
+  floorCount: "11",
+  apartmentCount: "40",
+  companyCount: "10",
   staffCount: "0",
 
   notificationCount: "",
@@ -23,10 +22,6 @@ const dashboardSlots = {
   adminNameGreeting: "Admin",
   adminRole: "Quản trị viên",
 
-  currentDate: "—",
-  currentTime: "—",
-  year: new Date().getFullYear(),
-  version: "1.0.0",
 };
 
 // 5. LÀM SẠCH DỮ LIỆU HTML
@@ -127,93 +122,7 @@ function renderDashboard(data = {}) {
   renderList("activityList", data.activities ?? [], "activity");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const wrapper = document.getElementById("adminDropdownWrapper");
-  const menuBtn = document.getElementById("adminMenuBtn");
-  const dropdownMenu = document.getElementById("adminDropdownMenu");
-  const chevron = document.getElementById("adminChevron");
-  const logoutBtn = document.getElementById("logoutBtn");
-
-  if (menuBtn && dropdownMenu) {
-    menuBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const isHidden = dropdownMenu.classList.toggle("hidden");
-      if (chevron) {
-        chevron.classList.toggle("rotate-180", !isHidden);
-      }
-    });
-  }
-
-  document.addEventListener("click", (e) => {
-    if (wrapper && dropdownMenu && !wrapper.contains(e.target)) {
-      dropdownMenu.classList.add("hidden");
-      if (chevron) {
-        chevron.classList.remove("rotate-180");
-      }
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && dropdownMenu) {
-      dropdownMenu.classList.add("hidden");
-      if (chevron) {
-        chevron.classList.remove("rotate-180");
-      }
-    }
-  });
-
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", async () => {
-      if (!confirm("Bạn có chắc chắn muốn đăng xuất?")) return;
-
-      try {
-        console.log("Đang gửi yêu cầu logout...");
-        const response = await fetch("/api/logout", {
-          method: "POST",
-          credentials: "same-origin",
-        });
-
-        let data = {};
-        try {
-          data = await response.json();
-        } catch {
-          data = {};
-        }
-
-        if (response.ok) {
-          window.location.href = "/";
-        } else {
-          alert(data.message || "Đăng xuất thất bại.");
-        }
-      } catch (error) {
-        console.error("Lỗi đăng xuất:", error);
-        alert("Không thể kết nối tới máy chủ khi đăng xuất.");
-      }
-    });
-  }
-
-  const sidebar = document.getElementById("sidebar");
-  const collapseBtn = document.getElementById("collapseBtn");
-  const mobileMenu = document.getElementById("mobileMenu");
-
-  if (sidebar && collapseBtn) {
-    collapseBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("sidebar-collapsed");
-    });
-  }
-
-  if (sidebar && mobileMenu) {
-    mobileMenu.addEventListener("click", () => {
-      sidebar.classList.toggle("mobile-open");
-    });
-  }
-
-  renderDashboard({});
-
-  if (window.lucide) {
-    lucide.createIcons();
-  }
-});
+renderDashboard({});
 
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) {

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QLTN | Sơ đồ mặt bằng tầng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { brand: { 950: '#0b1730', 900: '#102344', 800: '#17345f', 700: '#24539a', 600: '#2d73d2' } } } } };
+  </script>
+  <style>
+    body {
+      background: #f1f5ff;
+    }
+
+    .sidebar-collapsed {
+      width: 76px !important;
+    }
+
+    .sidebar-collapsed .sidebar-label {
+      display: none !important;
+    }
+
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+    }
+
+    .floor-btn {
+      transition: .18s ease;
+    }
+
+    .floor-btn.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .18);
+    }
+
+    .room {
+      cursor: pointer;
+      transition: filter .15s, transform .15s;
+    }
+
+    .room:hover {
+      filter: brightness(.96);
+    }
+
+    .plan-wall {
+      stroke: #475569;
+      stroke-width: 12;
+      stroke-linejoin: round;
+    }
+
+    @media(max-width:767px) {
+      #sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 40;
+        transform: translateX(-100%)
+      }
+
+      #sidebar.mobile-open {
+        transform: translateX(0)
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <div class="min-h-screen flex">
+    <!-- Sidebar-->
+    <aside id="sidebar"
+      class="w-60 shrink-0 bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+      <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+        <div
+          class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+          <i data-lucide="building-2"></i>
+        </div>
+        <div class="sidebar-label">
+          <div class="font-bold text-lg tracking-wide">QLTN</div>
+          <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+        </div>
+      </div>
+      <nav class="p-3 space-y-1 text-sm flex-1">
+        <a href="../pages/home.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="sidebar-label">Tổng quan</span></a>
+        <a href="#residents"
+          class= "nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="users" class="w-5 h-5"></i><span class="sidebar-label">Cư dân</span></a>
+        <a href="#companies" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="briefcase-business" class="w-5 h-5"></i><span class="sidebar-label">Doanh nghiệp</span></a>
+        <a class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm"><i
+            data-lucide="house" class="w-5 h-5"></i><span class="sidebar-label">Mặt bằng</span></a>
+        <a href="#contracts" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="file-text" class="w-5 h-5"></i><span class="sidebar-label">Hợp đồng</span></a>
+        <a href="#services" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="heart-handshake" class="w-5 h-5"></i><span class="sidebar-label">Dịch vụ</span></a>
+        <a href="#finance" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="wallet" class="w-5 h-5"></i><span class="sidebar-label">Tài chính</span></a>
+        <a href="#staff" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="contact-round" class="w-5 h-5"></i><span class="sidebar-label">Nhân viên</span></a>
+        <a href="#reports" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="chart-column" class="w-5 h-5"></i><span class="sidebar-label">Báo cáo</span></a>
+        <a href="#settings" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10"><i
+            data-lucide="settings" class="w-5 h-5"></i><span class="sidebar-label">Cài đặt</span></a>
+      </nav>
+      <!-- Thông tin tòa nhà -->
+      <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+        <!-- Ảnh tòa nhà -->
+        <div class="building-image-container h-28 overflow-hidden">
+          <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà" class="w-full h-full object-cover">
+        </div>
+      </div>
+      <button id="collapseBtn"
+        class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2"><i
+          data-lucide="chevrons-left" class="w-4 h-4"></i><span class="sidebar-label">Thu gọn</span></button>
+    </aside>
+
+    <main class="min-w-0 flex-1">
+      <header
+        class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div
+            class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <input class="bg-transparent outline-none text-sm w-full text-slate-700"
+              placeholder="Tìm kiếm thông tin..." />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Nút thông báo -->
+          <button class="relative p-2 rounded-lg hover:bg-slate-100" aria-label="Thông báo">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span data-bind="notificationCount"
+              class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
+          </button>
+
+          <!-- Khu vực Admin + Dropdown Popup -->
+          <div class="relative" id="adminDropdownWrapper">
+            <button id="adminMenuBtn" type="button"
+              class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
+              <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                <i data-lucide="user-round" class="w-5 h-5"></i>
+              </div>
+              <div class="hidden sm:block">
+                <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
+                <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
+              </div>
+              <i id="adminChevron" data-lucide="chevron-down"
+                class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+            </button>
+
+            <div id="adminDropdownMenu"
+              class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+              <div class="px-4 py-3 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
+                    <i data-lucide="user-round" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">Admin</p>
+                    <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">admin@example.com</p>
+                  </div>
+                </div>
+                <span data-bind="adminRole"
+                  class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
+                  Quản trị viên
+                </span>
+              </div>
+
+              <div class="py-1">
+                <a href="#profile"
+                  class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                  <i data-lucide="user-cog" class="w-4 h-4 text-slate-400"></i>
+                  <span>Hồ sơ cá nhân</span>
+                </a>
+                <a href="#settings"
+                  class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                  <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                  <span>Cài đặt tài khoản</span>
+                </a>
+              </div>
+
+              <div class="border-t border-slate-100 pt-1">
+                <button id="logoutBtn" type="button"
+                  class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                  <span class="font-medium">Đăng xuất</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-4 md:p-6 grid grid-cols-1 xl:grid-cols-[130px_minmax(0,1fr)] gap-4">
+        <!-- Chọn tầng -->
+        <div class="rounded-2xl bg-white/70 border border-blue-100 p-3 shadow-sm h-fit">
+          <div class="text-xs uppercase tracking-wider font-semibold text-slate-400 px-2 pb-2">Chọn tầng</div>
+          <div id="floorButtons" class="grid grid-cols-2 xl:grid-cols-1 gap-2"></div>
+        </div>
+
+        <!-- Sơ đồ -->
+        <section
+          class="rounded-2xl bg-white/75 backdrop-blur border border-white shadow-lg shadow-blue-100/60 p-3 md:p-5 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
+            <div>
+              <h2 id="floorTitle" class="font-bold text-lg text-slate-800">Mặt bằng tầng 12</h2>
+              <p class="text-xs text-slate-500 mt-1">Chọn một khu vực trên sơ đồ để xem chi tiết</p>
+            </div>
+            <div class="text-sm text-slate-500 flex items-center gap-2"><i data-lucide="mouse-pointer-2"
+                class="w-4 h-4"></i> Click vào phòng</div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl bg-gradient-to-br from-slate-50 to-blue-50 border border-slate-100">
+            <svg id="floorPlan" viewBox="0 0 1728 864" class="w-full min-w-[780px] h-auto" role="img"
+              aria-label="Sơ đồ mặt bằng kiến trúc một tầng">
+              <defs>
+                <filter id="labelShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#334155" flood-opacity=".16" />
+                </filter>
+              </defs>
+
+              <image id="floorPlanImage" href="../../assets/Images/floor_plan.png" x="0" y="0" width="1728" height="864"
+                preserveAspectRatio="none" />
+
+              <!-- Vùng tương tác được căn giữa theo đúng 4 phòng và khu văn phòng của ảnh nền -->
+              <g class="room apartment-room" data-room="A-1201" data-type="apartment" style="cursor:pointer">
+                <path class="room-hit-area" d="M66 124 H368 V414 H66 Z" fill="#3b82f6" fill-opacity=".10"
+                  stroke="#2563eb" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round" />
+                <g class="room-data" pointer-events="none">
+                  <rect x="91" y="204" width="252" height="130" rx="14" fill="#eaf4ff" fill-opacity=".96"
+                    stroke="#93c5fd" stroke-width="2" />
+                  <text x="217" y="239" text-anchor="middle" font-size="23" font-weight="700" fill="#1e3a8a"
+                    class="apt-label">Căn hộ A-1201</text>
+                  <text x="217" y="271" text-anchor="middle" font-size="18" fill="#334155">Chủ hộ: —</text>
+                  <text x="217" y="299" text-anchor="middle" font-size="18" fill="#334155">Cư dân: —</text>
+                  <text x="217" y="322" text-anchor="middle" font-size="16" fill="#64748b">Trạng thái: —</text>
+                </g>
+              </g>
+
+              <g class="room apartment-room" data-room="A-1202" data-type="apartment" style="cursor:pointer">
+                <path class="room-hit-area" d="M380 124 H676 V414 H380 Z" fill="#3b82f6" fill-opacity=".10"
+                  stroke="#2563eb" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round" />
+                <g class="room-data" pointer-events="none">
+                  <rect x="402" y="204" width="252" height="130" rx="14" fill="#eaf4ff" fill-opacity=".96"
+                    stroke="#93c5fd" stroke-width="2" />
+                  <text x="528" y="239" text-anchor="middle" font-size="23" font-weight="700" fill="#1e3a8a"
+                    class="apt-label">Căn hộ A-1202</text>
+                  <text x="528" y="271" text-anchor="middle" font-size="18" fill="#334155">Chủ hộ: —</text>
+                  <text x="528" y="299" text-anchor="middle" font-size="18" fill="#334155">Cư dân: —</text>
+                  <text x="528" y="322" text-anchor="middle" font-size="16" fill="#64748b">Trạng thái: —</text>
+                </g>
+              </g>
+
+              <g class="room apartment-room" data-room="A-1203" data-type="apartment" style="cursor:pointer">
+                <path class="room-hit-area" d="M66 478 H368 V750 H66 Z" fill="#3b82f6" fill-opacity=".10"
+                  stroke="#2563eb" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round" />
+                <g class="room-data" pointer-events="none">
+                  <rect x="91" y="549" width="252" height="130" rx="14" fill="#eaf4ff" fill-opacity=".96"
+                    stroke="#93c5fd" stroke-width="2" />
+                  <text x="217" y="584" text-anchor="middle" font-size="23" font-weight="700" fill="#1e3a8a"
+                    class="apt-label">Căn hộ A-1203</text>
+                  <text x="217" y="616" text-anchor="middle" font-size="18" fill="#334155">Chủ hộ: —</text>
+                  <text x="217" y="644" text-anchor="middle" font-size="18" fill="#334155">Cư dân: —</text>
+                  <text x="217" y="667" text-anchor="middle" font-size="16" fill="#64748b">Trạng thái: —</text>
+                </g>
+              </g>
+
+              <g class="room apartment-room" data-room="A-1204" data-type="apartment" style="cursor:pointer">
+                <path class="room-hit-area" d="M380 478 H676 V750 H380 Z" fill="#3b82f6" fill-opacity=".10"
+                  stroke="#2563eb" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round" />
+                <g class="room-data" pointer-events="none">
+                  <rect x="402" y="549" width="252" height="130" rx="14" fill="#eaf4ff" fill-opacity=".96"
+                    stroke="#93c5fd" stroke-width="2" />
+                  <text x="528" y="584" text-anchor="middle" font-size="23" font-weight="700" fill="#1e3a8a"
+                    class="apt-label">Căn hộ A-1204</text>
+                  <text x="528" y="616" text-anchor="middle" font-size="18" fill="#334155">Chủ hộ: —</text>
+                  <text x="528" y="644" text-anchor="middle" font-size="18" fill="#334155">Cư dân: —</text>
+                  <text x="528" y="667" text-anchor="middle" font-size="16" fill="#64748b">Trạng thái: —</text>
+                </g>
+              </g>
+
+              <!-- Lõi thang nằm ngoài các vùng dữ liệu -->
+              <g pointer-events="none">
+                <rect x="710" y="140" width="220" height="46" rx="12" fill="#eef2f8" fill-opacity=".94" />
+                <text x="820" y="170" text-anchor="middle" font-size="23" font-weight="700" fill="#475569">CẦU
+                  THANG</text>
+                <rect x="730" y="475" width="175" height="42" rx="10" fill="#eef2f8" fill-opacity=".94" />
+                <text x="817" y="503" text-anchor="middle" font-size="22" font-weight="700" fill="#475569">THANG
+                  MÁY</text>
+              </g>
+
+              <g class="room office-room" data-room="Văn phòng công ty" data-type="office" style="cursor:pointer">
+                <path class="room-hit-area" d="M962 124 H1645 L1710 218 V650 L1645 750 H962 Z" fill="#f59e0b"
+                  fill-opacity=".08" stroke="#d97706" stroke-opacity=".55" stroke-width="3" />
+                <g class="room-data" pointer-events="none">
+                  <rect x="1110" y="385" width="390" height="175" rx="18" fill="#fff6e8" fill-opacity=".97"
+                    stroke="#f2d4a0" stroke-width="2" />
+                  <text x="1305" y="425" text-anchor="middle" font-size="27" font-weight="700" fill="#713f12">VĂN
+                    PHÒNG / MẶT BẰNG</text>
+                  <text x="1305" y="462" text-anchor="middle" font-size="20" fill="#92400e">Công ty: Chưa có dữ
+                    liệu</text>
+                  <text x="1305" y="495" text-anchor="middle" font-size="20" fill="#92400e">Diện tích: — m²</text>
+                  <text x="1305" y="528" text-anchor="middle" font-size="18" fill="#92400e">Trạng thái thuê: —</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div
+            class="mt-4 rounded-xl bg-blue-50/70 border border-blue-100 px-3 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-400"></span>Căn hộ</span>
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-300"></span>Văn
+                phòng</span>
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-400"></span>Hành
+                lang</span>
+              <span class="flex items-center gap-2"><i data-lucide="square" class="w-4 h-4"></i>Thang máy</span>
+              <span class="flex items-center gap-2"><i data-lucide="stairs" class="w-4 h-4"></i>Cầu thang</span>
+            </div>
+            <div
+              class="rounded-full bg-white border border-blue-100 px-3 py-2 text-sm font-medium text-blue-800 flex items-center gap-2">
+              <i data-lucide="building-2" class="w-4 h-4"></i>Tổng: 4 căn hộ + 1 văn phòng
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Popup chi tiết khu vực -->
+  <div id="roomModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm p-4 items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Thông tin khu vực</p>
+          <h3 id="modalTitle" class="text-xl font-bold text-slate-900 mt-1">Chi tiết</h3>
+        </div>
+        <button id="modalClose" class="p-2 rounded-lg hover:bg-slate-100"><i data-lucide="x"
+            class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalBody" class="mt-4 text-sm text-slate-600"></div>
+      <button id="modalDone"
+        class="mt-5 w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white py-2.5 font-medium">Đóng</button>
+    </div>
+  </div>
+  <script src="../js/sidebar_header.js"></script>
+  <script src="../js/floorPlan.js"></script>
+</body>
+
+</html>

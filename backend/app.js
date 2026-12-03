@@ -3,6 +3,8 @@ import session from "express-session";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import { initSocket } from "./socket/socket.js";
+import http from "node:http";
 
 import requireAuth from "./middlewares/requireAuth.js";
 import requireRole from "./middlewares/requireRole.js";
@@ -12,7 +14,7 @@ import logout from "./routes/logout.js"
 import { noCache } from "./middlewares/noCache.js";
 
 import homeRouter from "./routes/admin/homeRouter.js"
-// Xác định đường dẫn thư mục hiện tại
+import floorPlanRouter from "./routes/admin/floorPlanRouter.js"
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendPath = path.join(__dirname, "../frontend");
@@ -26,7 +28,8 @@ app.use(express.urlencoded({ extended: true }));
 
 
 // Session
-app.use(session({
+// Session
+const sessionMiddleware = session({
     name: "QLToaNha.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -34,10 +37,12 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: false, 
+        secure: false,
         maxAge: 1000 * 60 * 60 * 8
     }
-}));
+});
+
+app.use(sessionMiddleware);
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(frontendPath, "index.html"));
@@ -47,6 +52,7 @@ app.use("/assets", express.static(path.join(frontendPath, "assets")));
 app.use(login);
 app.use(logout);
 app.use('/api/admin',homeRouter);
+app.use('/api/admin',floorPlanRouter);
 app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
 
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));
@@ -56,12 +62,22 @@ app.use("/company" , requireAuth , requireRole(2) ,noCache, express.static(path.
 app.use("/technical" , requireAuth , requireRole(3) ,noCache, express.static(path.join(frontendPath, "technical")));
 
 const PORT = process.env.PORT || 3000;
+
 const startServer = async () => {
     try {
         await connectDB();
-        app.listen(PORT, () => {
+
+        // Tạo HTTP Server
+        const server = http.createServer(app);
+
+        // Khởi tạo Socket.IO và sử dụng chung session
+        initSocket(server, sessionMiddleware);
+
+        // Khởi động server
+        server.listen(PORT, () => {
             console.log(`Server đang chạy tại http://localhost:${PORT}`);
         });
+
     } catch (error) {
         console.error("Không thể khởi động server:", error.message);
     }
