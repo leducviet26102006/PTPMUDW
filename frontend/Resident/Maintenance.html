@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảo trì - Resident Portal</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col">
+        <div class="px-6 py-6 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl">
+                    <i data-lucide="building-2"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">Resident Portal</h1>
+                    <p class="text-xs text-slate-500">Cổng thông tin cư dân</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2">
+            <p class="text-xs font-semibold text-slate-400 uppercase px-3 mb-3">Menu chính</p>
+
+            <a href="Dashboard.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Tổng quan</span>
+            </a>
+
+            <a href="Profile.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="user-round" class="w-5 h-5"></i>
+                <span>Hồ sơ cá nhân</span>
+            </a>
+
+            <a href="Invoices.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <span>Hóa đơn</span>
+            </a>
+
+            <a href="Vehicles.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="car-front" class="w-5 h-5"></i>
+                <span>Phương tiện</span>
+            </a>
+
+            <a href="Maintenance.html" class="flex items-center gap-3 px-3 py-3 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <span>Bảo trì & sửa chữa</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="bg-emerald-50 rounded-xl p-4">
+                <p class="font-semibold text-sm text-emerald-800">Cần hỗ trợ?</p>
+                <p class="text-xs text-emerald-600 mt-1">Liên hệ ban quản lý tòa nhà.</p>
+                <a href="#" class="text-xs font-semibold text-emerald-700 mt-3 inline-block">Trung tâm hỗ trợ →</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 min-w-0">
+
+        <header class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+            <div>
+                <h2 class="font-semibold text-lg">Bảo trì & sửa chữa</h2>
+                <p class="text-sm text-slate-500">Gửi và theo dõi yêu cầu sửa chữa</p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-semibold">—</div>
+                <div class="hidden sm:block">
+                    <p class="text-sm font-semibold">Cư dân</p>
+                    <p class="text-xs text-slate-500">Căn hộ —</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6 lg:p-8 space-y-6">
+
+            <!-- TITLE -->
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold">Bảo trì & sửa chữa</h1>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Theo dõi và gửi yêu cầu hỗ trợ cho ban quản lý.
+                    </p>
+                </div>
+
+                <button type="button" onclick="openModal()"
+                    class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl text-sm font-medium">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Gửi yêu cầu mới
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Tổng yêu cầu</p>
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+                    </div>
+                    <h2 id="totalRequests" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs text-slate-400 mt-2">Tổng yêu cầu đã gửi</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Đang xử lý</p>
+                        <div class="p-2 bg-orange-50 text-orange-600 rounded-lg">
+                            <i data-lucide="clock"></i>
+                        </div>
+                    </div>
+                    <h2 id="processingRequests" class="text-2xl font-bold mt-4 text-orange-600">0</h2>
+                    <p class="text-xs text-slate-400 mt-2">Yêu cầu chưa hoàn thành</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Đã hoàn thành</p>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <i data-lucide="circle-check"></i>
+                        </div>
+                    </div>
+                    <h2 id="completedRequests" class="text-2xl font-bold mt-4 text-emerald-600">0</h2>
+                    <p class="text-xs text-slate-400 mt-2">Yêu cầu đã hoàn thành</p>
+                </div>
+
+            </div>
+
+            <!-- REQUEST LIST -->
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+
+                <div class="p-5 border-b border-slate-100">
+                    <h3 class="font-semibold">Danh sách yêu cầu</h3>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Lịch sử yêu cầu bảo trì của cư dân
+                    </p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-5 py-4 font-medium">Mã yêu cầu</th>
+                                <th class="px-5 py-4 font-medium">Nội dung</th>
+                                <th class="px-5 py-4 font-medium">Danh mục</th>
+                                <th class="px-5 py-4 font-medium">Căn hộ</th>
+                                <th class="px-5 py-4 font-medium">Ngày gửi</th>
+                                <th class="px-5 py-4 font-medium">Trạng thái</th>
+                                <th class="px-5 py-4 font-medium">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requestTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="7" class="px-5 py-12 text-center text-slate-400">
+                                    Đang tải dữ liệu...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- INFORMATION -->
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-5 flex gap-3">
+                <div class="text-emerald-600">
+                    <i data-lucide="info"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-emerald-800">Thông tin hỗ trợ</h3>
+                    <p class="text-sm text-emerald-700 mt-1">
+                        Sau khi gửi yêu cầu, ban quản lý sẽ tiếp nhận và cập nhật trạng thái xử lý.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- FORM MODAL -->
+<div id="requestModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">Gửi yêu cầu bảo trì</h2>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="requestForm" class="space-y-4">
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Căn hộ / Mặt bằng</label>
+                <select id="maMatBang" required
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+                    <option value="">Đang tải mặt bằng...</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Tiêu đề yêu cầu</label>
+                <input type="text" id="tieuDe" required maxlength="200"
+                    placeholder="Nhập tiêu đề yêu cầu"
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Danh mục sự cố</label>
+                <select id="loaiSuCo" required
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+                    <option value="">Chọn danh mục</option>
+                    <option value="Điện">Điện</option>
+                    <option value="Nước">Nước</option>
+                    <option value="Thiết bị">Thiết bị</option>
+                    <option value="Vệ sinh">Vệ sinh</option>
+                    <option value="Khác">Khác</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Mô tả vấn đề</label>
+                <textarea id="moTa" rows="4" required maxlength="2000"
+                    placeholder="Mô tả chi tiết vấn đề..."
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500 resize-none"></textarea>
+            </div>
+
+            <p id="formMessage" class="text-sm hidden"></p>
+
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="closeModal()"
+                    class="flex-1 border border-slate-200 rounded-xl p-3 font-medium hover:bg-slate-50">
+                    Hủy
+                </button>
+
+                <button type="submit" id="submitRequestBtn"
+                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-medium">
+                    Gửi yêu cầu
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">Chi tiết yêu cầu</h2>
+            <button type="button" onclick="closeDetail()" class="text-slate-400 hover:text-slate-700">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div id="detailContent" class="space-y-4"></div>
+
+        <button type="button" onclick="closeDetail()"
+            class="w-full bg-emerald-600 text-white rounded-xl p-3 mt-6 hover:bg-emerald-700">
+            Đóng
+        </button>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    const requestModal = document.getElementById("requestModal");
+    const detailModal = document.getElementById("detailModal");
+    const requestForm = document.getElementById("requestForm");
+    const requestTableBody = document.getElementById("requestTableBody");
+    const apartmentSelect = document.getElementById("maMatBang");
+    const formMessage = document.getElementById("formMessage");
+    const submitRequestBtn = document.getElementById("submitRequestBtn");
+
+    let requestList = [];
+    let apartmentList = [];
+
+    // =====================================================
+    // 1. MỞ VÀ ĐÓNG FORM
+    // =====================================================
+
+    function openModal() {
+        formMessage.classList.add("hidden");
+
+        if (apartmentList.length === 0) {
+            alert("Bạn chưa có mặt bằng với hợp đồng đang hiệu lực để gửi yêu cầu.");
+            return;
+        }
+
+        requestModal.classList.remove("hidden");
+        requestModal.classList.add("flex");
+    }
+
+    function closeModal() {
+        requestModal.classList.add("hidden");
+        requestModal.classList.remove("flex");
+    }
+
+    function closeDetail() {
+        detailModal.classList.add("hidden");
+        detailModal.classList.remove("flex");
+    }
+
+    // =====================================================
+    // 2. ĐỊNH DẠNG NGÀY
+    // =====================================================
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) return "—";
+
+        return date.toLocaleDateString("vi-VN");
+    }
+
+    // =====================================================
+    // 3. HIỂN THỊ TRẠNG THÁI
+    // =====================================================
+
+    function getStatus(status) {
+        const statuses = {
+            CHO_TIEP_NHAN: {
+                text: "Chờ tiếp nhận",
+                class: "bg-yellow-50 text-yellow-700"
+            },
+            DA_TIEP_NHAN: {
+                text: "Đã tiếp nhận",
+                class: "bg-blue-50 text-blue-700"
+            },
+            DANG_XU_LY: {
+                text: "Đang xử lý",
+                class: "bg-orange-50 text-orange-700"
+            },
+            HOAN_THANH: {
+                text: "Hoàn thành",
+                class: "bg-emerald-50 text-emerald-700"
+            },
+            TU_CHOI: {
+                text: "Từ chối",
+                class: "bg-red-50 text-red-700"
+            }
+        };
+
+        return statuses[status] || {
+            text: status || "Không xác định",
+            class: "bg-slate-100 text-slate-600"
+        };
+    }
+
+    // =====================================================
+    // 4. HIỂN THỊ DANH SÁCH MẶT BẰNG
+    // =====================================================
+
+    function renderApartments(data) {
+        apartmentList = data || [];
+        apartmentSelect.innerHTML = "";
+
+        if (apartmentList.length === 0) {
+            apartmentSelect.innerHTML =
+                '<option value="">Không có mặt bằng đang thuê</option>';
+            return;
+        }
+
+        apartmentSelect.innerHTML =
+            '<option value="">Chọn căn hộ / mặt bằng</option>';
+
+        apartmentList.forEach(apartment => {
+            const option = document.createElement("option");
+            option.value = apartment.MaMatBang;
+            option.textContent = apartment.MaSo || "Mặt bằng";
+            apartmentSelect.appendChild(option);
+        });
+    }
+
+    // =====================================================
+    // 5. HIỂN THỊ THỐNG KÊ
+    // =====================================================
+
+    function updateStatistics(data) {
+        document.getElementById("totalRequests").textContent = data.length;
+
+        const processing = data.filter(item =>
+            ["DA_TIEP_NHAN", "DANG_XU_LY"].includes(item.TrangThai)
+        ).length;
+
+        const completed = data.filter(item =>
+            item.TrangThai === "HOAN_THANH"
+        ).length;
+
+        document.getElementById("processingRequests").textContent = processing;
+        document.getElementById("completedRequests").textContent = completed;
+    }
+
+    // =====================================================
+    // 6. HIỂN THỊ CHI TIẾT YÊU CẦU
+    // =====================================================
+
+    function showDetail(id) {
+        const item = requestList.find(request =>
+            String(request.MaYeuCau) === String(id)
+        );
+
+        if (!item) return;
+
+        const status = getStatus(item.TrangThai);
+        const content = document.getElementById("detailContent");
+
+        content.innerHTML = "";
+
+        const fields = [
+            ["Mã yêu cầu", item.MaYeuCau],
+            ["Tiêu đề", item.TieuDe],
+            ["Danh mục", item.LoaiSuCo],
+            ["Căn hộ / Mặt bằng", item.MaSo],
+            ["Ngày gửi", formatDate(item.NgayGui)],
+            ["Mức độ ưu tiên", item.MucDoUuTien],
+            ["Mô tả", item.MoTa],
+            ["Ngày hoàn thành", formatDate(item.NgayHoanThanh)],
+            ["Kết quả xử lý", item.KetQuaXuLy]
+        ];
+
+        fields.forEach(([label, value]) => {
+            const wrapper = document.createElement("div");
+            const heading = document.createElement("p");
+            const text = document.createElement("p");
+
+            heading.className = "text-xs text-slate-500 mb-1";
+            heading.textContent = label;
+
+            text.className = "text-sm font-medium text-slate-800 whitespace-pre-line";
+            text.textContent = value || "Chưa có thông tin";
+
+            wrapper.append(heading, text);
+            content.appendChild(wrapper);
+        });
+
+        const statusElement = document.createElement("span");
+        statusElement.className =
+            `inline-block px-3 py-1 rounded-full text-xs font-medium ${status.class}`;
+        statusElement.textContent = status.text;
+
+        const statusWrapper = document.createElement("div");
+        statusWrapper.appendChild(statusElement);
+        content.appendChild(statusWrapper);
+
+        detailModal.classList.remove("hidden");
+        detailModal.classList.add("flex");
+    }
+
+    // =====================================================
+    // 7. HIỂN THỊ DANH SÁCH YÊU CẦU
+    // =====================================================
+
+    function renderRequests(data) {
+        requestTableBody.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.className = "px-5 py-12 text-center text-slate-400";
+            cell.textContent = "Chưa có yêu cầu bảo trì nào.";
+
+            row.appendChild(cell);
+            requestTableBody.appendChild(row);
+            return;
+        }
+
+        data.forEach(item => {
+            const row = document.createElement("tr");
+            row.className = "hover:bg-slate-50";
+
+            const values = [
+                item.MaYeuCau,
+                item.TieuDe,
+                item.LoaiSuCo,
+                item.MaSo || "—",
+                formatDate(item.NgayGui)
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.className = "px-5 py-4 text-slate-600";
+                cell.textContent = value || "—";
+                row.appendChild(cell);
+            });
+
+            const statusCell = document.createElement("td");
+            statusCell.className = "px-5 py-4";
+
+            const status = getStatus(item.TrangThai);
+            const badge = document.createElement("span");
+
+            badge.className =
+                `px-3 py-1 rounded-full text-xs font-medium ${status.class}`;
+            badge.textContent = status.text;
+
+            statusCell.appendChild(badge);
+            row.appendChild(statusCell);
+
+            const actionCell = document.createElement("td");
+            actionCell.className = "px-5 py-4";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "text-emerald-600 hover:text-emerald-800 font-medium";
+            button.textContent = "Chi tiết";
+            button.addEventListener("click", () => showDetail(item.MaYeuCau));
+
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+
+            requestTableBody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // 8. GỌI API LẤY DỮ LIỆU
+    // =====================================================
+
+    async function loadMaintenance() {
+        try {
+            const response = await fetch("/api/resident/maintenance", {
+                method: "GET",
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Không thể tải dữ liệu bảo trì");
+            }
+
+            requestList = result.data.requests || [];
+            apartmentList = result.data.apartments || [];
+
+            renderApartments(apartmentList);
+            updateStatistics(requestList);
+            renderRequests(requestList);
+
+        } catch (error) {
+            console.error("Lỗi tải dữ liệu bảo trì:", error);
+
+            requestTableBody.innerHTML = "";
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.className = "px-5 py-12 text-center text-red-500";
+            cell.textContent = error.message;
+
+            row.appendChild(cell);
+            requestTableBody.appendChild(row);
+        }
+    }
+
+    // =====================================================
+    // 9. GỬI YÊU CẦU BẢO TRÌ
+    // =====================================================
+
+    requestForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const requestData = {
+            maMatBang: apartmentSelect.value,
+            tieuDe: document.getElementById("tieuDe").value.trim(),
+            loaiSuCo: document.getElementById("loaiSuCo").value,
+            moTa: document.getElementById("moTa").value.trim()
+        };
+
+        if (
+            !requestData.maMatBang ||
+            !requestData.tieuDe ||
+            !requestData.loaiSuCo ||
+            !requestData.moTa
+        ) {
+            showFormMessage("Vui lòng nhập đầy đủ thông tin.", false);
+            return;
+        }
+
+        try {
+            submitRequestBtn.disabled = true;
+            submitRequestBtn.textContent = "Đang gửi...";
+
+            const response = await fetch("/api/resident/maintenance", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Gửi yêu cầu thất bại");
+            }
+
+            alert(result.message || "Gửi yêu cầu thành công!");
+
+            requestForm.reset();
+            closeModal();
+
+            await loadMaintenance();
+
+        } catch (error) {
+            console.error("Lỗi gửi yêu cầu:", error);
+            showFormMessage(error.message, false);
+
+        } finally {
+            submitRequestBtn.disabled = false;
+            submitRequestBtn.textContent = "Gửi yêu cầu";
+        }
+    });
+
+    // =====================================================
+    // 10. HIỂN THỊ THÔNG BÁO FORM
+    // =====================================================
+
+    function showFormMessage(message, success) {
+        formMessage.textContent = message;
+
+        formMessage.className = success
+            ? "text-sm text-green-600"
+            : "text-sm text-red-600";
+
+        formMessage.classList.remove("hidden");
+    }
+
+    // =====================================================
+    // 11. TẢI DỮ LIỆU KHI MỞ TRANG
+    // =====================================================
+
+    loadMaintenance();
+</script>
+
+</body>
+</html>
