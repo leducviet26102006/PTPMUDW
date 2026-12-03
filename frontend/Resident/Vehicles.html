@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phương tiện - Resident Portal</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800">
+
+<div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col">
+        <div class="px-6 py-6 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl">
+                    <i data-lucide="building-2"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">Resident Portal</h1>
+                    <p class="text-xs text-slate-500">Cổng thông tin cư dân</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2">
+            <p class="text-xs font-semibold text-slate-400 uppercase px-3 mb-3">Menu chính</p>
+
+            <a href="Dashboard.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Tổng quan</span>
+            </a>
+
+            <a href="Profile.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="user-round" class="w-5 h-5"></i>
+                <span>Hồ sơ cá nhân</span>
+            </a>
+
+            <a href="Invoices.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <span>Hóa đơn</span>
+            </a>
+
+            <a href="Vehicles.html" class="flex items-center gap-3 px-3 py-3 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">
+                <i data-lucide="car-front" class="w-5 h-5"></i>
+                <span>Phương tiện</span>
+            </a>
+
+            <a href="Maintenance.html" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:bg-slate-100">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+                <span>Bảo trì & sửa chữa</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="bg-emerald-50 rounded-xl p-4">
+                <p class="font-semibold text-sm text-emerald-800">Cần hỗ trợ?</p>
+                <p class="text-xs text-emerald-600 mt-1">Liên hệ ban quản lý tòa nhà.</p>
+                <a href="#" class="text-xs font-semibold text-emerald-700 mt-3 inline-block">Trung tâm hỗ trợ →</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 min-w-0">
+
+        <!-- HEADER -->
+        <header class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+            <div>
+                <h2 class="font-semibold text-lg">Phương tiện</h2>
+                <p class="text-sm text-slate-500">Quản lý phương tiện đăng ký tại chung cư</p>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button type="button" class="relative text-slate-500 hover:text-emerald-600">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-semibold">—</div>
+                    <div class="hidden sm:block">
+                        <p class="text-sm font-semibold">Cư dân</p>
+                        <p class="text-xs text-slate-500">Căn hộ —</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="p-6 lg:p-8 space-y-6">
+
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold">Quản lý phương tiện</h1>
+                    <p class="text-sm text-slate-500 mt-1">Danh sách phương tiện đã đăng ký.</p>
+                </div>
+
+                <button type="button" onclick="openModal()"
+                    class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl text-sm font-medium">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Đăng ký phương tiện
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Tổng phương tiện</p>
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                            <i data-lucide="car-front"></i>
+                        </div>
+                    </div>
+                    <h2 id="totalVehicles" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs text-slate-400 mt-2">Tổng lượt đăng ký gửi xe</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Ô tô</p>
+                        <div class="p-2 bg-purple-50 text-purple-600 rounded-lg">
+                            <i data-lucide="car"></i>
+                        </div>
+                    </div>
+                    <h2 id="totalCars" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs text-slate-400 mt-2">Lượt đăng ký ô tô</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm text-slate-500">Xe máy</p>
+                        <div class="p-2 bg-orange-50 text-orange-600 rounded-lg">
+                            <i data-lucide="bike"></i>
+                        </div>
+                    </div>
+                    <h2 id="totalMotorbikes" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs text-slate-400 mt-2">Lượt đăng ký xe máy</p>
+                </div>
+
+            </div>
+
+            <!-- VEHICLES -->
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+
+                <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-semibold">Danh sách phương tiện</h3>
+                        <p class="text-sm text-slate-500 mt-1">Thông tin phương tiện đã đăng ký</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="px-5 py-4 font-medium">Phương tiện</th>
+                                <th class="px-5 py-4 font-medium">Biển số</th>
+                                <th class="px-5 py-4 font-medium">Loại</th>
+                                <th class="px-5 py-4 font-medium">Ngày đăng ký</th>
+                                <th class="px-5 py-4 font-medium">Trạng thái</th>
+                                <th class="px-5 py-4 font-medium">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="vehicleTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="6" class="px-5 py-12 text-center text-slate-400">
+                                    Đang tải dữ liệu...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- NOTE -->
+            <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5 flex gap-3">
+                <div class="text-blue-600">
+                    <i data-lucide="info"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-blue-800">Lưu ý đăng ký phương tiện</h3>
+                    <p class="text-sm text-blue-700 mt-1">
+                        Cư dân cần cung cấp đầy đủ thông tin phương tiện.
+                        Đăng ký mới sẽ được gửi đến ban quản lý để xét duyệt.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- MODAL -->
+<div id="vehicleModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-6 shadow-xl">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">Đăng ký phương tiện</h2>
+
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="vehicleForm" class="space-y-4">
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Tên phương tiện</label>
+                <input
+                    type="text"
+                    id="tenPhuongTien"
+                    name="tenPhuongTien"
+                    placeholder="VD: Honda Vision"
+                    required
+                    maxlength="100"
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Loại phương tiện</label>
+                <select
+                    id="loaiPhuongTien"
+                    name="loaiPhuongTien"
+                    required
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+                    <option value="">Chọn loại xe</option>
+                    <option value="XE_MAY">Xe máy</option>
+                    <option value="O_TO">Ô tô</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Biển số xe</label>
+                <input
+                    type="text"
+                    id="bienSo"
+                    name="bienSo"
+                    placeholder="Nhập biển số xe"
+                    required
+                    maxlength="30"
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2">Hãng xe</label>
+                <input
+                    type="text"
+                    id="hangXe"
+                    name="hangXe"
+                    placeholder="Nhập hãng xe"
+                    required
+                    maxlength="100"
+                    class="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-emerald-500">
+            </div>
+
+            <p id="formMessage" class="text-sm hidden"></p>
+
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="closeModal()"
+                    class="flex-1 border border-slate-200 rounded-xl p-3 font-medium hover:bg-slate-50">
+                    Hủy
+                </button>
+
+                <button
+                    type="submit"
+                    id="submitVehicleBtn"
+                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-medium">
+                    Gửi đăng ký
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    const modal = document.getElementById("vehicleModal");
+    const vehicleForm = document.getElementById("vehicleForm");
+    const vehicleTableBody = document.getElementById("vehicleTableBody");
+    const submitVehicleBtn = document.getElementById("submitVehicleBtn");
+    const formMessage = document.getElementById("formMessage");
+
+    // Lưu danh sách đăng ký phương tiện lấy từ API
+    let vehicleList = [];
+
+    // =====================================================
+    // 1. MỞ VÀ ĐÓNG FORM ĐĂNG KÝ
+    // =====================================================
+
+    function openModal() {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        formMessage.classList.add("hidden");
+    }
+
+    function closeModal() {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+
+    // =====================================================
+    // 2. ĐỊNH DẠNG NGÀY THÁNG
+    // =====================================================
+
+    function formatDate(dateValue) {
+        if (!dateValue) return "—";
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date.getTime())) return "—";
+
+        return date.toLocaleDateString("vi-VN");
+    }
+
+
+    // =====================================================
+    // 3. LẤY THÔNG TIN XE TỪ TRƯỜNG GHI CHÚ
+    // =====================================================
+
+    function getVehicleInfo(ghiChu) {
+        const content = ghiChu || "";
+
+        const getValue = (label) => {
+            const regex = new RegExp(label + ":\\s*([^;\\n]+)", "i");
+            const match = content.match(regex);
+
+            return match ? match[1].trim() : "—";
+        };
+
+        return {
+            tenPhuongTien: getValue("Tên phương tiện"),
+            hangXe: getValue("Hãng xe"),
+            bienSo: getValue("Biển số")
+        };
+    }
+
+
+    // =====================================================
+    // 4. HIỂN THỊ TRẠNG THÁI ĐĂNG KÝ
+    // =====================================================
+
+    function getStatus(status) {
+        const statusList = {
+            CHO_DUYET: {
+                text: "Chờ duyệt",
+                class: "bg-yellow-50 text-yellow-700"
+            },
+            DA_DUYET: {
+                text: "Đã duyệt",
+                class: "bg-green-50 text-green-700"
+            },
+            TU_CHOI: {
+                text: "Từ chối",
+                class: "bg-red-50 text-red-700"
+            },
+            DANG_SU_DUNG: {
+                text: "Đang sử dụng",
+                class: "bg-blue-50 text-blue-700"
+            },
+            DA_HUY: {
+                text: "Đã hủy",
+                class: "bg-slate-100 text-slate-600"
+            },
+            HOAN_THANH: {
+                text: "Hoàn thành",
+                class: "bg-purple-50 text-purple-700"
+            }
+        };
+
+        return statusList[status] || {
+            text: status || "Không xác định",
+            class: "bg-slate-100 text-slate-600"
+        };
+    }
+
+
+    // =====================================================
+    // 5. HIỂN THỊ DANH SÁCH PHƯƠNG TIỆN
+    // =====================================================
+
+    function renderVehicles(data) {
+        vehicleTableBody.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            vehicleTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-5 py-12 text-center">
+                        <div class="flex flex-col items-center gap-3 text-slate-400">
+                            <i data-lucide="car-front" class="w-10 h-10"></i>
+                            <p class="font-medium text-slate-500">
+                                Chưa có đăng ký phương tiện
+                            </p>
+                            <p class="text-xs">
+                                Hãy đăng ký phương tiện để sử dụng dịch vụ gửi xe.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+            lucide.createIcons();
+            return;
+        }
+
+        data.forEach(vehicle => {
+            const info = getVehicleInfo(vehicle.GhiChu);
+
+            const isCar = vehicle.TenDichVu === "Gửi ô tô";
+            const typeName = isCar ? "Ô tô" : "Xe máy";
+            const iconName = isCar ? "car" : "bike";
+
+            const status = getStatus(vehicle.TrangThai);
+
+            const row = document.createElement("tr");
+            row.className = "hover:bg-slate-50";
+
+            row.innerHTML = `
+                <td class="px-5 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="${iconName}"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-slate-800 vehicle-name"></p>
+                            <p class="text-xs text-slate-500 vehicle-brand"></p>
+                        </div>
+                    </div>
+                </td>
+
+                <td class="px-5 py-4 font-medium text-slate-700 vehicle-plate"></td>
+
+                <td class="px-5 py-4 text-slate-600">${typeName}</td>
+
+                <td class="px-5 py-4 text-slate-600">${formatDate(vehicle.NgayDangKy)}</td>
+
+                <td class="px-5 py-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-medium ${status.class}">
+                        ${status.text}
+                    </span>
+                </td>
+
+                <td class="px-5 py-4 text-slate-400">—</td>
+            `;
+
+            row.querySelector(".vehicle-name").textContent = info.tenPhuongTien;
+            row.querySelector(".vehicle-brand").textContent = info.hangXe;
+            row.querySelector(".vehicle-plate").textContent = info.bienSo;
+
+            vehicleTableBody.appendChild(row);
+        });
+
+        lucide.createIcons();
+    }
+
+
+    // =====================================================
+    // 6. CẬP NHẬT CÁC THẺ THỐNG KÊ
+    // =====================================================
+
+    function updateStatistics(data) {
+        const total = data.length;
+
+        const cars = data.filter(vehicle =>
+            vehicle.TenDichVu === "Gửi ô tô"
+        ).length;
+
+        const motorbikes = data.filter(vehicle =>
+            vehicle.TenDichVu === "Gửi xe máy"
+        ).length;
+
+        document.getElementById("totalVehicles").textContent = total;
+        document.getElementById("totalCars").textContent = cars;
+        document.getElementById("totalMotorbikes").textContent = motorbikes;
+    }
+
+
+    // =====================================================
+    // 7. GỌI API LẤY DANH SÁCH PHƯƠNG TIỆN
+    // =====================================================
+
+    async function loadVehicles() {
+        try {
+            vehicleTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-5 py-12 text-center text-slate-400">
+                        Đang tải dữ liệu...
+                    </td>
+                </tr>
+            `;
+
+            const response = await fetch("/api/resident/vehicles", {
+                method: "GET",
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Không thể lấy danh sách phương tiện");
+            }
+
+            vehicleList = result.data || [];
+
+            updateStatistics(vehicleList);
+            renderVehicles(vehicleList);
+
+        } catch (error) {
+            console.error("Lỗi tải phương tiện:", error);
+
+            vehicleTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-5 py-12 text-center text-red-500">
+                        ${error.message}
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+
+    // =====================================================
+    // 8. GỬI ĐĂNG KÝ PHƯƠNG TIỆN
+    // =====================================================
+
+    vehicleForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const vehicleData = {
+            tenPhuongTien: document.getElementById("tenPhuongTien").value.trim(),
+            loaiPhuongTien: document.getElementById("loaiPhuongTien").value,
+            bienSo: document.getElementById("bienSo").value.trim(),
+            hangXe: document.getElementById("hangXe").value.trim()
+        };
+
+        if (
+            !vehicleData.tenPhuongTien ||
+            !vehicleData.loaiPhuongTien ||
+            !vehicleData.bienSo ||
+            !vehicleData.hangXe
+        ) {
+            showFormMessage("Vui lòng nhập đầy đủ thông tin.", false);
+            return;
+        }
+
+        try {
+            submitVehicleBtn.disabled = true;
+            submitVehicleBtn.textContent = "Đang gửi...";
+
+            const response = await fetch("/api/resident/vehicles", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(vehicleData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Đăng ký phương tiện thất bại");
+            }
+
+            alert(result.message || "Đăng ký phương tiện thành công!");
+
+            vehicleForm.reset();
+            closeModal();
+
+            // Tải lại danh sách sau khi đăng ký
+            await loadVehicles();
+
+        } catch (error) {
+            console.error("Lỗi đăng ký phương tiện:", error);
+            showFormMessage(error.message, false);
+
+        } finally {
+            submitVehicleBtn.disabled = false;
+            submitVehicleBtn.textContent = "Gửi đăng ký";
+        }
+    });
+
+
+    // =====================================================
+    // 9. HIỂN THỊ THÔNG BÁO TRONG FORM
+    // =====================================================
+
+    function showFormMessage(message, success) {
+        formMessage.textContent = message;
+
+        formMessage.className = success
+            ? "text-sm text-green-600"
+            : "text-sm text-red-600";
+
+        formMessage.classList.remove("hidden");
+    }
+
+
+    // =====================================================
+    // 10. TẢI DỮ LIỆU KHI MỞ TRANG
+    // =====================================================
+
+    loadVehicles();
+
+</script>
+
+</body>
+</html>
