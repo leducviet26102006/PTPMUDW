@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QLTN | Quản lý doanh nghiệp</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <script src="/js/theme.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            950: '#0b1730',
+                            900: '#102344',
+                            800: '#17345f',
+                            700: '#24539a',
+                            600: '#2d73d2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* SIDEBAR */
+        .sidebar-collapsed {
+            width: 76px !important;
+        }
+
+        .sidebar-collapsed .sidebar-label {
+            display: none !important;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+
+        /* INPUT */
+        .company-input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--border-color, #d1d5db);
+            border-radius: 10px;
+            outline: none;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .company-input:focus {
+            border-color: #2d73d2;
+            box-shadow: 0 0 0 3px rgba(45, 115, 210, .12);
+        }
+
+        /* BUTTON */
+        .action-btn {
+            transition: all .2s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(.97);
+        }
+
+        /* TABLE */
+        .company-table th {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        .company-table td {
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .company-table tbody tr {
+            transition: background .15s ease;
+        }
+
+        /* STATUS */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            color: #16a34a;
+            background: rgba(34, 197, 94, .12);
+        }
+
+        .status-expiring {
+            color: #d97706;
+            background: rgba(245, 158, 11, .12);
+        }
+
+        .status-expired {
+            color: #dc2626;
+            background: rgba(239, 68, 68, .12);
+        }
+
+        .status-pending {
+            color: #2563eb;
+            background: rgba(59, 130, 246, .12);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            background: rgba(0, 0, 0, .55);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        /* MOBILE */
+        @media(max-width:767px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                height: 100dvh;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+
+            #sidebar.mobile-open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <div class="h-screen flex overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar"
+            class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+
+            <!-- LOGO -->
+            <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                    <i data-lucide="building-2"></i>
+                </div>
+
+                <div class="sidebar-label">
+                    <div class="font-bold text-lg tracking-wide">QLTN</div>
+                    <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+                </div>
+            </div>
+
+            <!-- MENU -->
+            <nav class="p-3 space-y-1 text-sm flex-1">
+
+                <a href="../pages/home.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tổng quan</span>
+                </a>
+
+                <a href="../pages/resident.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cư dân</span>
+                </a>
+
+                <a href="../pages/company.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Doanh nghiệp</span>
+                </a>
+
+                <a href="../pages/floorPlan.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="house" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Mặt bằng</span>
+                </a>
+
+                <a href="../pages/contract.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Hợp đồng</span>
+                </a>
+
+                <a href="../pages/service.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Dịch vụ</span>
+                </a>
+
+                <a href="../pages/finance.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tài chính</span>
+                </a>
+
+                <a href="../pages/staff.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="contact-round" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Nhân viên</span>
+                </a>
+
+                <a href="../pages/report.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="chart-column" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Báo cáo</span>
+                </a>
+
+                <a href="../pages/setting.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cài đặt</span>
+                </a>
+
+            </nav>
+
+            <!-- BUILDING IMAGE -->
+            <div id="buildingInfo"
+                class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+                <div class="h-28 overflow-hidden">
+                    <img src="../../assets/Images/building.webp"
+                        alt="Ảnh tòa nhà"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <!-- COLLAPSE -->
+            <button id="collapseBtn"
+                class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+                <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                <span class="sidebar-label">Thu gọn</span>
+            </button>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="min-w-0 flex-1 h-screen overflow-y-auto overflow-x-hidden">
+
+            <!-- HEADER -->
+            <header
+                class="sticky top-0 z-20 h-[72px] backdrop-blur border-b flex items-center justify-between px-4 md:px-7">
+
+                <div class="flex items-center gap-3 min-w-0">
+
+                    <button id="mobileMenu"
+                        class="p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Mở menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="hidden sm:flex items-center gap-2 rounded-full px-4 py-2 w-64 lg:w-80">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <input
+                            class="bg-transparent outline-none text-sm w-full"
+                            placeholder="Tìm kiếm thông tin...">
+                    </div>
+
+                </div>
+
+                <div class="flex items-center gap-4">
+
+                    <a href="../pages/notifications.html"
+                        class="relative p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Thông báo">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span data-bind="notificationCount"
+                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1">
+                        </span>
+                    </a>
+
+                    <!-- ADMIN -->
+                    <div class="relative" id="adminDropdownWrapper">
+
+                        <button id="adminMenuBtn" type="button"
+                            class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
+
+                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                                <i data-lucide="user-round" class="w-5 h-5"></i>
+                            </div>
+
+                            <div class="hidden sm:block">
+                                <div data-bind="adminName" class="text-sm font-semibold">Admin</div>
+                                <div data-bind="adminRole" class="text-xs">Quản trị viên</div>
+                            </div>
+
+                            <i id="adminChevron" data-lucide="chevron-down"
+                                class="w-4 h-4 transition-transform duration-200"></i>
+                        </button>
+
+                        <!-- DROPDOWN -->
+                        <div id="adminDropdownMenu"
+                            class="hidden absolute right-0 mt-2 w-64 rounded-xl shadow-lg border py-2 z-50">
+
+                            <div class="px-4 py-3 border-b">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                                        <i data-lucide="user-round" class="w-5 h-5"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+                                        <p data-bind="adminName" class="text-sm font-semibold truncate">Admin</p>
+                                        <p data-bind="adminEmail" class="text-xs truncate">admin@example.com</p>
+                                    </div>
+                                </div>
+
+                                <span data-bind="adminRole"
+                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium rounded-full">
+                                    Quản trị viên
+                                </span>
+                            </div>
+
+                            <div class="py-1">
+                                <a href="#profile"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-slate-50">
+                                    <i data-lucide="user-cog" class="w-4 h-4"></i>
+                                    Hồ sơ cá nhân
+                                </a>
+
+                                <a href="../pages/setting.html"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-slate-50">
+                                    <i data-lucide="settings" class="w-4 h-4"></i>
+                                    Cài đặt tài khoản
+                                </a>
+                            </div>
+
+                            <div class="border-t pt-1">
+                                <button id="logoutBtn" type="button"
+                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span class="font-medium">Đăng xuất</span>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <div class="p-4 md:p-7 max-w-[1600px] mx-auto">
+
+                <!-- TITLE -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                    <div>
+                        <div class="flex items-center gap-2 text-xs mb-2">
+                            <span>Quản trị</span>
+                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            <span class="font-medium text-blue-500">Doanh nghiệp</span>
+                        </div>
+
+                        <h1 class="text-2xl font-bold">
+                            Quản lý doanh nghiệp
+                        </h1>
+
+                        <p class="text-sm mt-1 opacity-70">
+                            Quản lý thông tin các công ty đang thuê mặt bằng tại tòa nhà
+                        </p>
+                    </div>
+
+                    <button id="addCompanyBtn" type="button"
+                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold shadow-md hover:bg-blue-700">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Thêm doanh nghiệp
+                    </button>
+
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+
+                    <!-- TOTAL -->
+                    <div class="rounded-2xl border p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-70">Tổng doanh nghiệp</p>
+                                <h3 id="totalCompanies" class="text-2xl font-bold mt-2">--</h3>
+                            </div>
+
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 grid place-items-center">
+                                <i data-lucide="building-2" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-3 opacity-60">Tổng số doanh nghiệp đã đăng ký</p>
+                    </div>
+
+                    <!-- ACTIVE -->
+                    <div class="rounded-2xl border p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-70">Đang hoạt động</p>
+                                <h3 id="activeCompanies" class="text-2xl font-bold mt-2">--</h3>
+                            </div>
+
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 grid place-items-center">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-3 opacity-60">Doanh nghiệp đang thuê mặt bằng</p>
+                    </div>
+
+                    <!-- EXPIRING -->
+                    <div class="rounded-2xl border p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-70">Sắp hết hạn</p>
+                                <h3 id="expiringCompanies" class="text-2xl font-bold mt-2">--</h3>
+                            </div>
+
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 grid place-items-center">
+                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-3 opacity-60">Hợp đồng sắp đến ngày kết thúc</p>
+                    </div>
+
+                    <!-- EXPIRED -->
+                    <div class="rounded-2xl border p-5 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-70">Đã hết hạn</p>
+                                <h3 id="expiredCompanies" class="text-2xl font-bold mt-2">--</h3>
+                            </div>
+
+                            <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-500 grid place-items-center">
+                                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-3 opacity-60">Hợp đồng đã hết thời hạn</p>
+                    </div>
+
+                </div>
+
+                <!-- COMPANY LIST -->
+                <section class="rounded-2xl border shadow-sm overflow-hidden">
+
+                    <!-- SECTION HEADER -->
+                    <div class="p-5 border-b flex flex-wrap items-center justify-between gap-4">
+
+                        <div>
+                            <h2 class="font-bold text-lg">Danh sách doanh nghiệp</h2>
+                            <p class="text-xs opacity-60 mt-1">
+                                Thông tin các doanh nghiệp đang và đã thuê mặt bằng
+                            </p>
+                        </div>
+
+                        <button id="refreshCompaniesBtn" type="button"
+                            class="action-btn flex items-center gap-2 px-3 py-2 rounded-lg border text-sm hover:bg-slate-100">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            Làm mới
+                        </button>
+
+                    </div>
+
+                    <!-- FILTERS -->
+                    <div class="p-5 flex flex-col lg:flex-row gap-3 justify-between">
+
+                        <div class="relative flex-1 max-w-md">
+                            <i data-lucide="search"
+                                class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+
+                            <input id="searchCompany"
+                                type="text"
+                                placeholder="Tìm theo tên, mã công ty, mã số thuế..."
+                                class="company-input pl-10">
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+
+                            <select id="statusFilter" class="company-input lg:w-44">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="active">Đang hoạt động</option>
+                                <option value="expiring">Sắp hết hạn</option>
+                                <option value="expired">Đã hết hạn</option>
+                                <option value="pending">Chờ xử lý</option>
+                            </select>
+
+                            <select id="floorFilter" class="company-input lg:w-40">
+                                <option value="">Tất cả mặt bằng</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="overflow-x-auto">
+
+                        <table class="company-table w-full text-left">
+
+                            <thead class="border-y">
+                                <tr>
+                                    <th class="px-5 py-4">Doanh nghiệp</th>
+                                    <th class="px-5 py-4">Mã số thuế</th>
+                                    <th class="px-5 py-4">Người đại diện</th>
+                                    <th class="px-5 py-4">Liên hệ</th>
+                                    <th class="px-5 py-4">Mặt bằng</th>
+                                    <th class="px-5 py-4">Ngày hết hạn</th>
+                                    <th class="px-5 py-4">Trạng thái</th>
+                                    <th class="px-5 py-4 text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="companyTableBody" class="divide-y">
+                                <!-- Dữ liệu được đổ bằng company.js -->
+                                <tr>
+                                    <td colspan="8" class="text-center py-12 opacity-60">
+                                        <div class="flex flex-col items-center gap-2">
+                                            <i data-lucide="database" class="w-8 h-8"></i>
+                                            <span>Đang tải dữ liệu doanh nghiệp...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- TABLE FOOTER -->
+                    <div class="p-4 border-t flex flex-wrap items-center justify-between gap-3">
+
+                        <p id="companyPaginationInfo" class="text-xs opacity-60">
+                            Hiển thị 0 doanh nghiệp
+                        </p>
+
+                        <div class="flex items-center gap-2">
+                            <button id="prevPageBtn"
+                                class="px-3 py-2 rounded-lg border text-sm hover:bg-slate-100 disabled:opacity-40"
+                                disabled>
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+
+                            <span id="currentPageInfo" class="text-sm px-2">1 / 1</span>
+
+                            <button id="nextPageBtn"
+                                class="px-3 py-2 rounded-lg border text-sm hover:bg-slate-100 disabled:opacity-40"
+                                disabled>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- NOTE -->
+                <div class="mt-5 rounded-xl border p-4 flex gap-3">
+                    <i data-lucide="info" class="w-5 h-5 text-blue-500 shrink-0"></i>
+                    <div>
+                        <p class="text-sm font-semibold">Lưu ý</p>
+                        <p class="text-xs opacity-70 mt-1 leading-relaxed">
+                            Thông tin doanh nghiệp được quản lý cùng với hợp đồng thuê mặt bằng.
+                            Khi hợp đồng hết hạn, trạng thái doanh nghiệp cần được cập nhật tương ứng.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- COMPANY MODAL -->
+    <div id="companyModal"
+        class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+
+        <div class="modal-content w-full max-w-3xl rounded-2xl shadow-2xl border">
+
+            <!-- MODAL HEADER -->
+            <div class="px-6 py-4 border-b flex items-center justify-between">
+                <div>
+                    <h2 id="companyModalTitle" class="text-lg font-bold">Thêm doanh nghiệp</h2>
+                    <p class="text-xs opacity-60 mt-1">
+                        Nhập thông tin doanh nghiệp thuê mặt bằng
+                    </p>
+                </div>
+
+                <button id="closeCompanyModalBtn"
+                    type="button"
+                    class="p-2 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- MODAL BODY -->
+            <form id="companyForm">
+
+                <div class="p-6 space-y-6">
+
+                    <!-- COMPANY INFORMATION -->
+                    <div>
+                        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+                            <i data-lucide="building-2" class="w-4 h-4 text-blue-500"></i>
+                            Thông tin doanh nghiệp
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Tên doanh nghiệp <span class="text-red-500">*</span>
+                                </label>
+                                <input id="companyName" name="companyName"
+                                    class="company-input"
+                                    placeholder="Nhập tên doanh nghiệp"
+                                    required>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Mã số thuế
+                                </label>
+                                <input id="taxCode" name="taxCode"
+                                    class="company-input"
+                                    placeholder="Nhập mã số thuế">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Người đại diện
+                                </label>
+                                <input id="representative" name="representative"
+                                    class="company-input"
+                                    placeholder="Họ tên người đại diện">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Số điện thoại
+                                </label>
+                                <input id="companyPhone" name="phone"
+                                    type="tel"
+                                    class="company-input"
+                                    placeholder="Nhập số điện thoại">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Email
+                                </label>
+                                <input id="companyEmail" name="email"
+                                    type="email"
+                                    class="company-input"
+                                    placeholder="company@example.com">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Địa chỉ trụ sở
+                                </label>
+                                <input id="companyAddress" name="address"
+                                    class="company-input"
+                                    placeholder="Nhập địa chỉ doanh nghiệp">
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="border-t"></div>
+
+                    <!-- RENTAL INFORMATION -->
+                    <div>
+                        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4 text-blue-500"></i>
+                            Thông tin thuê mặt bằng
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Mã mặt bằng
+                                </label>
+                                <select id="companyFloor" name="floor" class="company-input">
+                                    <option value="">Chọn mặt bằng</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Diện tích (m²)
+                                </label>
+                                <input id="companyArea" name="area"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    class="company-input"
+                                    placeholder="Nhập diện tích">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Mã hợp đồng
+                                </label>
+                                <input id="contractCode" name="contractCode"
+                                    class="company-input"
+                                    placeholder="Nhập mã hợp đồng">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Trạng thái
+                                </label>
+                                <select id="companyStatus" name="status" class="company-input">
+                                    <option value="active">Đang hoạt động</option>
+                                    <option value="pending">Chờ xử lý</option>
+                                    <option value="expiring">Sắp hết hạn</option>
+                                    <option value="expired">Đã hết hạn</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Ngày bắt đầu
+                                </label>
+                                <input id="startDate" name="startDate"
+                                    type="date"
+                                    class="company-input">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">
+                                    Ngày kết thúc
+                                </label>
+                                <input id="endDate" name="endDate"
+                                    type="date"
+                                    class="company-input">
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- NOTE -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">
+                            Ghi chú
+                        </label>
+                        <textarea id="companyNote" name="note"
+                            rows="3"
+                            class="company-input resize-none"
+                            placeholder="Nhập ghi chú nếu có..."></textarea>
+                    </div>
+
+                    <input type="hidden" id="companyId">
+
+                </div>
+
+                <!-- MODAL FOOTER -->
+                <div class="px-6 py-4 border-t flex justify-end gap-3">
+
+                    <button id="cancelCompanyBtn" type="button"
+                        class="action-btn px-4 py-2.5 rounded-xl border text-sm font-medium hover:bg-slate-100">
+                        Hủy
+                    </button>
+
+                    <button id="submitCompanyBtn" type="submit"
+                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Lưu doanh nghiệp
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="companyDetailModal"
+        class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+
+        <div class="w-full max-w-xl rounded-2xl shadow-2xl border overflow-hidden">
+
+            <div class="p-5 border-b flex items-center justify-between">
+                <div>
+                    <h2 class="font-bold text-lg">Chi tiết doanh nghiệp</h2>
+                    <p class="text-xs opacity-60 mt-1">Thông tin doanh nghiệp và mặt bằng thuê</p>
+                </div>
+
+                <button id="closeDetailModalBtn" type="button"
+                    class="p-2 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="companyDetailContent" class="p-5 space-y-4">
+                <!-- JS hiển thị thông tin -->
+            </div>
+
+            <div class="p-4 border-t flex justify-end">
+                <button id="closeDetailBottomBtn" type="button"
+                    class="px-4 py-2 rounded-xl border text-sm hover:bg-slate-100">
+                    Đóng
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"
+        class="hidden fixed bottom-5 right-5 z-[60] rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2 border">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../js/sidebar_header.js"></script>
+    <script src="../js/company.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>

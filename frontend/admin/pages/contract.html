@@ -1,0 +1,1179 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QLTN | Quản lý hợp đồng</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <script src="/js/theme.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            950: '#0b1730',
+                            900: '#102344',
+                            800: '#17345f',
+                            700: '#24539a',
+                            600: '#2d73d2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background: #f1f5ff;
+        }
+
+        /* SIDEBAR */
+        .sidebar-collapsed {
+            width: 76px !important;
+        }
+
+        .sidebar-collapsed .sidebar-label {
+            display: none !important;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+
+        /* INPUT */
+        .contract-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            font-size: 13px;
+            outline: none;
+            background: white;
+            transition: all .2s ease;
+        }
+
+        .contract-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+        }
+
+        /* BUTTON */
+        .action-btn {
+            transition: all .2s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(.97);
+        }
+
+        /* CONTRACT TYPE */
+        .type-tab {
+            transition: all .2s ease;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .type-tab.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        /* PROGRESS */
+        .progress-track {
+            height: 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width .3s ease;
+        }
+
+        /* TABLE */
+        .contract-table th {
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .contract-table td {
+            white-space: nowrap;
+        }
+
+        /* STATUS */
+        .status-active {
+            color: #047857;
+            background: #d1fae5;
+        }
+
+        .status-expiring {
+            color: #b45309;
+            background: #fef3c7;
+        }
+
+        .status-expired {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .status-pending {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            background: rgba(15, 23, 42, .5);
+            backdrop-filter: blur(2px);
+        }
+
+        /* MOBILE */
+        @media(max-width:767px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                height: 100dvh;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+
+            #sidebar.mobile-open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+    <div class="h-screen flex overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar"
+            class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+
+            <!-- LOGO -->
+            <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+
+                <div
+                    class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                    <i data-lucide="building-2"></i>
+                </div>
+
+                <div class="sidebar-label">
+                    <div class="font-bold text-lg tracking-wide">QLTN</div>
+                    <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+                </div>
+
+            </div>
+
+            <!-- MENU -->
+            <nav class="p-3 space-y-1 text-sm flex-1">
+
+                <a href="../pages/home.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tổng quan</span>
+                </a>
+
+                <a href="../pages/resident.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cư dân</span>
+                </a>
+
+                <a href="../pages/company.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Doanh nghiệp</span>
+                </a>
+
+                <a href="../pages/floorPlan.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="house" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Mặt bằng</span>
+                </a>
+
+                <a href="../pages/contract.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Hợp đồng</span>
+                </a>
+
+                <a href="../pages/service.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Dịch vụ</span>
+                </a>
+
+                <a href="../pages/finance.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tài chính</span>
+                </a>
+
+                <a href="../pages/staff.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="contact-round" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Nhân viên</span>
+                </a>
+
+                <a href="../pages/report.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="chart-column" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Báo cáo</span>
+                </a>
+
+                <a href="../pages/setting.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cài đặt</span>
+                </a>
+
+            </nav>
+
+            <!-- BUILDING IMAGE -->
+            <div id="buildingInfo"
+                class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+
+                <div class="building-image-container h-28 overflow-hidden">
+                    <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà"
+                        class="w-full h-full object-cover">
+                </div>
+
+            </div>
+
+            <!-- COLLAPSE -->
+            <button id="collapseBtn"
+                class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+
+                <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                <span class="sidebar-label">Thu gọn</span>
+
+            </button>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="min-w-0 flex-1 h-screen overflow-y-auto overflow-x-hidden">
+
+            <!-- HEADER -->
+            <header
+                class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+
+                <div class="flex items-center gap-3 min-w-0">
+
+                    <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Mở menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+
+                    <div
+                        class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
+
+                        <i data-lucide="search" class="w-4 h-4"></i>
+
+                        <input class="bg-transparent outline-none text-sm w-full text-slate-700"
+                            placeholder="Tìm kiếm thông tin..." />
+
+                    </div>
+
+                </div>
+
+                <div class="flex items-center gap-4">
+
+                    <!-- NOTIFICATION -->
+                    <a href="../pages/notifications.html"
+                        class="relative p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Thông báo">
+
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+
+                        <span data-bind="notificationCount"
+                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1">
+                        </span>
+
+                    </a>
+
+                    <!-- ADMIN -->
+                    <div class="relative" id="adminDropdownWrapper">
+
+                        <button id="adminMenuBtn" type="button"
+                            class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
+
+                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                                <i data-lucide="user-round" class="w-5 h-5"></i>
+                            </div>
+
+                            <div class="hidden sm:block">
+
+                                <div data-bind="adminName"
+                                    class="text-sm font-semibold text-slate-800">
+                                    Admin
+                                </div>
+
+                                <div data-bind="adminRole"
+                                    class="text-xs text-slate-500">
+                                    Quản trị viên
+                                </div>
+
+                            </div>
+
+                            <i id="adminChevron" data-lucide="chevron-down"
+                                class="w-4 h-4 text-slate-400 transition-transform duration-200">
+                            </i>
+
+                        </button>
+
+                        <!-- DROPDOWN -->
+                        <div id="adminDropdownMenu"
+                            class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+
+                            <div class="px-4 py-3 border-b border-slate-100">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
+                                        <i data-lucide="user-round" class="w-5 h-5"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+
+                                        <p data-bind="adminName"
+                                            class="text-sm font-semibold text-slate-800 truncate">
+                                            Admin
+                                        </p>
+
+                                        <p data-bind="adminEmail"
+                                            class="text-xs text-slate-500 truncate">
+                                            admin@example.com
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <span data-bind="adminRole"
+                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
+                                    Quản trị viên
+                                </span>
+
+                            </div>
+
+                            <div class="py-1">
+
+                                <a href="#profile"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <i data-lucide="user-cog" class="w-4 h-4 text-slate-400"></i>
+                                    Hồ sơ cá nhân
+                                </a>
+
+                                <a href="../pages/setting.html"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                                    Cài đặt tài khoản
+                                </a>
+
+                            </div>
+
+                            <div class="border-t border-slate-100 pt-1">
+
+                                <button id="logoutBtn" type="button"
+                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span class="font-medium">Đăng xuất</span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <div class="p-4 md:p-7 max-w-[1500px] mx-auto">
+
+                <!-- TITLE -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                    <div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                            <span>Quản trị</span>
+                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            <span class="text-blue-600 font-medium">Hợp đồng</span>
+                        </div>
+
+                        <h1 class="text-2xl font-bold text-slate-800">
+                            Quản lý hợp đồng
+                        </h1>
+
+                        <p class="text-sm text-slate-500 mt-1">
+                            Theo dõi hợp đồng thuê căn hộ và văn phòng trong tòa nhà
+                        </p>
+
+                    </div>
+
+                    <button id="addContractBtn" type="button"
+                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold shadow-md shadow-blue-200 hover:bg-blue-700">
+
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        Tạo hợp đồng
+
+                    </button>
+
+                </div>
+
+                <!-- OVERVIEW -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+
+                    <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_1.9fr]">
+
+                        <!-- TOTAL CONTRACT -->
+                        <div class="relative overflow-hidden bg-gradient-to-br from-brand-950 to-brand-800 p-6 md:p-8 text-white">
+
+                            <div class="absolute -right-10 -top-12 w-52 h-52 rounded-full border-[30px] border-white/5"></div>
+                            <div class="absolute -right-2 -bottom-20 w-48 h-48 rounded-full border-[25px] border-white/5"></div>
+
+                            <div class="relative z-10">
+
+                                <div class="flex items-center gap-2 text-blue-100/80 text-sm">
+                                    <i data-lucide="files" class="w-4 h-4"></i>
+                                    Tổng số hợp đồng
+                                </div>
+
+                                <div class="flex items-end gap-3 mt-5">
+                                    <h2 id="totalContracts"
+                                        class="text-5xl font-bold tracking-tight">--</h2>
+
+                                    <span class="text-sm text-blue-100 mb-2">
+                                        hợp đồng
+                                    </span>
+                                </div>
+
+                                <p class="text-xs text-blue-100/70 mt-3">
+                                    Toàn bộ hợp đồng căn hộ và văn phòng
+                                </p>
+
+                                <div class="mt-7 pt-5 border-t border-white/15 flex items-center gap-3">
+
+                                    <div class="w-9 h-9 rounded-xl bg-white/10 grid place-items-center">
+                                        <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-xs text-blue-100/70">Cần chú ý</p>
+                                        <p class="text-sm font-semibold">
+                                            <span id="expiringContracts">--</span>
+                                            hợp đồng sắp hết hạn
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- STATUS SUMMARY -->
+                        <div class="p-6 md:p-8">
+
+                            <div class="flex items-center justify-between mb-6">
+
+                                <div>
+                                    <h2 class="font-bold text-slate-800">
+                                        Tình trạng hợp đồng
+                                    </h2>
+
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        Tổng hợp theo thời hạn hiện tại
+                                    </p>
+                                </div>
+
+                                <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">
+                                    Tổng quan
+                                </span>
+
+                            </div>
+
+                            <div class="space-y-5">
+
+                                <!-- ACTIVE -->
+                                <div>
+
+                                    <div class="flex justify-between items-center mb-2">
+
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                            <span class="text-sm font-medium text-slate-700">
+                                                Đang hiệu lực
+                                            </span>
+                                        </div>
+
+                                        <div class="text-sm">
+                                            <strong id="activeContracts" class="text-slate-800">--</strong>
+                                            <span id="activePercent" class="text-xs text-slate-400 ml-1">--</span>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="progress-track">
+                                        <div id="activeProgress"
+                                            class="progress-fill bg-emerald-500" style="width:0%">
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- EXPIRING -->
+                                <div>
+
+                                    <div class="flex justify-between items-center mb-2">
+
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                            <span class="text-sm font-medium text-slate-700">
+                                                Sắp hết hạn
+                                            </span>
+                                        </div>
+
+                                        <div class="text-sm">
+                                            <strong id="expiringCount" class="text-slate-800">--</strong>
+                                            <span id="expiringPercent" class="text-xs text-slate-400 ml-1">--</span>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="progress-track">
+                                        <div id="expiringProgress"
+                                            class="progress-fill bg-amber-500" style="width:0%">
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- EXPIRED -->
+                                <div>
+
+                                    <div class="flex justify-between items-center mb-2">
+
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                                            <span class="text-sm font-medium text-slate-700">
+                                                Đã hết hạn
+                                            </span>
+                                        </div>
+
+                                        <div class="text-sm">
+                                            <strong id="expiredContracts" class="text-slate-800">--</strong>
+                                            <span id="expiredPercent" class="text-xs text-slate-400 ml-1">--</span>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="progress-track">
+                                        <div id="expiredProgress"
+                                            class="progress-fill bg-red-500" style="width:0%">
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- CONTRACT TYPES -->
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+                    <!-- APARTMENT CONTRACT -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-6">
+
+                        <div class="flex items-start justify-between gap-3">
+
+                            <div class="flex items-center gap-3">
+
+                                <div
+                                    class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
+                                    <i data-lucide="house" class="w-6 h-6"></i>
+                                </div>
+
+                                <div>
+                                    <h2 class="font-bold text-slate-800">
+                                        Hợp đồng căn hộ
+                                    </h2>
+
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        Hợp đồng thuê và sử dụng căn hộ
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-medium">
+                                Căn hộ
+                            </span>
+
+                        </div>
+
+                        <div class="mt-6 flex items-end gap-2">
+
+                            <h3 id="apartmentContractCount"
+                                class="text-4xl font-bold text-slate-800">--</h3>
+
+                            <span class="text-sm text-slate-400 mb-1">
+                                hợp đồng
+                            </span>
+
+                        </div>
+
+                        <div class="mt-5 flex items-center justify-between text-xs text-slate-500">
+                            <span>Đang hiệu lực</span>
+                            <strong id="apartmentActiveCount" class="text-emerald-600">--</strong>
+                        </div>
+
+                        <div class="progress-track mt-2">
+                            <div id="apartmentActiveProgress"
+                                class="progress-fill bg-blue-500" style="width:0%">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mt-5">
+
+                            <div class="rounded-xl bg-slate-50 p-3">
+                                <p class="text-xs text-slate-400">Sắp hết hạn</p>
+                                <p id="apartmentExpiringCount"
+                                    class="text-lg font-bold text-amber-600 mt-1">--</p>
+                            </div>
+
+                            <div class="rounded-xl bg-slate-50 p-3">
+                                <p class="text-xs text-slate-400">Đã hết hạn</p>
+                                <p id="apartmentExpiredCount"
+                                    class="text-lg font-bold text-red-600 mt-1">--</p>
+                            </div>
+
+                        </div>
+
+                        <button id="viewApartmentContracts" type="button"
+                            class="mt-5 w-full flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50/70 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100">
+
+                            Xem hợp đồng căn hộ
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+
+                        </button>
+
+                    </div>
+
+                    <!-- OFFICE CONTRACT -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-6">
+
+                        <div class="flex items-start justify-between gap-3">
+
+                            <div class="flex items-center gap-3">
+
+                                <div
+                                    class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 grid place-items-center">
+                                    <i data-lucide="building-2" class="w-6 h-6"></i>
+                                </div>
+
+                                <div>
+                                    <h2 class="font-bold text-slate-800">
+                                        Hợp đồng văn phòng
+                                    </h2>
+
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        Hợp đồng thuê mặt bằng doanh nghiệp
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 font-medium">
+                                Văn phòng
+                            </span>
+
+                        </div>
+
+                        <div class="mt-6 flex items-end gap-2">
+
+                            <h3 id="officeContractCount"
+                                class="text-4xl font-bold text-slate-800">--</h3>
+
+                            <span class="text-sm text-slate-400 mb-1">
+                                hợp đồng
+                            </span>
+
+                        </div>
+
+                        <div class="mt-5 flex items-center justify-between text-xs text-slate-500">
+                            <span>Đang hiệu lực</span>
+                            <strong id="officeActiveCount" class="text-emerald-600">--</strong>
+                        </div>
+
+                        <div class="progress-track mt-2">
+                            <div id="officeActiveProgress"
+                                class="progress-fill bg-violet-500" style="width:0%">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 mt-5">
+
+                            <div class="rounded-xl bg-slate-50 p-3">
+                                <p class="text-xs text-slate-400">Sắp hết hạn</p>
+                                <p id="officeExpiringCount"
+                                    class="text-lg font-bold text-amber-600 mt-1">--</p>
+                            </div>
+
+                            <div class="rounded-xl bg-slate-50 p-3">
+                                <p class="text-xs text-slate-400">Đã hết hạn</p>
+                                <p id="officeExpiredCount"
+                                    class="text-lg font-bold text-red-600 mt-1">--</p>
+                            </div>
+
+                        </div>
+
+                        <button id="viewOfficeContracts" type="button"
+                            class="mt-5 w-full flex items-center justify-center gap-2 rounded-xl border border-violet-100 bg-violet-50/70 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-100">
+
+                            Xem hợp đồng văn phòng
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- EXPIRING CONTRACTS -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
+
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+
+                        <div class="flex items-center gap-3">
+
+                            <div
+                                class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 grid place-items-center">
+                                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                            </div>
+
+                            <div>
+                                <h2 class="font-bold text-slate-800">
+                                    Hợp đồng sắp hết hạn
+                                </h2>
+
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Các hợp đồng cần được kiểm tra và gia hạn
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <span id="expiringListCount"
+                            class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">
+                            -- hợp đồng
+                        </span>
+
+                    </div>
+
+                    <div id="expiringContractList" class="divide-y divide-slate-100">
+
+                        <div class="px-5 py-8 text-center text-sm text-slate-400">
+                            Chưa có dữ liệu hợp đồng sắp hết hạn
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- CONTRACT TABLE -->
+                <section id="contractListSection"
+                    class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <!-- HEADER -->
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+
+                        <div>
+                            <h2 class="font-bold text-slate-800">
+                                Danh sách hợp đồng
+                            </h2>
+
+                            <p class="text-xs text-slate-500 mt-1">
+                                Quản lý thông tin hợp đồng thuê căn hộ và văn phòng
+                            </p>
+                        </div>
+
+                        <button id="refreshContractsBtn" type="button"
+                            class="action-btn flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-50">
+
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            Làm mới
+
+                        </button>
+
+                    </div>
+
+                    <!-- TYPE TABS -->
+                    <div class="px-5 pt-5">
+
+                        <div class="flex flex-wrap gap-2">
+
+                            <button type="button" data-contract-type=""
+                                class="type-tab active rounded-xl px-4 py-2 text-sm font-medium">
+                                Tất cả hợp đồng
+                            </button>
+
+                            <button type="button" data-contract-type="CANHO"
+                                class="type-tab rounded-xl px-4 py-2 text-sm font-medium text-slate-600">
+                                <i data-lucide="house" class="w-4 h-4 inline-block mr-1"></i>
+                                Căn hộ
+                            </button>
+
+                            <button type="button" data-contract-type="VANPHONG"
+                                class="type-tab rounded-xl px-4 py-2 text-sm font-medium text-slate-600">
+                                <i data-lucide="building-2" class="w-4 h-4 inline-block mr-1"></i>
+                                Văn phòng
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FILTERS -->
+                    <div class="p-5 flex flex-col md:flex-row gap-3">
+
+                        <div class="relative flex-1">
+
+                            <i data-lucide="search"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400">
+                            </i>
+
+                            <input id="searchContract" type="text"
+                                placeholder="Tìm mã hợp đồng, người thuê, mặt bằng..."
+                                class="contract-input pl-10">
+
+                        </div>
+
+                        <select id="filterContractStatus"
+                            class="contract-input md:w-48">
+
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="ACTIVE">Đang hiệu lực</option>
+                            <option value="EXPIRING">Sắp hết hạn</option>
+                            <option value="EXPIRED">Đã hết hạn</option>
+                            <option value="PENDING">Chờ xác nhận</option>
+
+                        </select>
+
+                        <select id="filterContractSort"
+                            class="contract-input md:w-48">
+
+                            <option value="newest">Mới nhất</option>
+                            <option value="oldest">Cũ nhất</option>
+                            <option value="ending">Sắp đến hạn</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="overflow-x-auto">
+
+                        <table class="contract-table w-full text-left">
+
+                            <thead>
+                                <tr>
+                                    <th class="px-5 py-3">Mã hợp đồng</th>
+                                    <th class="px-5 py-3">Đối tượng thuê</th>
+                                    <th class="px-5 py-3">Mặt bằng</th>
+                                    <th class="px-5 py-3">Loại hợp đồng</th>
+                                    <th class="px-5 py-3">Ngày bắt đầu</th>
+                                    <th class="px-5 py-3">Ngày kết thúc</th>
+                                    <th class="px-5 py-3">Giá thuê</th>
+                                    <th class="px-5 py-3">Trạng thái</th>
+                                    <th class="px-5 py-3 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="contractTableBody" class="divide-y divide-slate-100">
+
+                                <tr>
+                                    <td colspan="9" class="px-5 py-12 text-center text-slate-400">
+                                        <i data-lucide="file-text" class="w-8 h-8 mx-auto mb-2"></i>
+                                        <p class="text-sm">Chưa có dữ liệu hợp đồng</p>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <div
+                        class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+
+                        <p id="contractPaginationInfo" class="text-xs text-slate-500">
+                            Hiển thị 0 hợp đồng
+                        </p>
+
+                        <div id="contractPagination" class="flex items-center gap-1">
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ADD / EDIT CONTRACT MODAL -->
+    <div id="contractModal"
+        class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+
+            <!-- MODAL HEADER -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+
+                <div>
+                    <h2 id="contractModalTitle" class="text-lg font-bold text-slate-800">
+                        Tạo hợp đồng
+                    </h2>
+
+                    <p class="text-xs text-slate-500 mt-1">
+                        Nhập thông tin hợp đồng thuê mặt bằng
+                    </p>
+                </div>
+
+                <button id="closeContractModal" type="button"
+                    class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+
+                    <i data-lucide="x" class="w-5 h-5"></i>
+
+                </button>
+
+            </div>
+
+            <!-- FORM -->
+            <form id="contractForm">
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <input type="hidden" id="contractId">
+
+                    <!-- CONTRACT TYPE -->
+                    <div class="md:col-span-2">
+
+                        <label for="contractType"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Loại hợp đồng <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="contractType" required class="contract-input">
+
+                            <option value="">Chọn loại hợp đồng</option>
+                            <option value="CANHO">Hợp đồng căn hộ</option>
+                            <option value="VANPHONG">Hợp đồng văn phòng</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- CONTRACT CODE -->
+                    <div>
+                        <label for="contractCode"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Mã hợp đồng
+                        </label>
+
+                        <input id="contractCode" type="text"
+                            placeholder="Mã hợp đồng"
+                            class="contract-input">
+                    </div>
+
+                    <!-- CUSTOMER -->
+                    <div>
+                        <label for="contractCustomer"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Người thuê / Doanh nghiệp <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="contractCustomer" required class="contract-input">
+                            <option value="">Chọn đối tượng thuê</option>
+                        </select>
+
+                    </div>
+
+                    <!-- APARTMENT / OFFICE -->
+                    <div>
+                        <label for="contractSpace"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Căn hộ / Văn phòng <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="contractSpace" required class="contract-input">
+                            <option value="">Chọn mặt bằng</option>
+                        </select>
+
+                    </div>
+
+                    <!-- RENT -->
+                    <div>
+                        <label for="contractRent"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Giá thuê (VNĐ) <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="contractRent" type="number" min="0" required
+                            placeholder="Nhập giá thuê"
+                            class="contract-input">
+                    </div>
+
+                    <!-- START DATE -->
+                    <div>
+                        <label for="contractStartDate"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Ngày bắt đầu <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="contractStartDate" type="date" required
+                            class="contract-input">
+                    </div>
+
+                    <!-- END DATE -->
+                    <div>
+                        <label for="contractEndDate"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Ngày kết thúc <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="contractEndDate" type="date" required
+                            class="contract-input">
+                    </div>
+
+                    <!-- DEPOSIT -->
+                    <div>
+                        <label for="contractDeposit"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Tiền đặt cọc (VNĐ)
+                        </label>
+
+                        <input id="contractDeposit" type="number" min="0"
+                            placeholder="Nhập tiền đặt cọc"
+                            class="contract-input">
+                    </div>
+
+                    <!-- STATUS -->
+                    <div>
+                        <label for="contractStatus"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Trạng thái
+                        </label>
+
+                        <select id="contractStatus" class="contract-input">
+
+                            <option value="ACTIVE">Đang hiệu lực</option>
+                            <option value="PENDING">Chờ xác nhận</option>
+                            <option value="EXPIRED">Đã hết hạn</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- NOTE -->
+                    <div class="md:col-span-2">
+
+                        <label for="contractNote"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Ghi chú
+                        </label>
+
+                        <textarea id="contractNote" rows="3"
+                            placeholder="Thông tin bổ sung về hợp đồng..."
+                            class="contract-input resize-none"></textarea>
+
+                    </div>
+
+                </div>
+
+                <!-- MODAL FOOTER -->
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+
+                    <button id="cancelContractBtn" type="button"
+                        class="action-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-100">
+
+                        Hủy
+
+                    </button>
+
+                    <button type="submit"
+                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Lưu hợp đồng
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"
+        class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
+
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+
+        <span id="toastMessage">
+            Thông báo
+        </span>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../js/sidebar_header.js"></script>
+    <script src="../js/contract.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

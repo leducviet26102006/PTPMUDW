@@ -25,9 +25,6 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
-
-// Session
 // Session
 const sessionMiddleware = session({
     name: "QLToaNha.sid",
@@ -48,7 +45,11 @@ app.get("/", (req, res) => {
     res.sendFile(path.join(frontendPath, "index.html"));
 });
 app.use("/assets", express.static(path.join(frontendPath, "assets")));
-
+app.use("/css", express.static(path.join(frontendPath, "css")));
+app.use("/js", express.static(path.join(frontendPath, "admin", "js")));
+app.get("/suport.html", (req, res) => {
+    res.sendFile(path.join(frontendPath, "suport.html"));
+});
 app.use(login);
 app.use(logout);
 app.use('/api/admin',homeRouter);
