@@ -6,15 +6,16 @@ import dotenv from "dotenv";
 import { initSocket } from "./socket/socket.js";
 import http from "node:http";
 
+import { connectDB } from "./config/database.js";
+
 import requireAuth from "./middlewares/requireAuth.js";
 import requireRole from "./middlewares/requireRole.js";
-import { connectDB } from "./config/database.js";
-import login from "./routes/login.js";
-import logout from "./routes/logout.js"
 import { noCache } from "./middlewares/noCache.js";
 
-import homeRouter from "./routes/admin/homeRouter.js"
-import floorPlanRouter from "./routes/admin/floorPlanRouter.js"
+import login from "./routes/login.js";
+import logout from "./routes/logout.js";
+import adminRouter from "./routes/admin/adminRouter.js";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendPath = path.join(__dirname, "../frontend");
@@ -52,29 +53,18 @@ app.get("/suport.html", (req, res) => {
 });
 app.use(login);
 app.use(logout);
-app.use('/api/admin',homeRouter);
-app.use('/api/admin',floorPlanRouter);
+
 app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
-
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));
-
 app.use("/company" , requireAuth , requireRole(2) ,noCache, express.static(path.join(frontendPath, "company")));
-
 app.use("/technical" , requireAuth , requireRole(3) ,noCache, express.static(path.join(frontendPath, "technical")));
 
 const PORT = process.env.PORT || 3000;
-
 const startServer = async () => {
     try {
         await connectDB();
-
-        // Tạo HTTP Server
         const server = http.createServer(app);
-
-        // Khởi tạo Socket.IO và sử dụng chung session
         initSocket(server, sessionMiddleware);
-
-        // Khởi động server
         server.listen(PORT, () => {
             console.log(`Server đang chạy tại http://localhost:${PORT}`);
         });
