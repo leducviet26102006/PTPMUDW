@@ -14,7 +14,10 @@ import { noCache } from "./middlewares/noCache.js";
 
 import login from "./routes/login.js";
 import logout from "./routes/logout.js";
-import adminRouter from "./routes/admin/adminRouter.js";
+import homeRouter from "./routes/admin/homeRouter.js"
+import floorPlanRouter from "./routes/admin/floorPlanRouter.js"
+import reportRouter from "./routes/admin/reportRouter.js"
+import aiGeminiRouter from "./routes/admin/aiGeminiRouter.js"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,6 +61,11 @@ app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));
 app.use("/company" , requireAuth , requireRole(2) ,noCache, express.static(path.join(frontendPath, "company")));
 app.use("/technical" , requireAuth , requireRole(3) ,noCache, express.static(path.join(frontendPath, "technical")));
+
+app.use('/api/admin',homeRouter);
+app.use('/api/admin',floorPlanRouter);
+app.use('/api/admin',reportRouter);
+app.use('/api/admin',aiGeminiRouter);
 
 const PORT = process.env.PORT || 3000;
 const startServer = async () => {
