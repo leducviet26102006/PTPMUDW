@@ -1,3 +1,4 @@
+
 import { connectDB } from "../config/database.js";
 import sql from "mssql";
 
@@ -10,17 +11,37 @@ export const getAllResidents = async () => {
 
     const result = await db.request().query(`
         SELECT
-            MaCuDan,
-            HoTen,
-            NgaySinh,
-            GioiTinh,
-            CCCD,
-            SDT,
-            Email,
-            NgayDangKy,
-            TrangThai
-        FROM CuDan
-        ORDER BY MaCuDan DESC
+            cd.MaCuDan,
+            cd.HoTen,
+            cd.NgaySinh,
+            cd.GioiTinh,
+            cd.CCCD,
+            cd.SDT,
+            cd.Email,
+            cd.TrangThai,
+            cd.NgayDangKy,
+
+            cdm.MaMatBang,
+            mb.MaSo AS CanHo,
+            t.SoTang,
+
+            cdm.VaiTro,
+            cdm.NgayBatDau,
+            cdm.NgayKetThuc AS NgayRoiDi
+
+        FROM CuDan cd
+
+        LEFT JOIN CuDanMatBang cdm
+            ON cd.MaCuDan = cdm.MaCuDan
+            AND cdm.NgayKetThuc IS NULL
+
+        LEFT JOIN MatBang mb
+            ON cdm.MaMatBang = mb.MaMatBang
+
+        LEFT JOIN Tang t
+            ON mb.MaTang = t.MaTang
+
+        ORDER BY cd.MaCuDan DESC;
     `);
 
     return result.recordset;
@@ -37,12 +58,48 @@ export const getResidentById = async (maCuDan) => {
     const result = await db.request()
         .input("MaCuDan", sql.Int, maCuDan)
         .query(`
-            SELECT *
-            FROM CuDan
-            WHERE MaCuDan = @MaCuDan
+            SELECT
+                cd.MaCuDan,
+                cd.HoTen,
+                cd.NgaySinh,
+                cd.GioiTinh,
+                cd.CCCD,
+                cd.SDT,
+                cd.Email,
+                cd.NgayDangKy,
+                cd.TrangThai
+            FROM CuDan cd
+            WHERE cd.MaCuDan = @MaCuDan
         `);
 
-    return result.recordset[0] || null;
+    if (!result.recordset[0]) return null;
+
+    const resident = result.recordset[0];
+
+    const apartmentResult = await db.request()
+        .input("MaCuDan", sql.Int, maCuDan)
+        .query(`
+            SELECT
+                cdm.MaCuDanMatBang,
+                cdm.MaMatBang,
+                mb.MaSo AS CanHo,
+                t.SoTang,
+                cdm.VaiTro,
+                cdm.NgayBatDau,
+                cdm.NgayKetThuc
+            FROM CuDanMatBang cdm
+            JOIN MatBang mb
+                ON cdm.MaMatBang = mb.MaMatBang
+            JOIN Tang t
+                ON mb.MaTang = t.MaTang
+            WHERE cdm.MaCuDan = @MaCuDan
+            ORDER BY cdm.NgayBatDau DESC
+        `);
+
+    return {
+        ...resident,
+        LichSuCanHo: apartmentResult.recordset
+    };
 };
 
 
@@ -187,21 +244,37 @@ export const searchResidents = async (keyword) => {
         .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
         .query(`
             SELECT
-                MaCuDan,
-                HoTen,
-                NgaySinh,
-                GioiTinh,
-                CCCD,
-                SDT,
-                Email,
-                NgayDangKy,
-                TrangThai
-            FROM CuDan
-            WHERE HoTen LIKE @Keyword
-               OR CCCD LIKE @Keyword
-               OR SDT LIKE @Keyword
-               OR Email LIKE @Keyword
-            ORDER BY MaCuDan DESC
+                cd.MaCuDan,
+                cd.HoTen,
+                cd.NgaySinh,
+                cd.GioiTinh,
+                cd.CCCD,
+                cd.SDT,
+                cd.Email,
+                cd.NgayDangKy,
+                cd.TrangThai,
+                mb.MaSo AS CanHo,
+                t.SoTang,
+                cdm.VaiTro
+            FROM CuDan cd
+
+            LEFT JOIN CuDanMatBang cdm
+                ON cd.MaCuDan = cdm.MaCuDan
+                AND cdm.NgayKetThuc IS NULL
+
+            LEFT JOIN MatBang mb
+                ON cdm.MaMatBang = mb.MaMatBang
+
+            LEFT JOIN Tang t
+                ON mb.MaTang = t.MaTang
+
+            WHERE cd.HoTen LIKE @Keyword
+               OR cd.CCCD LIKE @Keyword
+               OR cd.SDT LIKE @Keyword
+               OR cd.Email LIKE @Keyword
+               OR mb.MaSo LIKE @Keyword
+
+            ORDER BY cd.MaCuDan DESC
         `);
 
     return result.recordset;
@@ -209,7 +282,7 @@ export const searchResidents = async (keyword) => {
 
 
 /* =====================================================
-   9. ĐẾM TỔNG SỐ CƯ DÂN
+   9. ĐẾM TỔNG SỐ CƯ DÂN ĐANG HOẠT ĐỘNG
    ===================================================== */
 
 export const countResidents = async () => {
@@ -243,40 +316,47 @@ export const countResidentsByStatus = async () => {
     return result.recordset;
 };
 
-//BIẾN ĐỘNG CƯ DÂN
+
+/* =====================================================
+   11. BIẾN ĐỘNG CƯ DÂN
+   ===================================================== */
+
 export const getResidentTrend = async () => {
     const db = await connectDB();
 
-    const result = await db.request()
-        .query(`
-            DECLARE @StartThisMonth DATE =
-                DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+    const result = await db.request().query(`
+        DECLARE @StartThisMonth DATE =
+            DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
 
-            DECLARE @StartLastMonth DATE =
-                DATEADD(MONTH, -1, @StartThisMonth);
+        DECLARE @StartLastMonth DATE =
+            DATEADD(MONTH, -1, @StartThisMonth);
 
-            SELECT
-                COUNT(CASE
-                    WHEN NgayDangKy >= @StartThisMonth
-                    THEN 1
-                END) AS ThisMonth,
+        SELECT
+            COUNT(CASE
+                WHEN NgayDangKy >= @StartThisMonth
+                THEN 1
+            END) AS ThisMonth,
 
-                COUNT(CASE
-                    WHEN NgayDangKy >= @StartLastMonth
-                     AND NgayDangKy < @StartThisMonth
-                    THEN 1
-                END) AS LastMonth
+            COUNT(CASE
+                WHEN NgayDangKy >= @StartLastMonth
+                 AND NgayDangKy < @StartThisMonth
+                THEN 1
+            END) AS LastMonth
 
-            FROM CuDan;
-        `);
+        FROM CuDan
+        WHERE TrangThai = 'HOAT_DONG';
+    `);
 
     const data = result.recordset[0];
-
-    
     const different = data.ThisMonth - data.LastMonth;
-    if(different>0){
-        return `Tăng ${Math.abs(different)} so với tháng trước`;
-    }else{
+
+    if (different > 0) {
+        return `Tăng ${different} so với tháng trước`;
+    }
+
+    if (different < 0) {
         return `Giảm ${Math.abs(different)} so với tháng trước`;
     }
+
+    return "Không thay đổi so với tháng trước";
 };

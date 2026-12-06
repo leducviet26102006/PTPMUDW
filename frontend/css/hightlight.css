@@ -1,0 +1,15 @@
+.highlight-button {
+    animation: orangePulse 0.8s ease-in-out 3;
+}
+
+@keyframes orangePulse {
+    0%, 100% {
+        background-color: #dbeafe;
+        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+    }
+
+    50% {
+        background-color: #ffedd5;
+        box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.4);
+    }
+}

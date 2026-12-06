@@ -316,6 +316,20 @@ export const insertMaintenanceRequest = async (request) => {
         .input("MucDoUuTien", sql.VarChar(20), request.MucDoUuTien ?? "BINH_THUONG")
         .input("TrangThai", sql.VarChar(30), request.TrangThai ?? "CHO_TIEP_NHAN")
         .query(`
+            IF @MaCuDan IS NOT NULL
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM CuDanMatBang
+                    WHERE MaCuDan = @MaCuDan
+                      AND MaMatBang = @MaMatBang
+                      AND NgayKetThuc IS NULL
+                )
+                BEGIN
+                    THROW 50001, N'Cư dân không thuộc căn hộ này.', 1;
+                END
+            END;
+
             INSERT INTO YeuCauSuaChua (
                 MaMatBang,
                 MaCuDan,
@@ -342,7 +356,6 @@ export const insertMaintenanceRequest = async (request) => {
 
     return result.recordset[0].MaYeuCau;
 };
-
 
 // =====================================================
 // 9. CẬP NHẬT NỘI DUNG YÊU CẦU

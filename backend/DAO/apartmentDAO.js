@@ -20,12 +20,19 @@ export const getAllApartments = async () => {
             t.MaTang,
             t.SoTang,
             tn.MaToaNha,
-            tn.TenToaNha
+            tn.TenToaNha,
+            ISNULL(cd.SoCuDan, 0) AS SoCuDan
         FROM MatBang mb
         JOIN Tang t
             ON mb.MaTang = t.MaTang
         JOIN ToaNha tn
             ON t.MaToaNha = tn.MaToaNha
+        OUTER APPLY (
+            SELECT COUNT(*) AS SoCuDan
+            FROM CuDanMatBang cdm
+            WHERE cdm.MaMatBang = mb.MaMatBang
+              AND cdm.NgayKetThuc IS NULL
+        ) cd
         WHERE mb.LoaiMatBang = 'CAN_HO'
         ORDER BY t.SoTang, mb.MaSo
     `);
@@ -66,10 +73,33 @@ export const getApartmentById = async (maMatBang) => {
               AND mb.LoaiMatBang = 'CAN_HO'
         `);
 
-    return result.recordset[0] || null;
+    if (!result.recordset[0]) return null;
+
+    const residents = await db.request()
+        .input("MaMatBang", sql.Int, maMatBang)
+        .query(`
+            SELECT
+                cd.MaCuDan,
+                cd.HoTen,
+                cd.SDT,
+                cd.Email,
+                cdm.VaiTro,
+                cdm.NgayBatDau
+            FROM CuDanMatBang cdm
+            JOIN CuDan cd
+                ON cdm.MaCuDan = cd.MaCuDan
+            WHERE cdm.MaMatBang = @MaMatBang
+              AND cdm.NgayKetThuc IS NULL
+            ORDER BY
+                CASE WHEN cdm.VaiTro = 'CHU_HO' THEN 0 ELSE 1 END,
+                cd.HoTen
+        `);
+
+    return {
+        ...result.recordset[0],
+        CuDan: residents.recordset
+    };
 };
-
-
 /* =====================================================
    3. LẤY DANH SÁCH CĂN HỘ THEO TẦNG
    ===================================================== */
@@ -88,19 +118,51 @@ export const getApartmentsByFloor = async (soTang) => {
                 mb.GiaThue,
                 mb.TrangThai,
                 t.MaTang,
-                t.SoTang
+                t.SoTang,
+
+                ISNULL(cd.SoCuDan, 0) AS SoCuDan,
+                cd.ChuHo,
+                cd.ThanhVien
+
             FROM MatBang mb
             JOIN Tang t
                 ON mb.MaTang = t.MaTang
+
+            OUTER APPLY (
+                SELECT
+                    COUNT(*) AS SoCuDan,
+
+                    MAX(
+                        CASE
+                            WHEN cdm.VaiTro = 'CHU_HO'
+                            THEN cuDan.HoTen
+                        END
+                    ) AS ChuHo,
+
+                    STRING_AGG(
+                        CASE
+                            WHEN cdm.VaiTro = 'THANH_VIEN'
+                            THEN cuDan.HoTen
+                        END,
+                        ', '
+                    ) AS ThanhVien
+
+                FROM CuDanMatBang cdm
+                JOIN CuDan cuDan
+                    ON cdm.MaCuDan = cuDan.MaCuDan
+
+                WHERE cdm.MaMatBang = mb.MaMatBang
+                  AND cdm.NgayKetThuc IS NULL
+            ) cd
+
             WHERE mb.LoaiMatBang = 'CAN_HO'
               AND t.SoTang = @SoTang
+
             ORDER BY mb.MaSo
         `);
 
     return result.recordset;
 };
-
-
 /* =====================================================
    4. LỌC CĂN HỘ THEO TRẠNG THÁI
    ===================================================== */
@@ -258,19 +320,19 @@ export const searchApartments = async (keyword) => {
    9. ĐẾM SỐ LƯỢNG CĂN HỘ THEO TRẠNG THÁI
    ===================================================== */
 
-export const countApartmentsByStatus = async () => {
+export const countApartmentsByStatus = async (status) => {
     const db = await connectDB();
 
-    const result = await db.request().query(`
-        SELECT
-            TrangThai,
-            COUNT(*) AS SoLuong
-        FROM MatBang
-        WHERE LoaiMatBang = 'CAN_HO'
-        GROUP BY TrangThai
-    `);
+    const result = await db.request()
+        .input("TrangThai", sql.VarChar(20), status)
+        .query(`
+            SELECT COUNT(*) AS SoLuong
+            FROM MatBang
+            WHERE LoaiMatBang = 'CAN_HO'
+            AND TrangThai = @TrangThai
+        `);
 
-    return result.recordset;
+    return result.recordset[0].SoLuong;
 };
 
 
