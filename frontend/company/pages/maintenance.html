@@ -12,34 +12,61 @@
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
 <script>
+/* AI đánh giá yêu cầu: công ty KHÔNG chọn loại sự cố và mức ưu tiên.
+   Hàm dưới đây là MÔ PHỎNG bằng từ khóa để demo giao diện.
+   Khi có backend: thay bằng POST /api/repair-requests {MaSo, TieuDe, MoTa}. Server gọi AI (khóa API chỉ nằm ở server),
+   tự điền LoaiSuCo, MucDoUuTien rồi lưu vào YeuCauSuaChua và trả kết quả về. Server bỏ qua mọi mức ưu tiên do trình duyệt gửi lên. */
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+const hit = (t, ws) => ws.some((w) => new RegExp("\\b" + w + "\\b").test(t)); // so khớp theo từ nguyên vẹn
+async function aiAssess(title, desc) {
+  await new Promise((r) => setTimeout(r, 700)); // giả lập độ trễ gọi API
+  const t = norm(title + " " + desc);
+  const types = [["Thang máy", ["thang may"]], ["Điều hòa", ["dieu hoa", "may lanh"]], ["Mạng/Internet", ["mang", "wifi", "internet", "ket noi"]],
+    ["Cửa và khóa", ["cua", "khoa", "ban le"]], ["Nước", ["nuoc", "ro ri", "ong", "voi"]], ["Điện", ["dien", "den", "bong", "o cam", "cong tac"]]];
+  const loai = (types.find(([, ws]) => hit(t, ws)) || ["Khác"])[0];
+  const urgent = ["khoi", "chap dien", "giat", "ro dien", "ngap", "vo ong", "tran nuoc", "mac ket", "mui khet", "ro gas", "hoa hoan"];
+  const high = ["mat dien", "mat nuoc", "mat mang", "mat ket noi", "khong hoat dong", "ro ri", "toan bo", "bi ket"];
+  const low = ["bong den", "long", "tray", "son", "hoi on", "keu nho", "bam bui", "ve sinh"];
+  if (hit(t, urgent)) return { LoaiSuCo: loai, MucDoUuTien: "KHAN_CAP", LyDo: "Mô tả có dấu hiệu ảnh hưởng đến an toàn, cần xử lý ngay." };
+  if (hit(t, high)) return { LoaiSuCo: loai, MucDoUuTien: "CAO", LyDo: "Sự cố làm gián đoạn hoạt động của văn phòng." };
+  if (hit(t, low)) return { LoaiSuCo: loai, MucDoUuTien: "THAP", LyDo: "Sự cố nhỏ, không ảnh hưởng đáng kể đến hoạt động." };
+  return { LoaiSuCo: loai, MucDoUuTien: "BINH_THUONG", LyDo: "Sự cố ảnh hưởng vừa phải, xử lý theo lịch thông thường." };
+}
+
 ready(() => {
   let draw;
-  const next = () => Math.max(0, ...DATA.requests.map((r) => r.MaYeuCau)) + 1;
   const form = () => {
-    const off = DATA.activeContracts().map((c) => c.MaSo);
+    const off = [...new Set(DATA.activeContracts().map((c) => c.MaSo))];
     if (!off.length) return toast("Công ty chưa có hợp đồng hiệu lực nên chưa thể gửi yêu cầu.");
     openModal("Tạo yêu cầu sửa chữa", `<div class="space-y-4 text-sm">
-      <label class="block"><span class="mb-1 block font-medium">Văn phòng</span><select id="fo" class="${INP}">${[...new Set(off)].map((o) => `<option>${esc(o)}</option>`).join("")}</select></label>
-      <label class="block"><span class="mb-1 block font-medium">Tiêu đề</span><input id="ft" maxlength="200" class="${INP}" placeholder="Ví dụ: Điều hòa không mát"><span id="fe" class="mt-1 hidden text-red-600">Nhập tiêu đề để ban quản lý nắm nhanh sự cố.</span></label>
-      <div class="grid grid-cols-2 gap-4"><label class="block"><span class="mb-1 block font-medium">Loại sự cố</span><select id="fl" class="${INP}">${L.incident.map((i) => `<option>${i}</option>`).join("")}</select></label>
-      <label class="block"><span class="mb-1 block font-medium">Mức ưu tiên</span><select id="fp" class="${INP}">${Object.entries(L.prio).map(([k, v]) => `<option value="${k}" ${k === "BINH_THUONG" ? "selected" : ""}>${v.t}</option>`).join("")}</select></label></div>
-      <label class="block"><span class="mb-1 block font-medium">Mô tả</span><textarea id="fd" rows="4" maxlength="1000" class="${INP}" placeholder="Mô tả vị trí và tình trạng sự cố"></textarea></label>
+      <label class="block"><span class="mb-1 block font-medium">Văn phòng</span><select id="fo" class="${INP}">${off.map((o) => `<option>${esc(o)}</option>`).join("")}</select></label>
+      <label class="block"><span class="mb-1 block font-medium">Tiêu đề</span><input id="ft" maxlength="200" class="${INP}" placeholder="Ví dụ: Điều hòa không mát"></label>
+      <label class="block"><span class="mb-1 block font-medium">Mô tả sự cố</span><textarea id="fd" rows="4" maxlength="1000" class="${INP}" placeholder="Mô tả vị trí, tình trạng và mức ảnh hưởng đến công việc"></textarea></label>
+      <p class="rounded-xl bg-blue-50 px-4 py-3 text-blue-800">Hệ thống AI sẽ tự phân loại sự cố và đánh giá mức ưu tiên dựa trên nội dung bạn nhập. Mô tả càng rõ, đánh giá càng chính xác.</p>
+      <p id="fe" class="hidden text-red-600"></p>
       <div class="flex justify-end gap-3"><button data-x class="rounded-xl border border-slate-200 px-5 py-2.5 font-medium hover:bg-slate-50">Hủy</button><button id="fs" class="${BTN}">Gửi yêu cầu</button></div></div>`, () => {
-      $("#fs").onclick = () => {
-        const t = $("#ft").value.trim();
-        if (!t) return $("#fe").classList.remove("hidden");
-        DATA.requests.push({ MaYeuCau: next(), MaSo: $("#fo").value, TieuDe: t, MoTa: $("#fd").value.trim(), LoaiSuCo: $("#fl").value, MucDoUuTien: $("#fp").value, NgayGui: new Date().toISOString(), TrangThai: "CHO_TIEP_NHAN", NgayHoanThanh: null, KetQuaXuLy: null, phanCong: null });
-        closeModal(); draw(); toast("Đã gửi yêu cầu");
+      $("#fs").onclick = async () => {
+        const t = $("#ft").value.trim(), d = $("#fd").value.trim(), err = (m) => { $("#fe").textContent = m; $("#fe").classList.remove("hidden"); };
+        if (!t) return err("Nhập tiêu đề để ban quản lý nắm nhanh sự cố.");
+        if (d.length < 10) return err("Mô tả cần ít nhất 10 ký tự để AI đánh giá chính xác.");
+        $("#fs").disabled = true; $("#fs").textContent = "AI đang đánh giá…"; $("#fe").classList.add("hidden");
+        try {
+          const a = await aiAssess(t, d), id = Math.max(0, ...DATA.requests.map((r) => r.MaYeuCau)) + 1;
+          DATA.requests.push({ MaYeuCau: id, MaSo: $("#fo").value, TieuDe: t, MoTa: d, LoaiSuCo: a.LoaiSuCo, MucDoUuTien: a.MucDoUuTien, LyDoAI: a.LyDo, NgayGui: new Date().toISOString(), TrangThai: "CHO_TIEP_NHAN", NgayHoanThanh: null, KetQuaXuLy: null, phanCong: null });
+          draw();
+          openModal("Đã gửi yêu cầu #" + id, dl([["Loại sự cố (AI phân loại)", a.LoaiSuCo], ["Mức ưu tiên (AI đánh giá)", { h: badge(L.prio, a.MucDoUuTien) }], ["Lý do", a.LyDo]]) + `<p class="mt-4 text-sm text-slate-500">Ban quản lý sẽ tiếp nhận và phân công kỹ thuật viên theo mức ưu tiên này.</p>`);
+        } catch (e) { err("Chưa gửi được yêu cầu. Kiểm tra kết nối và thử lại."); $("#fs").disabled = false; $("#fs").textContent = "Gửi yêu cầu"; }
       };
     });
   };
   draw = listPage({
-    title: "Yêu cầu sửa chữa", sub: "Gửi sự cố và theo dõi tiến độ xử lý của kỹ thuật viên", action: ["Tạo yêu cầu", form],
+    title: "Yêu cầu sửa chữa", sub: "Gửi sự cố, AI tự đánh giá mức ưu tiên và bạn theo dõi tiến độ xử lý", action: ["Tạo yêu cầu", form],
     rows: () => [...DATA.requests].sort((a, b) => b.MaYeuCau - a.MaYeuCau), status: { map: L.req, key: "TrangThai" },
     search: (r) => r.TieuDe + " " + r.MaSo + " " + r.LoaiSuCo + " #" + r.MaYeuCau,
     stats: [["Tổng yêu cầu", () => true], ["Chờ tiếp nhận", (r) => ["CHO_TIEP_NHAN", "DA_TIEP_NHAN"].includes(r.TrangThai)], ["Đang xử lý", (r) => r.TrangThai === "DANG_XU_LY"], ["Hoàn thành", (r) => r.TrangThai === "HOAN_THANH"]],
-    cols: [["Mã", (r) => "#" + r.MaYeuCau], ["Sự cố", (r) => `<p class="font-medium">${esc(r.TieuDe)}</p><p class="text-slate-500">${esc(r.LoaiSuCo || "")}</p>`], ["Văn phòng", (r) => esc(r.MaSo)], ["Ưu tiên", (r) => badge(L.prio, r.MucDoUuTien)], ["Ngày gửi", (r) => date(r.NgayGui)], ["Trạng thái", (r) => badge(L.req, r.TrangThai)]],
-    detail: (r) => ["Yêu cầu #" + r.MaYeuCau, dl([["Tiêu đề", r.TieuDe], ["Văn phòng", r.MaSo], ["Loại sự cố", r.LoaiSuCo], ["Mức ưu tiên", { h: badge(L.prio, r.MucDoUuTien) }], ["Trạng thái", { h: badge(L.req, r.TrangThai) }], ["Ngày gửi", date(r.NgayGui, 1)], ["Ngày hoàn thành", date(r.NgayHoanThanh, 1)], ["Mô tả", r.MoTa]]) +
+    cols: [["Mã", (r) => "#" + r.MaYeuCau], ["Sự cố", (r) => `<p class="font-medium">${esc(r.TieuDe)}</p><p class="text-slate-500">${esc(r.LoaiSuCo || "")}</p>`], ["Văn phòng", (r) => esc(r.MaSo)], ["Ưu tiên (AI)", (r) => badge(L.prio, r.MucDoUuTien)], ["Ngày gửi", (r) => date(r.NgayGui)], ["Trạng thái", (r) => badge(L.req, r.TrangThai)]],
+    detail: (r) => ["Yêu cầu #" + r.MaYeuCau, dl([["Tiêu đề", r.TieuDe], ["Văn phòng", r.MaSo], ["Loại sự cố (AI phân loại)", r.LoaiSuCo], ["Mức ưu tiên (AI đánh giá)", { h: badge(L.prio, r.MucDoUuTien) }], ["Trạng thái", { h: badge(L.req, r.TrangThai) }], ["Ngày gửi", date(r.NgayGui, 1)], ["Ngày hoàn thành", date(r.NgayHoanThanh, 1)], ["Mô tả", r.MoTa]]) +
+      (r.LyDoAI ? `<p class="mt-3 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">Lý do AI: ${esc(r.LyDoAI)}</p>` : "") +
       `<div class="mt-4 rounded-xl bg-slate-50 p-4 text-sm"><p class="text-slate-500">Kỹ thuật viên phụ trách</p>${r.phanCong ? `<p class="mt-1 font-medium">${esc(r.phanCong.HoTen)}</p><p class="text-slate-500">${esc(r.phanCong.GhiChu || "")}</p>` : `<p class="mt-1">Chưa phân công kỹ thuật viên.</p>`}</div>
        <div class="mt-3 text-sm"><p class="text-slate-500">Kết quả xử lý</p><p class="mt-1">${esc(r.KetQuaXuLy) || "Chưa có kết quả."}</p></div>`],
     empty: "Chưa có yêu cầu nào. Chọn “Tạo yêu cầu” để báo sự cố cho ban quản lý.",
