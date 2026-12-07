@@ -12,6 +12,9 @@ import logout from "./routes/logout.js"
 import { noCache } from "./middlewares/noCache.js";
 
 import homeRouter from "./routes/admin/homeRouter.js"
+import residentDashboard from "./routes/resident/dashboard.js";
+import residentInvoices from "./routes/resident/invoices.js";
+import residentVehicles from "./routes/resident/vehicles.js";
 // Xác định đường dẫn thư mục hiện tại
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,7 +49,10 @@ app.use("/assets", express.static(path.join(frontendPath, "assets")));
 
 app.use(login);
 app.use(logout);
-app.use('/api/admin',homeRouter);
+// app.use('/api/admin',homeRouter);
+app.use("/api/resident", requireAuth, requireRole(1), residentDashboard);
+app.use("/api/resident", requireAuth, requireRole(1), residentInvoices);
+app.use("/api/resident", requireAuth, requireRole(1), residentVehicles);
 app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
 
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));

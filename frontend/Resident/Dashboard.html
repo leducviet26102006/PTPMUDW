@@ -4,378 +4,757 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tổng quan - Resident</title>
+    <title>Tổng quan - Resident Portal</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./resident-theme.css">
+    <script src="./resident-theme.js"></script>
 
     <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        :root {
+            --page-bg: #0b1120;
+            --panel-bg: #121b2d;
+            --panel-border: rgba(148,163,184,.13);
+            --main-text: #e8eef9;
+            --muted-text: #91a0b8;
+            --accent: var(--rt-accent, #6d28d9);
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: #f8fafc;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--main-text);
         }
 
-        .sidebar {
-            width: 250px;
-            min-height: 100vh;
-            background: white;
-            border-right: 1px solid #e5e7eb;
+        .app-sidebar {
+            width: 245px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px 15px;
+            background: #080e1b;
+            border-right: 1px solid rgba(148,163,184,.12);
         }
 
-        .nav-item {
+        .brand {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px 16px;
-            border-radius: 10px;
+            padding: 0 8px 25px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: var(--accent);
+            color: white;
+        }
+
+        .nav-label {
             color: #64748b;
-            transition: 0.2s;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            padding: 13px 12px 9px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            border-radius: 10px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 500;
             text-decoration: none;
+            transition: .2s;
         }
 
-        .nav-item:hover {
-            background: #f0fdfa;
-            color: #0d9488;
+        .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,.06);
         }
 
-        .nav-item.active {
-            background: #ccfbf1;
-            color: #0f766e;
+        .nav-link.active {
+            color: white;
+            background: var(--accent);
+            box-shadow: 0 7px 20px rgba(109,40,217,.25);
+        }
+
+        .sidebar-building {
+            margin-top: auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 13px;
+            height: 135px;
+            border: 1px solid rgba(255,255,255,.12);
+        }
+
+        .sidebar-building img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sidebar-building::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent,rgba(5,10,25,.95));
+        }
+
+        .building-caption {
+            position: absolute;
+            z-index: 2;
+            left: 12px;
+            bottom: 11px;
+            color: white;
+        }
+
+        .app-main {
+            margin-left: 245px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11,17,32,.94);
+            border-bottom: 1px solid var(--panel-border);
+            backdrop-filter: blur(12px);
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 19px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+        }
+
+        .muted { color: var(--muted-text); }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 10px;
+            color: var(--muted-text);
+            font-weight: 500;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .data-table td {
+            padding: 14px 10px;
+            border-bottom: 1px solid var(--panel-border);
+            color: var(--main-text);
+        }
+
+        .data-table tr:last-child td { border-bottom: 0; }
+
+        .status-pill {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
             font-weight: 600;
         }
 
-        .card {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            padding: 20px;
+        .status-green { background: rgba(16,185,129,.13); color: #34d399; }
+        .status-orange { background: rgba(249,115,22,.13); color: #fb923c; }
+        .status-blue { background: rgba(59,130,246,.13); color: #60a5fa; }
+        .status-gray { background: rgba(148,163,184,.13); color: #94a3b8; }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(110deg,#31206c,#5125a8 60%,#293f83);
+            border-radius: 17px;
+            padding: 27px;
+            color: white;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 28px 12px;
-            color: #94a3b8;
+        .welcome::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 35px solid rgba(255,255,255,.06);
+            right: 35px;
+            top: -100px;
         }
 
-        @media (max-width: 768px) {
-            .sidebar {
-                display: none;
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media(max-width: 900px) {
+            .app-sidebar { width: 205px; }
+            .app-main { margin-left: 205px; }
+            .topbar { padding: 0 18px; }
+        }
+
+        @media(max-width: 650px) {
+            .app-sidebar {
+                width: 65px;
+                padding: 15px 8px;
             }
+
+            .brand { justify-content: center; padding: 0 0 22px; }
+            .brand-name, .nav-label, .nav-link span,
+            .sidebar-building, .sidebar-footer { display: none; }
+            .nav-link { justify-content: center; padding: 13px 5px; }
+            .app-main { margin-left: 65px; }
+            .topbar { padding: 0 12px; height: 62px; }
+            .page-content { padding: 16px !important; }
+            .welcome { padding: 20px; }
         }
     </style>
 </head>
 
 <body>
 
-<div class="flex min-h-screen">
+<div class="app-layout">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar p-5 flex flex-col">
+    <aside class="app-sidebar" data-resident-sidebar>
 
-        <div class="flex items-center gap-3 mb-10 px-2">
-            <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white">
+        <div class="brand">
+            <div class="brand-icon">
                 <i data-lucide="building-2"></i>
             </div>
-            <div>
-                <h1 class="font-bold text-gray-800 text-lg">Resident</h1>
-                <p class="text-xs text-gray-400">Cổng cư dân</p>
+
+            <div class="brand-name">
+                <h1 class="font-bold text-white text-lg">QLTOWNHA</h1>
+                <p class="text-xs text-slate-500">RESIDENT PORTAL</p>
             </div>
         </div>
 
-        <p class="text-xs font-semibold text-gray-400 uppercase mb-3 px-3">
-            Menu chính
-        </p>
+        <div class="nav-label">MENU CHÍNH</div>
 
-        <nav class="space-y-2">
-            <a href="Dashboard.html" class="nav-item active">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <nav>
+            <a href="./Dashboard.html" class="nav-link active">
+                <i data-lucide="layout-dashboard" size="18"></i>
                 <span>Tổng quan</span>
             </a>
 
-            <a href="Profile.html" class="nav-item">
-                <i data-lucide="user-round" class="w-5 h-5"></i>
-                <span>Thông tin cá nhân</span>
+            <a href="./Profile.html" class="nav-link">
+                <i data-lucide="user-round" size="18"></i>
+                <span>Hồ sơ cá nhân</span>
             </a>
 
-            <a href="Invoices.html" class="nav-item">
-                <i data-lucide="receipt" class="w-5 h-5"></i>
+            <a href="./Invoices.html" class="nav-link">
+                <i data-lucide="receipt" size="18"></i>
                 <span>Hóa đơn</span>
             </a>
 
-            <a href="Vehicles.html" class="nav-item">
-                <i data-lucide="car-front" class="w-5 h-5"></i>
+            <a href="./Vehicles.html" class="nav-link">
+                <i data-lucide="car-front" size="18"></i>
                 <span>Phương tiện</span>
             </a>
 
-            <a href="Maintenance.html" class="nav-item">
-                <i data-lucide="wrench" class="w-5 h-5"></i>
-                <span>Yêu cầu bảo trì</span>
+            <a href="./Maintenance.html" class="nav-link">
+                <i data-lucide="wrench" size="18"></i>
+                <span>Bảo trì</span>
             </a>
         </nav>
 
-        <div class="mt-auto pt-6 border-t border-gray-100">
-            <div class="flex items-center gap-3 px-2">
-                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                    <i data-lucide="user" class="text-gray-400"></i>
-                </div>
-                <div>
-                    <p id="sidebarName" class="text-sm font-semibold text-gray-700">Cư dân</p>
-                    <p class="text-xs text-gray-400">Tài khoản</p>
-                </div>
+        <div class="nav-label mt-4">HỆ THỐNG</div>
+
+        <a href="/resident/Settings.html" class="nav-link">
+            <i data-lucide="settings" size="18"></i>
+            <span>Cài đặt</span>
+        </a>
+
+        <!-- ẢNH TÒA NHÀ Ở GÓC TRÁI PHÍA DƯỚI -->
+        <div class="sidebar-building">
+            <img src="./assets/building-sidebar.png"
+                 alt="Tòa nhà khu dân cư"
+                 onerror="this.style.display='none'">
+
+            <div class="building-caption">
+                <p class="text-xs font-semibold">KHU CĂN HỘ</p>
+                <p class="text-xs text-slate-300 mt-1">Không gian sống của bạn</p>
             </div>
+        </div>
+
+        <div class="sidebar-footer text-center text-xs text-slate-600 mt-3">
+            Resident Portal © 2026
         </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 min-w-0">
+    <!-- MAIN -->
+    <main class="app-main">
 
-        <!-- HEADER -->
-        <header class="bg-white border-b border-gray-200 px-6 md:px-8 py-5 flex items-center justify-between">
+        <!-- TOPBAR -->
+        <header class="topbar" data-resident-topbar>
+
             <div>
-                <h2 class="text-xl font-bold text-gray-800">Tổng quan</h2>
-                <p class="text-sm text-gray-400 mt-1">
-                    Thông tin và hoạt động của cư dân
-                </p>
+                <p class="text-xs muted">Resident Portal / Trang chủ</p>
+                <h2 class="font-bold text-base mt-1">Tổng quan</h2>
             </div>
 
-            <div class="flex items-center gap-4">
-                <button class="relative p-2 rounded-lg hover:bg-gray-100">
-                    <i data-lucide="bell" class="w-5 h-5 text-gray-500"></i>
+            <div class="flex items-center gap-5">
+                <button class="relative text-slate-400 hover:text-white">
+                    <i data-lucide="bell" size="20"></i>
                 </button>
 
-                <div class="w-9 h-9 rounded-full bg-teal-100 flex items-center justify-center">
-                    <i data-lucide="user" class="text-teal-700 w-5 h-5"></i>
+                <div class="flex items-center gap-3 border-l border-slate-700 pl-4">
+                    <div class="w-9 h-9 rounded-full bg-purple-700 flex items-center justify-center">
+                        <i data-lucide="user-round" size="17" class="text-white"></i>
+                    </div>
+
+                    <div class="hidden sm:block">
+                        <p class="text-xs font-semibold">Cư dân</p>
+                        <p class="text-xs muted">Resident</p>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <div class="p-6 md:p-8 space-y-6">
+        <!-- CONTENT -->
+        <div class="page-content p-7 space-y-6" data-resident-content>
 
             <!-- WELCOME -->
-            <section class="bg-gradient-to-r from-teal-600 to-teal-500 rounded-2xl p-6 md:p-8 text-white">
-                <div class="flex flex-col md:flex-row justify-between gap-5 items-start md:items-center">
-                    <div>
-                        <p class="text-teal-100 text-sm mb-2">Xin chào!</p>
+            <section class="welcome">
+                <div class="relative z-10 max-w-xl">
+                    <p class="text-xs text-purple-200 mb-2">
+                        CHÀO MỪNG TRỞ LẠI
+                    </p>
 
-                        <h1 id="welcomeName" class="text-2xl md:text-3xl font-bold mb-3">
-                            Chào mừng đến với cổng cư dân
-                        </h1>
+                    <h2 class="text-2xl md:text-3xl font-bold mb-3">
+                        Xin chào, cư dân!
+                    </h2>
 
-                        <p class="text-teal-50 text-sm">
-                            Quản lý thông tin căn hộ và các dịch vụ cư dân tại đây.
-                        </p>
-                    </div>
+                    <p class="text-sm text-purple-100 leading-6">
+                        Chúc bạn một ngày tốt lành. Theo dõi thông tin căn hộ,
+                        hóa đơn và các yêu cầu dịch vụ của bạn tại đây.
+                    </p>
 
-                    <div class="hidden md:flex w-20 h-20 rounded-2xl bg-white/20 items-center justify-center">
-                        <i data-lucide="building-2" class="w-12 h-12 text-white"></i>
-                    </div>
+                    <a href="./Profile.html"
+                       class="inline-flex items-center gap-2 mt-5 bg-white text-purple-800 px-4 py-2 rounded-lg text-xs font-bold">
+                        Xem hồ sơ
+                        <i data-lucide="arrow-right" size="14"></i>
+                    </a>
                 </div>
             </section>
 
             <!-- APARTMENT INFORMATION -->
-            <section class="card">
-                <div class="flex items-center gap-2 mb-5">
-                    <i data-lucide="house" class="text-teal-600"></i>
-                    <h3 class="font-bold text-gray-800">Thông tin mặt bằng đang thuê</h3>
+            <section>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-base">Thông tin căn hộ</h3>
+                        <p class="muted text-xs mt-1">Thông tin cư trú hiện tại</p>
+                    </div>
+
+                    <i data-lucide="building-2" class="muted"></i>
                 </div>
 
-                <div id="apartmentList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <p class="text-sm text-gray-400">Đang tải thông tin...</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="panel">
+                        <p class="muted text-xs mb-2">Mã mặt bằng</p>
+                        <h3 id="apartmentId" class="text-xl font-bold">—</h3>
+                    </div>
+
+                    <div class="panel">
+                        <p class="muted text-xs mb-2">Tòa nhà</p>
+                        <h3 id="building" class="text-xl font-bold">—</h3>
+                    </div>
+
+                    <div class="panel">
+                        <p class="muted text-xs mb-2">Tầng</p>
+                        <h3 id="floor" class="text-xl font-bold">—</h3>
+                    </div>
+                </div>
+
+                <div class="panel mt-4 flex items-center justify-between">
+                    <div>
+                        <p class="muted text-xs mb-1">Trạng thái cư trú</p>
+                        <p id="residenceStatus" class="font-semibold">—</p>
+                    </div>
+                    <i data-lucide="badge-check" class="text-emerald-400" size="23"></i>
                 </div>
             </section>
 
             <!-- STATISTICS -->
-            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-
-                <div class="card">
-                    <div class="flex justify-between items-center mb-4">
-                        <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
-                            <i data-lucide="wallet" class="text-blue-600"></i>
-                        </div>
-                        <span class="text-xs text-gray-400">Hóa đơn</span>
-                    </div>
-                    <p class="text-sm text-gray-500">Tổng hóa đơn</p>
-                    <h3 id="totalInvoices" class="text-2xl font-bold text-gray-800 mt-2">—</h3>
-                    <p id="invoiceSubtext" class="text-xs text-gray-400 mt-2">Đang tải...</p>
+            <section>
+                <div class="mb-4">
+                    <h3 class="font-bold text-base">Thống kê tổng quan</h3>
+                    <p class="muted text-xs mt-1">Các thông tin liên quan đến căn hộ</p>
                 </div>
 
-                <div class="card">
-                    <div class="flex justify-between items-center mb-4">
-                        <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center">
-                            <i data-lucide="car-front" class="text-purple-600"></i>
-                        </div>
-                        <span class="text-xs text-gray-400">Phương tiện</span>
-                    </div>
-                    <p class="text-sm text-gray-500">Phương tiện đã đăng ký</p>
-                    <h3 id="totalVehicles" class="text-2xl font-bold text-gray-800 mt-2">—</h3>
-                    <p class="text-xs text-gray-400 mt-2">Chưa kết nối dữ liệu</p>
-                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
-                <div class="card">
-                    <div class="flex justify-between items-center mb-4">
-                        <div class="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
-                            <i data-lucide="wrench" class="text-orange-600"></i>
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="stat-icon bg-blue-500/15 text-blue-400">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <span class="muted text-xs">Hóa đơn</span>
                         </div>
-                        <span class="text-xs text-gray-400">Bảo trì</span>
-                    </div>
-                    <p class="text-sm text-gray-500">Yêu cầu bảo trì</p>
-                    <h3 id="totalMaintenance" class="text-2xl font-bold text-gray-800 mt-2">—</h3>
-                    <p class="text-xs text-gray-400 mt-2">Tổng yêu cầu đã gửi</p>
-                </div>
 
-                <div class="card">
-                    <div class="flex justify-between items-center mb-4">
-                        <div class="w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center">
-                            <i data-lucide="bell" class="text-teal-600"></i>
-                        </div>
-                        <span class="text-xs text-gray-400">Thông báo</span>
+                        <p class="muted text-xs">Tổng hóa đơn</p>
+                        <h3 id="totalInvoices" class="text-2xl font-bold mt-2">—</h3>
+                        <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
                     </div>
-                    <p class="text-sm text-gray-500">Thông báo mới</p>
-                    <h3 id="totalNotifications" class="text-2xl font-bold text-gray-800 mt-2">—</h3>
-                    <p class="text-xs text-gray-400 mt-2">Chưa kết nối dữ liệu</p>
+
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="stat-icon bg-purple-500/15 text-purple-400">
+                                <i data-lucide="car-front"></i>
+                            </div>
+                            <span class="muted text-xs">Phương tiện</span>
+                        </div>
+
+                        <p class="muted text-xs">Phương tiện đã đăng ký</p>
+                        <h3 id="totalVehicles" class="text-2xl font-bold mt-2">—</h3>
+                        <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="stat-icon bg-orange-500/15 text-orange-400">
+                                <i data-lucide="wrench"></i>
+                            </div>
+                            <span class="muted text-xs">Bảo trì</span>
+                        </div>
+
+                        <p class="muted text-xs">Yêu cầu bảo trì</p>
+                        <h3 id="totalMaintenance" class="text-2xl font-bold mt-2">—</h3>
+                        <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="stat-icon bg-emerald-500/15 text-emerald-400">
+                                <i data-lucide="check-circle"></i>
+                            </div>
+                            <span class="muted text-xs">Đã thanh toán</span>
+                        </div>
+
+                        <p class="muted text-xs">Hóa đơn đã thanh toán</p>
+                        <h3 id="paidInvoices" class="text-2xl font-bold mt-2">—</h3>
+                        <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
+                    </div>
+
                 </div>
             </section>
 
-            <!-- LOWER CONTENT -->
-            <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- CHARTS -->
+            <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+                <div class="panel">
+                    <div class="flex justify-between items-center mb-5">
+                        <div>
+                            <h3 class="font-bold text-sm">Tình trạng hóa đơn</h3>
+                            <p class="muted text-xs mt-1">Thống kê thanh toán</p>
+                        </div>
+                        <i data-lucide="pie-chart" class="muted"></i>
+                    </div>
+
+                    <div class="relative h-64">
+                        <canvas id="invoiceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="flex justify-between items-center mb-5">
+                        <div>
+                            <h3 class="font-bold text-sm">Tổng quan dịch vụ</h3>
+                            <p class="muted text-xs mt-1">Số liệu hiện có trên hệ thống</p>
+                        </div>
+                        <i data-lucide="chart-column" class="muted"></i>
+                    </div>
+
+                    <div class="relative h-64">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RECENT DATA -->
+            <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
                 <!-- INVOICES -->
-                <div class="card">
-                    <div class="flex items-center justify-between mb-5">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="receipt" class="text-teal-600"></i>
-                            <h3 class="font-bold text-gray-800">Hóa đơn gần đây</h3>
+                <div class="panel">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-sm">Hóa đơn gần đây</h3>
+                            <p class="muted text-xs mt-1">Danh sách hóa đơn của bạn</p>
                         </div>
 
-                        <a href="Invoices.html" class="text-sm text-teal-600 hover:text-teal-700 font-medium">
+                        <a href="./Invoices.html" class="text-xs text-purple-400 font-semibold">
                             Xem tất cả
                         </a>
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
+                        <table class="data-table">
                             <thead>
-                                <tr class="text-left text-gray-400 border-b border-gray-100">
-                                    <th class="py-3 font-medium">Mã hóa đơn</th>
-                                    <th class="py-3 font-medium">Ngày tạo</th>
-                                    <th class="py-3 font-medium">Số tiền</th>
-                                    <th class="py-3 font-medium">Trạng thái</th>
+                                <tr>
+                                    <th>Mã hóa đơn</th>
+                                    <th>Ngày lập</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
                                 </tr>
                             </thead>
-                            <tbody id="invoiceTableBody">
+
+                            <tbody id="recentInvoices">
                                 <tr>
-                                    <td colspan="4" class="text-center py-6 text-gray-400">
-                                        Đang tải hóa đơn...
+                                    <td colspan="4" class="text-center muted">
+                                        Đang tải dữ liệu...
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
-                </div>
-
-                <!-- NOTIFICATIONS -->
-                <div class="card">
-                    <div class="flex items-center justify-between mb-5">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="bell" class="text-teal-600"></i>
-                            <h3 class="font-bold text-gray-800">Thông báo</h3>
-                        </div>
-                    </div>
-
-                    <div class="empty-state">
-                        <i data-lucide="bell-ring" class="w-9 h-9 mx-auto mb-3"></i>
-                        <p class="font-medium text-gray-500">Chưa kết nối dữ liệu thông báo</p>
-                        <p class="text-xs mt-2">Thông báo sẽ được bổ sung sau</p>
                     </div>
                 </div>
 
                 <!-- MAINTENANCE -->
-                <div class="card xl:col-span-2">
-                    <div class="flex items-center justify-between mb-5">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="wrench" class="text-teal-600"></i>
-                            <h3 class="font-bold text-gray-800">Yêu cầu bảo trì gần đây</h3>
+                <div class="panel">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-sm">Yêu cầu bảo trì gần đây</h3>
+                            <p class="muted text-xs mt-1">Tình trạng yêu cầu dịch vụ</p>
                         </div>
 
-                        <a href="Maintenance.html" class="text-sm text-teal-600 hover:text-teal-700 font-medium">
+                        <a href="./Maintenance.html" class="text-xs text-purple-400 font-semibold">
                             Xem tất cả
                         </a>
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
+                        <table class="data-table">
                             <thead>
-                                <tr class="text-left text-gray-400 border-b border-gray-100">
-                                    <th class="py-3 font-medium">Mã yêu cầu</th>
-                                    <th class="py-3 font-medium">Tiêu đề</th>
-                                    <th class="py-3 font-medium">Mặt bằng</th>
-                                    <th class="py-3 font-medium">Ngày gửi</th>
-                                    <th class="py-3 font-medium">Trạng thái</th>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th>Ngày gửi</th>
+                                    <th>Trạng thái</th>
                                 </tr>
                             </thead>
-                            <tbody id="maintenanceTableBody">
+
+                            <tbody id="recentMaintenance">
                                 <tr>
-                                    <td colspan="5" class="text-center py-6 text-gray-400">
-                                        Đang tải yêu cầu...
+                                    <td colspan="3" class="text-center muted">
+                                        Đang tải dữ liệu...
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
+
             </section>
 
-            <footer class="text-center text-xs text-gray-400 py-5">
-                Resident Portal
+            <footer class="text-center muted text-xs py-3">
+                Resident Portal © 2026
             </footer>
+
         </div>
     </main>
 </div>
 
 <script>
+    // Khởi tạo icon
     lucide.createIcons();
 
-    // Định dạng ngày tháng
+    // Biến lưu biểu đồ
+    let invoiceChart = null;
+    let overviewChart = null;
+
+    // Hàm lấy phần tử
+    function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value ?? "—";
+    }
+
+    // Chống lỗi hiển thị HTML
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // Định dạng tiền
+    function formatMoney(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return "—";
+        return number.toLocaleString("vi-VN") + " đ";
+    }
+
+    // Định dạng ngày
     function formatDate(value) {
         if (!value) return "—";
-
         const date = new Date(value);
-
-        if (isNaN(date.getTime())) return "—";
+        if (Number.isNaN(date.getTime())) return escapeHTML(value);
 
         return date.toLocaleDateString("vi-VN");
     }
 
-    // Định dạng tiền Việt Nam
-    function formatMoney(value) {
-        return Number(value || 0).toLocaleString("vi-VN") + " đ";
-    }
-
-    // Hiển thị trạng thái hóa đơn
+    // Trạng thái hóa đơn
     function invoiceStatus(status) {
-        const statuses = {
-            DA_THANH_TOAN: "Đã thanh toán",
-            CHUA_THANH_TOAN: "Chưa thanh toán",
-            THANH_TOAN_MOT_PHAN: "Thanh toán một phần",
-            QUA_HAN: "Quá hạn",
-            DA_HUY: "Đã hủy"
-        };
+        const value = String(status ?? "").toLowerCase();
 
-        return statuses[status] || status || "—";
+        if (value.includes("đã thanh toán") || value.includes("da thanh toan")) {
+            return '<span class="status-pill status-green">Đã thanh toán</span>';
+        }
+
+        if (value.includes("chưa thanh toán") || value.includes("chua thanh toan")) {
+            return '<span class="status-pill status-orange">Chưa thanh toán</span>';
+        }
+
+        return `<span class="status-pill status-gray">${escapeHTML(status || "Chưa xác định")}</span>`;
     }
 
-    // Hiển thị trạng thái bảo trì
+    // Trạng thái bảo trì
     function maintenanceStatus(status) {
-        const statuses = {
-            CHO_TIEP_NHAN: "Chờ tiếp nhận",
-            DA_TIEP_NHAN: "Đã tiếp nhận",
-            DANG_XU_LY: "Đang xử lý",
-            HOAN_THANH: "Hoàn thành",
-            TU_CHOI: "Từ chối"
-        };
+        const value = String(status ?? "").toLowerCase();
 
-        return statuses[status] || status || "—";
+        if (value.includes("hoàn thành") || value.includes("hoan thanh")) {
+            return '<span class="status-pill status-green">Hoàn thành</span>';
+        }
+
+        if (value.includes("đang xử lý") || value.includes("dang xu ly")) {
+            return '<span class="status-pill status-blue">Đang xử lý</span>';
+        }
+
+        if (value.includes("từ chối") || value.includes("tu choi")) {
+            return '<span class="status-pill status-orange">Từ chối</span>';
+        }
+
+        return `<span class="status-pill status-gray">${escapeHTML(status || "Chưa xác định")}</span>`;
+    }
+
+    // Tạo biểu đồ từ dữ liệu thực tế
+    function renderCharts(invoiceStats, vehicleCount, maintenanceCount) {
+        const paid = Number(invoiceStats?.daThanhToan ?? 0);
+        const unpaid = Number(invoiceStats?.chuaThanhToan ?? 0);
+
+        const chartColors = ["#10b981", "#f97316"];
+
+        if (invoiceChart) invoiceChart.destroy();
+
+        invoiceChart = new Chart(document.getElementById("invoiceChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Đã thanh toán", "Chưa thanh toán"],
+                datasets: [{
+                    data: [paid, unpaid],
+                    backgroundColor: chartColors,
+                    borderWidth: 0,
+                    hoverOffset: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "70%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#91a0b8",
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+
+        if (overviewChart) overviewChart.destroy();
+
+        overviewChart = new Chart(document.getElementById("overviewChart"), {
+            type: "bar",
+            data: {
+                labels: ["Hóa đơn", "Phương tiện", "Bảo trì"],
+                datasets: [{
+                    label: "Số lượng",
+                    data: [
+                        Number(invoiceStats?.tong ?? 0),
+                        Number(vehicleCount ?? 0),
+                        Number(maintenanceCount ?? 0)
+                    ],
+                    backgroundColor: ["#3b82f6", "#8b5cf6", "#f97316"],
+                    borderRadius: 7,
+                    maxBarThickness: 45
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: "#91a0b8" },
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: "#91a0b8", precision: 0 },
+                        grid: { color: "rgba(148,163,184,.12)" }
+                    }
+                }
+            }
+        });
     }
 
     // Tải dữ liệu Dashboard
@@ -388,178 +767,113 @@
 
             const result = await response.json();
 
-            if (!response.ok || !result.success) {
+            if (!response.ok) {
                 throw new Error(result.message || "Không lấy được dữ liệu");
             }
 
-            const data = result.data;
-            const resident = data.resident;
+            const data = result.data || {};
 
-            // 1. Thông tin cư dân
-            const name = resident.HoTen || "Cư dân";
+            // Thông tin căn hộ
+            setText("apartmentId", data.MaMatBang);
+            setText("building", data.MaToaNha);
+            setText("floor", data.MaTang);
+            setText("residenceStatus", data.TrangThaiHopDong);
 
-            document.getElementById("welcomeName").textContent =
-                "Xin chào, " + name + "!";
-
-            document.getElementById("sidebarName").textContent = name;
-
-            // 2. Danh sách mặt bằng
-            const apartmentList = document.getElementById("apartmentList");
-
-            if (!data.danhSachMatBang || data.danhSachMatBang.length === 0) {
-                apartmentList.innerHTML = `
-                    <div class="empty-state col-span-full">
-                        <i data-lucide="house" class="w-8 h-8 mx-auto mb-3"></i>
-                        <p>Hiện chưa có mặt bằng đang thuê</p>
-                    </div>
-                `;
-            } else {
-                apartmentList.innerHTML = data.danhSachMatBang.map(item => `
-                    <div class="border border-gray-100 rounded-xl p-4 bg-gray-50">
-                        <p class="text-xs text-gray-400 mb-2">Mã mặt bằng</p>
-                        <p class="font-bold text-teal-700 text-lg">
-                            ${item.MaSo || item.MaMatBang}
-                        </p>
-
-                        <div class="mt-3 space-y-2 text-sm">
-                            <p class="text-gray-600">
-                                Tòa nhà:
-                                <span class="font-medium text-gray-800">
-                                    ${item.TenToaNha || "—"}
-                                </span>
-                            </p>
-
-                            <p class="text-gray-600">
-                                Tầng:
-                                <span class="font-medium text-gray-800">
-                                    ${item.SoTang ?? "—"}
-                                </span>
-                            </p>
-
-                            <p class="text-gray-600">
-                                Loại mặt bằng:
-                                <span class="font-medium text-gray-800">
-                                    ${item.LoaiMatBang || "—"}
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-                `).join("");
-            }
-
-            // 3. Thống kê hóa đơn
+            // Thống kê hóa đơn
             const invoiceStats = data.thongKeHoaDon || {};
+            const maintenanceStats = data.thongKeBaoTri || {};
 
-            document.getElementById("totalInvoices").textContent =
-                invoiceStats.tong ?? 0;
+            const totalInvoices = Number(invoiceStats.tong ?? 0);
+            const paidInvoices = Number(invoiceStats.daThanhToan ?? 0);
 
-            document.getElementById("invoiceSubtext").textContent =
-                `Đã thanh toán: ${invoiceStats.daThanhToan ?? 0} | Chưa thanh toán: ${invoiceStats.chuaThanhToan ?? 0}`;
+            setText("totalInvoices", totalInvoices);
+            setText("paidInvoices", paidInvoices);
 
-            // 4. Thống kê bảo trì
-            document.getElementById("totalMaintenance").textContent =
-                data.thongKeBaoTri?.tong ?? 0;
+            // Thống kê bảo trì
+            const totalMaintenance = Number(
+                maintenanceStats.tong ??
+                maintenanceStats.tongYeuCau ??
+                0
+            );
 
-            // 5. Hóa đơn gần đây
-            const invoiceBody = document.getElementById("invoiceTableBody");
-            const invoices = data.hoaDonGanDay || [];
+            setText("totalMaintenance", totalMaintenance);
+
+            // Các danh sách gần đây
+            const invoices = Array.isArray(data.hoaDonGanDay)
+                ? data.hoaDonGanDay : [];
+
+            const maintenances = Array.isArray(data.baoTriGanDay)
+                ? data.baoTriGanDay : [];
+
+            // Nếu API chưa cung cấp thống kê phương tiện,
+            // giữ dấu — thay vì tự tạo số liệu.
+            setText("totalVehicles", data.tongPhuongTien);
+
+            // Bảng hóa đơn
+            const invoiceBody = document.getElementById("recentInvoices");
 
             if (invoices.length === 0) {
                 invoiceBody.innerHTML = `
                     <tr>
-                        <td colspan="4" class="text-center py-6 text-gray-400">
-                            Chưa có dữ liệu hóa đơn
+                        <td colspan="4" class="text-center muted">
+                            Chưa có hóa đơn
                         </td>
-                    </tr>
-                `;
+                    </tr>`;
             } else {
-                invoiceBody.innerHTML = invoices.map(invoice => `
-                    <tr class="border-b border-gray-50">
-                        <td class="py-3 font-medium text-gray-700">
-                            ${invoice.MaHoaDon}
-                        </td>
-                        <td class="py-3 text-gray-500">
-                            ${formatDate(invoice.NgayLap)}
-                        </td>
-                        <td class="py-3 text-gray-700">
-                            ${formatMoney(invoice.TongTien)}
-                        </td>
-                        <td class="py-3 text-gray-600">
-                            ${invoiceStatus(invoice.TrangThai)}
-                        </td>
+                invoiceBody.innerHTML = invoices.map(item => `
+                    <tr>
+                        <td>${escapeHTML(item.MaHoaDon ?? item.maHoaDon ?? "—")}</td>
+                        <td>${formatDate(item.NgayLap ?? item.ngayLap)}</td>
+                        <td>${formatMoney(item.TongTien ?? item.tongTien)}</td>
+                        <td>${invoiceStatus(item.TrangThai ?? item.trangThai)}</td>
                     </tr>
                 `).join("");
             }
 
-            // 6. Yêu cầu bảo trì gần đây
-            const maintenanceBody =
-                document.getElementById("maintenanceTableBody");
+            // Bảng bảo trì
+            const maintenanceBody = document.getElementById("recentMaintenance");
 
-            const requests = data.baoTriGanDay || [];
-
-            if (requests.length === 0) {
+            if (maintenances.length === 0) {
                 maintenanceBody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="text-center py-6 text-gray-400">
+                        <td colspan="3" class="text-center muted">
                             Chưa có yêu cầu bảo trì
                         </td>
-                    </tr>
-                `;
+                    </tr>`;
             } else {
-                maintenanceBody.innerHTML = requests.map(item => `
-                    <tr class="border-b border-gray-50">
-                        <td class="py-3 font-medium text-gray-700">
-                            ${item.MaYeuCau}
-                        </td>
-                        <td class="py-3 text-gray-700">
-                            ${item.TieuDe || "—"}
-                        </td>
-                        <td class="py-3 text-gray-600">
-                            ${item.MaSo || "—"}
-                        </td>
-                        <td class="py-3 text-gray-500">
-                            ${formatDate(item.NgayGui)}
-                        </td>
-                        <td class="py-3 text-gray-600">
-                            ${maintenanceStatus(item.TrangThai)}
-                        </td>
+                maintenanceBody.innerHTML = maintenances.map(item => `
+                    <tr>
+                        <td>${escapeHTML(item.TieuDe ?? item.tieuDe ?? item.TenYeuCau ?? "—")}</td>
+                        <td>${formatDate(item.NgayTao ?? item.ngayTao ?? item.NgayYeuCau)}</td>
+                        <td>${maintenanceStatus(item.TrangThai ?? item.trangThai)}</td>
                     </tr>
                 `).join("");
             }
 
-            // Khởi tạo lại icon sau khi thêm HTML động
-            lucide.createIcons();
+            renderCharts(
+                invoiceStats,
+                data.tongPhuongTien ?? 0,
+                totalMaintenance
+            );
 
         } catch (error) {
             console.error("Lỗi tải Dashboard:", error);
 
-            document.getElementById("apartmentList").innerHTML = `
-                <p class="text-sm text-red-500 col-span-full">
-                    Không thể tải dữ liệu Dashboard.
-                    Vui lòng thử lại sau.
-                </p>
-            `;
+            document.getElementById("recentInvoices").innerHTML = `
+                <tr><td colspan="4" class="text-center text-red-400">
+                    Không tải được dữ liệu hóa đơn
+                </td></tr>`;
 
-            document.getElementById("invoiceTableBody").innerHTML = `
-                <tr>
-                    <td colspan="4" class="text-center py-6 text-red-500">
-                        Không thể tải hóa đơn
-                    </td>
-                </tr>
-            `;
-
-            document.getElementById("maintenanceTableBody").innerHTML = `
-                <tr>
-                    <td colspan="5" class="text-center py-6 text-red-500">
-                        Không thể tải yêu cầu bảo trì
-                    </td>
-                </tr>
-            `;
+            document.getElementById("recentMaintenance").innerHTML = `
+                <tr><td colspan="3" class="text-center text-red-400">
+                    Không tải được dữ liệu bảo trì
+                </td></tr>`;
         }
     }
 
-    // Gọi API khi trang được tải
-    loadDashboard();
+    document.addEventListener("DOMContentLoaded", () => {
+        loadDashboard();
+    });
 </script>
 
 </body>
