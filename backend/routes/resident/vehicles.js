@@ -1,0 +1,171 @@
+
+import { Router } from "express";
+import { connectDB } from "../../config/database.js";
+
+const router = Router();
+
+// =====================================================
+// 1. API LẤY DANH SÁCH ĐĂNG KÝ GỬI XE CỦA CƯ DÂN
+// =====================================================
+router.get("/vehicles", async (req, res) => {
+    try {
+        // Lấy mã cư dân từ session đăng nhập
+        const maCuDan = req.session.user?.maCuDan;
+
+        if (!maCuDan) {
+            return res.status(401).json({
+                success: false,
+                message: "Không tìm thấy thông tin cư dân"
+            });
+        }
+
+        const pool = await connectDB();
+
+        // Chỉ lấy đăng ký dịch vụ gửi xe của cư dân hiện tại
+        const result = await pool.request()
+            .input("maCuDan", maCuDan)
+            .query(`
+                SELECT
+                    dk.MaDangKy,
+                    dv.TenDichVu,
+                    dk.NgayDangKy,
+                    dk.TrangThai,
+                    dk.SoLuong,
+                    dk.DonGia,
+                    dk.GhiChu
+                FROM DangKyDichVu dk
+                INNER JOIN DichVu dv
+                    ON dk.MaDichVu = dv.MaDichVu
+                WHERE dk.MaCuDan = @maCuDan
+                    AND dv.LoaiDichVu = 'GUI_XE'
+                ORDER BY dk.NgayDangKy DESC
+            `);
+
+        return res.status(200).json({
+            success: true,
+            data: result.recordset
+        });
+
+    } catch (error) {
+        console.error("Lỗi lấy danh sách đăng ký gửi xe:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Lỗi lấy danh sách phương tiện"
+        });
+    }
+});
+
+
+// =====================================================
+// 2. API ĐĂNG KÝ DỊCH VỤ GỬI XE
+// =====================================================
+router.post("/vehicles", async (req, res) => {
+    try {
+        // Lấy mã cư dân từ session
+        const maCuDan = req.session.user?.maCuDan;
+
+        if (!maCuDan) {
+            return res.status(401).json({
+                success: false,
+                message: "Không tìm thấy thông tin cư dân"
+            });
+        }
+
+        // Nhận thông tin từ frontend
+        const { tenPhuongTien, loaiPhuongTien, bienSo, hangXe } = req.body;
+
+        // Kiểm tra dữ liệu đầu vào
+        if (!tenPhuongTien || !loaiPhuongTien || !bienSo || !hangXe) {
+            return res.status(400).json({
+                success: false,
+                message: "Vui lòng nhập đầy đủ thông tin phương tiện"
+            });
+        }
+
+        // Chỉ hỗ trợ hai dịch vụ gửi xe đang có trong database
+        let tenDichVu;
+
+        if (loaiPhuongTien === "XE_MAY") {
+            tenDichVu = "Gửi xe máy";
+        } else if (loaiPhuongTien === "O_TO") {
+            tenDichVu = "Gửi ô tô";
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: "Loại phương tiện không được hỗ trợ"
+            });
+        }
+
+        const pool = await connectDB();
+
+        // Tìm dịch vụ gửi xe tương ứng
+        const serviceResult = await pool.request()
+            .input("tenDichVu", tenDichVu)
+            .query(`
+                SELECT TOP 1
+                    MaDichVu,
+                    DonGia
+                FROM DichVu
+                WHERE TenDichVu = @tenDichVu
+                    AND LoaiDichVu = 'GUI_XE'
+                    AND TrangThai = 'HOAT_DONG'
+            `);
+
+        if (serviceResult.recordset.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy dịch vụ gửi xe phù hợp"
+            });
+        }
+
+        const dichVu = serviceResult.recordset[0];
+
+        // Lưu thông tin xe vào trường GhiChu có sẵn
+        const ghiChu = `Tên phương tiện: ${tenPhuongTien};
+Hãng xe: ${hangXe};
+Biển số: ${bienSo}`;
+
+        // Tạo đăng ký dịch vụ gửi xe
+        await pool.request()
+            .input("maDichVu", dichVu.MaDichVu)
+            .input("maCuDan", maCuDan)
+            .input("donGia", dichVu.DonGia)
+            .input("ghiChu", ghiChu)
+            .query(`
+                INSERT INTO DangKyDichVu (
+                    MaDichVu,
+                    MaCuDan,
+                    NgayBatDau,
+                    SoLuong,
+                    DonGia,
+                    TrangThai,
+                    GhiChu
+                )
+                VALUES (
+                    @maDichVu,
+                    @maCuDan,
+                    CAST(GETDATE() AS DATE),
+                    1,
+                    @donGia,
+                    'CHO_DUYET',
+                    @ghiChu
+                )
+            `);
+
+        return res.status(201).json({
+            success: true,
+            message: "Đăng ký gửi xe thành công. Vui lòng chờ ban quản lý xét duyệt."
+        });
+
+    } catch (error) {
+        console.error("Lỗi đăng ký gửi xe:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Lỗi đăng ký phương tiện"
+        });
+    }
+});
+
+export default router;
