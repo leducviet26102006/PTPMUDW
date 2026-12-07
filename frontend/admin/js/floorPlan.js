@@ -17,6 +17,18 @@ const modalBody = document.getElementById("modalBody");
 const modalClose = document.getElementById("modalClose");
 const modalDone = document.getElementById("modalDone");
 
+function escapeHTML(value) {
+    return String(value ?? "").replace(
+        /[&<>'"]/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "'": "&#39;",
+            '"': "&quot;"
+        })[character]
+    );
+}
 // Khởi tạo Lucide
 if (window.lucide) {
   lucide.createIcons();
@@ -264,6 +276,10 @@ function renderFloorData(apartments, offices) {
 // 6. HIỂN THỊ POPUP CHI TIẾT KHU VỰC
 // =====================================================
 
+// =====================================================
+// 6. HIỂN THỊ POPUP CHI TIẾT KHU VỰC
+// =====================================================
+
 document.querySelectorAll(".room").forEach((room) => {
   room.addEventListener("click", () => {
     if (!modal || !modalTitle || !modalBody) {
@@ -285,19 +301,19 @@ document.querySelectorAll(".room").forEach((room) => {
         modalBody.textContent = "Không tìm thấy dữ liệu văn phòng.";
       } else {
         modalBody.innerHTML = `
-                    <div class="rounded-xl bg-amber-50 p-4 space-y-2">
-                        <p class="font-semibold text-amber-900">
-                            ${data.MaSo}
-                        </p>
+          <div class="rounded-xl bg-amber-50 p-4 space-y-2">
+            <p class="font-semibold text-amber-900">
+              ${escapeHTML(data.MaSo)}
+            </p>
 
-                        <p><b>Tầng:</b> ${data.SoTang ?? "—"}</p>
-                        <p><b>Loại mặt bằng:</b> ${data.LoaiMatBang ?? "—"}</p>
-                        <p><b>Vị trí:</b> ${data.ViTri ?? "—"}</p>
-                        <p><b>Diện tích:</b> ${data.DienTich ?? "—"} m²</p>
-                        <p><b>Giá thuê:</b> ${Number(data.GiaThue ?? 0).toLocaleString("vi-VN")} đ</p>
-                        <p><b>Trạng thái:</b> ${data.TrangThai ?? "—"}</p>
-                    </div>
-                `;
+            <p><b>Tầng:</b> ${data.SoTang ?? "—"}</p>
+            <p><b>Loại mặt bằng:</b> ${escapeHTML(data.LoaiMatBang ?? "—")}</p>
+            <p><b>Vị trí:</b> ${escapeHTML(data.ViTri ?? "—")}</p>
+            <p><b>Diện tích:</b> ${data.DienTich ?? "—"} m²</p>
+            <p><b>Giá thuê:</b> ${Number(data.GiaThue ?? 0).toLocaleString("vi-VN")} đ</p>
+            <p><b>Trạng thái:</b> ${escapeHTML(data.TrangThai ?? "—")}</p>
+          </div>
+        `;
       }
     }
 
@@ -312,20 +328,93 @@ document.querySelectorAll(".room").forEach((room) => {
       if (!data) {
         modalBody.textContent = "Không tìm thấy dữ liệu căn hộ.";
       } else {
-        modalBody.innerHTML = `
-                    <div class="rounded-xl bg-blue-50 p-4 space-y-2">
-                        <p class="font-semibold text-blue-900">
-                            ${data.MaSo}
-                        </p>
 
-                        <p><b>Tầng:</b> ${data.SoTang ?? "—"}</p>
-                        <p><b>Loại mặt bằng:</b> ${data.LoaiMatBang ?? "—"}</p>
-                        <p><b>Vị trí:</b> ${data.ViTri ?? "—"}</p>
-                        <p><b>Diện tích:</b> ${data.DienTich ?? "—"} m²</p>
-                        <p><b>Giá thuê:</b> ${Number(data.GiaThue ?? 0).toLocaleString("vi-VN")} đ</p>
-                        <p><b>Trạng thái:</b> ${data.TrangThai ?? "—"}</p>
+        // Tách danh sách thành viên từ chuỗi backend trả về
+        const thanhVien = data.ThanhVien
+          ? data.ThanhVien.split(",").map(name => name.trim()).filter(Boolean)
+          : [];
+
+        modalBody.innerHTML = `
+          <div class="rounded-xl bg-blue-50 p-4 space-y-2">
+            <p class="font-semibold text-blue-900">
+              ${escapeHTML(data.MaSo)}
+            </p>
+
+            <p><b>Tầng:</b> ${data.SoTang ?? "—"}</p>
+            <p><b>Loại mặt bằng:</b> ${escapeHTML(data.LoaiMatBang ?? "—")}</p>
+            <p><b>Vị trí:</b> ${escapeHTML(data.ViTri ?? "—")}</p>
+            <p><b>Diện tích:</b> ${data.DienTich ?? "—"} m²</p>
+            <p><b>Giá thuê:</b> ${Number(data.GiaThue ?? 0).toLocaleString("vi-VN")} đ</p>
+            <p><b>Trạng thái:</b> ${escapeHTML(data.TrangThai ?? "—")}</p>
+          </div>
+
+          <!-- Thông tin hộ gia đình -->
+          <div class="mt-4 rounded-xl border border-slate-200 p-4 space-y-3">
+
+            <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-blue-600"></i>
+              Thông tin hộ gia đình
+            </h3>
+
+            <!-- Chủ hộ -->
+            <div>
+              <p class="text-sm text-slate-500 mb-1">Chủ hộ</p>
+
+              <div class="flex items-center gap-2">
+                <i data-lucide="user-round-check" class="w-4 h-4 text-blue-600"></i>
+
+                <span class="font-medium text-slate-800">
+                  ${escapeHTML(data.ChuHo || "Chưa có chủ hộ")}
+                </span>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- Thành viên -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <p class="text-sm text-slate-500">Thành viên</p>
+
+                <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                  ${thanhVien.length} người
+                </span>
+              </div>
+
+              ${
+                thanhVien.length > 0
+                  ? `
+                    <div class="space-y-2">
+                      ${thanhVien.map(name => `
+                        <div class="flex items-center gap-2 text-sm text-slate-700">
+                          <i data-lucide="user-round" class="w-4 h-4 text-slate-400"></i>
+                          <span>${escapeHTML(name)}</span>
+                        </div>
+                      `).join("")}
                     </div>
-                `;
+                  `
+                  : `
+                    <p class="text-sm text-slate-400">
+                      Chưa có thành viên
+                    </p>
+                  `
+              }
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <p class="text-sm text-slate-500">
+              Tổng số cư dân:
+              <b class="text-slate-800">${data.SoCuDan ?? 0} người</b>
+            </p>
+
+          </div>
+        `;
+
+        // Khởi tạo lại icon Lucide sau khi render HTML
+        if (window.lucide) {
+          lucide.createIcons();
+        }
       }
     }
 
@@ -333,28 +422,13 @@ document.querySelectorAll(".room").forEach((room) => {
     modal.classList.add("flex");
   });
 });
-
 // =====================================================
 // 7. KHỞI TẠO TRANG MẶT BẰNG
 // =====================================================
 
 async function initFloorPlan() {
-  try {
-    // Bước 1: Tải dữ liệu căn hộ và văn phòng vào Backend Model
-    const response = await fetch("/api/admin/floorPlans/load");
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Không thể tải dữ liệu mặt bằng");
-    }
-
-    // Bước 2: Hiển thị tầng mặc định
     await selectFloor(currentFloor);
-  } catch (error) {
-    console.error("Lỗi khởi tạo mặt bằng:", error);
-  }
 }
 
-// Chạy khi mở trang
 initFloorPlan();
+

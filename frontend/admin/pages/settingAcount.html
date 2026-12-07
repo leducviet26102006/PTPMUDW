@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ cá nhân | QLTN</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="/js/theme.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Card */
+        .profile-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* Input */
+        .profile-input {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text-primary);
+            outline: none;
+            transition: .2s;
+        }
+
+        .profile-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 12%, transparent);
+        }
+
+        .profile-input:disabled {
+            opacity: .8;
+            cursor: not-allowed;
+        }
+
+        .profile-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .profile-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 9px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-height: 22px;
+        }
+
+        .section-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-icon {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .profile-divider {
+            border-color: var(--border-color);
+        }
+
+        .primary-btn {
+            background: var(--primary-color);
+            color: white;
+            transition: .2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .secondary-btn {
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            transition: .2s;
+        }
+
+        .secondary-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .avatar-box {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .muted-text {
+            color: var(--text-secondary);
+        }
+
+        .page-title {
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        html[data-theme="dark"] .status-badge {
+            background: #122a1c;
+            color: #3fb950;
+        }
+
+        .status-dot {
+            background: #22c55e;
+        }
+
+        .password-note {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .password-toggle {
+            color: var(--text-muted);
+        }
+
+        .password-toggle:hover {
+            color: var(--text-primary);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+    <main class="max-w-5xl mx-auto px-4 py-7 md:px-8">
+
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 text-sm muted-text mb-5">
+            <a href="home.html" class="hover:text-blue-500">Trang chủ</a>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <span class="font-medium" style="color:var(--primary-color)">
+                Hồ sơ cá nhân
+            </span>
+        </div>
+
+        <!-- Tiêu đề -->
+        <div class="mb-7">
+            <h1 class="text-2xl md:text-3xl font-bold page-title">
+                Hồ sơ cá nhân
+            </h1>
+            <p class="text-sm muted-text mt-2">
+                Quản lý thông tin cá nhân và bảo mật tài khoản của bạn.
+            </p>
+        </div>
+
+        <!-- PROFILE OVERVIEW -->
+        <section class="profile-card p-5 md:p-6 mb-5">
+
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+
+                <!-- Avatar -->
+                <div class="relative shrink-0">
+
+                    <div id="avatarPreview"
+                        class="avatar-box avatar-preview w-24 h-24 rounded-full flex items-center justify-center overflow-hidden">
+
+                        <i data-lucide="user-round" class="w-12 h-12"></i>
+                    </div>
+
+                    <label id="avatarUploadLabel"
+                        class="hidden absolute bottom-0 right-0 w-8 h-8 rounded-full primary-btn
+                        items-center justify-center cursor-pointer border-4"
+                        style="border-color:var(--bg-card)">
+
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+
+                        <input type="file" id="avatarInput"
+                            accept="image/png,image/jpeg,image/webp"
+                            class="hidden">
+                    </label>
+
+                </div>
+
+                <!-- Profile summary -->
+                <div class="flex-1 text-center sm:text-left min-w-0">
+
+                    <h2 data-bind="adminName"
+                        class="text-xl font-bold page-title">
+                        Quản trị viên
+                    </h2>
+
+                    <p data-bind="adminEmail"
+                        class="text-sm muted-text mt-1 break-all">
+                        admin@example.com
+                    </p>
+
+                    <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+
+                        <span data-bind="adminRole"
+                            class="px-3 py-1 rounded-full text-xs font-medium"
+                            style="background:var(--primary-light);color:var(--primary-color)">
+                            Quản trị viên
+                        </span>
+
+                        <span data-bind="adminStatus"
+                            class="status-badge px-3 py-1 rounded-full text-xs font-medium">
+                            Đang hoạt động
+                        </span>
+
+                    </div>
+                </div>
+
+                <!-- Edit button -->
+                <button type="button" id="editBtn"
+                    class="primary-btn px-4 py-2.5 rounded-lg text-sm font-medium
+                    flex items-center gap-2">
+
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                    Chỉnh sửa hồ sơ
+                </button>
+
+            </div>
+        </section>
+
+        <!-- PERSONAL INFORMATION -->
+        <form id="profileForm">
+
+            <section class="profile-card mb-5">
+
+                <div class="section-header px-5 md:px-6 py-4 flex items-center gap-3">
+
+                    <div class="section-icon w-10 h-10 rounded-xl flex items-center justify-center">
+                        <i data-lucide="user-round" class="w-5 h-5"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="font-semibold page-title">
+                            Thông tin cá nhân
+                        </h2>
+                        <p class="text-xs muted-text mt-1">
+                            Thông tin cơ bản của quản trị viên
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="p-5 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <div class="md:col-span-2">
+
+                        <label class="profile-label" for="fullName">
+                            Họ và tên
+                        </label>
+
+                        <input id="fullName" name="fullName"
+                            class="profile-input"
+                            placeholder="Chưa có dữ liệu"
+                            disabled>
+                    </div>
+
+                    <div>
+
+                        <label class="profile-label" for="phone">
+                            Số điện thoại
+                        </label>
+
+                        <input id="phone" name="phone" type="tel"
+                            class="profile-input"
+                            placeholder="Chưa có dữ liệu"
+                            disabled>
+                    </div>
+
+                    <div>
+
+                        <label class="profile-label" for="email">
+                            Email
+                        </label>
+
+                        <input id="email" name="email" type="email"
+                            class="profile-input"
+                            placeholder="Chưa có dữ liệu"
+                            disabled>
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <div id="profileActions"
+                    class="hidden justify-end gap-3 px-5 md:px-6 pb-5 md:pb-6">
+
+                    <button type="button" id="cancelBtn"
+                        class="secondary-btn px-5 py-2.5 rounded-lg text-sm font-medium">
+                        Hủy
+                    </button>
+
+                    <button type="submit"
+                        class="primary-btn px-5 py-2.5 rounded-lg text-sm font-medium
+                        flex items-center gap-2">
+
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Lưu thay đổi
+                    </button>
+
+                </div>
+
+            </section>
+
+        </form>
+
+        <!-- ACCOUNT INFORMATION -->
+        <section class="profile-card mb-5">
+
+            <div class="section-header px-5 md:px-6 py-4 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style="background:#ede9fe;color:#7c3aed">
+
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+
+                <div>
+                    <h2 class="font-semibold page-title">
+                        Thông tin tài khoản
+                    </h2>
+
+                    <p class="text-xs muted-text mt-1">
+                        Thông tin phân quyền và trạng thái tài khoản
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="p-5 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-y-7 gap-x-8">
+
+                <!-- Role -->
+                <div>
+                    <p class="info-label">Vai trò</p>
+
+                    <div class="info-value flex items-center gap-3">
+                        <i data-lucide="shield"
+                            class="w-5 h-5"
+                            style="color:var(--primary-color)"></i>
+
+                        <span data-bind="roleName">Quản trị viên</span>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <p class="info-label">Trạng thái tài khoản</p>
+
+                    <div class="info-value flex items-center gap-2">
+
+                        <span data-bind="accountStatusDot"
+                            class="status-dot w-2.5 h-2.5 rounded-full">
+                        </span>
+
+                        <span data-bind="accountStatus"
+                            style="color:#16a34a">
+                            Đang hoạt động
+                        </span>
+
+                    </div>
+                </div>
+
+                <!-- Created date -->
+                <div>
+                    <p class="info-label">Ngày tạo tài khoản</p>
+
+                    <p class="info-value" data-bind="createdAt">
+                        —
+                    </p>
+                </div>
+
+                <!-- Last login -->
+                <div>
+                    <p class="info-label">Lần đăng nhập gần nhất</p>
+
+                    <p class="info-value" data-bind="lastLogin">
+                        —
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SECURITY -->
+        <section class="profile-card mb-5">
+
+            <div class="section-header px-5 md:px-6 py-4 flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style="background:#fef3c7;color:#d97706">
+
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                </div>
+
+                <div>
+                    <h2 class="font-semibold page-title">
+                        Bảo mật tài khoản
+                    </h2>
+
+                    <p class="text-xs muted-text mt-1">
+                        Cập nhật mật khẩu để bảo vệ tài khoản
+                    </p>
+                </div>
+
+            </div>
+
+            <form id="passwordForm" class="p-5 md:p-6">
+
+                <div class="password-note rounded-xl p-4 mb-5 flex gap-3">
+
+                    <i data-lucide="info" class="w-5 h-5 shrink-0"
+                        style="color:var(--primary-color)"></i>
+
+                    <p class="text-xs leading-5">
+                        Mật khẩu mới cần có ít nhất 8 ký tự.
+                        Không sử dụng mật khẩu trùng với mật khẩu hiện tại.
+                    </p>
+
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <!-- Old password -->
+                    <div class="md:col-span-2">
+
+                        <label class="profile-label" for="oldPassword">
+                            Mật khẩu hiện tại
+                        </label>
+
+                        <div class="relative">
+
+                            <input type="password" id="oldPassword"
+                                class="profile-input pr-12"
+                                placeholder="Nhập mật khẩu hiện tại"
+                                autocomplete="current-password"
+                                required>
+
+                            <button type="button"
+                                class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
+                                data-toggle-password="oldPassword">
+
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <!-- New password -->
+                    <div>
+
+                        <label class="profile-label" for="newPassword">
+                            Mật khẩu mới
+                        </label>
+
+                        <div class="relative">
+
+                            <input type="password" id="newPassword"
+                                class="profile-input pr-12"
+                                placeholder="Nhập mật khẩu mới"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+
+                            <button type="button"
+                                class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
+                                data-toggle-password="newPassword">
+
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <!-- Confirm password -->
+                    <div>
+
+                        <label class="profile-label" for="confirmPassword">
+                            Xác nhận mật khẩu mới
+                        </label>
+
+                        <div class="relative">
+
+                            <input type="password" id="confirmPassword"
+                                class="profile-input pr-12"
+                                placeholder="Nhập lại mật khẩu mới"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+
+                            <button type="button"
+                                class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
+                                data-toggle-password="confirmPassword">
+
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="flex justify-end mt-6 pt-5 border-t profile-divider">
+
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500
+                        text-white text-sm font-medium flex items-center gap-2">
+
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        Đổi mật khẩu
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-xs muted-text py-5">
+            QLTN - Hệ thống quản lý tòa nhà
+        </footer>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // ==========================================
+        // CHỈNH SỬA THÔNG TIN CÁ NHÂN
+        // ==========================================
+
+        const profileForm = document.getElementById("profileForm");
+        const editBtn = document.getElementById("editBtn");
+        const cancelBtn = document.getElementById("cancelBtn");
+        const profileActions = document.getElementById("profileActions");
+
+        const editableFields = ["fullName", "phone", "email"];
+
+        let originalData = {};
+
+        function getProfileData() {
+            const data = {};
+
+            editableFields.forEach(id => {
+                data[id] = document.getElementById(id).value;
+            });
+
+            return data;
+        }
+
+        function setEditMode(enabled) {
+            editableFields.forEach(id => {
+                document.getElementById(id).disabled = !enabled;
+            });
+
+            profileActions.classList.toggle("hidden", !enabled);
+            profileActions.classList.toggle("flex", enabled);
+            editBtn.classList.toggle("hidden", enabled);
+
+            const avatarLabel = document.getElementById("avatarUploadLabel");
+
+            avatarLabel.classList.toggle("hidden", !enabled);
+            avatarLabel.classList.toggle("flex", enabled);
+        }
+
+        editBtn.addEventListener("click", () => {
+            originalData = getProfileData();
+            setEditMode(true);
+        });
+
+        cancelBtn.addEventListener("click", () => {
+            editableFields.forEach(id => {
+                document.getElementById(id).value = originalData[id] ?? "";
+            });
+
+            setEditMode(false);
+        });
+
+        profileForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const data = getProfileData();
+
+            // TODO: Kết nối API PUT /api/admin/profile
+            console.log("Thông tin cần cập nhật:", data);
+
+            alert("Chưa kết nối API cập nhật hồ sơ.");
+
+        });
+
+
+        // ==========================================
+        // ĐỔI ẢNH ĐẠI DIỆN
+        // ==========================================
+
+        document.getElementById("avatarInput").addEventListener("change", event => {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                alert("Vui lòng chọn ảnh JPG, PNG hoặc WEBP.");
+                event.target.value = "";
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Ảnh không được vượt quá 5MB.");
+                event.target.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+                document.getElementById("avatarPreview").innerHTML =
+                    `<img src="${reader.result}" alt="Ảnh đại diện">`;
+            };
+
+            reader.readAsDataURL(file);
+        });
+
+
+        // ==========================================
+        // HIỆN / ẨN MẬT KHẨU
+        // ==========================================
+
+        document.querySelectorAll("[data-toggle-password]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const input = document.getElementById(
+                    button.dataset.togglePassword
+                );
+
+                const isPassword = input.type === "password";
+
+                input.type = isPassword ? "text" : "password";
+
+                button.innerHTML = isPassword
+                    ? '<i data-lucide="eye-off" class="w-5 h-5"></i>'
+                    : '<i data-lucide="eye" class="w-5 h-5"></i>';
+
+                lucide.createIcons();
+            });
+
+        });
+
+
+        // ==========================================
+        // ĐỔI MẬT KHẨU
+        // ==========================================
+
+        const passwordForm = document.getElementById("passwordForm");
+
+        passwordForm.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const oldPassword = document.getElementById("oldPassword").value;
+            const newPassword = document.getElementById("newPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (newPassword.length < 8) {
+                alert("Mật khẩu mới phải có ít nhất 8 ký tự.");
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert("Mật khẩu xác nhận không khớp!");
+                return;
+            }
+
+            if (oldPassword === newPassword) {
+                alert("Mật khẩu mới phải khác mật khẩu hiện tại!");
+                return;
+            }
+
+            // TODO: Kết nối API PUT /api/admin/profile/password
+
+            alert("Chưa kết nối API đổi mật khẩu.");
+
+        });
+
+    </script>
+
+</body>
+</html>

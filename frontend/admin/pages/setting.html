@@ -255,7 +255,8 @@
                     <span class="sidebar-label">Cư dân</span>
                 </a>
 
-                <a href="../pages/company.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <a href="../pages/company.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
                     <i data-lucide="briefcase-business" class="w-5 h-5"></i>
                     <span class="sidebar-label">Doanh nghiệp</span>
                 </a>
@@ -266,27 +267,32 @@
                     <span class="sidebar-label">Mặt bằng</span>
                 </a>
 
-                <a href="../pages/contract.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <a href="../pages/contract.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
                     <i data-lucide="file-text" class="w-5 h-5"></i>
                     <span class="sidebar-label">Hợp đồng</span>
                 </a>
 
-                <a href="../pages/service.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <a href="../pages/service.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
                     <i data-lucide="heart-handshake" class="w-5 h-5"></i>
                     <span class="sidebar-label">Dịch vụ</span>
                 </a>
 
-                <a href="../pages/finance.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <a href="../pages/finance.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
                     <i data-lucide="wallet" class="w-5 h-5"></i>
                     <span class="sidebar-label">Tài chính</span>
                 </a>
 
-                <a href="../pages/staff.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <a href="../pages/staff.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
                     <i data-lucide="contact-round" class="w-5 h-5"></i>
                     <span class="sidebar-label">Nhân viên</span>
                 </a>
 
-                <a href="../pages/report.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <a href="../pages/report.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
                     <i data-lucide="chart-column" class="w-5 h-5"></i>
                     <span class="sidebar-label">Báo cáo</span>
                 </a>
@@ -325,135 +331,86 @@
             <!-- HEADER -->
             <header
                 class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
-
                 <div class="flex items-center gap-3 min-w-0">
-
                     <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-
                     <div
                         class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
-
                         <i data-lucide="search" class="w-4 h-4"></i>
-
                         <input class="bg-transparent outline-none text-sm w-full text-slate-700"
                             placeholder="Tìm kiếm thông tin..." />
-
                     </div>
-
                 </div>
 
                 <div class="flex items-center gap-4">
-
-                    <!-- NOTIFICATION -->
+                    <!-- Nút thông báo -->
                     <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100"
                         aria-label="Thông báo">
-
                         <i data-lucide="bell" class="w-5 h-5"></i>
-
                         <span data-bind="notificationCount"
-                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1">
-                        </span>
-
+                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
                     </a>
 
-                    <!-- ADMIN -->
+                    <!-- Khu vực Admin + Dropdown Popup -->
                     <div class="relative" id="adminDropdownWrapper">
-
+                        <!-- Nút bấm mở popup -->
                         <button id="adminMenuBtn" type="button"
                             class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
-
                             <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
                                 <i data-lucide="user-round" class="w-5 h-5"></i>
                             </div>
-
                             <div class="hidden sm:block">
-
-                                <div data-bind="adminName" class="text-sm font-semibold text-slate-800">
-                                    Admin
-                                </div>
-
-                                <div data-bind="adminRole" class="text-xs text-slate-500">
-                                    Quản trị viên
-                                </div>
-
+                                <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
+                                <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
                             </div>
-
                             <i id="adminChevron" data-lucide="chevron-down"
-                                class="w-4 h-4 text-slate-400 transition-transform duration-200">
-                            </i>
-
+                                class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
                         </button>
 
-                        <!-- DROPDOWN -->
+                        <!-- Bảng Popup thông tin tài khoản -->
                         <div id="adminDropdownMenu"
                             class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-
+                            <!-- Thông tin chi tiết -->
                             <div class="px-4 py-3 border-b border-slate-100">
-
                                 <div class="flex items-center gap-3">
-
                                     <div
                                         class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
                                         <i data-lucide="user-round" class="w-5 h-5"></i>
                                     </div>
-
                                     <div class="min-w-0">
-
                                         <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">
-                                            Admin
-                                        </p>
-
+                                            Admin</p>
                                         <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">
-                                            admin@example.com
-                                        </p>
-
+                                            admin@example.com</p>
                                     </div>
-
                                 </div>
-
                                 <span data-bind="adminRole"
                                     class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
                                     Quản trị viên
                                 </span>
-
                             </div>
 
+                            <!-- Các tùy chọn tài khoản -->
                             <div class="py-1">
-
-                                <a href="#profile"
-                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                                    <i data-lucide="user-cog" class="w-4 h-4 text-slate-400"></i>
-                                    Hồ sơ cá nhân
-                                </a>
-
-                                <a href="../pages/settings.html"
-                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <a href="../pages/settingAcount.html"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
                                     <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
-                                    Cài đặt tài khoản
+                                    <span>Cài đặt tài khoản</span>
                                 </a>
-
                             </div>
 
+                            <!-- Nút Đăng xuất -->
                             <div class="border-t border-slate-100 pt-1">
-
                                 <button id="logoutBtn" type="button"
-                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
-
+                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
                                     <i data-lucide="log-out" class="w-4 h-4"></i>
                                     <span class="font-medium">Đăng xuất</span>
-
                                 </button>
-
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </header>
 
             <!-- PAGE CONTENT -->
@@ -534,13 +491,7 @@
 
                             </a>
 
-                            <a href="#securitySettings"
-                                class="setting-nav flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-slate-600">
 
-                                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                                Bảo mật
-
-                            </a>
 
                             <a href="#appearanceSettings"
                                 class="setting-nav flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-slate-600">
@@ -1136,36 +1087,7 @@
     <script src="../js/setting.js"></script>
 
     <script>
-        // Khởi tạo icon Lucide
         lucide.createIcons();
-
-        // Điều hướng nhanh giữa các nhóm cài đặt
-        const settingLinks = document.querySelectorAll('.setting-nav');
-
-        settingLinks.forEach(link => {
-            link.addEventListener('click', () => {
-
-                settingLinks.forEach(item => {
-                    item.classList.remove('active');
-                });
-
-                link.classList.add('active');
-
-            });
-        });
-
-        // Cập nhật trạng thái lựa chọn giao diện
-        document.querySelectorAll('input[name="theme"]').forEach(input => {
-            input.addEventListener('change', () => {
-
-                document.querySelectorAll('.theme-option').forEach(option => {
-                    option.classList.remove('selected');
-                });
-
-                input.closest('.theme-option').classList.add('selected');
-
-            });
-        });
     </script>
 
 </body>

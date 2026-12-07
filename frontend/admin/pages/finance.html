@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -32,12 +31,48 @@
     </script>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
         body {
             background: #f1f5ff;
         }
 
+        /* MAIN LAYOUT */
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #sidebar {
+            width: 240px;
+            min-width: 240px;
+            height: 100vh;
+            flex-shrink: 0;
+            overflow-y: auto;
+            transition: width .2s ease, min-width .2s ease, transform .2s ease;
+        }
+
+        #mainContent {
+            flex: 1;
+            min-width: 0;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
         .sidebar-collapsed {
             width: 76px !important;
+            min-width: 76px !important;
         }
 
         .sidebar-collapsed .sidebar-label {
@@ -46,6 +81,10 @@
 
         .sidebar-collapsed .nav-item {
             justify-content: center;
+        }
+
+        .sidebar-collapsed #buildingInfo {
+            display: none;
         }
 
         .filter-input {
@@ -137,14 +176,19 @@
             transition: width .3s ease;
         }
 
-        @media(max-width:767px) {
+        @media (max-width: 767px) {
+            .app-layout {
+                position: relative;
+            }
+
             #sidebar {
                 position: fixed;
                 top: 0;
                 left: 0;
                 bottom: 0;
-                height: 100dvh;
-                z-index: 40;
+                z-index: 50;
+                width: 240px;
+                min-width: 240px;
                 transform: translateX(-100%);
             }
 
@@ -152,23 +196,38 @@
                 transform: translateX(0);
             }
 
+            #mainContent {
+                width: 100%;
+                height: 100vh;
+            }
+
             .chart-container {
                 height: 240px;
+            }
+
+            #sidebar.sidebar-collapsed {
+                width: 240px !important;
+                min-width: 240px !important;
+            }
+
+            #sidebar.sidebar-collapsed .sidebar-label {
+                display: inline !important;
             }
         }
     </style>
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-800">
+<body class="min-h-screen text-slate-800">
 
-<div class="h-screen flex overflow-hidden">
+<div class="app-layout">
 
     <!-- SIDEBAR -->
     <aside id="sidebar"
-        class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+        class="h-screen shrink-0 overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col">
 
         <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+
+            <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
                 <i data-lucide="building-2"></i>
             </div>
 
@@ -176,57 +235,58 @@
                 <div class="font-bold text-lg tracking-wide">QLTN</div>
                 <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
             </div>
+
         </div>
 
         <nav class="p-3 space-y-1 text-sm flex-1">
 
             <a href="../pages/home.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Tổng quan</span>
             </a>
 
             <a href="../pages/resident.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="users" class="w-5 h-5"></i>
+                <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Cư dân</span>
             </a>
 
             <a href="../pages/company.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                <i data-lucide="briefcase-business" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Doanh nghiệp</span>
             </a>
 
             <a href="../pages/floorPlan.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="house" class="w-5 h-5"></i>
+                <i data-lucide="house" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Mặt bằng</span>
             </a>
 
             <a href="../pages/contract.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Hợp đồng</span>
             </a>
 
             <a href="../pages/service.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Dịch vụ</span>
             </a>
 
             <a href="../pages/finance.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
-                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Tài chính</span>
             </a>
 
             <a href="../pages/staff.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="contact-round" class="w-5 h-5"></i>
+                <i data-lucide="contact-round" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Nhân viên</span>
             </a>
 
             <a href="../pages/report.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="chart-column" class="w-5 h-5"></i>
+                <i data-lucide="chart-column" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Báo cáo</span>
             </a>
 
             <a href="../pages/setting.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                <i data-lucide="settings" class="w-5 h-5"></i>
+                <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
                 <span class="sidebar-label">Cài đặt</span>
             </a>
 
@@ -239,23 +299,25 @@
             </div>
         </div>
 
-        <button id="collapseBtn"
+        <button id="collapseBtn" type="button"
             class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
-            <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+            <i data-lucide="chevrons-left" class="w-4 h-4 shrink-0"></i>
             <span class="sidebar-label">Thu gọn</span>
         </button>
 
     </aside>
 
-    <!-- MAIN -->
-    <main class="min-w-0 flex-1 h-screen overflow-y-auto overflow-x-hidden">
+    <!-- MAIN CONTENT -->
+    <main id="mainContent" class="bg-slate-100">
 
         <!-- HEADER -->
-        <header class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+        <header class="sticky top-0 z-30 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
 
             <div class="flex items-center gap-3 min-w-0">
 
-                <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
+                <button id="mobileMenu" type="button"
+                    class="p-2 rounded-lg hover:bg-slate-100"
+                    aria-label="Mở menu">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
 
@@ -269,18 +331,21 @@
 
             <div class="flex items-center gap-4">
 
-                <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100" aria-label="Thông báo">
+                <a href="../pages/notifications.html"
+                    class="relative p-2 rounded-lg hover:bg-slate-100"
+                    aria-label="Thông báo">
                     <i data-lucide="bell" class="w-5 h-5"></i>
                     <span data-bind="notificationCount"
                         class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
                 </a>
 
+                <!-- ADMIN DROPDOWN -->
                 <div class="relative" id="adminDropdownWrapper">
 
                     <button id="adminMenuBtn" type="button"
                         class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
 
-                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
                             <i data-lucide="user-round" class="w-5 h-5"></i>
                         </div>
 
@@ -300,7 +365,8 @@
                         <div class="px-4 py-3 border-b border-slate-100">
 
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
                                     <i data-lucide="user-round" class="w-5 h-5"></i>
                                 </div>
 
@@ -308,6 +374,7 @@
                                     <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">Admin</p>
                                     <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">admin@example.com</p>
                                 </div>
+
                             </div>
 
                             <span data-bind="adminRole"
@@ -317,17 +384,11 @@
 
                         </div>
 
-                        <div class="py-1">
-                            <a href="#profile" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                                <i data-lucide="user-cog" class="w-4 h-4 text-slate-400"></i>
-                                Hồ sơ cá nhân
-                            </a>
-
-                            <a href="../pages/settings.html" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                                <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
-                                Cài đặt tài khoản
-                            </a>
-                        </div>
+                        <a href="../pages/settingAcount.html"
+                            class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                            Cài đặt tài khoản
+                        </a>
 
                         <div class="border-t border-slate-100 pt-1">
                             <button id="logoutBtn" type="button"
@@ -365,13 +426,11 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button id="exportFinanceBtn" type="button"
-                        class="action-btn flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-50">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        Xuất báo cáo
-                    </button>
-                </div>
+                <button id="exportFinanceBtn" type="button"
+                    class="action-btn flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-50">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Xuất báo cáo
+                </button>
 
             </div>
 
@@ -391,7 +450,7 @@
                         <option value="all">Tất cả</option>
                     </select>
 
-                    <button id="refreshFinanceBtn"
+                    <button id="refreshFinanceBtn" type="button"
                         class="action-btn p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         title="Làm mới dữ liệu">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -415,10 +474,7 @@
                                 Tổng tiền đã thu
                             </div>
 
-                            <h2 id="paidRevenue"
-                                class="text-3xl md:text-4xl font-bold tracking-tight mt-4">
-                                --
-                            </h2>
+                            <h2 id="paidRevenue" class="text-3xl md:text-4xl font-bold tracking-tight mt-4">--</h2>
 
                             <p class="text-sm text-blue-100/70 mt-3">
                                 Tổng giá trị các giao dịch thanh toán thành công
@@ -525,11 +581,9 @@
             <!-- CHARTS -->
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 mb-6">
 
-                <!-- LINE CHART -->
                 <section class="xl:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
                     <div class="px-5 py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-
                         <div>
                             <h2 class="font-bold text-slate-800">Phân tích dòng tiền</h2>
                             <p class="text-xs text-slate-400 mt-1">
@@ -541,7 +595,6 @@
                             <option value="6">6 tháng gần nhất</option>
                             <option value="12">12 tháng gần nhất</option>
                         </select>
-
                     </div>
 
                     <div class="p-5">
@@ -566,7 +619,6 @@
 
                 </section>
 
-                <!-- DONUT CHART -->
                 <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
                     <div class="px-5 py-5 border-b border-slate-100">
@@ -678,7 +730,7 @@
                             để hạn chế tình trạng tồn đọng công nợ.
                         </p>
 
-                        <button id="viewOverdueBtn"
+                        <button id="viewOverdueBtn" type="button"
                             class="mt-5 flex items-center justify-center gap-2 w-full rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
                             Xem hóa đơn quá hạn
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -702,7 +754,7 @@
                         </p>
                     </div>
 
-                    <button id="refreshInvoicesBtn"
+                    <button id="refreshInvoicesBtn" type="button"
                         class="action-btn flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                         Làm mới
@@ -771,13 +823,10 @@
                 </div>
 
                 <div class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-
                     <p id="invoicePaginationInfo" class="text-xs text-slate-400">
                         Hiển thị 0 hóa đơn
                     </p>
-
                     <div id="invoicePagination" class="flex items-center gap-2"></div>
-
                 </div>
 
             </section>
@@ -849,6 +898,11 @@
 
 </div>
 
+<!-- MOBILE OVERLAY -->
+<div id="sidebarOverlay"
+    class="hidden fixed inset-0 bg-black/40 z-40 md:hidden">
+</div>
+
 <!-- TOAST -->
 <div id="toast"
     class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
@@ -863,21 +917,80 @@
 <script src="../js/finance.js"></script>
 
 <script>
-    lucide.createIcons();
+    document.addEventListener("DOMContentLoaded", () => {
 
-    // Cuộn đến danh sách hóa đơn và lọc hóa đơn quá hạn
-    document.getElementById("viewOverdueBtn")?.addEventListener("click", () => {
-        const statusFilter = document.getElementById("filterInvoiceStatus");
+        // Lucide
+        lucide.createIcons();
 
-        if (statusFilter) {
-            statusFilter.value = "Quá hạn";
-            statusFilter.dispatchEvent(new Event("change"));
-        }
+        // Sidebar
+        const sidebar = document.getElementById("sidebar");
+        const collapseBtn = document.getElementById("collapseBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
 
-        document.getElementById("invoiceSection")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
+        collapseBtn?.addEventListener("click", () => {
+            if (window.innerWidth >= 768) {
+                sidebar.classList.toggle("sidebar-collapsed");
+            }
         });
+
+        mobileMenu?.addEventListener("click", () => {
+            sidebar.classList.add("mobile-open");
+            sidebarOverlay.classList.remove("hidden");
+        });
+
+        const closeMobileSidebar = () => {
+            sidebar.classList.remove("mobile-open");
+            sidebarOverlay.classList.add("hidden");
+        };
+
+        sidebarOverlay?.addEventListener("click", closeMobileSidebar);
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth >= 768) {
+                closeMobileSidebar();
+            }
+        });
+
+        // Admin dropdown
+        const adminMenuBtn = document.getElementById("adminMenuBtn");
+        const adminDropdownMenu = document.getElementById("adminDropdownMenu");
+        const adminChevron = document.getElementById("adminChevron");
+
+        adminMenuBtn?.addEventListener("click", (event) => {
+            event.stopPropagation();
+
+            const isHidden = adminDropdownMenu.classList.toggle("hidden");
+
+            adminChevron?.classList.toggle("rotate-180", !isHidden);
+        });
+
+        document.addEventListener("click", (event) => {
+            const wrapper = document.getElementById("adminDropdownWrapper");
+
+            if (wrapper && !wrapper.contains(event.target)) {
+                adminDropdownMenu?.classList.add("hidden");
+                adminChevron?.classList.remove("rotate-180");
+            }
+        });
+
+        // View overdue invoices
+        document.getElementById("viewOverdueBtn")?.addEventListener("click", () => {
+
+            const statusFilter = document.getElementById("filterInvoiceStatus");
+
+            if (statusFilter) {
+                statusFilter.value = "Quá hạn";
+                statusFilter.dispatchEvent(new Event("change"));
+            }
+
+            document.getElementById("invoiceSection")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        });
+
     });
 </script>
 

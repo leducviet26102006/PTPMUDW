@@ -18,7 +18,7 @@ import homeRouter from "./routes/admin/homeRouter.js"
 import floorPlanRouter from "./routes/admin/floorPlanRouter.js"
 // import reportRouter from "./routes/admin/reportRouter.js"
 import aiGeminiRouter from "./routes/admin/aiGeminiRouter.js"
-
+import residentRouter from "./routes/admin/residentRouter.js"
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendPath = path.join(__dirname, "../frontend");
@@ -57,7 +57,7 @@ app.get("/suport.html", (req, res) => {
 app.use(login);
 app.use(logout);
 
-app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
+app.use("/admin" ,requireAuth,requireRole(4) ,noCache, express.static(path.join(frontendPath, "admin")));
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));
 app.use("/company" , requireAuth , requireRole(2) ,noCache, express.static(path.join(frontendPath, "company")));
 app.use("/technical" , requireAuth , requireRole(3) ,noCache, express.static(path.join(frontendPath, "technical")));
@@ -66,7 +66,7 @@ app.use('/api/admin',homeRouter);
 app.use('/api/admin',floorPlanRouter);
 // app.use('/api/admin',reportRouter);
 app.use('/api/admin',aiGeminiRouter);
-
+app.use('/api/admin',residentRouter)
 const PORT = process.env.PORT || 3000;
 const startServer = async () => {
     try {
