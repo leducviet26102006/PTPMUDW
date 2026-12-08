@@ -30,9 +30,6 @@ const config = {
 const connectDB = async () => {
     try {
         const pool = await sql.connect(config);
-
-        console.log("Ket noi SQL Server thanh cong!");
-
         return pool;
     } catch (error) {
         console.error("Loi ket noi SQL Server:", error.message);

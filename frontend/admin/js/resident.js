@@ -35,23 +35,29 @@ let totalResidentFromBackEnd = 0 ;
 // ===============================
 // 2. PHÂN TRANG
 // ===============================
-
-const STORAGE_KEY = "residentPageSize";
 const pagination = document.getElementById("residentPagination");
 
-const allowedPageSizes = [5, 10, 20, 50];
+const allowedPageSizes = [5, 10, 20, 50, 100];
 
-const savedPageSize = Number(localStorage.getItem(STORAGE_KEY));
+const STORAGE_KEY = "qltn_admin_settings";
+
+let savedSettings = {};
+
+try {
+    savedSettings = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "{}"
+    );
+} catch {
+    savedSettings = {};
+}
+
+const savedPageSize = Number(savedSettings.pageSize);
 
 const pageSize = allowedPageSizes.includes(savedPageSize)
     ? savedPageSize
-    : 10;
+    : 20;
 
 let currentPage = 1;
-
-// Lưu giá trị mặc định nếu chưa có giá trị hợp lệ
-localStorage.setItem(STORAGE_KEY, String(pageSize));
-
 // ===============================
 // 3. GỌI API
 // ===============================
@@ -432,7 +438,7 @@ function openAddModal() {
     form.reset();
 
     residentId.value = "";
-
+     console.log("ID khi mở popup thêm:", residentId.value);
     formTitle.textContent = "Thêm cư dân";
 
     residentStatus.value = "active";
@@ -508,7 +514,7 @@ form.addEventListener("submit", async event => {
     event.preventDefault();
 
     const id = residentId.value;
-
+    
     const data = {
         HoTen: residentName.value.trim(),
 

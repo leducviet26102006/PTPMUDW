@@ -1,5 +1,6 @@
-import { getAllResidents, getResidentTrend, insertResident, updateResident,deleteResident, countResidentsLeaves } from "../DAO/residentDAO.js"
+import { getAllResidents, getResidentTrend, insertResident, updateResident,deleteResident, } from "../DAO/residentDAO.js"
 import { getAllApartments } from "../DAO/apartmentDAO.js";
+import { countDepartedResidents } from "../utils/countResidentDeparture.js";
 
 export const getResidents = async (req,res) => {
     try{
@@ -8,7 +9,7 @@ export const getResidents = async (req,res) => {
             success : true,
             totalResident : residentList.filter(l=>l.TrangThai === 'HOAT_DONG').length,
             newResidents : Math.abs(await getResidentTrend()),
-            residentLeaves : await countResidentsLeaves(),
+            residentLeaves : await countDepartedResidents(),
             data : residentList
         })
     }catch(error){
@@ -18,20 +19,28 @@ export const getResidents = async (req,res) => {
     }
 }
 
-export const setResidents = async (req,res) =>{
-    try{
+export const setResidents = async (req, res) => {
+    try {
         const residentInfo = req.body;
+
+        console.log("Dữ liệu thêm cư dân:", residentInfo);
+
         const residentID = await insertResident(residentInfo);
+
         return res.status(201).json({
-            success : true,
+            success: true,
             residentID
-        })
-    }catch(error){
+        });
+
+    } catch (error) {
+        console.error("LỖI THÊM CƯ DÂN:", error);
+
         return res.status(500).json({
-            success :false
+            success: false,
+            message: error.message
         });
     }
-}
+};
 
 export const changeResident = async(req,res) =>{
     try{

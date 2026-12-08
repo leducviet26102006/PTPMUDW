@@ -4,15 +4,16 @@
   "description": "Website quan ly toa nha",
   "main": "app.js",
   "scripts": {
-    "dev": "nodemon backend/app.js",
+    "dev": "nodemon --verbose --config ./nodemon.json backend/app.js",
     "start": "node backend/app.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^5.1.0",
-    "express-session": "^1.18.2",
-    "mssql": "^12.2.0",
+    "@google/genai": "^3.8.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "mssql": "^12.8.4",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {

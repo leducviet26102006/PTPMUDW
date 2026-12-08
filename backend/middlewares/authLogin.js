@@ -7,5 +7,4 @@ export const authLogin = (req,user) =>{
     maCongTy: user.MaCongTy,
     maKyThuat: user.MaKyThuat
   };
-  console.log(req.session.user);
 }

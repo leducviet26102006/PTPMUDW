@@ -6,7 +6,7 @@ const defaultSettings = {
     pageSize: "20",
     dateFormat: "dd/MM/yyyy",
     language: "vi",
-    timezone: "Asia/Ha_Noi",
+    timezone: "Asia/Ho_Chi_Minh",
 
     notifyRepair: true,
     notifyContract: true,
@@ -35,9 +35,6 @@ const elements = {
 
     sessionTimeout: getElement("sessionTimeout"),
 
-    currentPassword: getElement("currentPassword"),
-    newPassword: getElement("newPassword"),
-    confirmPassword: getElement("confirmPassword")
 };
 
 const saveButtons = [
@@ -161,9 +158,14 @@ function previewAppearance() {
         'input[name="primaryColor"]:checked'
     )?.value || "blue";
 
-    // Thay đổi thuộc tính trên html
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.primaryColor = color;
+    applyAdminTheme(theme, color);
+}
+
+function applyAdminTheme(theme, color) {
+    const root = document.documentElement;
+
+    root.dataset.theme = theme;
+    root.dataset.primaryColor = color;
 }
 
 
@@ -201,17 +203,21 @@ function saveSettings() {
     try {
         const settings = getSettingsFromForm();
 
-        // Chỉ lưu cấu hình khi người dùng bấm nút
         localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify(settings)
+        );
+
+        // Áp dụng lại theme sau khi lưu
+        applyAdminTheme(
+            settings.theme,
+            settings.primaryColor
         );
 
         showToast("Đã lưu cấu hình thành công!");
 
     } catch (error) {
         console.error("Lỗi lưu cài đặt:", error);
-
         showToast("Không thể lưu cấu hình!", "error");
     }
 }

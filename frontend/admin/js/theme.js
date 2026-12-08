@@ -25,3 +25,8 @@ function applySavedTheme() {
 
 // Áp dụng giao diện ngay khi file được tải
 applySavedTheme();
+window.addEventListener("storage", (event) => {
+    if (event.key === ADMIN_THEME_KEY) {
+        applySavedTheme();
+    }
+});

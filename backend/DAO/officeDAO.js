@@ -10,42 +10,67 @@ export const getAllOffices = async () => {
 
     const result = await db.request().query(`
         SELECT
+            -- Thông tin mặt bằng
             mb.MaMatBang,
             mb.MaSo,
             mb.LoaiMatBang,
             mb.ViTri,
             mb.DienTich,
             mb.GiaThue,
-            mb.TrangThai,
+            mb.TrangThai AS TrangThaiMatBang,
+
+            -- Thông tin tầng và tòa nhà
             t.MaTang,
             t.SoTang,
             tn.MaToaNha,
             tn.TenToaNha,
+
+            -- Thông tin doanh nghiệp
             ct.MaCongTy,
-            ct.TenCongTy
+            ct.TenCongTy,
+            ct.MaSoThue,
+            ct.NguoiDaiDien,
+            ct.SDT,
+            ct.TrangThai AS TrangThaiCongTy,
+
+            -- Thông tin hợp đồng
+            hd.MaHopDong,
+            hd.NgayBatDau,
+            hd.NgayKetThuc,
+            hd.TrangThai AS TrangThaiHopDong
+
         FROM MatBang mb
+
         JOIN Tang t
             ON mb.MaTang = t.MaTang
+
         JOIN ToaNha tn
             ON t.MaToaNha = tn.MaToaNha
+
         OUTER APPLY (
             SELECT TOP 1
-                hd.MaCongTy,
-                c.TenCongTy
-            FROM HopDong hd
-            JOIN CongTy c
-                ON hd.MaCongTy = c.MaCongTy
-            WHERE hd.MaMatBang = mb.MaMatBang
-              AND hd.TrangThai IN ('HIEU_LUC', 'CHO_HIEU_LUC')
-            ORDER BY hd.MaHopDong DESC
-        ) ct
+                h.MaHopDong,
+                h.MaCongTy,
+                h.NgayBatDau,
+                h.NgayKetThuc,
+                h.TrangThai
+            FROM HopDong h
+            WHERE h.MaMatBang = mb.MaMatBang
+              AND h.MaCongTy IS NOT NULL
+              AND h.TrangThai IN ('HIEU_LUC', 'CHO_HIEU_LUC')
+            ORDER BY h.MaHopDong DESC
+        ) hd
+
+        LEFT JOIN CongTy ct
+            ON hd.MaCongTy = ct.MaCongTy
+
         WHERE mb.LoaiMatBang = 'VAN_PHONG'
+
         ORDER BY t.SoTang, mb.MaSo
     `);
 
     return result.recordset;
 };
-
 
 /* =====================================================
    2. LẤY CHI TIẾT VĂN PHÒNG THEO MÃ
@@ -149,47 +174,27 @@ export const getOfficesByFloor = async (soTang) => {
 
 
 /* =====================================================
-   4. LỌC VĂN PHÒNG THEO TRẠNG THÁI
+   4. LẤY VĂN PHÒNG SẮP HẾT HẠN CÒN KHOẢNG 2 TUẦN
    ===================================================== */
 
-export const getOfficesByStatus = async (trangThai) => {
+export const countExpiringContracts = async () => {
     const db = await connectDB();
 
-    const result = await db.request()
-        .input("TrangThai", sql.VarChar(20), trangThai)
-        .query(`
-            SELECT
-                mb.MaMatBang,
-                mb.MaSo,
-                mb.ViTri,
-                mb.DienTich,
-                mb.GiaThue,
-                mb.TrangThai,
-                t.SoTang,
-                ct.MaCongTy,
-                ct.TenCongTy
-            FROM MatBang mb
-            JOIN Tang t
-                ON mb.MaTang = t.MaTang
-            OUTER APPLY (
-                SELECT TOP 1
-                    hd.MaCongTy,
-                    c.TenCongTy
-                FROM HopDong hd
-                JOIN CongTy c
-                    ON hd.MaCongTy = c.MaCongTy
-                WHERE hd.MaMatBang = mb.MaMatBang
-                  AND hd.TrangThai IN ('HIEU_LUC', 'CHO_HIEU_LUC')
-                ORDER BY hd.MaHopDong DESC
-            ) ct
-            WHERE mb.LoaiMatBang = 'VAN_PHONG'
-              AND mb.TrangThai = @TrangThai
-            ORDER BY t.SoTang, mb.MaSo
-        `);
+    const result = await db.request().query(`
+        SELECT COUNT(*) AS Total
+        FROM HopDong hd
+        JOIN MatBang mb
+            ON hd.MaMatBang = mb.MaMatBang
+        WHERE
+            hd.TrangThai = 'HIEU_LUC'
+            AND hd.NgayKetThuc >= CAST(GETDATE() AS DATE)
+            AND hd.NgayKetThuc <= DATEADD(
+                DAY, 14, CAST(GETDATE() AS DATE)
+            );
+    `);
 
-    return result.recordset;
+    return result.recordset[0].Total;
 };
-
 
 /* =====================================================
    5. THÊM VĂN PHÒNG
@@ -332,21 +337,20 @@ export const searchOffices = async (keyword) => {
    9. ĐẾM SỐ LƯỢNG VĂN PHÒNG THEO TRẠNG THÁI
    ===================================================== */
 
-export const countOfficesByStatus = async () => {
+export const countCompanyContractsByStatus = async (trangThai) => {
     const db = await connectDB();
 
-    const result = await db.request().query(`
-        SELECT
-            TrangThai,
-            COUNT(*) AS SoLuong
-        FROM MatBang
-        WHERE LoaiMatBang = 'VAN_PHONG'
-        GROUP BY TrangThai
-    `);
+    const result = await db.request()
+        .input("TrangThai", sql.NVarChar(30), trangThai)
+        .query(`
+            SELECT COUNT(*) AS SoLuong
+            FROM HopDong
+            WHERE MaCongTy IS NOT NULL
+                AND TrangThai = @TrangThai
+        `);
 
-    return result.recordset;
+    return result.recordset[0].SoLuong;
 };
-
 
 /* =====================================================
    10. ĐẾM TỔNG SỐ VĂN PHÒNG

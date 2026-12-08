@@ -1,5 +1,8 @@
 import { connectDB } from "../config/database.js";
 import sql from "mssql";
+import fs from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
 
 /* =====================================================
    1. LẤY DANH SÁCH TẤT CẢ CƯ DÂN
@@ -179,16 +182,15 @@ export const insertResident = async (resident) => {
                 );
             `);
 
-    // 4. Tạo mật khẩu mặc định và mã hóa
-    const hashedPassword = await bcrypt.hash("123456789", 10);
+    // 4. Tạo mật khẩu mặc định
+    const defaultPassword = "123456789";
 
     // 5. Tạo tài khoản đăng nhập
-    // 4. Tạo tài khoản đăng nhập
     await new sql.Request(transaction)
       .input("MaVaiTro", sql.Int, maVaiTro)
       .input("MaCuDan", sql.Int, maCuDan)
       .input("TenDangNhap", sql.VarChar(100), resident.Email)
-      .input("MatKhau", sql.VarChar(255), "123456789")
+      .input("MatKhau", sql.VarChar(255), defaultPassword)
       .input("Email", sql.VarChar(100), resident.Email).query(`
         INSERT INTO TaiKhoan (
             MaVaiTro,
@@ -209,7 +211,6 @@ export const insertResident = async (resident) => {
             1
         );
     `);
-
     // 6. Cập nhật trạng thái căn hộ
     await new sql.Request(transaction).input(
       "MaMatBang",
@@ -240,25 +241,24 @@ export const insertResident = async (resident) => {
    6. CẬP NHẬT TRẠNG THÁI CƯ DÂN
    ===================================================== */
 
-
 export const updateResident = async (maCuDan, resident) => {
-    const db = await connectDB();
-    const transaction = new sql.Transaction(db);
+  const db = await connectDB();
+  const transaction = new sql.Transaction(db);
 
-    try {
-        await transaction.begin();
+  try {
+    await transaction.begin();
 
-        // 1. Cập nhật thông tin cá nhân
-        const residentResult = await new sql.Request(transaction)
-            .input("MaCuDan", sql.Int, maCuDan)
-            .input("HoTen", sql.NVarChar(100), resident.HoTen)
-            .input("NgaySinh", sql.Date, resident.NgaySinh ?? null)
-            .input("GioiTinh", sql.NVarChar(10), resident.GioiTinh ?? null)
-            .input("CCCD", sql.VarChar(20), resident.CCCD ?? null)
-            .input("SDT", sql.VarChar(15), resident.SDT ?? null)
-            .input("Email", sql.VarChar(100), resident.Email ?? null)
-            .input("TrangThai", sql.VarChar(20), resident.TrangThai ?? "HOAT_DONG")
-            .query(`
+    // 1. Cập nhật thông tin cá nhân
+    const residentResult = await new sql.Request(transaction)
+      .input("MaCuDan", sql.Int, maCuDan)
+      .input("HoTen", sql.NVarChar(100), resident.HoTen)
+      .input("NgaySinh", sql.Date, resident.NgaySinh ?? null)
+      .input("GioiTinh", sql.NVarChar(10), resident.GioiTinh ?? null)
+      .input("CCCD", sql.VarChar(20), resident.CCCD ?? null)
+      .input("SDT", sql.VarChar(15), resident.SDT ?? null)
+      .input("Email", sql.VarChar(100), resident.Email ?? null)
+      .input("TrangThai", sql.VarChar(20), resident.TrangThai ?? "HOAT_DONG")
+      .query(`
                 UPDATE CuDan
                 SET
                     HoTen = @HoTen,
@@ -271,33 +271,33 @@ export const updateResident = async (maCuDan, resident) => {
                 WHERE MaCuDan = @MaCuDan;
             `);
 
-        if (residentResult.rowsAffected[0] === 0) {
-            throw new Error("Không tìm thấy cư dân");
-        }
+    if (residentResult.rowsAffected[0] === 0) {
+      throw new Error("Không tìm thấy cư dân");
+    }
 
-        // 2. Xử lý trạng thái tài khoản
-        if (resident.TrangThai === "NGUNG") {
-            await new sql.Request(transaction)
-                .input("MaCuDan", sql.Int, maCuDan)
-                .query(`
+    // 2. Xử lý trạng thái tài khoản
+    if (resident.TrangThai === "NGUNG") {
+      await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+        .query(`
                     UPDATE TaiKhoan
                     SET TrangThai = 0
                     WHERE MaCuDan = @MaCuDan;
                 `);
-        } else if (resident.TrangThai === "HOAT_DONG") {
-            await new sql.Request(transaction)
-                .input("MaCuDan", sql.Int, maCuDan)
-                .query(`
+    } else if (resident.TrangThai === "HOAT_DONG") {
+      await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+        .query(`
                     UPDATE TaiKhoan
                     SET TrangThai = 1
                     WHERE MaCuDan = @MaCuDan;
                 `);
-        }
+    }
 
-        // 3. Lấy quan hệ căn hộ hiện tại
-        const relationResult = await new sql.Request(transaction)
-            .input("MaCuDan", sql.Int, maCuDan)
-            .query(`
+    // 3. Lấy quan hệ căn hộ hiện tại
+    const relationResult = await new sql.Request(transaction).input(
+      "MaCuDan",
+      sql.Int,
+      maCuDan,
+    ).query(`
                 SELECT TOP 1 MaMatBang
                 FROM CuDanMatBang
                 WHERE MaCuDan = @MaCuDan
@@ -305,45 +305,42 @@ export const updateResident = async (maCuDan, resident) => {
                 ORDER BY NgayBatDau DESC;
             `);
 
-        const currentRelation = relationResult.recordset[0];
+    const currentRelation = relationResult.recordset[0];
 
-        const oldMaMatBang = currentRelation
-            ? Number(currentRelation.MaMatBang)
-            : null;
+    const oldMaMatBang = currentRelation
+      ? Number(currentRelation.MaMatBang)
+      : null;
 
-        const newMaMatBang = Number(resident.MaMatBang);
-        const newVaiTro = resident.VaiTro ?? "THANH_VIEN";
+    const newMaMatBang = Number(resident.MaMatBang);
+    const newVaiTro = resident.VaiTro ?? "THANH_VIEN";
 
-        // 4. Cập nhật quan hệ cư dân - mặt bằng
-        if (currentRelation) {
-            if (oldMaMatBang === newMaMatBang) {
-                // Vẫn ở căn hộ cũ: chỉ cập nhật vai trò
-                await new sql.Request(transaction)
-                    .input("MaCuDan", sql.Int, maCuDan)
-                    .input("VaiTro", sql.NVarChar(30), newVaiTro)
-                    .query(`
+    // 4. Cập nhật quan hệ cư dân - mặt bằng
+    if (currentRelation) {
+      if (oldMaMatBang === newMaMatBang) {
+        // Vẫn ở căn hộ cũ: chỉ cập nhật vai trò
+        await new sql.Request(transaction)
+          .input("MaCuDan", sql.Int, maCuDan)
+          .input("VaiTro", sql.NVarChar(30), newVaiTro).query(`
                         UPDATE CuDanMatBang
                         SET VaiTro = @VaiTro
                         WHERE MaCuDan = @MaCuDan
                           AND NgayKetThuc IS NULL;
                     `);
-            } else {
-                // Chuyển căn hộ: kết thúc quan hệ cũ
-                await new sql.Request(transaction)
-                    .input("MaCuDan", sql.Int, maCuDan)
-                    .query(`
+      } else {
+        // Chuyển căn hộ: kết thúc quan hệ cũ
+        await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+          .query(`
                         UPDATE CuDanMatBang
                         SET NgayKetThuc = CAST(GETDATE() AS DATE)
                         WHERE MaCuDan = @MaCuDan
                           AND NgayKetThuc IS NULL;
                     `);
 
-                // Tạo quan hệ với căn hộ mới
-                await new sql.Request(transaction)
-                    .input("MaCuDan", sql.Int, maCuDan)
-                    .input("MaMatBang", sql.Int, newMaMatBang)
-                    .input("VaiTro", sql.NVarChar(30), newVaiTro)
-                    .query(`
+        // Tạo quan hệ với căn hộ mới
+        await new sql.Request(transaction)
+          .input("MaCuDan", sql.Int, maCuDan)
+          .input("MaMatBang", sql.Int, newMaMatBang)
+          .input("VaiTro", sql.NVarChar(30), newVaiTro).query(`
                         INSERT INTO CuDanMatBang (
                             MaCuDan, MaMatBang, VaiTro
                         )
@@ -351,14 +348,13 @@ export const updateResident = async (maCuDan, resident) => {
                             @MaCuDan, @MaMatBang, @VaiTro
                         );
                     `);
-            }
-        } else {
-            // Chưa có quan hệ căn hộ đang hoạt động
-            await new sql.Request(transaction)
-                .input("MaCuDan", sql.Int, maCuDan)
-                .input("MaMatBang", sql.Int, newMaMatBang)
-                .input("VaiTro", sql.NVarChar(30), newVaiTro)
-                .query(`
+      }
+    } else {
+      // Chưa có quan hệ căn hộ đang hoạt động
+      await new sql.Request(transaction)
+        .input("MaCuDan", sql.Int, maCuDan)
+        .input("MaMatBang", sql.Int, newMaMatBang)
+        .input("VaiTro", sql.NVarChar(30), newVaiTro).query(`
                     INSERT INTO CuDanMatBang (
                         MaCuDan, MaMatBang, VaiTro
                     )
@@ -366,13 +362,15 @@ export const updateResident = async (maCuDan, resident) => {
                         @MaCuDan, @MaMatBang, @VaiTro
                     );
                 `);
-        }
+    }
 
-        // 5. Cập nhật trạng thái căn hộ cũ
-        if (oldMaMatBang !== null && oldMaMatBang !== newMaMatBang) {
-            await new sql.Request(transaction)
-                .input("MaMatBang", sql.Int, oldMaMatBang)
-                .query(`
+    // 5. Cập nhật trạng thái căn hộ cũ
+    if (oldMaMatBang !== null && oldMaMatBang !== newMaMatBang) {
+      await new sql.Request(transaction).input(
+        "MaMatBang",
+        sql.Int,
+        oldMaMatBang,
+      ).query(`
                     UPDATE MatBang
                     SET TrangThai = 'TRONG'
                     WHERE MaMatBang = @MaMatBang
@@ -384,91 +382,20 @@ export const updateResident = async (maCuDan, resident) => {
                             AND NgayKetThuc IS NULL
                       );
                 `);
-        }
+    }
 
-        // 6. Cập nhật trạng thái căn hộ mới
-        await new sql.Request(transaction)
-            .input("MaMatBang", sql.Int, newMaMatBang)
-            .query(`
+    // 6. Cập nhật trạng thái căn hộ mới
+    await new sql.Request(transaction).input("MaMatBang", sql.Int, newMaMatBang)
+      .query(`
                 UPDATE MatBang
                 SET TrangThai = 'DANG_THUE'
                 WHERE MaMatBang = @MaMatBang
                   AND TrangThai = 'TRONG';
             `);
 
-        await transaction.commit();
-
-        return residentResult.rowsAffected[0];
-
-    } catch (error) {
-        try {
-            await transaction.rollback();
-        } catch (rollbackError) {
-            console.error("Lỗi rollback:", rollbackError);
-        }
-
-        throw error;
-    }
-};
-
-/* =====================================================
-   7. XÓA CƯ DÂN
-   ===================================================== */
-
-export const deleteResident = async (maCuDan) => {
-  const db = await connectDB();
-  const transaction = new sql.Transaction(db);
-
-  try {
-    await transaction.begin();
-
-    // 1. Kiểm tra cư dân tồn tại và đang hoạt động
-    const residentResult = await new sql.Request(transaction).input(
-      "MaCuDan",
-      sql.Int,
-      maCuDan,
-    ).query(`
-                SELECT MaCuDan
-                FROM CuDan
-                WHERE MaCuDan = @MaCuDan
-                  AND TrangThai = 'HOAT_DONG';
-            `);
-
-    if (residentResult.recordset.length === 0) {
-      throw new Error("Không tìm thấy cư dân hoặc cư dân đã ngừng hoạt động");
-    }
-
-    // 2. Vô hiệu hóa tài khoản của cư dân
-    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
-      .query(`
-                UPDATE TaiKhoan
-                SET TrangThai = 0
-                WHERE MaCuDan = @MaCuDan;
-            `);
-
-    // 3. Chuyển trạng thái cư dân sang NGUNG
-    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
-      .query(`
-                UPDATE CuDan
-                SET TrangThai = 'NGUNG'
-                WHERE MaCuDan = @MaCuDan;
-            `);
-
-    // 4. Bỏ liên kết với mặt bằng bằng cách kết thúc quan hệ
-    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
-      .query(`
-                UPDATE CuDanMatBang
-                SET NgayKetThuc = CAST(GETDATE() AS DATE)
-                WHERE MaCuDan = @MaCuDan
-                  AND NgayKetThuc IS NULL;
-            `);
-
     await transaction.commit();
 
-    return {
-      success: true,
-      message: "Ngừng hoạt động cư dân thành công",
-    };
+    return residentResult.rowsAffected[0];
   } catch (error) {
     try {
       await transaction.rollback();
@@ -479,6 +406,275 @@ export const deleteResident = async (maCuDan) => {
     throw error;
   }
 };
+
+/* =====================================================
+   7. XÓA CƯ DÂN
+   ===================================================== */
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const departureFile = path.join(
+  __dirname,
+  "../dataLog/resident_departure.json",
+);
+
+export const deleteResident = async (maCuDan) => {
+  const db = await connectDB();
+  const transaction = new sql.Transaction(db);
+
+  let residentHistory;
+
+  try {
+    await transaction.begin();
+
+    // 1. Lấy thông tin cư dân
+    const residentResult = await new sql.Request(transaction).input(
+      "MaCuDan",
+      sql.Int,
+      maCuDan,
+    ).query(`
+                SELECT *
+                FROM CuDan
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    if (residentResult.recordset.length === 0) {
+      throw new Error("Không tìm thấy cư dân");
+    }
+
+    const resident = residentResult.recordset[0];
+
+    // 2. Lấy thông tin tài khoản (không lưu mật khẩu)
+    const accountResult = await new sql.Request(transaction).input(
+      "MaCuDan",
+      sql.Int,
+      maCuDan,
+    ).query(`
+                SELECT
+                    MaTaiKhoan,
+                    TenDangNhap,
+                    Email,
+                    NgayTao,
+                    TrangThai
+                FROM TaiKhoan
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    // 3. Lấy lịch sử căn hộ của cư dân
+    const apartmentResult = await new sql.Request(transaction).input(
+      "MaCuDan",
+      sql.Int,
+      maCuDan,
+    ).query(`
+                SELECT
+                    mb.MaSo,
+                    mb.LoaiMatBang,
+                    cdm.VaiTro,
+                    cdm.NgayBatDau,
+                    cdm.NgayKetThuc
+                FROM CuDanMatBang cdm
+                INNER JOIN MatBang mb
+                    ON cdm.MaMatBang = mb.MaMatBang
+                WHERE cdm.MaCuDan = @MaCuDan;
+            `);
+
+    // 4. Tạo dữ liệu lịch sử rời đi
+    residentHistory = {
+      ...resident,
+      NgayRoiDi: new Date().toISOString(),
+      TaiKhoan: accountResult.recordset,
+      LichSuCanHo: apartmentResult.recordset,
+    };
+
+    // 5. Xóa người nhận thông báo và các liên kết thông báo
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE nntb
+                FROM NguoiNhanThongBao nntb
+                WHERE nntb.MaTaiKhoan IN (
+                    SELECT MaTaiKhoan
+                    FROM TaiKhoan
+                    WHERE MaCuDan = @MaCuDan
+                )
+                OR nntb.MaThongBao IN (
+                    SELECT MaThongBao
+                    FROM ThongBao
+                    WHERE MaTaiKhoanNguoiGui IN (
+                        SELECT MaTaiKhoan
+                        FROM TaiKhoan
+                        WHERE MaCuDan = @MaCuDan
+                    )
+                );
+            `);
+
+    // 6. Xóa thông báo do cư dân tạo
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM ThongBao
+                WHERE MaTaiKhoanNguoiGui IN (
+                    SELECT MaTaiKhoan
+                    FROM TaiKhoan
+                    WHERE MaCuDan = @MaCuDan
+                );
+            `);
+
+    // 7. Xóa phân công kỹ thuật thuộc yêu cầu sửa chữa
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM PhanCongKyThuat
+                WHERE MaYeuCau IN (
+                    SELECT MaYeuCau
+                    FROM YeuCauSuaChua
+                    WHERE MaCuDan = @MaCuDan
+                );
+            `);
+
+    // 8. Xóa chi tiết hóa đơn
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM ChiTietHoaDon
+                WHERE MaHoaDon IN (
+                    SELECT hd.MaHoaDon
+                    FROM HoaDon hd
+                    INNER JOIN HopDong h
+                        ON hd.MaHopDong = h.MaHopDong
+                    WHERE h.MaCuDan = @MaCuDan
+                );
+            `);
+
+    // 9. Xóa giao dịch thanh toán
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM ThanhToan
+                WHERE MaHoaDon IN (
+                    SELECT hd.MaHoaDon
+                    FROM HoaDon hd
+                    INNER JOIN HopDong h
+                        ON hd.MaHopDong = h.MaHopDong
+                    WHERE h.MaCuDan = @MaCuDan
+                );
+            `);
+
+    // 10. Xóa hóa đơn
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM HoaDon
+                WHERE MaHopDong IN (
+                    SELECT MaHopDong
+                    FROM HopDong
+                    WHERE MaCuDan = @MaCuDan
+                );
+            `);
+
+    // 11. Xóa đăng ký dịch vụ của cư dân
+    // Bao gồm đăng ký gắn trực tiếp với cư dân
+    // hoặc gắn với hợp đồng đứng tên cư dân
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM DangKyDichVu
+                WHERE MaCuDan = @MaCuDan
+                   OR MaHopDong IN (
+                        SELECT MaHopDong
+                        FROM HopDong
+                        WHERE MaCuDan = @MaCuDan
+                   );
+            `);
+
+    // 12. Xóa yêu cầu sửa chữa
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM YeuCauSuaChua
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    // 13. Xóa lịch sử cư dân - mặt bằng
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM CuDanMatBang
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    // 14. Xóa tài khoản cư dân
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM TaiKhoan
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    // 15. Xóa hợp đồng đứng tên cư dân
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM HopDong
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    // 16. Xóa cư dân
+    await new sql.Request(transaction).input("MaCuDan", sql.Int, maCuDan)
+      .query(`
+                DELETE FROM CuDan
+                WHERE MaCuDan = @MaCuDan;
+            `);
+
+    // 17. Hoàn tất transaction
+    await transaction.commit();
+  } catch (error) {
+    try {
+      await transaction.rollback();
+    } catch (rollbackError) {
+      console.error("Lỗi rollback:", rollbackError);
+    }
+
+    throw error;
+  }
+
+  // 18. Lưu lịch sử ra file JSON sau khi SQL commit thành công
+  try {
+    await fs.mkdir(path.dirname(departureFile), {
+      recursive: true,
+    });
+
+    let history = [];
+
+    try {
+      const content = await fs.readFile(departureFile, "utf8");
+
+      // File rỗng thì khởi tạo mảng mới
+      if (content.trim() !== "") {
+        history = JSON.parse(content);
+      }
+
+      // Đảm bảo dữ liệu phải là mảng
+      if (!Array.isArray(history)) {
+        throw new Error("Dữ liệu lịch sử cư dân không hợp lệ");
+      }
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        history = [];
+      } else {
+        throw error;
+      }
+    }
+    history.push(residentHistory);
+
+    await fs.writeFile(departureFile, JSON.stringify(history, null, 4), "utf8");
+
+    return {
+      success: true,
+      archiveSaved: true,
+      message: "Xóa cư dân và lưu lịch sử thành công",
+    };
+  } catch (error) {
+    console.error("Lỗi lưu lịch sử cư dân:", error);
+
+    return {
+      success: true,
+      archiveSaved: false,
+      message: "Đã xóa cư dân khỏi database nhưng chưa lưu được file lịch sử",
+    };
+  }
+};
+
 /* =====================================================
    8. TÌM KIẾM CƯ DÂN
    ===================================================== */

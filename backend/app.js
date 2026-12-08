@@ -20,7 +20,7 @@ import homeRouter from "./routes/admin/homeRouter.js";
 import floorPlanRouter from "./routes/admin/floorPlanRouter.js";
 import aiGeminiRouter from "./routes/admin/aiGeminiRouter.js";
 import residentRouter from "./routes/admin/residentRouter.js";
-
+import companiesRouter from "./routes/admin/companiesRouter.js"
 // Resident routers
 import residentDashboard from "./routes/resident/dashboard.js";
 import residentInvoices from "./routes/resident/invoices.js";
@@ -133,7 +133,7 @@ app.use("/api/admin", homeRouter);
 app.use("/api/admin", floorPlanRouter);
 app.use("/api/admin", aiGeminiRouter);
 app.use("/api/admin", residentRouter);
-
+app.use("/api/admin",companiesRouter);
 // ===============================
 // START SERVER
 // ===============================

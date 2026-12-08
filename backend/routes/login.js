@@ -28,7 +28,6 @@ router.post('/api/login', async (req, res) => {
         }
 
         const account = result.recordset[0];
-        console.log(result)
         // Kiểm tra tài khoản bị khóa
         if (account.TrangThai === false || account.TrangThai === 0) {
             return res.status(403).json({
