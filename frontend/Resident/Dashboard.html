@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -12,11 +13,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
 
     <style>
-        * { font-family: 'Inter', sans-serif; }
+        * {
+            font-family: 'Inter', sans-serif;
+        }
 
         :root {
             --page-bg: var(--rt-bg, #f1f5fc);
@@ -38,7 +42,9 @@
             color: var(--rt-accent) !important;
         }
 
-        .profile-accent-text { color: var(--rt-accent) !important; }
+        .profile-accent-text {
+            color: var(--rt-accent) !important;
+        }
 
         .app-main {
             margin-left: 16rem;
@@ -60,17 +66,24 @@
             backdrop-filter: blur(12px);
         }
 
-        .panel, .stat-card {
+        .panel,
+        .stat-card {
             background: var(--rt-surface);
             border: 1px solid var(--rt-border);
             border-radius: 15px;
             min-width: 0;
         }
 
-        .panel { padding: 20px; }
-        .stat-card { padding: 19px; }
+        .panel {
+            padding: 20px;
+        }
 
-        .stat-icon, .service-icon {
+        .stat-card {
+            padding: 19px;
+        }
+
+        .stat-icon,
+        .service-icon {
             width: 43px;
             height: 43px;
             display: grid;
@@ -79,7 +92,9 @@
             flex-shrink: 0;
         }
 
-        .muted { color: var(--rt-muted); }
+        .muted {
+            color: var(--rt-muted);
+        }
 
         .data-table {
             width: 100%;
@@ -101,7 +116,9 @@
             color: var(--rt-text);
         }
 
-        .data-table tr:last-child td { border-bottom: 0; }
+        .data-table tr:last-child td {
+            border-bottom: 0;
+        }
 
         .status-pill {
             display: inline-block;
@@ -111,10 +128,25 @@
             font-weight: 600;
         }
 
-        .status-green { background: rgba(16,185,129,.13); color: #34d399; }
-        .status-orange { background: rgba(249,115,22,.13); color: #fb923c; }
-        .status-blue { background: rgba(59,130,246,.13); color: #60a5fa; }
-        .status-gray { background: rgba(148,163,184,.13); color: #94a3b8; }
+        .status-green {
+            background: rgba(16,185,129,.13);
+            color: #34d399;
+        }
+
+        .status-orange {
+            background: rgba(249,115,22,.13);
+            color: #fb923c;
+        }
+
+        .status-blue {
+            background: rgba(59,130,246,.13);
+            color: #60a5fa;
+        }
+
+        .status-gray {
+            background: rgba(148,163,184,.13);
+            color: #94a3b8;
+        }
 
         .welcome {
             position: relative;
@@ -136,8 +168,10 @@
             top: -100px;
         }
 
-        /* Menu tài khoản góc phải */
-        .account-menu { position: relative; }
+        /* MENU TÀI KHOẢN */
+        .account-menu {
+            position: relative;
+        }
 
         .account-trigger {
             display: flex;
@@ -153,7 +187,10 @@
             transition: .2s;
         }
 
-        .account-trigger:hover { border-color: var(--rt-accent); }
+        .account-trigger:hover,
+        .account-trigger[aria-expanded="true"] {
+            border-color: var(--rt-accent);
+        }
 
         .account-avatar {
             width: 44px;
@@ -181,8 +218,13 @@
             z-index: 100;
         }
 
-        .account-dropdown.hidden { display: none !important; }
-        .account-info { padding: 25px; }
+        .account-dropdown.hidden {
+            display: none !important;
+        }
+
+        .account-info {
+            padding: 25px;
+        }
 
         .account-role {
             display: inline-block;
@@ -212,10 +254,23 @@
             transition: .2s;
         }
 
-        .account-menu-item:hover { background: var(--rt-accent-soft); }
-        .account-menu-item.logout { color: #c2413a; font-weight: 700; }
-        .account-menu-item.logout:hover { background: rgba(239,68,68,.09); }
-        .account-menu-item.logout:disabled { opacity: .6; cursor: wait; }
+        .account-menu-item:hover {
+            background: var(--rt-accent-soft);
+        }
+
+        .account-menu-item.logout {
+            color: #c2413a;
+            font-weight: 700;
+        }
+
+        .account-menu-item.logout:hover {
+            background: rgba(239,68,68,.09);
+        }
+
+        .account-menu-item.logout:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
 
         .service-table-link {
             display: inline-flex;
@@ -228,25 +283,58 @@
             white-space: nowrap;
         }
 
-        .service-table-link:hover { opacity: .75; }
+        .service-table-link:hover {
+            opacity: .75;
+        }
 
         @media(max-width: 1100px) {
-            .app-main { margin-left: 235px; }
-            .topbar { padding: 0 24px; }
+            .app-main {
+                margin-left: 235px;
+            }
+
+            .topbar {
+                padding: 0 24px;
+            }
         }
 
         @media(max-width: 780px) {
-            .app-main { margin-left: 76px; }
-            .topbar { padding: 0 16px; height: 64px; }
-            .page-content { padding: 20px 16px !important; }
-            .welcome { padding: 20px; }
+            .app-main {
+                margin-left: 76px;
+            }
+
+            .topbar {
+                padding: 0 16px;
+                height: 64px;
+            }
+
+            .page-content {
+                padding: 20px 16px !important;
+            }
+
+            .welcome {
+                padding: 20px;
+            }
         }
 
         @media(max-width: 560px) {
-            .app-main { margin-left: 0; }
-            .topbar { padding: 0 14px; }
-            .account-trigger { padding: 6px; border-radius: 50%; }
-            .account-trigger-copy, .account-chevron { display: none; }
+            .app-main {
+                margin-left: 0;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .account-trigger {
+                padding: 6px;
+                border-radius: 50%;
+            }
+
+            .account-trigger-copy,
+            .account-chevron {
+                display: none;
+            }
+
             .account-dropdown {
                 position: fixed;
                 top: 75px;
@@ -260,7 +348,7 @@
 <body>
 <div class="app-layout">
 
-    <!-- SIDEBAR: cùng cấu trúc với Profile.html -->
+    <!-- SIDEBAR -->
     <aside class="w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 flex flex-col"
            data-resident-sidebar>
 
@@ -269,6 +357,7 @@
                 <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
                     <i data-lucide="building-2" class="w-6 h-6 profile-accent-text"></i>
                 </div>
+
                 <div>
                     <h1 class="font-bold text-slate-900 text-sm">BUILDING</h1>
                     <p class="text-xs profile-accent-text">Resident Portal</p>
@@ -282,55 +371,65 @@
             </p>
 
             <nav class="space-y-1">
-                <a href="Dashboard.html"
+
+                <a href="./Dashboard.html"
                    class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm"
                    aria-current="page">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     Tổng quan
                 </a>
 
-                <a href="Profile.html"
+                <a href="./Profile.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="user-round" class="w-5 h-5"></i>
                     Hồ sơ cá nhân
                 </a>
 
-                <a href="Invoices.html"
+                <a href="./Invoices.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="receipt" class="w-5 h-5"></i>
                     Hóa đơn
                 </a>
 
-                <a href="Vehicles.html"
+                <a href="./Vehicles.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="car-front" class="w-5 h-5"></i>
                     Phương tiện
                 </a>
 
-                <a href="Maintenance.html"
+                <a href="./Maintenance.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="wrench" class="w-5 h-5"></i>
                     Bảo trì &amp; sửa chữa
                 </a>
 
-                <a href="Setting.html"
+                <a href="./Setting.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     Cài đặt
                 </a>
+
             </nav>
         </div>
 
-        <!-- Thông tin tài khoản ở cuối sidebar -->
+        <!-- TÀI KHOẢN CUỐI SIDEBAR -->
         <div class="p-4 border-t border-slate-100">
             <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+
                 <div class="w-10 h-10 rounded-full profile-accent-soft flex items-center justify-center">
                     <i data-lucide="user-round" class="w-5 h-5 profile-accent-text"></i>
                 </div>
+
                 <div class="min-w-0">
-                    <p id="sidebarName" class="text-sm font-semibold truncate">Cư dân</p>
-                    <p class="text-xs text-slate-400">Tài khoản</p>
+                    <p id="sidebarName" class="text-sm font-semibold truncate">
+                        Cư dân
+                    </p>
+
+                    <p class="text-xs text-slate-400">
+                        Tài khoản
+                    </p>
                 </div>
+
             </div>
         </div>
     </aside>
@@ -340,12 +439,14 @@
 
         <!-- TOPBAR -->
         <header class="topbar" data-resident-topbar>
+
             <div>
                 <p class="text-xs muted">Resident Portal</p>
                 <h2 class="font-bold text-base mt-1">Tổng quan</h2>
             </div>
 
             <div class="flex items-center gap-5">
+
                 <button type="button"
                         class="relative text-slate-400 hover:text-white"
                         aria-label="Thông báo">
@@ -355,33 +456,59 @@
 
                 <!-- MENU TÀI KHOẢN -->
                 <div class="account-menu">
+
                     <button type="button"
                             id="accountMenuButton"
                             class="account-trigger"
                             aria-expanded="false"
                             aria-controls="accountDropdown">
+
                         <div class="account-avatar">
                             <i data-lucide="user-round" size="27"></i>
                         </div>
+
                         <div class="account-trigger-copy">
-                            <p id="headerName" class="font-bold text-base">Cư dân</p>
-                            <p class="text-sm muted">Cư dân</p>
+                            <p id="headerName" class="font-bold text-base">
+                                Cư dân
+                            </p>
+
+                            <p class="text-sm muted">
+                                Cư dân
+                            </p>
                         </div>
-                        <i data-lucide="chevron-down" class="account-chevron muted" size="20"></i>
+
+                        <i data-lucide="chevron-down"
+                           class="account-chevron muted"
+                           size="20"></i>
                     </button>
 
+                    <!-- DROPDOWN -->
                     <div id="accountDropdown" class="account-dropdown hidden">
+
                         <div class="account-info">
+
                             <div class="flex items-center gap-4">
+
                                 <div class="account-avatar" style="width:80px;height:80px">
                                     <i data-lucide="user-round" size="40"></i>
                                 </div>
+
                                 <div class="min-w-0">
-                                    <p id="accountName" class="text-xl font-bold">Cư dân</p>
-                                    <p id="accountEmail" class="text-sm muted mt-1 break-all">Tài khoản cư dân</p>
+                                    <p id="accountName" class="text-xl font-bold">
+                                        Cư dân
+                                    </p>
+
+                                    <p id="accountEmail"
+                                       class="text-sm muted mt-1 break-all">
+                                        Tài khoản cư dân
+                                    </p>
                                 </div>
+
                             </div>
-                            <span class="account-role">Cư dân</span>
+
+                            <span class="account-role">
+                                Cư dân
+                            </span>
                         </div>
 
                         <a href="./Settings.html" class="account-menu-item">
@@ -389,10 +516,14 @@
                             <span>Cài đặt tài khoản</span>
                         </a>
 
-                        <button id="logoutBtn" type="button" class="account-menu-item logout">
+                        <button id="logoutBtn"
+                                type="button"
+                                class="account-menu-item logout">
+
                             <i data-lucide="log-out" size="25"></i>
                             <span>Đăng xuất</span>
                         </button>
+
                     </div>
                 </div>
             </div>
@@ -404,45 +535,58 @@
             <!-- BANNER CHÀO MỪNG -->
             <section class="welcome">
                 <div class="relative z-10 max-w-xl">
-                    <p class="text-xs text-purple-200 mb-2">CHÀO MỪNG TRỞ LẠI</p>
+
+                    <p class="text-xs text-purple-200 mb-2">
+                        CHÀO MỪNG TRỞ LẠI
+                    </p>
+
                     <h2 id="welcomeName" class="text-2xl md:text-3xl font-bold mb-3">
                         Xin chào!
                     </h2>
+
                     <p class="text-sm text-purple-100 leading-6">
                         Chúc bạn một ngày tốt lành. Theo dõi thông tin căn hộ,
                         hóa đơn và các yêu cầu dịch vụ của bạn tại đây.
                     </p>
+
                     <a href="./Profile.html"
                        class="inline-flex items-center gap-2 mt-5 bg-white text-purple-800 px-4 py-2 rounded-lg text-xs font-bold">
                         Xem hồ sơ
                         <i data-lucide="arrow-right" size="14"></i>
                     </a>
+
                 </div>
             </section>
 
             <!-- THÔNG TIN CĂN HỘ -->
             <section>
+
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <h3 class="font-bold text-base">Thông tin căn hộ</h3>
                         <p class="muted text-xs mt-1">Thông tin cư trú hiện tại</p>
                     </div>
+
                     <i data-lucide="building-2" class="muted"></i>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
                     <div class="panel">
                         <p class="muted text-xs mb-2">Mã mặt bằng</p>
                         <h3 id="apartmentId" class="text-xl font-bold">—</h3>
                     </div>
+
                     <div class="panel">
                         <p class="muted text-xs mb-2">Tòa nhà</p>
                         <h3 id="building" class="text-xl font-bold">—</h3>
                     </div>
+
                     <div class="panel">
                         <p class="muted text-xs mb-2">Tầng</p>
                         <h3 id="floor" class="text-xl font-bold">—</h3>
                     </div>
+
                 </div>
 
                 <div class="panel mt-4 flex items-center justify-between">
@@ -450,53 +594,76 @@
                         <p class="muted text-xs mb-1">Trạng thái cư trú</p>
                         <p id="residenceStatus" class="font-semibold">—</p>
                     </div>
+
                     <i data-lucide="badge-check" class="text-emerald-400" size="23"></i>
                 </div>
+
             </section>
 
             <!-- THỐNG KÊ TỔNG QUAN -->
             <section>
+
                 <div class="mb-4">
                     <h3 class="font-bold text-base">Thống kê tổng quan</h3>
                     <p class="muted text-xs mt-1">Các thông tin liên quan đến căn hộ</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+
+                    <!-- PHƯƠNG TIỆN -->
                     <div class="stat-card">
+
                         <div class="flex justify-between items-center mb-4">
                             <div class="stat-icon bg-purple-500/15 text-purple-400">
                                 <i data-lucide="car-front"></i>
                             </div>
+
                             <span class="muted text-xs">Phương tiện</span>
                         </div>
+
                         <p class="muted text-xs">Phương tiện đã đăng ký</p>
+
                         <h3 id="totalVehicles" class="text-2xl font-bold mt-2">—</h3>
+
                         <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
                     </div>
 
+                    <!-- BẢO TRÌ -->
                     <div class="stat-card">
+
                         <div class="flex justify-between items-center mb-4">
                             <div class="stat-icon bg-blue-500/15 text-blue-400">
                                 <i data-lucide="wrench"></i>
                             </div>
+
                             <span class="muted text-xs">Bảo trì</span>
                         </div>
+
                         <p class="muted text-xs">Yêu cầu bảo trì</p>
+
                         <h3 id="totalMaintenance" class="text-2xl font-bold mt-2">—</h3>
+
                         <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
                     </div>
 
+                    <!-- HÓA ĐƠN -->
                     <div class="stat-card">
+
                         <div class="flex justify-between items-center mb-4">
                             <div class="stat-icon bg-orange-500/15 text-orange-400">
                                 <i data-lucide="clock"></i>
                             </div>
+
                             <span class="muted text-xs">Chưa thanh toán</span>
                         </div>
+
                         <p class="muted text-xs">Hóa đơn chưa thanh toán</p>
+
                         <h3 id="unpaidInvoices" class="text-2xl font-bold mt-2">—</h3>
+
                         <p class="muted text-xs mt-2">Theo dữ liệu hệ thống</p>
                     </div>
+
                 </div>
             </section>
 
@@ -505,30 +672,42 @@
 
                 <!-- TÌNH TRẠNG HÓA ĐƠN -->
                 <div class="panel">
+
                     <div class="flex justify-between items-center mb-5">
                         <div>
                             <h3 class="font-bold text-sm">Tình trạng hóa đơn</h3>
-                            <p class="muted text-xs mt-1">Thống kê hóa đơn đã và chưa thanh toán</p>
+                            <p class="muted text-xs mt-1">
+                                Thống kê hóa đơn đã và chưa thanh toán
+                            </p>
                         </div>
+
                         <i data-lucide="pie-chart" class="muted"></i>
                     </div>
+
                     <div class="relative h-64">
                         <canvas id="invoiceChart"></canvas>
                     </div>
+
                 </div>
 
-                <!-- TỔNG QUAN DỊCH VỤ: BẢNG, KHÔNG PHẢI BIỂU ĐỒ -->
+                <!-- TỔNG QUAN DỊCH VỤ -->
                 <div class="panel">
+
                     <div class="flex justify-between items-center mb-5">
                         <div>
                             <h3 class="font-bold text-sm">Tổng quan dịch vụ</h3>
-                            <p class="muted text-xs mt-1">Số lượng và truy cập nhanh các dịch vụ</p>
+                            <p class="muted text-xs mt-1">
+                                Số lượng và truy cập nhanh các dịch vụ
+                            </p>
                         </div>
+
                         <i data-lucide="grid-2x2" class="muted"></i>
                     </div>
 
                     <div class="overflow-x-auto">
+
                         <table class="data-table">
+
                             <thead>
                                 <tr>
                                     <th>Dịch vụ</th>
@@ -536,7 +715,9 @@
                                     <th></th>
                                 </tr>
                             </thead>
+
                             <tbody>
+
                                 <tr>
                                     <td>
                                         <div class="flex items-center gap-2">
@@ -544,9 +725,17 @@
                                             <span>Hóa đơn</span>
                                         </div>
                                     </td>
+
                                     <td id="serviceInvoiceCount" class="font-bold">—</td>
-                                    <td><a href="./Invoices.html" class="service-table-link">Xem <i data-lucide="arrow-up-right" size="13"></i></a></td>
+
+                                    <td>
+                                        <a href="./Invoices.html" class="service-table-link">
+                                            Xem
+                                            <i data-lucide="arrow-up-right" size="13"></i>
+                                        </a>
+                                    </td>
                                 </tr>
+
                                 <tr>
                                     <td>
                                         <div class="flex items-center gap-2">
@@ -554,9 +743,17 @@
                                             <span>Phương tiện</span>
                                         </div>
                                     </td>
+
                                     <td id="serviceVehicleCount" class="font-bold">—</td>
-                                    <td><a href="./Vehicles.html" class="service-table-link">Xem <i data-lucide="arrow-up-right" size="13"></i></a></td>
+
+                                    <td>
+                                        <a href="./Vehicles.html" class="service-table-link">
+                                            Xem
+                                            <i data-lucide="arrow-up-right" size="13"></i>
+                                        </a>
+                                    </td>
                                 </tr>
+
                                 <tr>
                                     <td>
                                         <div class="flex items-center gap-2">
@@ -564,13 +761,23 @@
                                             <span>Bảo trì &amp; sửa chữa</span>
                                         </div>
                                     </td>
+
                                     <td id="serviceMaintenanceCount" class="font-bold">—</td>
-                                    <td><a href="./Maintenance.html" class="service-table-link">Xem <i data-lucide="arrow-up-right" size="13"></i></a></td>
+
+                                    <td>
+                                        <a href="./Maintenance.html" class="service-table-link">
+                                            Xem
+                                            <i data-lucide="arrow-up-right" size="13"></i>
+                                        </a>
+                                    </td>
                                 </tr>
+
                             </tbody>
                         </table>
+
                     </div>
                 </div>
+
             </section>
 
             <!-- DỮ LIỆU GẦN ĐÂY -->
@@ -578,16 +785,21 @@
 
                 <!-- HÓA ĐƠN GẦN ĐÂY -->
                 <div class="panel">
+
                     <div class="flex justify-between items-center mb-4">
                         <div>
                             <h3 class="font-bold text-sm">Hóa đơn gần đây</h3>
                             <p class="muted text-xs mt-1">Danh sách hóa đơn của bạn</p>
                         </div>
-                        <a href="./Invoices.html" class="text-xs text-purple-400 font-semibold">Xem tất cả</a>
+
+                        <a href="./Invoices.html" class="text-xs text-purple-400 font-semibold">
+                            Xem tất cả
+                        </a>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="data-table">
+
                             <thead>
                                 <tr>
                                     <th>Mã hóa đơn</th>
@@ -596,25 +808,36 @@
                                     <th>Trạng thái</th>
                                 </tr>
                             </thead>
+
                             <tbody id="recentInvoices">
-                                <tr><td colspan="4" class="text-center muted">Đang tải dữ liệu...</td></tr>
+                                <tr>
+                                    <td colspan="4" class="text-center muted">
+                                        Đang tải dữ liệu...
+                                    </td>
+                                </tr>
                             </tbody>
+
                         </table>
                     </div>
                 </div>
 
                 <!-- BẢO TRÌ GẦN ĐÂY -->
                 <div class="panel">
+
                     <div class="flex justify-between items-center mb-4">
                         <div>
                             <h3 class="font-bold text-sm">Yêu cầu bảo trì gần đây</h3>
                             <p class="muted text-xs mt-1">Tình trạng yêu cầu dịch vụ</p>
                         </div>
-                        <a href="./Maintenance.html" class="text-xs text-purple-400 font-semibold">Xem tất cả</a>
+
+                        <a href="./Maintenance.html" class="text-xs text-purple-400 font-semibold">
+                            Xem tất cả
+                        </a>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="data-table">
+
                             <thead>
                                 <tr>
                                     <th>Tiêu đề</th>
@@ -622,17 +845,25 @@
                                     <th>Trạng thái</th>
                                 </tr>
                             </thead>
+
                             <tbody id="recentMaintenance">
-                                <tr><td colspan="3" class="text-center muted">Đang tải dữ liệu...</td></tr>
+                                <tr>
+                                    <td colspan="3" class="text-center muted">
+                                        Đang tải dữ liệu...
+                                    </td>
+                                </tr>
                             </tbody>
+
                         </table>
                     </div>
                 </div>
+
             </section>
 
             <footer class="text-center muted text-xs py-3">
                 Resident Portal © 2026
             </footer>
+
         </div>
     </main>
 </div>
@@ -642,17 +873,32 @@
 
     let invoiceChart = null;
 
+    // ==============================
+    // HÀM DÙNG CHUNG
+    // ==============================
+
     function setText(id, value) {
         const element = document.getElementById(id);
-        if (element) element.textContent = value ?? "—";
+
+        if (!element) return;
+
+        element.textContent =
+            value !== undefined && value !== null && value !== ""
+                ? value
+                : "—";
     }
 
     function firstValue(object, keys, fallback = undefined) {
         for (const key of keys) {
-            if (object && object[key] !== undefined && object[key] !== null) {
+            if (
+                object &&
+                object[key] !== undefined &&
+                object[key] !== null
+            ) {
                 return object[key];
             }
         }
+
         return fallback;
     }
 
@@ -668,54 +914,114 @@
 
     function formatMoney(value) {
         const number = Number(value);
-        if (!Number.isFinite(number)) return "—";
+
+        if (!Number.isFinite(number)) {
+            return "—";
+        }
+
         return number.toLocaleString("vi-VN") + " đ";
     }
 
     function formatDate(value) {
         if (!value) return "—";
+
         const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return escapeHTML(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return escapeHTML(value);
+        }
+
         return date.toLocaleDateString("vi-VN");
     }
 
-    function invoiceStatus(status) {
-        const value = String(status ?? "").toLowerCase();
+    // ==============================
+    // TRẠNG THÁI HÓA ĐƠN
+    // ==============================
 
-        if (value.includes("đã thanh toán") || value.includes("da thanh toan")) {
+    function invoiceStatus(status) {
+        const value = String(status ?? "").toUpperCase();
+
+        if (
+            value === "DA_THANH_TOAN" ||
+            value.includes("ĐÃ THANH TOÁN")
+        ) {
             return '<span class="status-pill status-green">Đã thanh toán</span>';
         }
 
-        if (value.includes("chưa thanh toán") || value.includes("chua thanh toan")) {
+        if (
+            value === "CHUA_THANH_TOAN" ||
+            value.includes("CHƯA THANH TOÁN")
+        ) {
             return '<span class="status-pill status-orange">Chưa thanh toán</span>';
         }
 
-        if (value.includes("quá hạn") || value.includes("qua han")) {
+        if (
+            value === "QUA_HAN" ||
+            value.includes("QUÁ HẠN")
+        ) {
             return '<span class="status-pill status-orange">Quá hạn</span>';
         }
 
+        if (value === "THANH_TOAN_MOT_PHAN") {
+            return '<span class="status-pill status-blue">Thanh toán một phần</span>';
+        }
+
+        if (value === "DA_HUY") {
+            return '<span class="status-pill status-gray">Đã hủy</span>';
+        }
+
         return `<span class="status-pill status-gray">${escapeHTML(status || "Chưa xác định")}</span>`;
     }
 
-    function maintenanceStatus(status) {
-        const value = String(status ?? "").toLowerCase();
+    // ==============================
+    // TRẠNG THÁI BẢO TRÌ
+    // ==============================
 
-        if (value.includes("hoàn thành") || value.includes("hoan thanh")) {
+    function maintenanceStatus(status) {
+        const value = String(status ?? "").toUpperCase();
+
+        if (
+            value === "HOAN_THANH" ||
+            value.includes("HOÀN THÀNH")
+        ) {
             return '<span class="status-pill status-green">Hoàn thành</span>';
         }
 
-        if (value.includes("đang xử lý") || value.includes("dang xu ly")) {
+        if (
+            value === "DANG_XU_LY" ||
+            value.includes("ĐANG XỬ LÝ")
+        ) {
             return '<span class="status-pill status-blue">Đang xử lý</span>';
         }
 
-        if (value.includes("từ chối") || value.includes("tu choi")) {
+        if (
+            value === "DA_TIEP_NHAN" ||
+            value.includes("ĐÃ TIẾP NHẬN")
+        ) {
+            return '<span class="status-pill status-blue">Đã tiếp nhận</span>';
+        }
+
+        if (
+            value === "TU_CHOI" ||
+            value.includes("TỪ CHỐI")
+        ) {
             return '<span class="status-pill status-orange">Từ chối</span>';
+        }
+
+        if (
+            value === "CHO_TIEP_NHAN" ||
+            value.includes("CHỜ TIẾP NHẬN")
+        ) {
+            return '<span class="status-pill status-gray">Chờ tiếp nhận</span>';
         }
 
         return `<span class="status-pill status-gray">${escapeHTML(status || "Chưa xác định")}</span>`;
     }
 
-    // Lấy họ tên và email từ API hồ sơ cư dân để cá nhân hóa lời chào.
+    // ==============================
+    // LẤY THÔNG TIN CƯ DÂN
+    // ==============================
+
     async function loadResidentInfo() {
         try {
             const response = await fetch("/api/resident/profile", {
@@ -723,41 +1029,77 @@
                 credentials: "include"
             });
 
-            const contentType = response.headers.get("content-type") || "";
+            const contentType =
+                response.headers.get("content-type") || "";
+
             if (!contentType.includes("application/json")) {
                 throw new Error("API hồ sơ không trả về JSON");
             }
 
             const result = await response.json();
+
             if (!response.ok || !result.success) {
-                throw new Error(result.message || "Không tải được thông tin cư dân");
+                throw new Error(
+                    result.message || "Không tải được thông tin cư dân"
+                );
             }
 
             const resident = result.data?.resident || {};
-            const fullName = resident.HoTen || resident.hoTen || "Cư dân";
-            const email = resident.Email || resident.email || "Tài khoản cư dân";
+
+            const fullName =
+                resident.HoTen ||
+                resident.hoTen ||
+                "Cư dân";
+
+            const email =
+                resident.Email ||
+                resident.email ||
+                "Tài khoản cư dân";
 
             setText("welcomeName", `Xin chào, ${fullName}!`);
             setText("headerName", fullName);
             setText("accountName", fullName);
             setText("sidebarName", fullName);
             setText("accountEmail", email);
+
         } catch (error) {
             console.error("Lỗi tải thông tin tài khoản:", error);
-            // Nếu API hồ sơ lỗi, trang tổng quan vẫn tiếp tục tải dữ liệu.
         }
     }
 
+    // ==============================
+    // BIỂU ĐỒ HÓA ĐƠN
+    // ==============================
+
     function renderInvoiceChart(invoiceStats) {
-        const paid = Number(firstValue(invoiceStats, ["daThanhToan", "DaThanhToan"], 0));
-        const unpaid = Number(firstValue(invoiceStats, ["chuaThanhToan", "ChuaThanhToan"], 0));
+        const paid = Number(firstValue(
+            invoiceStats,
+            ["daThanhToan", "DaThanhToan"],
+            0
+        ));
 
-        if (invoiceChart) invoiceChart.destroy();
+        const unpaid = Number(firstValue(
+            invoiceStats,
+            ["chuaThanhToan", "ChuaThanhToan"],
+            0
+        ));
 
-        invoiceChart = new Chart(document.getElementById("invoiceChart"), {
+        const canvas = document.getElementById("invoiceChart");
+
+        if (!canvas || typeof Chart === "undefined") {
+            return;
+        }
+
+        if (invoiceChart) {
+            invoiceChart.destroy();
+        }
+
+        invoiceChart = new Chart(canvas, {
             type: "doughnut",
+
             data: {
                 labels: ["Đã thanh toán", "Chưa thanh toán"],
+
                 datasets: [{
                     data: [paid, unpaid],
                     backgroundColor: ["#10b981", "#f97316"],
@@ -765,13 +1107,16 @@
                     hoverOffset: 5
                 }]
             },
+
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: "70%",
+
                 plugins: {
                     legend: {
                         position: "bottom",
+
                         labels: {
                             color: "#91a0b8",
                             padding: 20,
@@ -783,6 +1128,10 @@
         });
     }
 
+    // ==============================
+    // LOAD DASHBOARD
+    // ==============================
+
     async function loadDashboard() {
         try {
             const response = await fetch("/api/resident/dashboard", {
@@ -790,86 +1139,264 @@
                 credentials: "include"
             });
 
-            const contentType = response.headers.get("content-type") || "";
+            const contentType =
+                response.headers.get("content-type") || "";
+
             if (!contentType.includes("application/json")) {
-                throw new Error("API tổng quan không trả về JSON. Vui lòng đăng nhập lại.");
+                throw new Error(
+                    "API tổng quan không trả về JSON. Vui lòng đăng nhập lại."
+                );
             }
 
             const result = await response.json();
-            if (!response.ok) {
-                throw new Error(result.message || "Không lấy được dữ liệu");
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Không lấy được dữ liệu tổng quan"
+                );
             }
 
             const data = result.data || {};
-            const invoiceStats = data.thongKeHoaDon || data.ThongKeHoaDon || {};
-            const maintenanceStats = data.thongKeBaoTri || data.ThongKeBaoTri || {};
 
-            // Thông tin căn hộ
-            setText("apartmentId", firstValue(data, ["MaMatBang", "maMatBang"]));
-            setText("building", firstValue(data, ["MaToaNha", "maToaNha"]));
-            setText("floor", firstValue(data, ["MaTang", "maTang"]));
-            setText("residenceStatus", firstValue(data, ["TrangThaiHopDong", "trangThaiHopDong"]));
+            // ==============================
+            // 1. THÔNG TIN MẶT BẰNG
+            // ==============================
 
-            // Số liệu hóa đơn
-            const paidInvoices = Number(firstValue(invoiceStats, ["daThanhToan", "DaThanhToan"], 0));
-            const unpaidInvoices = Number(firstValue(invoiceStats, ["chuaThanhToan", "ChuaThanhToan"], 0));
-            const invoiceTotalValue = firstValue(invoiceStats, ["tong", "Tong"]);
-            const totalInvoices = invoiceTotalValue !== undefined
-                ? Number(invoiceTotalValue)
-                : paidInvoices + unpaidInvoices;
+            const apartments = firstValue(
+                data,
+                ["danhSachMatBang", "DanhSachMatBang"],
+                []
+            );
+
+            // Giao diện có một bộ thông tin căn hộ,
+            // nên hiển thị mặt bằng đầu tiên.
+            const apartment = Array.isArray(apartments)
+                ? apartments[0]
+                : null;
+
+            if (apartment) {
+                // Mã mặt bằng hiển thị, ví dụ A101
+                setText(
+                    "apartmentId",
+                    firstValue(apartment, ["MaSo", "maSo"])
+                );
+
+                // Tên tòa nhà
+                setText(
+                    "building",
+                    firstValue(apartment, ["TenToaNha", "tenToaNha"])
+                );
+
+                // Số tầng
+                setText(
+                    "floor",
+                    firstValue(apartment, ["SoTang", "soTang"])
+                );
+
+                // Trạng thái cư trú
+                setText(
+                    "residenceStatus",
+                    firstValue(apartment, [
+                        "TrangThaiCuTru",
+                        "trangThaiCuTru"
+                    ])
+                );
+            } else {
+                setText("apartmentId", "Chưa có mặt bằng");
+                setText("building", "—");
+                setText("floor", "—");
+                setText("residenceStatus", "Chưa có thông tin cư trú");
+            }
+
+            // ==============================
+            // 2. THỐNG KÊ HÓA ĐƠN
+            // ==============================
+
+            const invoiceStats = firstValue(
+                data,
+                ["thongKeHoaDon", "ThongKeHoaDon"],
+                {}
+            );
+
+            const paidInvoices = Number(firstValue(
+                invoiceStats,
+                ["daThanhToan", "DaThanhToan"],
+                0
+            ));
+
+            const unpaidInvoices = Number(firstValue(
+                invoiceStats,
+                ["chuaThanhToan", "ChuaThanhToan"],
+                0
+            ));
+
+            const totalInvoices = Number(firstValue(
+                invoiceStats,
+                ["tong", "Tong", "TongHoaDon"],
+                paidInvoices + unpaidInvoices
+            ));
 
             setText("unpaidInvoices", unpaidInvoices);
             setText("serviceInvoiceCount", totalInvoices);
 
-            // Số liệu phương tiện và bảo trì
-            const vehicleCount = firstValue(data, ["tongPhuongTien", "TongPhuongTien"]);
+            // ==============================
+            // 3. THỐNG KÊ PHƯƠNG TIỆN
+            // ==============================
+
+            const vehicleStats = firstValue(
+                data,
+                ["thongKePhuongTien", "ThongKePhuongTien"],
+                {}
+            );
+
+            const vehicleCount = Number(firstValue(
+                data,
+                ["tongPhuongTien", "TongPhuongTien"],
+                firstValue(
+                    vehicleStats,
+                    ["tong", "Tong", "tongPhuongTien", "TongPhuongTien"],
+                    0
+                )
+            ));
+
+            setText("totalVehicles", vehicleCount);
+            setText("serviceVehicleCount", vehicleCount);
+
+            // ==============================
+            // 4. THỐNG KÊ BẢO TRÌ
+            // ==============================
+
+            const maintenanceStats = firstValue(
+                data,
+                ["thongKeBaoTri", "ThongKeBaoTri"],
+                {}
+            );
+
             const totalMaintenance = Number(firstValue(
                 maintenanceStats,
                 ["tong", "tongYeuCau", "Tong", "TongYeuCau"],
                 0
             ));
 
-            setText("totalVehicles", vehicleCount);
-            setText("serviceVehicleCount", vehicleCount);
             setText("totalMaintenance", totalMaintenance);
             setText("serviceMaintenanceCount", totalMaintenance);
 
-            // Danh sách hóa đơn gần đây
-            const invoices = firstValue(data, ["hoaDonGanDay", "HoaDonGanDay"], []);
-            const invoiceRows = Array.isArray(invoices) ? invoices : [];
-            const invoiceBody = document.getElementById("recentInvoices");
+            // ==============================
+            // 5. HÓA ĐƠN GẦN ĐÂY
+            // ==============================
+
+            const invoices = firstValue(
+                data,
+                ["hoaDonGanDay", "HoaDonGanDay"],
+                []
+            );
+
+            const invoiceRows = Array.isArray(invoices)
+                ? invoices
+                : [];
+
+            const invoiceBody =
+                document.getElementById("recentInvoices");
 
             if (invoiceRows.length === 0) {
                 invoiceBody.innerHTML = `
-                    <tr><td colspan="4" class="text-center muted">Chưa có hóa đơn</td></tr>`;
+                    <tr>
+                        <td colspan="4" class="text-center muted">
+                            Chưa có hóa đơn
+                        </td>
+                    </tr>
+                `;
             } else {
                 invoiceBody.innerHTML = invoiceRows.map(item => `
                     <tr>
-                        <td>${escapeHTML(firstValue(item, ["MaHoaDon", "maHoaDon"], "—"))}</td>
-                        <td>${formatDate(firstValue(item, ["NgayLap", "ngayLap"]))}</td>
-                        <td>${formatMoney(firstValue(item, ["TongTien", "tongTien"]))}</td>
-                        <td>${invoiceStatus(firstValue(item, ["TrangThai", "trangThai"]))}</td>
+                        <td>
+                            ${escapeHTML(firstValue(
+                                item,
+                                ["MaHoaDon", "maHoaDon"],
+                                "—"
+                            ))}
+                        </td>
+
+                        <td>
+                            ${formatDate(firstValue(
+                                item,
+                                ["NgayLap", "ngayLap"]
+                            ))}
+                        </td>
+
+                        <td>
+                            ${formatMoney(firstValue(
+                                item,
+                                ["TongTien", "tongTien"]
+                            ))}
+                        </td>
+
+                        <td>
+                            ${invoiceStatus(firstValue(
+                                item,
+                                ["TrangThai", "trangThai"]
+                            ))}
+                        </td>
                     </tr>
                 `).join("");
             }
 
-            // Danh sách bảo trì gần đây
-            const maintenances = firstValue(data, ["baoTriGanDay", "BaoTriGanDay"], []);
-            const maintenanceRows = Array.isArray(maintenances) ? maintenances : [];
-            const maintenanceBody = document.getElementById("recentMaintenance");
+            // ==============================
+            // 6. BẢO TRÌ GẦN ĐÂY
+            // ==============================
+
+            const maintenances = firstValue(
+                data,
+                ["baoTriGanDay", "BaoTriGanDay"],
+                []
+            );
+
+            const maintenanceRows = Array.isArray(maintenances)
+                ? maintenances
+                : [];
+
+            const maintenanceBody =
+                document.getElementById("recentMaintenance");
 
             if (maintenanceRows.length === 0) {
                 maintenanceBody.innerHTML = `
-                    <tr><td colspan="3" class="text-center muted">Chưa có yêu cầu bảo trì</td></tr>`;
+                    <tr>
+                        <td colspan="3" class="text-center muted">
+                            Chưa có yêu cầu bảo trì
+                        </td>
+                    </tr>
+                `;
             } else {
                 maintenanceBody.innerHTML = maintenanceRows.map(item => `
                     <tr>
-                        <td>${escapeHTML(firstValue(item, ["TieuDe", "tieuDe", "TenYeuCau"], "—"))}</td>
-                        <td>${formatDate(firstValue(item, ["NgayTao", "ngayTao", "NgayYeuCau"]))}</td>
-                        <td>${maintenanceStatus(firstValue(item, ["TrangThai", "trangThai"]))}</td>
+                        <td>
+                            ${escapeHTML(firstValue(
+                                item,
+                                ["TieuDe", "tieuDe", "TenYeuCau"],
+                                "—"
+                            ))}
+                        </td>
+
+                        <td>
+                            ${formatDate(firstValue(
+                                item,
+                                ["NgayGui", "ngayGui", "NgayTao", "ngayTao"]
+                            ))}
+                        </td>
+
+                        <td>
+                            ${maintenanceStatus(firstValue(
+                                item,
+                                ["TrangThai", "trangThai"]
+                            ))}
+                        </td>
                     </tr>
                 `).join("");
             }
+
+            // ==============================
+            // 7. VẼ BIỂU ĐỒ
+            // ==============================
 
             renderInvoiceChart(invoiceStats);
 
@@ -877,21 +1404,46 @@
             console.error("Lỗi tải Dashboard:", error);
 
             document.getElementById("recentInvoices").innerHTML = `
-                <tr><td colspan="4" class="text-center text-red-400">Không tải được dữ liệu hóa đơn</td></tr>`;
+                <tr>
+                    <td colspan="4" class="text-center text-red-400">
+                        Không tải được dữ liệu hóa đơn
+                    </td>
+                </tr>
+            `;
 
             document.getElementById("recentMaintenance").innerHTML = `
-                <tr><td colspan="3" class="text-center text-red-400">Không tải được dữ liệu bảo trì</td></tr>`;
+                <tr>
+                    <td colspan="3" class="text-center text-red-400">
+                        Không tải được dữ liệu bảo trì
+                    </td>
+                </tr>
+            `;
         }
     }
 
+    // ==============================
+    // ĐĂNG XUẤT
+    // ==============================
+
     async function logoutResident() {
         const button = document.getElementById("logoutBtn");
-        const accountDropdown = document.getElementById("accountDropdown");
+        const accountDropdown =
+            document.getElementById("accountDropdown");
 
-        if (!button || !confirm("Bạn có chắc chắn muốn đăng xuất không?")) return;
+        if (
+            !button ||
+            !confirm("Bạn có chắc chắn muốn đăng xuất không?")
+        ) {
+            return;
+        }
 
         button.disabled = true;
-        button.innerHTML = '<i data-lucide="loader-circle" size="25"></i><span>Đang đăng xuất...</span>';
+
+        button.innerHTML = `
+            <i data-lucide="loader-circle" size="25"></i>
+            <span>Đang đăng xuất...</span>
+        `;
+
         lucide.createIcons();
 
         try {
@@ -901,53 +1453,99 @@
             });
 
             const result = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(result.message || "Đăng xuất thất bại. Vui lòng thử lại.");
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message || "Đăng xuất thất bại. Vui lòng thử lại."
+                );
             }
 
             window.location.replace("/");
+
         } catch (error) {
             console.error("Lỗi đăng xuất:", error);
+
             alert(error.message || "Không thể kết nối tới máy chủ.");
 
             button.disabled = false;
-            button.innerHTML = '<i data-lucide="log-out" size="25"></i><span>Đăng xuất</span>';
+
+            button.innerHTML = `
+                <i data-lucide="log-out" size="25"></i>
+                <span>Đăng xuất</span>
+            `;
+
             lucide.createIcons();
+
             accountDropdown?.classList.remove("hidden");
         }
     }
 
+    // ==============================
+    // KHỞI TẠO TRANG
+    // ==============================
+
     document.addEventListener("DOMContentLoaded", () => {
+
         loadResidentInfo();
         loadDashboard();
 
-        const accountButton = document.getElementById("accountMenuButton");
-        const accountDropdown = document.getElementById("accountDropdown");
-        const logoutButton = document.getElementById("logoutBtn");
+        const accountButton =
+            document.getElementById("accountMenuButton");
 
+        const accountDropdown =
+            document.getElementById("accountDropdown");
+
+        const logoutButton =
+            document.getElementById("logoutBtn");
+
+        // Mở / đóng menu tài khoản
         accountButton?.addEventListener("click", event => {
             event.stopPropagation();
-            const isOpening = accountDropdown.classList.contains("hidden");
+
+            const isOpening =
+                accountDropdown.classList.contains("hidden");
+
             accountDropdown.classList.toggle("hidden");
-            accountButton.setAttribute("aria-expanded", String(isOpening));
+
+            accountButton.setAttribute(
+                "aria-expanded",
+                String(isOpening)
+            );
         });
 
+        // Bấm bên ngoài để đóng menu
         document.addEventListener("click", event => {
-            if (accountDropdown && !accountDropdown.contains(event.target) &&
-                !accountButton.contains(event.target)) {
+            if (
+                accountDropdown &&
+                accountButton &&
+                !accountDropdown.contains(event.target) &&
+                !accountButton.contains(event.target)
+            ) {
                 accountDropdown.classList.add("hidden");
-                accountButton.setAttribute("aria-expanded", "false");
+
+                accountButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
             }
         });
 
+        // Nhấn Escape để đóng menu
         document.addEventListener("keydown", event => {
             if (event.key === "Escape") {
                 accountDropdown?.classList.add("hidden");
-                accountButton?.setAttribute("aria-expanded", "false");
+
+                accountButton?.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
             }
         });
 
-        logoutButton?.addEventListener("click", logoutResident);
+        logoutButton?.addEventListener(
+            "click",
+            logoutResident
+        );
     });
 </script>
 
