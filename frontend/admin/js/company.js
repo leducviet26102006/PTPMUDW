@@ -7,10 +7,10 @@
 // 1. CẤU HÌNH API
 // =====================================
 const COMPANY_API = {
-    list: "/api/admin/companies",
-    create: "/api/admin/companies",
-    update: (id) => `/api/admin/companies/${id}`,
-    delete: (id) => `/api/admin/companies/${id}`,
+  list: "/api/admin/companies",
+  create: "/api/admin/companies",
+  update: (id) => `/api/admin/companies/${id}`,
+  delete: (id) => `/api/admin/companies/${id}`,
 };
 const STORAGE_KEY = "qltn_admin_settings";
 const DEFAULT_PAGE_SIZE = 20;
@@ -163,12 +163,9 @@ function showToast(message, type = "success") {
 }
 
 function refreshIcons() {
-    if (
-        window.lucide &&
-        typeof window.lucide.createIcons === "function"
-    ) {
-        window.lucide.createIcons();
-    }
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
 }
 
 // =====================================
@@ -240,20 +237,20 @@ function normalizeCompany(item) {
     floorId: item.MaMatBang ?? item.maMatBang ?? item.floorId ?? "",
 
     floorName:
-    item.MaSo ??
-    item.MaSoMatBang ??
-    item.TenMatBang ??
-    item.ViTri ??
-    item.floorName ??
-    "",
+      item.MaSo ??
+      item.MaSoMatBang ??
+      item.TenMatBang ??
+      item.ViTri ??
+      item.floorName ??
+      "",
     area: item.DienTich ?? item.dienTich ?? item.area ?? "",
 
     status:
-    item.TrangThaiCongTy ??
-    item.TrangThai ??
-    item.trangThai ??
-    item.status ??
-    "",
+      item.TrangThaiCongTy ??
+      item.TrangThai ??
+      item.trangThai ??
+      item.status ??
+      "",
 
     startDate: item.NgayBatDau ?? item.ngayBatDau ?? item.startDate ?? "",
 
@@ -346,12 +343,12 @@ function getStatusHTML(status) {
 // =====================================
 
 async function loadCompanies() {
-    if (!dom.tableBody) {
-        console.error("Không tìm thấy companyTableBody");
-        return;
-    }
+  if (!dom.tableBody) {
+    console.error("Không tìm thấy companyTableBody");
+    return;
+  }
 
-    dom.tableBody.innerHTML = `
+  dom.tableBody.innerHTML = `
         <tr>
             <td colspan="8" class="text-center py-12">
                 Đang tải dữ liệu doanh nghiệp...
@@ -359,37 +356,38 @@ async function loadCompanies() {
         </tr>
     `;
 
-    try {
-        const result = await apiRequest(COMPANY_API.list);
-        const data = result.data?.companies || [];
-        const summary = result.summary || {};
-        // Cập nhật thống kê
-        if (dom.totalCompanies) {
-            dom.totalCompanies.textContent = formatNumber(summary.totalCompanies);
-        }
-
-        if (dom.activeCompanies) {
-            dom.activeCompanies.textContent = formatNumber(summary.activeCompanies);
-        }
-
-        if (dom.expiringCompanies) {
-            dom.expiringCompanies.textContent = formatNumber(summary.expiringCompanies);
-        }
-
-        if (dom.expiredCompanies) {
-            dom.expiredCompanies.textContent = formatNumber(summary.expiredCompanies);
-        }
-
-        companies = data.map(normalizeCompany);
-
-        populateFloorFilters();
-
-        currentPage = 1;
-        applyFilters();
-
-    } catch (error) {
-        console.error("Lỗi loadCompanies:", error);
+  try {
+    const result = await apiRequest(COMPANY_API.list);
+    const data = result.data?.companies || [];
+    const summary = result.summary || {};
+    // Cập nhật thống kê
+    if (dom.totalCompanies) {
+      dom.totalCompanies.textContent = formatNumber(summary.totalCompanies);
     }
+
+    if (dom.activeCompanies) {
+      dom.activeCompanies.textContent = formatNumber(summary.activeCompanies);
+    }
+
+    if (dom.expiringCompanies) {
+      dom.expiringCompanies.textContent = formatNumber(
+        summary.expiringCompanies,
+      );
+    }
+
+    if (dom.expiredCompanies) {
+      dom.expiredCompanies.textContent = formatNumber(summary.expiredCompanies);
+    }
+
+    companies = data.map(normalizeCompany);
+
+    populateFloorFilters();
+
+    currentPage = 1;
+    applyFilters();
+  } catch (error) {
+    console.error("Lỗi loadCompanies:", error);
+  }
 }
 // =====================================
 // 10. ĐỔ DỮ LIỆU LỌC MẶT BẰNG
@@ -940,17 +938,17 @@ function handleTableAction(event) {
 // =====================================
 
 async function refreshCompanies() {
-    if (dom.refreshBtn) {
-        dom.refreshBtn.disabled = true;
-    }
+  if (dom.refreshBtn) {
+    dom.refreshBtn.disabled = true;
+  }
 
-    try {
-        await loadCompanies();
-    } finally {
-        if (dom.refreshBtn) {
-            dom.refreshBtn.disabled = false;
-        }
+  try {
+    await loadCompanies();
+  } finally {
+    if (dom.refreshBtn) {
+      dom.refreshBtn.disabled = false;
     }
+  }
 }
 
 // =====================================
@@ -1023,9 +1021,9 @@ function initCompanyEvents() {
 // =====================================
 
 async function initCompany() {
-    initCompanyEvents();
-console.log("Trang quản lý doanh nghiệp đã tải");
-    await loadCompanies();
+  initCompanyEvents();
+  console.log("Trang quản lý doanh nghiệp đã tải");
+  await loadCompanies();
 }
 
 initCompany();

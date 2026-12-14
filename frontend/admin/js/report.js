@@ -257,8 +257,17 @@ function updateKpiDonut(chart, value, total) {
 function updateResidentReport(data) {
     if (!data) return;
 
-    setText("totalResidents", data.totalResidents ?? "--");
-    setText("residentTrend", data.residentTrend ?? "--");
+    setText(
+        "totalResidents",
+        data.totalResidentActive != null && data.totalResidents != null
+            ? `${data.totalResidentActive}/${data.totalResidents}`
+            : "--/--"
+    );
+    if(data.residentTrend >0){
+        setText("residentTrend", `Tăng ${data.residentTrend}` ?? "--");
+    }else{
+        setText("residentTrend",`Giảm ${data.residentTrend}` ??"--");
+    }
 
     updateKpiDonut(
         reportCharts.residents,
@@ -345,7 +354,6 @@ function updateMaintenanceReport(data) {
     if (!data) return;
 
     setText("pendingRequests", data.pendingRequests ?? "--");
-    setText("requestTrend", data.requestTrend ?? "--");
 
     updateKpiDonut(
         reportCharts.pending,
@@ -444,26 +452,6 @@ function initReportCharts() {
 
 async function loadReportData() {
     try {
-        const initResponse = await fetch("/api/admin/report/initialize", {
-            method: "POST",
-            credentials: "include"
-        });
-
-        let initResult = null;
-        try {
-            initResult = await initResponse.json();
-        } catch {
-            initResult = null;
-        }
-
-        // Chỉ báo lỗi thật sự khi HTTP lỗi (>= 400) hoặc initResult.success === false
-        if (!initResponse.ok || initResult?.success === false) {
-            console.warn("Initialize response:", initResponse.status, initResult);
-            throw new Error(
-                initResult?.message || `Khởi tạo dữ liệu thất bại (HTTP ${initResponse.status})`
-            );
-        }
-
         const apiList = [
             {
                 name: "residents",

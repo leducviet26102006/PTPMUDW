@@ -17,6 +17,7 @@ router.post('/api/login', async (req, res) => {
                 FROM TaiKhoan
                 WHERE TenDangNhap = @username 
                 AND MatKhau = @password
+                AND TrangThai = 1
             `);
 
         // Không tìm thấy tài khoản

@@ -13,8 +13,6 @@ const defaultSettings = {
     notifyPayment: true,
     notifyService: true,
 
-    sessionTimeout: "30",
-
     theme: "light",
     primaryColor: "blue"
 };
@@ -32,8 +30,6 @@ const elements = {
     notifyContract: getElement("notifyContract"),
     notifyPayment: getElement("notifyPayment"),
     notifyService: getElement("notifyService"),
-
-    sessionTimeout: getElement("sessionTimeout"),
 
 };
 
@@ -101,9 +97,6 @@ function getSettingsFromForm() {
         notifyContract: elements.notifyContract.checked,
         notifyPayment: elements.notifyPayment.checked,
         notifyService: elements.notifyService.checked,
-
-        sessionTimeout: elements.sessionTimeout.value,
-
         theme: document.querySelector(
             'input[name="theme"]:checked'
         )?.value || "light",
@@ -129,8 +122,6 @@ function setSettingsToForm(settings) {
     elements.notifyContract.checked = settings.notifyContract;
     elements.notifyPayment.checked = settings.notifyPayment;
     elements.notifyService.checked = settings.notifyService;
-
-    elements.sessionTimeout.value = settings.sessionTimeout;
 
     const theme = document.querySelector(
         `input[name="theme"][value="${settings.theme}"]`

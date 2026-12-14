@@ -1,15 +1,10 @@
-// import { Router } from "express";
-// import {getResidentSummary} from "../../controllers/residentController.js";
-// import {getApartmentSummary} from "../../controllers/apartmentController.js";
-// // import {getRevenueSummary} from "../../controllers/financeController.js";
-// import {getMaintenanceSummary} from "../../controllers/maintenanceController.js";
-// import { initializeReport } from "../../controllers/reportController.js";
-// const router = Router();
+import { Router } from "express";
+import { getApartmentReport, getMaintenance, getRevenuesReport } from "../../controllers/reportController.js";
+import { getResidentReport } from "../../controllers/reportController.js";
+const router = Router();
 
-// router.post("/report/initialize", initializeReport);
-// router.get('/report/residents',getResidentSummary);
-// router.get('/report/apartments',getApartmentSummary);
-// // router.get('/report/revenues',getRevenueSummary);
-// router.get('/report/maintenance',getMaintenanceSummary);
-
-// export default router;
+router.get('/report/apartments',getApartmentReport);
+router.get('/report/residents',getResidentReport);
+router.get('/report/maintenance',getMaintenance);
+router.get('/report/revenues',getRevenuesReport)
+export default router;
