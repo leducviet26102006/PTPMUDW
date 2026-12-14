@@ -65,6 +65,128 @@
             outline: 2px solid var(--rt-accent);
             outline-offset: 2px;
         }
+
+        /* MENU TÀI KHOẢN GÓC PHẢI - GIỐNG DASHBOARD */
+        .account-menu {
+            position: relative;
+        }
+
+        .account-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border: 2px solid var(--rt-text);
+            border-radius: 22px;
+            background: var(--rt-surface);
+            color: var(--rt-text);
+            cursor: pointer;
+            text-align: left;
+            transition: .2s;
+        }
+
+        .account-trigger:hover {
+            border-color: var(--rt-accent);
+        }
+
+        .account-avatar {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--rt-accent-soft);
+            color: var(--rt-accent);
+        }
+
+        .account-dropdown {
+            position: absolute;
+            top: calc(100% + 14px);
+            right: 0;
+            width: 330px;
+            background: var(--rt-surface);
+            color: var(--rt-text);
+            border: 1px solid var(--rt-border);
+            border-radius: 22px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.16);
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .account-dropdown.hidden {
+            display: none !important;
+        }
+
+        .account-info {
+            padding: 25px;
+        }
+
+        .account-role {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 9px 17px;
+            border-radius: 30px;
+            background: var(--rt-accent-soft);
+            color: var(--rt-accent);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .account-menu-item {
+            width: 100%;
+            min-height: 70px;
+            padding: 17px 28px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            border: 0;
+            border-top: 1px solid var(--rt-border);
+            background: transparent;
+            color: var(--rt-text);
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .account-menu-item:hover {
+            background: var(--rt-accent-soft);
+        }
+
+        .account-menu-item.logout {
+            color: #c2413a;
+            font-weight: 700;
+        }
+
+        .account-menu-item.logout:hover {
+            background: rgba(239,68,68,.09);
+        }
+
+        .account-menu-item.logout:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        @media(max-width: 560px) {
+            .account-trigger {
+                padding: 6px;
+                border-radius: 50%;
+            }
+
+            .account-trigger-copy,
+            .account-chevron {
+                display: none;
+            }
+
+            .account-dropdown {
+                position: fixed;
+                top: 75px;
+                right: 12px;
+                width: min(330px, calc(100vw - 24px));
+            }
+        }
     </style>
 </head>
 
@@ -78,17 +200,21 @@
 
         <div class="p-6 border-b border-slate-100">
             <div class="flex items-center gap-3">
+
                 <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
                     <i data-lucide="building-2" class="w-6 h-6 profile-accent-text"></i>
                 </div>
+
                 <div>
                     <h1 class="font-bold text-slate-900 text-sm">BUILDING</h1>
                     <p class="text-xs profile-accent-text">Resident Portal</p>
                 </div>
+
             </div>
         </div>
 
         <div class="px-4 py-5 flex-1">
+
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-3">
                 Menu chính
             </p>
@@ -102,7 +228,8 @@
                 </a>
 
                 <a href="Profile.html"
-                   class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm">
+                   class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm"
+                   aria-current="page">
                     <i data-lucide="user-round" class="w-5 h-5"></i>
                     Hồ sơ cá nhân
                 </a>
@@ -122,10 +249,10 @@
                 <a href="Maintenance.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="wrench" class="w-5 h-5"></i>
-                    Bảo trì & sửa chữa
+                    Bảo trì &amp; sửa chữa
                 </a>
 
-                <a href="Settings.html"
+                <a href="Setting.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     Cài đặt
@@ -137,13 +264,16 @@
         <!-- ACCOUNT -->
         <div class="p-4 border-t border-slate-100">
             <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+
                 <div class="w-10 h-10 rounded-full profile-accent-soft flex items-center justify-center">
                     <i data-lucide="user-round" class="w-5 h-5 profile-accent-text"></i>
                 </div>
+
                 <div>
                     <p id="sidebarName" class="text-sm font-semibold">Cư dân</p>
                     <p class="text-xs text-slate-400">Tài khoản</p>
                 </div>
+
             </div>
         </div>
 
@@ -163,17 +293,90 @@
 
             <div class="flex items-center gap-4">
 
-                <button type="button" class="w-10 h-10 rounded-xl hover:bg-slate-50 flex items-center justify-center">
+                <!-- THÔNG BÁO -->
+                <button type="button"
+                        class="w-10 h-10 rounded-xl hover:bg-slate-50 flex items-center justify-center">
                     <i data-lucide="bell" class="w-5 h-5 text-slate-500"></i>
                 </button>
 
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full profile-accent-soft flex items-center justify-center">
-                        <i data-lucide="user-round" class="w-5 h-5 profile-accent-text"></i>
-                    </div>
-                    <div>
-                        <p id="headerName" class="text-sm font-semibold">Cư dân</p>
-                        <p class="text-xs text-slate-400">Tài khoản</p>
+                <!-- MENU TÀI KHOẢN -->
+                <div class="account-menu">
+
+                    <!-- AVATAR + TÊN CƯ DÂN -->
+                    <button type="button"
+                            id="accountMenuButton"
+                            class="account-trigger"
+                            aria-expanded="false"
+                            aria-controls="accountDropdown">
+
+                        <div class="account-avatar">
+                            <i data-lucide="user-round" size="27"></i>
+                        </div>
+
+                        <div class="account-trigger-copy">
+                            <p id="headerName" class="font-bold text-base">
+                                Cư dân
+                            </p>
+
+                            <p class="text-sm text-slate-400">
+                                Tài khoản
+                            </p>
+                        </div>
+
+                        <i data-lucide="chevron-down"
+                           class="account-chevron"
+                           size="20"></i>
+
+                    </button>
+
+                    <!-- DROPDOWN TÀI KHOẢN -->
+                    <div id="accountDropdown" class="account-dropdown hidden">
+
+                        <!-- THÔNG TIN TÀI KHOẢN -->
+                        <div class="account-info">
+
+                            <div class="flex items-center gap-4">
+
+                                <div class="account-avatar"
+                                     style="width:80px;height:80px">
+                                    <i data-lucide="user-round" size="40"></i>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <p id="accountName" class="text-xl font-bold">
+                                        Cư dân
+                                    </p>
+
+                                    <p id="accountEmail"
+                                       class="text-sm text-slate-400 mt-1 break-all">
+                                        Tài khoản cư dân
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <span class="account-role">
+                                Cư dân
+                            </span>
+
+                        </div>
+
+                        <!-- CÀI ĐẶT -->
+                        <a href="./Settings.html" class="account-menu-item">
+                            <i data-lucide="settings" size="25"></i>
+                            <span>Cài đặt tài khoản</span>
+                        </a>
+
+                        <!-- ĐĂNG XUẤT -->
+                        <button id="logoutBtn"
+                                type="button"
+                                class="account-menu-item logout">
+
+                            <i data-lucide="log-out" size="25"></i>
+                            <span>Đăng xuất</span>
+
+                        </button>
+
                     </div>
                 </div>
 
@@ -187,13 +390,15 @@
                 <h1 class="text-2xl font-bold text-slate-900 mb-2">
                     Hồ sơ cư dân
                 </h1>
+
                 <p class="text-sm text-slate-500">
                     Quản lý thông tin cá nhân và thông tin căn hộ của bạn.
                 </p>
             </div>
 
             <!-- NOTICE -->
-            <div id="profileNotice" class="hidden mb-6 rounded-xl border p-4 text-sm"></div>
+            <div id="profileNotice"
+                 class="hidden mb-6 rounded-xl border p-4 text-sm"></div>
 
             <!-- PROFILE CARD -->
             <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
@@ -201,11 +406,14 @@
                 <div class="flex flex-col md:flex-row md:items-center gap-6">
 
                     <div class="w-24 h-24 rounded-full profile-accent-soft border-4 border-white shadow flex items-center justify-center">
-                        <i data-lucide="user-round" class="w-12 h-12 profile-accent-text"></i>
+                        <i data-lucide="user-round"
+                           class="w-12 h-12 profile-accent-text"></i>
                     </div>
 
                     <div class="flex-1">
-                        <h2 id="profileName" class="text-xl font-bold text-slate-900">
+
+                        <h2 id="profileName"
+                            class="text-xl font-bold text-slate-900">
                             Đang tải...
                         </h2>
 
@@ -215,6 +423,7 @@
                         </p>
 
                         <div class="flex gap-2 mt-3 flex-wrap">
+
                             <span class="px-3 py-1 profile-accent-soft rounded-full text-xs font-semibold">
                                 Cư dân
                             </span>
@@ -223,14 +432,17 @@
                                   class="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-semibold">
                                 —
                             </span>
+
                         </div>
                     </div>
 
                     <button id="editProfileBtn"
                             type="button"
                             class="profile-primary-button px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+
                         <i data-lucide="pencil" class="w-4 h-4"></i>
                         Chỉnh sửa hồ sơ
+
                     </button>
 
                 </div>
@@ -240,7 +452,10 @@
             <div class="bg-white border border-slate-200 rounded-2xl mb-6">
 
                 <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">Thông tin cá nhân</h3>
+                    <h3 class="font-bold text-slate-900">
+                        Thông tin cá nhân
+                    </h3>
+
                     <p class="text-xs text-slate-400 mt-1">
                         Thông tin định danh của cư dân
                     </p>
@@ -275,7 +490,10 @@
             <div class="bg-white border border-slate-200 rounded-2xl mb-6">
 
                 <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">Thông tin liên hệ</h3>
+                    <h3 class="font-bold text-slate-900">
+                        Thông tin liên hệ
+                    </h3>
+
                     <p class="text-xs text-slate-400 mt-1">
                         Thông tin liên hệ của cư dân
                     </p>
@@ -285,16 +503,22 @@
 
                     <div>
                         <p class="text-xs text-slate-400 mb-2">Số điện thoại</p>
+
                         <div class="flex items-center gap-2">
-                            <i data-lucide="phone" class="w-4 h-4 profile-accent-text"></i>
+                            <i data-lucide="phone"
+                               class="w-4 h-4 profile-accent-text"></i>
+
                             <p id="phone" class="font-semibold">—</p>
                         </div>
                     </div>
 
                     <div>
                         <p class="text-xs text-slate-400 mb-2">Email</p>
+
                         <div class="flex items-center gap-2">
-                            <i data-lucide="mail" class="w-4 h-4 profile-accent-text"></i>
+                            <i data-lucide="mail"
+                               class="w-4 h-4 profile-accent-text"></i>
+
                             <p id="email" class="font-semibold">—</p>
                         </div>
                     </div>
@@ -306,16 +530,22 @@
             <div class="bg-white border border-slate-200 rounded-2xl mb-6">
 
                 <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">Thông tin căn hộ</h3>
+                    <h3 class="font-bold text-slate-900">
+                        Thông tin căn hộ
+                    </h3>
+
                     <p class="text-xs text-slate-400 mt-1">
                         Thông tin nơi cư trú hiện tại
                     </p>
                 </div>
 
-                <div id="apartmentList" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div id="apartmentList"
+                     class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+
                     <p class="text-sm text-slate-400">
                         Đang tải thông tin căn hộ...
                     </p>
+
                 </div>
             </div>
 
@@ -323,7 +553,10 @@
             <div class="bg-white border border-slate-200 rounded-2xl">
 
                 <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">Liên hệ khẩn cấp</h3>
+                    <h3 class="font-bold text-slate-900">
+                        Liên hệ khẩn cấp
+                    </h3>
+
                     <p class="text-xs text-slate-400 mt-1">
                         Người liên hệ trong trường hợp cần thiết
                     </p>
@@ -334,6 +567,7 @@
                         Chức năng này hiện chưa được hỗ trợ bởi dữ liệu hồ sơ hiện tại.
                     </p>
                 </div>
+
             </div>
 
             <footer class="text-center text-xs text-slate-400 py-8">
@@ -351,53 +585,84 @@
     <div class="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
 
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+
             <div>
                 <h2 class="text-lg font-bold">Chỉnh sửa hồ sơ</h2>
+
                 <p class="text-xs text-slate-400 mt-1">
                     Cập nhật thông tin cá nhân của bạn
                 </p>
             </div>
 
-            <button id="closeModalBtn" type="button"
+            <button id="closeModalBtn"
+                    type="button"
                     class="p-2 rounded-lg hover:bg-slate-100">
+
                 <i data-lucide="x" class="w-5 h-5"></i>
+
             </button>
+
         </div>
 
         <form id="profileForm" class="p-6 space-y-5">
 
             <div>
-                <label class="block text-sm font-medium mb-2">Họ và tên</label>
-                <input id="inputName" type="text" required maxlength="100"
+                <label class="block text-sm font-medium mb-2">
+                    Họ và tên
+                </label>
+
+                <input id="inputName"
+                       type="text"
+                       required
+                       maxlength="100"
                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">Ngày sinh</label>
-                <input id="inputBirthDate" type="date"
+                <label class="block text-sm font-medium mb-2">
+                    Ngày sinh
+                </label>
+
+                <input id="inputBirthDate"
+                       type="date"
                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">Giới tính</label>
+                <label class="block text-sm font-medium mb-2">
+                    Giới tính
+                </label>
+
                 <select id="inputGender"
                         class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
+
                     <option value="">Chưa cập nhật</option>
                     <option value="Nam">Nam</option>
                     <option value="Nữ">Nữ</option>
                     <option value="Khác">Khác</option>
+
                 </select>
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">Số điện thoại</label>
-                <input id="inputPhone" type="tel" maxlength="11"
+                <label class="block text-sm font-medium mb-2">
+                    Số điện thoại
+                </label>
+
+                <input id="inputPhone"
+                       type="tel"
+                       maxlength="11"
                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">Email</label>
-                <input id="inputEmail" type="email" maxlength="100"
+                <label class="block text-sm font-medium mb-2">
+                    Email
+                </label>
+
+                <input id="inputEmail"
+                       type="email"
+                       maxlength="100"
                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
             </div>
 
@@ -405,21 +670,25 @@
                 Mã cư dân và CCCD không thể chỉnh sửa tại đây.
             </div>
 
-            <div id="formMessage" class="hidden text-sm rounded-lg p-3"></div>
+            <div id="formMessage"
+                 class="hidden text-sm rounded-lg p-3"></div>
 
             <div class="flex justify-end gap-3 pt-2">
 
-                <button id="cancelBtn" type="button"
+                <button id="cancelBtn"
+                        type="button"
                         class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">
                     Hủy
                 </button>
 
-                <button id="saveBtn" type="submit"
+                <button id="saveBtn"
+                        type="submit"
                         class="profile-primary-button px-5 py-2.5 rounded-xl text-sm font-semibold">
                     Lưu thay đổi
                 </button>
 
             </div>
+
         </form>
     </div>
 </div>
@@ -488,8 +757,11 @@
     function renderProfile(data) {
         const resident = data.resident;
 
+        const residentName = resident.HoTen || "Cư dân";
+        const residentEmail = resident.Email || "Chưa cập nhật email";
+
         document.getElementById("profileName").textContent =
-            resident.HoTen || "Chưa cập nhật";
+            residentName;
 
         document.getElementById("profileId").textContent =
             resident.MaCuDan ?? "—";
@@ -497,11 +769,19 @@
         document.getElementById("profileStatus").textContent =
             resident.TrangThai || "Chưa có trạng thái";
 
+        // Cập nhật tên ở thanh trên cùng
         document.getElementById("headerName").textContent =
-            resident.HoTen || "Cư dân";
+            residentName;
+
+        // Cập nhật thông tin trong menu tài khoản
+        document.getElementById("accountName").textContent =
+            residentName;
+
+        document.getElementById("accountEmail").textContent =
+            residentEmail;
 
         document.getElementById("sidebarName").textContent =
-            resident.HoTen || "Cư dân";
+            residentName;
 
         document.getElementById("fullName").textContent =
             resident.HoTen || "—";
@@ -536,6 +816,7 @@
                     Hiện chưa có hợp đồng căn hộ đang hiệu lực.
                 </p>
             `;
+
             return;
         }
 
@@ -685,6 +966,7 @@
             showNotice("Cập nhật hồ sơ thành công!");
 
             // Tải lại thông tin mới nhất sau khi cập nhật
+            // Tên trên menu tài khoản cũng được cập nhật theo.
             await loadProfile();
 
         } catch (error) {
@@ -699,6 +981,102 @@
             saveBtn.textContent = "Lưu thay đổi";
         }
     });
+
+    // ĐĂNG XUẤT GIỐNG DASHBOARD
+    async function logoutResident() {
+        const button = document.getElementById("logoutBtn");
+        const accountDropdown = document.getElementById("accountDropdown");
+
+        if (!button) return;
+
+        if (!confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
+            return;
+        }
+
+        button.disabled = true;
+
+        button.innerHTML = `
+            <i data-lucide="loader-circle" size="25"></i>
+            <span>Đang đăng xuất...</span>
+        `;
+
+        lucide.createIcons();
+
+        try {
+            const response = await fetch("/api/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Đăng xuất thất bại. Vui lòng thử lại."
+                );
+            }
+
+            // Quay về trang đăng nhập
+            window.location.replace("/");
+
+        } catch (error) {
+            console.error("Lỗi đăng xuất:", error);
+
+            alert(error.message || "Không thể kết nối tới máy chủ.");
+
+            button.disabled = false;
+
+            button.innerHTML = `
+                <i data-lucide="log-out" size="25"></i>
+                <span>Đăng xuất</span>
+            `;
+
+            lucide.createIcons();
+            accountDropdown?.classList.remove("hidden");
+        }
+    }
+
+    // ĐIỀU KHIỂN MENU TÀI KHOẢN
+    const accountButton = document.getElementById("accountMenuButton");
+    const accountDropdown = document.getElementById("accountDropdown");
+    const logoutButton = document.getElementById("logoutBtn");
+
+    // Bấm avatar để mở hoặc đóng menu
+    accountButton?.addEventListener("click", function(event) {
+        event.stopPropagation();
+
+        const isOpening = accountDropdown.classList.contains("hidden");
+
+        accountDropdown.classList.toggle("hidden");
+
+        accountButton.setAttribute(
+            "aria-expanded",
+            String(isOpening)
+        );
+    });
+
+    // Bấm ra ngoài để đóng menu
+    document.addEventListener("click", function(event) {
+        if (
+            accountDropdown &&
+            !accountDropdown.contains(event.target) &&
+            !accountButton.contains(event.target)
+        ) {
+            accountDropdown.classList.add("hidden");
+            accountButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // Nhấn Escape để đóng menu
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            accountDropdown?.classList.add("hidden");
+            accountButton?.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // Bấm đăng xuất
+    logoutButton?.addEventListener("click", logoutResident);
 
     // Tải hồ sơ khi mở trang
     loadProfile();
