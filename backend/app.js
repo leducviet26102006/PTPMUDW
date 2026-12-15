@@ -3,16 +3,22 @@ import session from "express-session";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import { initSocket } from "./socket/socket.js";
+import http from "node:http";
+
+import { connectDB } from "./config/database.js";
 
 import requireAuth from "./middlewares/requireAuth.js";
 import requireRole from "./middlewares/requireRole.js";
-import { connectDB } from "./config/database.js";
-import login from "./routes/login.js";
-import logout from "./routes/logout.js"
 import { noCache } from "./middlewares/noCache.js";
 
+import login from "./routes/login.js";
+import logout from "./routes/logout.js";
 import homeRouter from "./routes/admin/homeRouter.js"
-// Xác định đường dẫn thư mục hiện tại
+import floorPlanRouter from "./routes/admin/floorPlanRouter.js"
+// import reportRouter from "./routes/admin/reportRouter.js"
+import aiGeminiRouter from "./routes/admin/aiGeminiRouter.js"
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const frontendPath = path.join(__dirname, "../frontend");
@@ -23,10 +29,8 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
-
 // Session
-app.use(session({
+const sessionMiddleware = session({
     name: "QLToaNha.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -34,34 +38,45 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: false, 
+        secure: false,
         maxAge: 1000 * 60 * 60 * 8
     }
-}));
+});
+
+app.use(sessionMiddleware);
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(frontendPath, "index.html"));
 });
 app.use("/assets", express.static(path.join(frontendPath, "assets")));
-
+app.use("/css", express.static(path.join(frontendPath, "css")));
+app.use("/js", express.static(path.join(frontendPath, "admin", "js")));
+app.get("/suport.html", (req, res) => {
+    res.sendFile(path.join(frontendPath, "suport.html"));
+});
 app.use(login);
 app.use(logout);
-app.use('/api/admin',homeRouter);
+
 app.use("/admin" , requireAuth, requireRole(4),noCache, express.static(path.join(frontendPath, "admin")));
-
 app.use("/resident" , requireAuth , requireRole(1) ,noCache, express.static(path.join(frontendPath, "resident")));
-
 app.use("/company" , requireAuth , requireRole(2) ,noCache, express.static(path.join(frontendPath, "company")));
-
 app.use("/technical" , requireAuth , requireRole(3) ,noCache, express.static(path.join(frontendPath, "technical")));
+
+app.use('/api/admin',homeRouter);
+app.use('/api/admin',floorPlanRouter);
+// app.use('/api/admin',reportRouter);
+app.use('/api/admin',aiGeminiRouter);
 
 const PORT = process.env.PORT || 3000;
 const startServer = async () => {
     try {
         await connectDB();
-        app.listen(PORT, () => {
+        const server = http.createServer(app);
+        initSocket(server, sessionMiddleware);
+        server.listen(PORT, () => {
             console.log(`Server đang chạy tại http://localhost:${PORT}`);
         });
+
     } catch (error) {
         console.error("Không thể khởi động server:", error.message);
     }
