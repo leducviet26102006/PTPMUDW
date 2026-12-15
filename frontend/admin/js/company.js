@@ -172,42 +172,72 @@ function refreshIcons() {
 // 5. GỌI API
 // =====================================
 
+// =====================================
+// 5. GỌI API BẰNG JWT ACCESS TOKEN
+// =====================================
+
 async function apiRequest(url, options = {}) {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...options,
-    headers: {
-      ...(options.body
-        ? {
-            "Content-Type": "application/json",
-          }
-        : {}),
-      ...options.headers,
-    },
-  });
+    const token = sessionStorage.getItem("qltn_access_token");
 
-  const contentType = response.headers.get("content-type") || "";
+    // Kiểm tra Access Token
+    if (!token) {
+        sessionStorage.removeItem("qltn_user");
+        window.location.href = "/login.html";
+        throw new Error("Bạn chưa đăng nhập hoặc Access Token không tồn tại!");
+    }
 
-  let result = null;
+    const headers = {
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+    };
 
-  if (contentType.includes("application/json")) {
-    result = await response.json();
-  } else {
-    result = await response.text();
-  }
+    // Chỉ thêm Content-Type khi gửi JSON
+    if (options.body && !(options.body instanceof FormData)) {
+        headers["Content-Type"] = "application/json";
+    }
 
-  if (!response.ok) {
-    const message =
-      result?.message ||
-      result?.error ||
-      result?.detail ||
-      (typeof result === "string" ? result : null) ||
-      `Lỗi HTTP ${response.status}`;
+    const response = await fetch(url, {
+        ...options,
+        headers,
+        credentials: "omit",
+    });
 
-    throw new Error(message);
-  }
+    // Đọc dữ liệu trả về
+    const contentType = response.headers.get("content-type") || "";
 
-  return result;
+    let result = null;
+
+    if (contentType.includes("application/json")) {
+        result = await response.json();
+    } else {
+        result = await response.text();
+    }
+
+    // Xử lý Access Token hết hạn hoặc không hợp lệ
+    if (response.status === 401) {
+        sessionStorage.removeItem("qltn_access_token");
+        sessionStorage.removeItem("qltn_user");
+
+        window.location.href = "/login.html";
+
+        throw new Error(
+            result?.message || "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!"
+        );
+    }
+
+    // Xử lý lỗi API
+    if (!response.ok) {
+        const message =
+            result?.message ||
+            result?.error ||
+            result?.detail ||
+            (typeof result === "string" ? result : null) ||
+            `Lỗi HTTP ${response.status}`;
+
+        throw new Error(message);
+    }
+
+    return result;
 }
 
 // =====================================

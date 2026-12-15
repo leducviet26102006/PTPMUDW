@@ -103,17 +103,18 @@ const Contract = (() => {
     }
 
     async function fetchAPI(url, options = {}) {
-        const response = await fetch(url, {
-            credentials: "include",
-            ...options,
-            headers: {
-                Accept: "application/json",
-                ...(options.body
-                    ? { "Content-Type": "application/json" }
-                    : {}),
-                ...options.headers
-            }
-        });
+    const token = sessionStorage.getItem("qltn_access_token");
+
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...options.headers,
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json"
+        },
+        credentials: "omit"
+    });
+
 
         if (response.status === 401 || response.status === 403) {
             throw new Error("Bạn không có quyền thực hiện thao tác này.");

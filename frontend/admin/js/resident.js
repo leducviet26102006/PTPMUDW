@@ -63,14 +63,18 @@ let currentPage = 1;
 // ===============================
 
 async function fetchAPI(url, options = {}) {
+    const token = sessionStorage.getItem("qltn_access_token");
+
     const response = await fetch(url, {
-        credentials: "include",
+        ...options,
         headers: {
-            "Content-Type": "application/json",
-            ...options.headers
+            ...options.headers,
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json"
         },
-        ...options
+        credentials: "omit"
     });
+
 
     const result = await response.json().catch(() => ({}));
 

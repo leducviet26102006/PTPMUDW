@@ -15,7 +15,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/theme.css">
 
-<script src="/js/theme.js"></script>
+    <script src="/admin/js/theme.js"></script>
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -320,12 +320,21 @@
                 }
 
                 // Đăng nhập thành công
+                sessionStorage.setItem(
+                    "qltn_access_token",
+                    data.accessToken
+                );
+
+                sessionStorage.setItem(
+                    "qltn_user",
+                    JSON.stringify(data.user)
+                );
+
                 loginMessage.textContent = data.message;
                 loginMessage.className = 'text-sm text-teal-700 text-center mt-4';
 
-                // Chuyển trang theo đường dẫn Backend trả về
+                // Chuyển trang
                 window.location.href = data.redirect;
-
             } catch (error) {
                 console.error('Lỗi đăng nhập:', error);
 

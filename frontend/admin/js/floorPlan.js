@@ -134,35 +134,63 @@ modal?.addEventListener("click", (event) => {
 // =====================================================
 
 async function loadFloorData(floor) {
-  try {
-    const response = await fetch(`/api/admin/floorPlans/floor/${floor}`);
+    try {
+        const token = sessionStorage.getItem("qltn_access_token");
 
-    const result = await response.json();
+        if (!token) {
+            window.location.href = "/login.html";
+            return;
+        }
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Không thể tải dữ liệu tầng");
+        const response = await fetch(`/api/admin/floorPlans/floor/${floor}`, {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/json"
+            },
+            credentials: "omit"
+        });
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+            sessionStorage.removeItem("qltn_access_token");
+            sessionStorage.removeItem("qltn_user");
+            window.location.href = "/login.html";
+            return;
+        }
+
+        if (response.status === 403) {
+            throw new Error("Bạn không có quyền truy cập dữ liệu mặt bằng.");
+        }
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Không thể tải dữ liệu tầng");
+        }
+
+        // Tránh hiển thị dữ liệu cũ khi người dùng đổi tầng
+        if (Number(floor) !== currentFloor) {
+            return;
+        }
+
+        renderFloorData(
+            result.data.apartments || [],
+            result.data.offices || []
+        );
+
+    } catch (error) {
+        if (Number(floor) !== currentFloor) {
+            return;
+        }
+
+        currentFloorApartments = [];
+        currentFloorOffices = [];
+
+        console.error("Lỗi tải dữ liệu tầng:", error);
+
+        renderFloorData([], []);
     }
-
-    // Tránh hiển thị dữ liệu cũ khi người dùng đổi tầng
-    if (Number(floor) !== currentFloor) {
-      return;
-    }
-
-    renderFloorData(result.data.apartments || [], result.data.offices || []);
-  } catch (error) {
-    if (Number(floor) !== currentFloor) {
-      return;
-    }
-
-    currentFloorApartments = [];
-    currentFloorOffices = [];
-
-    console.error("Lỗi tải dữ liệu tầng:", error);
-
-    renderFloorData([], []);
-  }
 }
-
 // =====================================================
 // 5. HIỂN THỊ DỮ LIỆU CĂN HỘ VÀ VĂN PHÒNG
 // =====================================================

@@ -452,6 +452,13 @@ function initReportCharts() {
 
 async function loadReportData() {
     try {
+        const token = sessionStorage.getItem("qltn_access_token");
+
+        if (!token) {
+            window.location.href = "/login.html";
+            return;
+        }
+
         const apiList = [
             {
                 name: "residents",
@@ -479,26 +486,45 @@ async function loadReportData() {
             apiList.map(async (api) => {
                 try {
                     const response = await fetch(api.url, {
-                        credentials: "include"
+                        method: "GET",
+                        headers: {
+                            "Authorization": `Bearer ${token}`,
+                            "Accept": "application/json"
+                        },
+                        credentials: "omit"
                     });
 
                     const result = await response.json();
 
+                    if (response.status === 401) {
+                        sessionStorage.removeItem("qltn_access_token");
+                        sessionStorage.removeItem("qltn_user");
+                        window.location.href = "/login.html";
+                        return;
+                    }
+
+                    if (response.status === 403) {
+                        throw new Error("Bạn không có quyền truy cập báo cáo.");
+                    }
+
                     if (!response.ok || result.success === false) {
-                        throw new Error(result.message || `HTTP ${response.status}`);
+                        throw new Error(
+                            result.message || `HTTP ${response.status}`
+                        );
                     }
 
                     api.update(result.data ?? result);
+
                 } catch (error) {
                     console.error(`API ${api.name} lỗi:`, error);
                 }
             })
         );
+
     } catch (error) {
         console.error("Lỗi tải báo cáo:", error);
     }
 }
-
 // =====================================================
 // 16. KHỞI CHẠY KHI MỞ TRANG
 // =====================================================

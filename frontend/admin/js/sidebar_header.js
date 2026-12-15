@@ -35,33 +35,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
-      if (!confirm("Bạn có chắc chắn muốn đăng xuất?")) return;
+        if (!confirm("Bạn có chắc chắn muốn đăng xuất?")) return;
 
-      try {
-        console.log("Đang gửi yêu cầu logout...");
-        const response = await fetch("/api/logout", {
-          method: "POST",
-          credentials: "same-origin",
-        });
-
-        let data = {};
         try {
-          data = await response.json();
-        } catch {
-          data = {};
-        }
+            const response = await fetch("/api/logout", {
+                method: "POST"
+            });
 
-        if (response.ok) {
-          window.location.href = "/";
-        } else {
-          alert(data.message || "Đăng xuất thất bại.");
+            const data = await response.json();
+
+            if (response.ok) {
+                sessionStorage.removeItem("qltn_access_token");
+                sessionStorage.removeItem("qltn_user");
+
+                window.location.replace("/");
+            } else {
+                alert(data.message || "Đăng xuất thất bại.");
+            }
+        } catch (error) {
+            console.error("Lỗi đăng xuất:", error);
+            alert("Không thể kết nối tới máy chủ khi đăng xuất.");
         }
-      } catch (error) {
-        console.error("Lỗi đăng xuất:", error);
-        alert("Không thể kết nối tới máy chủ khi đăng xuất.");
-      }
     });
-  }
+}
 
   const sidebar = document.getElementById("sidebar");
   const collapseBtn = document.getElementById("collapseBtn");

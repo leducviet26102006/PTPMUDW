@@ -507,17 +507,29 @@ function renderDashboard() {
 
 
 // =========================================================
-// 8. HÀM GỌI API
+// 8. HÀM GỌI API BẰNG JWT
 // =========================================================
 
+
 async function fetchAPI(url, options = {}) {
+    const token = sessionStorage.getItem("qltn_access_token");
+
+    // Kiểm tra token trước khi gọi API
+    if (!token) {
+        console.error("Không tìm thấy JWT trong sessionStorage");
+        window.location.replace("/");
+        throw new Error("Bạn chưa đăng nhập");
+    }
+
+    const headers = new Headers(options.headers || {});
+
+    headers.set("Accept", "application/json");
+    headers.set("Authorization", `Bearer ${token}`);
+
     const response = await fetch(url, {
-        method: "GET",
-        credentials: "include",
-        headers: {
-            "Accept": "application/json"
-        },
-        ...options
+        ...options,
+        credentials: "omit",
+        headers
     });
 
     let result;
@@ -525,18 +537,30 @@ async function fetchAPI(url, options = {}) {
     try {
         result = await response.json();
     } catch {
-        throw new Error(`API trả về dữ liệu không hợp lệ: HTTP ${response.status}`);
+        throw new Error(
+            `API trả về dữ liệu không hợp lệ: HTTP ${response.status}`
+        );
+    }
+
+    if (response.status === 401) {
+        sessionStorage.removeItem("qltn_access_token");
+        sessionStorage.removeItem("qltn_user");
+
+        window.location.replace("/");
+
+        throw new Error("Token hết hạn hoặc không hợp lệ");
+    }
+
+    if (response.status === 403) {
+        throw new Error("Bạn không có quyền truy cập chức năng này");
     }
 
     if (!response.ok || result.success === false) {
-        throw new Error(
-            result.message || `HTTP ${response.status}`
-        );
+        throw new Error(result.message || `HTTP ${response.status}`);
     }
 
     return result.data ?? result;
 }
-
 
 // =========================================================
 // 9. LẤY DỮ LIỆU DASHBOARD TỪ BACKEND

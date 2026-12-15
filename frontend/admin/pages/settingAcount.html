@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -9,11 +8,13 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/theme.css">
-    <script src="/js/theme.js"></script>
+    <script src="/admin/js/theme.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(4);
+    </script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -195,16 +196,12 @@
                         <i data-lucide="user-round" class="w-12 h-12"></i>
                     </div>
 
-                    <label id="avatarUploadLabel"
-                        class="hidden absolute bottom-0 right-0 w-8 h-8 rounded-full primary-btn
-                        items-center justify-center cursor-pointer border-4"
-                        style="border-color:var(--bg-card)">
+                    <label id="avatarUploadLabel" class="hidden absolute bottom-0 right-0 w-8 h-8 rounded-full primary-btn
+                        items-center justify-center cursor-pointer border-4" style="border-color:var(--bg-card)">
 
                         <i data-lucide="camera" class="w-4 h-4"></i>
 
-                        <input type="file" id="avatarInput"
-                            accept="image/png,image/jpeg,image/webp"
-                            class="hidden">
+                        <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp" class="hidden">
                     </label>
 
                 </div>
@@ -212,26 +209,22 @@
                 <!-- Profile summary -->
                 <div class="flex-1 text-center sm:text-left min-w-0">
 
-                    <h2 data-bind="adminName"
-                        class="text-xl font-bold page-title">
+                    <h2 data-bind="adminName" class="text-xl font-bold page-title">
                         Quản trị viên
                     </h2>
 
-                    <p data-bind="adminEmail"
-                        class="text-sm muted-text mt-1 break-all">
+                    <p data-bind="adminEmail" class="text-sm muted-text mt-1 break-all">
                         admin@example.com
                     </p>
 
                     <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
 
-                        <span data-bind="adminRole"
-                            class="px-3 py-1 rounded-full text-xs font-medium"
+                        <span data-bind="adminRole" class="px-3 py-1 rounded-full text-xs font-medium"
                             style="background:var(--primary-light);color:var(--primary-color)">
                             Quản trị viên
                         </span>
 
-                        <span data-bind="adminStatus"
-                            class="status-badge px-3 py-1 rounded-full text-xs font-medium">
+                        <span data-bind="adminStatus" class="status-badge px-3 py-1 rounded-full text-xs font-medium">
                             Đang hoạt động
                         </span>
 
@@ -239,8 +232,7 @@
                 </div>
 
                 <!-- Edit button -->
-                <button type="button" id="editBtn"
-                    class="primary-btn px-4 py-2.5 rounded-lg text-sm font-medium
+                <button type="button" id="editBtn" class="primary-btn px-4 py-2.5 rounded-lg text-sm font-medium
                     flex items-center gap-2">
 
                     <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -280,9 +272,7 @@
                             Họ và tên
                         </label>
 
-                        <input id="fullName" name="fullName"
-                            class="profile-input"
-                            placeholder="Chưa có dữ liệu"
+                        <input id="fullName" name="fullName" class="profile-input" placeholder="Chưa có dữ liệu"
                             disabled>
                     </div>
 
@@ -292,9 +282,7 @@
                             Số điện thoại
                         </label>
 
-                        <input id="phone" name="phone" type="tel"
-                            class="profile-input"
-                            placeholder="Chưa có dữ liệu"
+                        <input id="phone" name="phone" type="tel" class="profile-input" placeholder="Chưa có dữ liệu"
                             disabled>
                     </div>
 
@@ -304,25 +292,21 @@
                             Email
                         </label>
 
-                        <input id="email" name="email" type="email"
-                            class="profile-input"
-                            placeholder="Chưa có dữ liệu"
+                        <input id="email" name="email" type="email" class="profile-input" placeholder="Chưa có dữ liệu"
                             disabled>
                     </div>
 
                 </div>
 
                 <!-- Actions -->
-                <div id="profileActions"
-                    class="hidden justify-end gap-3 px-5 md:px-6 pb-5 md:pb-6">
+                <div id="profileActions" class="hidden justify-end gap-3 px-5 md:px-6 pb-5 md:pb-6">
 
                     <button type="button" id="cancelBtn"
                         class="secondary-btn px-5 py-2.5 rounded-lg text-sm font-medium">
                         Hủy
                     </button>
 
-                    <button type="submit"
-                        class="primary-btn px-5 py-2.5 rounded-lg text-sm font-medium
+                    <button type="submit" class="primary-btn px-5 py-2.5 rounded-lg text-sm font-medium
                         flex items-center gap-2">
 
                         <i data-lucide="save" class="w-4 h-4"></i>
@@ -365,9 +349,7 @@
                     <p class="info-label">Vai trò</p>
 
                     <div class="info-value flex items-center gap-3">
-                        <i data-lucide="shield"
-                            class="w-5 h-5"
-                            style="color:var(--primary-color)"></i>
+                        <i data-lucide="shield" class="w-5 h-5" style="color:var(--primary-color)"></i>
 
                         <span data-bind="roleName">Quản trị viên</span>
                     </div>
@@ -379,12 +361,10 @@
 
                     <div class="info-value flex items-center gap-2">
 
-                        <span data-bind="accountStatusDot"
-                            class="status-dot w-2.5 h-2.5 rounded-full">
+                        <span data-bind="accountStatusDot" class="status-dot w-2.5 h-2.5 rounded-full">
                         </span>
 
-                        <span data-bind="accountStatus"
-                            style="color:#16a34a">
+                        <span data-bind="accountStatus" style="color:#16a34a">
                             Đang hoạt động
                         </span>
 
@@ -440,8 +420,7 @@
 
                 <div class="password-note rounded-xl p-4 mb-5 flex gap-3">
 
-                    <i data-lucide="info" class="w-5 h-5 shrink-0"
-                        style="color:var(--primary-color)"></i>
+                    <i data-lucide="info" class="w-5 h-5 shrink-0" style="color:var(--primary-color)"></i>
 
                     <p class="text-xs leading-5">
                         Mật khẩu mới cần có ít nhất 8 ký tự.
@@ -461,14 +440,10 @@
 
                         <div class="relative">
 
-                            <input type="password" id="oldPassword"
-                                class="profile-input pr-12"
-                                placeholder="Nhập mật khẩu hiện tại"
-                                autocomplete="current-password"
-                                required>
+                            <input type="password" id="oldPassword" class="profile-input pr-12"
+                                placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password" required>
 
-                            <button type="button"
-                                class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
+                            <button type="button" class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
                                 data-toggle-password="oldPassword">
 
                                 <i data-lucide="eye" class="w-5 h-5"></i>
@@ -486,15 +461,10 @@
 
                         <div class="relative">
 
-                            <input type="password" id="newPassword"
-                                class="profile-input pr-12"
-                                placeholder="Nhập mật khẩu mới"
-                                minlength="8"
-                                autocomplete="new-password"
-                                required>
+                            <input type="password" id="newPassword" class="profile-input pr-12"
+                                placeholder="Nhập mật khẩu mới" minlength="8" autocomplete="new-password" required>
 
-                            <button type="button"
-                                class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
+                            <button type="button" class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
                                 data-toggle-password="newPassword">
 
                                 <i data-lucide="eye" class="w-5 h-5"></i>
@@ -512,15 +482,10 @@
 
                         <div class="relative">
 
-                            <input type="password" id="confirmPassword"
-                                class="profile-input pr-12"
-                                placeholder="Nhập lại mật khẩu mới"
-                                minlength="8"
-                                autocomplete="new-password"
-                                required>
+                            <input type="password" id="confirmPassword" class="profile-input pr-12"
+                                placeholder="Nhập lại mật khẩu mới" minlength="8" autocomplete="new-password" required>
 
-                            <button type="button"
-                                class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
+                            <button type="button" class="password-toggle absolute right-3 top-1/2 -translate-y-1/2"
                                 data-toggle-password="confirmPassword">
 
                                 <i data-lucide="eye" class="w-5 h-5"></i>
@@ -533,8 +498,7 @@
 
                 <div class="flex justify-end mt-6 pt-5 border-t profile-divider">
 
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500
+                    <button type="submit" class="px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500
                         text-white text-sm font-medium flex items-center gap-2">
 
                         <i data-lucide="key-round" class="w-4 h-4"></i>
@@ -718,4 +682,5 @@
     </script>
 
 </body>
+
 </html>
