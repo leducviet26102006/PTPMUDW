@@ -8,8 +8,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/css/theme.css">
 
-  <script src="/js/theme.js"></script>
+  <script src="/admin/js/theme.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/shared/auth.js"></script>
+  <script>
+    Auth.checkRole(4);
+  </script>
   <script>
     tailwind.config = {
       theme: {
@@ -296,43 +300,38 @@
       </div>
 
       <!-- Popup danh sách công việc / lịch sử -->
-<div id="historyModal"
-     class="hidden fixed inset-0 z-[100] bg-black/40
+      <div id="historyModal" class="hidden fixed inset-0 z-[100] bg-black/40
             flex items-center justify-center p-4">
 
-    <div class="bg-white dark:bg-slate-900
+        <div class="bg-white dark:bg-slate-900
         w-full max-w-3xl max-h-[75vh]
         rounded-2xl shadow-2xl overflow-hidden
         border border-slate-200 dark:border-slate-700">
 
-        <div class="flex items-center justify-between px-5 py-3 border-b">
+          <div class="flex items-center justify-between px-5 py-3 border-b">
             <h2 id="historyModalTitle" class="font-bold text-lg">
-                Danh sách
+              Danh sách
             </h2>
 
-            <button id="closeHistoryModal"
-                    class="p-2 rounded-lg hover:bg-slate-100">
-                <i data-lucide="x" class="w-5 h-5"></i>
+            <button id="closeHistoryModal" class="p-2 rounded-lg hover:bg-slate-100">
+              <i data-lucide="x" class="w-5 h-5"></i>
             </button>
-        </div>
+          </div>
 
-        <div id="historyModalList"
-             class="max-h-[55vh] overflow-y-auto
+          <div id="historyModalList" class="max-h-[55vh] overflow-y-auto
                     divide-y divide-slate-200 dark:divide-slate-700">
-        </div>
+          </div>
 
-        <div id="historyLoading"
-             class="hidden text-center text-sm text-slate-400 py-3">
+          <div id="historyLoading" class="hidden text-center text-sm text-slate-400 py-3">
             Đang tải dữ liệu...
-        </div>
+          </div>
 
-        <div id="historyEnd"
-             class="hidden text-center text-sm text-slate-400 py-3">
+          <div id="historyEnd" class="hidden text-center text-sm text-slate-400 py-3">
             Đã hiển thị tất cả dữ liệu.
-        </div>
+          </div>
 
-    </div>
-</div>
+        </div>
+      </div>
     </main>
   </div>
 

@@ -10,7 +10,11 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/theme.css">
 
-<script src="/js/theme.js"></script>
+    <script src="/admin/js/theme.js"></script>
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(4);
+    </script>
     <script>
         tailwind.config = {
             theme: {

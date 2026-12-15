@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -9,8 +8,12 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/theme.css">
-    <script src="/js/theme.js"></script>
+    <script src="/admin/js/theme.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(4);
+    </script>
 
     <script>
         tailwind.config = {
@@ -158,7 +161,8 @@
 
             <!-- LOGO -->
             <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                <div
+                    class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
                     <i data-lucide="building-2"></i>
                 </div>
 
@@ -234,12 +238,9 @@
             </nav>
 
             <!-- BUILDING IMAGE -->
-            <div id="buildingInfo"
-                class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+            <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
                 <div class="h-28 overflow-hidden">
-                    <img src="../../assets/Images/building.webp"
-                        alt="Ảnh tòa nhà"
-                        class="w-full h-full object-cover">
+                    <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà" class="w-full h-full object-cover">
                 </div>
             </div>
 
@@ -257,85 +258,88 @@
 
             <!-- HEADER -->
             <header
-        class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
-          <div
-            class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
-            <i data-lucide="search" class="w-4 h-4"></i>
-            <input class="bg-transparent outline-none text-sm w-full text-slate-700"
-              placeholder="Tìm kiếm thông tin..." />
-          </div>
-        </div>
-
-        <div class="flex items-center gap-4">
-          <!-- Nút thông báo -->
-          <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100"
-            aria-label="Thông báo">
-            <i data-lucide="bell" class="w-5 h-5"></i>
-            <span data-bind="notificationCount"
-              class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
-          </a>
-
-          <!-- Khu vực Admin + Dropdown Popup -->
-          <div class="relative" id="adminDropdownWrapper">
-            <!-- Nút bấm mở popup -->
-            <button id="adminMenuBtn" type="button"
-              class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
-              <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
-                <i data-lucide="user-round" class="w-5 h-5"></i>
-              </div>
-              <div class="hidden sm:block">
-                <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
-                <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
-              </div>
-              <i id="adminChevron" data-lucide="chevron-down"
-                class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
-            </button>
-
-            <!-- Bảng Popup thông tin tài khoản -->
-            <div id="adminDropdownMenu"
-              class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-              <!-- Thông tin chi tiết -->
-              <div class="px-4 py-3 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
-                    <i data-lucide="user-round" class="w-5 h-5"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">Admin</p>
-                    <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">admin@example.com</p>
-                  </div>
+                class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div
+                        class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <input class="bg-transparent outline-none text-sm w-full text-slate-700"
+                            placeholder="Tìm kiếm thông tin..." />
+                    </div>
                 </div>
-                <span data-bind="adminRole"
-                  class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
-                  Quản trị viên
-                </span>
-              </div>
 
-              <!-- Các tùy chọn tài khoản -->
-              <div class="py-1">
-                <a href="../pages/settingAcount.html"
-                  class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
-                  <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
-                  <span>Cài đặt tài khoản</span>
-                </a>
-              </div>
+                <div class="flex items-center gap-4">
+                    <!-- Nút thông báo -->
+                    <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Thông báo">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span data-bind="notificationCount"
+                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
+                    </a>
 
-              <!-- Nút Đăng xuất -->
-              <div class="border-t border-slate-100 pt-1">
-                <button id="logoutBtn" type="button"
-                  class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
-                  <i data-lucide="log-out" class="w-4 h-4"></i>
-                  <span class="font-medium">Đăng xuất</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+                    <!-- Khu vực Admin + Dropdown Popup -->
+                    <div class="relative" id="adminDropdownWrapper">
+                        <!-- Nút bấm mở popup -->
+                        <button id="adminMenuBtn" type="button"
+                            class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
+                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                                <i data-lucide="user-round" class="w-5 h-5"></i>
+                            </div>
+                            <div class="hidden sm:block">
+                                <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
+                                <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
+                            </div>
+                            <i id="adminChevron" data-lucide="chevron-down"
+                                class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+                        </button>
+
+                        <!-- Bảng Popup thông tin tài khoản -->
+                        <div id="adminDropdownMenu"
+                            class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+                            <!-- Thông tin chi tiết -->
+                            <div class="px-4 py-3 border-b border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
+                                        <i data-lucide="user-round" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">
+                                            Admin</p>
+                                        <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">
+                                            admin@example.com</p>
+                                    </div>
+                                </div>
+                                <span data-bind="adminRole"
+                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
+                                    Quản trị viên
+                                </span>
+                            </div>
+
+                            <!-- Các tùy chọn tài khoản -->
+                            <div class="py-1">
+                                <a href="../pages/settingAcount.html"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                                    <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                                    <span>Cài đặt tài khoản</span>
+                                </a>
+                            </div>
+
+                            <!-- Nút Đăng xuất -->
+                            <div class="border-t border-slate-100 pt-1">
+                                <button id="logoutBtn" type="button"
+                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span class="font-medium">Đăng xuất</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
 
             <!-- PAGE CONTENT -->
             <div class="p-4 md:p-7 max-w-[1600px] mx-auto">
@@ -393,7 +397,8 @@
                                 <h3 id="activeCompanies" class="text-2xl font-bold mt-2">--</h3>
                             </div>
 
-                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 grid place-items-center">
+                            <div
+                                class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 grid place-items-center">
                                 <i data-lucide="check-circle" class="w-6 h-6"></i>
                             </div>
                         </div>
@@ -460,9 +465,7 @@
                             <i data-lucide="search"
                                 class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
 
-                            <input id="searchCompany"
-                                type="text"
-                                placeholder="Tìm theo tên, mã công ty, mã số thuế..."
+                            <input id="searchCompany" type="text" placeholder="Tìm theo tên, mã công ty, mã số thuế..."
                                 class="company-input pl-10">
                         </div>
 
@@ -562,8 +565,7 @@
     </div>
 
     <!-- COMPANY MODAL -->
-    <div id="companyModal"
-        class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+    <div id="companyModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
 
         <div class="modal-content w-full max-w-3xl rounded-2xl shadow-2xl border">
 
@@ -576,9 +578,7 @@
                     </p>
                 </div>
 
-                <button id="closeCompanyModalBtn"
-                    type="button"
-                    class="p-2 rounded-lg hover:bg-slate-100">
+                <button id="closeCompanyModalBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -601,27 +601,22 @@
                                 <label class="block text-sm font-medium mb-2">
                                     Tên doanh nghiệp <span class="text-red-500">*</span>
                                 </label>
-                                <input id="companyName" name="companyName"
-                                    class="company-input"
-                                    placeholder="Nhập tên doanh nghiệp"
-                                    required>
+                                <input id="companyName" name="companyName" class="company-input"
+                                    placeholder="Nhập tên doanh nghiệp" required>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium mb-2">
                                     Mã số thuế
                                 </label>
-                                <input id="taxCode" name="taxCode"
-                                    class="company-input"
-                                    placeholder="Nhập mã số thuế">
+                                <input id="taxCode" name="taxCode" class="company-input" placeholder="Nhập mã số thuế">
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium mb-2">
                                     Người đại diện
                                 </label>
-                                <input id="representative" name="representative"
-                                    class="company-input"
+                                <input id="representative" name="representative" class="company-input"
                                     placeholder="Họ tên người đại diện">
                             </div>
 
@@ -629,9 +624,7 @@
                                 <label class="block text-sm font-medium mb-2">
                                     Số điện thoại
                                 </label>
-                                <input id="companyPhone" name="phone"
-                                    type="tel"
-                                    class="company-input"
+                                <input id="companyPhone" name="phone" type="tel" class="company-input"
                                     placeholder="Nhập số điện thoại">
                             </div>
 
@@ -639,9 +632,7 @@
                                 <label class="block text-sm font-medium mb-2">
                                     Email
                                 </label>
-                                <input id="companyEmail" name="email"
-                                    type="email"
-                                    class="company-input"
+                                <input id="companyEmail" name="email" type="email" class="company-input"
                                     placeholder="company@example.com">
                             </div>
 
@@ -649,8 +640,7 @@
                                 <label class="block text-sm font-medium mb-2">
                                     Địa chỉ trụ sở
                                 </label>
-                                <input id="companyAddress" name="address"
-                                    class="company-input"
+                                <input id="companyAddress" name="address" class="company-input"
                                     placeholder="Nhập địa chỉ doanh nghiệp">
                             </div>
 
@@ -681,20 +671,15 @@
                                 <label class="block text-sm font-medium mb-2">
                                     Diện tích (m²)
                                 </label>
-                                <input id="companyArea" name="area"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    class="company-input"
-                                    placeholder="Nhập diện tích">
+                                <input id="companyArea" name="area" type="number" min="0" step="0.01"
+                                    class="company-input" placeholder="Nhập diện tích">
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium mb-2">
                                     Mã hợp đồng
                                 </label>
-                                <input id="contractCode" name="contractCode"
-                                    class="company-input"
+                                <input id="contractCode" name="contractCode" class="company-input"
                                     placeholder="Nhập mã hợp đồng">
                             </div>
 
@@ -714,18 +699,14 @@
                                 <label class="block text-sm font-medium mb-2">
                                     Ngày bắt đầu
                                 </label>
-                                <input id="startDate" name="startDate"
-                                    type="date"
-                                    class="company-input">
+                                <input id="startDate" name="startDate" type="date" class="company-input">
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium mb-2">
                                     Ngày kết thúc
                                 </label>
-                                <input id="endDate" name="endDate"
-                                    type="date"
-                                    class="company-input">
+                                <input id="endDate" name="endDate" type="date" class="company-input">
                             </div>
 
                         </div>
@@ -736,9 +717,7 @@
                         <label class="block text-sm font-medium mb-2">
                             Ghi chú
                         </label>
-                        <textarea id="companyNote" name="note"
-                            rows="3"
-                            class="company-input resize-none"
+                        <textarea id="companyNote" name="note" rows="3" class="company-input resize-none"
                             placeholder="Nhập ghi chú nếu có..."></textarea>
                     </div>
 
@@ -767,8 +746,7 @@
     </div>
 
     <!-- DETAIL MODAL -->
-    <div id="companyDetailModal"
-        class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+    <div id="companyDetailModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
 
         <div class="w-full max-w-xl rounded-2xl shadow-2xl border overflow-hidden">
 
@@ -778,8 +756,7 @@
                     <p class="text-xs opacity-60 mt-1">Thông tin doanh nghiệp và mặt bằng thuê</p>
                 </div>
 
-                <button id="closeDetailModalBtn" type="button"
-                    class="p-2 rounded-lg hover:bg-slate-100">
+                <button id="closeDetailModalBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -808,11 +785,12 @@
     <!-- SCRIPTS -->
     <script src="../js/sidebar_header.js"></script>
     <script src="../js/company.js"></script>
-    <script src = "../js/hightlight.js"></script>
+    <script src="../js/hightlight.js"></script>
 
     <script>
         lucide.createIcons();
     </script>
 
 </body>
+
 </html>

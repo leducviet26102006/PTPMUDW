@@ -102,14 +102,19 @@ const Finance = (() => {
     }, 3000);
   }
 
-  async function fetchAPI(url) {
+  async function fetchAPI(url, options = {}) {
+    const token = sessionStorage.getItem("qltn_access_token");
+
     const response = await fetch(url, {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-      },
+        ...options,
+        headers: {
+            ...options.headers,
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json"
+        },
+        credentials: "omit"
     });
+
 
     if (response.status === 401 || response.status === 403) {
       throw new Error("Bạn không có quyền truy cập dữ liệu này.");
