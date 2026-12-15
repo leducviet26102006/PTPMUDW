@@ -3,9 +3,9 @@ import session from "express-session";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import { initSocket } from "./socket/socket.js";
 import http from "node:http";
 
-import { initSocket } from "./socket/socket.js";
 import { connectDB } from "./config/database.js";
 
 import requireAuth from "./middlewares/requireAuth.js";
@@ -143,6 +143,11 @@ app.use("/api/admin/contracts",contractRouter)
 // ===============================
 // START SERVER
 // ===============================
+
+app.use('/api/admin',homeRouter);
+app.use('/api/admin',floorPlanRouter);
+// app.use('/api/admin',reportRouter);
+app.use('/api/admin',aiGeminiRouter);
 
 const PORT = process.env.PORT || 3000;
 
