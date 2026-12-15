@@ -3,8 +3,8 @@ import { getApartmentReport, getMaintenance, getRevenuesReport } from "../../con
 import { getResidentReport } from "../../controllers/reportController.js";
 const router = Router();
 
-router.get('/report/apartments',getApartmentReport);
-router.get('/report/residents',getResidentReport);
-router.get('/report/maintenance',getMaintenance);
-router.get('/report/revenues',getRevenuesReport)
+router.get('/apartments',getApartmentReport);
+router.get('/residents',getResidentReport);
+router.get('/maintenance',getMaintenance);
+router.get('/revenues',getRevenuesReport)
 export default router;

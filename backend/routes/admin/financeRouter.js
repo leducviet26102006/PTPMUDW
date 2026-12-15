@@ -11,10 +11,10 @@ import {
 
 const router = express.Router();
 
-router.get("/finance/overview", getOverview);
-router.get("/finance/invoices", getInvoices);
-router.get("/finance/payments", getPayments);
-router.get("/finance/cashflow", getCashflow);
-router.get("/finance/revenue-breakdown", getRevenueBreakdown);
+router.get("/overview", getOverview);
+router.get("/invoices", getInvoices);
+router.get("/payments", getPayments);
+router.get("/cashflow", getCashflow);
+router.get("/revenue-breakdown", getRevenueBreakdown);
 
 export default router;

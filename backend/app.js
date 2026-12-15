@@ -23,6 +23,7 @@ import residentRouter from "./routes/admin/residentRouter.js";
 import companiesRouter from "./routes/admin/companiesRouter.js"
 import reportRouter from "./routes/admin/reportRouter.js"
 import financeRouter from "./routes/admin/financeRouter.js"
+import contractRouter from "./routes/admin/contractRouter.js"
 // Resident routers
 import residentDashboard from "./routes/resident/dashboard.js";
 import residentInvoices from "./routes/resident/invoices.js";
@@ -131,13 +132,14 @@ app.use(
 // ADMIN API
 // ===============================
 
-app.use("/api/admin", homeRouter);
-app.use("/api/admin", floorPlanRouter);
-app.use("/api/admin", aiGeminiRouter);
-app.use("/api/admin", residentRouter);
-app.use("/api/admin",companiesRouter);
-app.use("/api/admin",reportRouter);
-app.use("/api/admin", financeRouter);
+app.use("/api/admin/home", homeRouter);
+app.use("/api/admin/floorPlans", floorPlanRouter);
+app.use("/api/admin/ai", aiGeminiRouter);
+app.use("/api/admin/residents", residentRouter);
+app.use("/api/admin/companies",companiesRouter);
+app.use("/api/admin/report",reportRouter);
+app.use("/api/admin/finance", financeRouter);
+app.use("/api/admin/contracts",contractRouter)
 // ===============================
 // START SERVER
 // ===============================
