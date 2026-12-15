@@ -1,0 +1,824 @@
+
+/* =====================================================
+   QLTN - GLOBAL THEME SYSTEM
+   Dùng chung cho toàn bộ trang Admin
+
+   Hỗ trợ:
+   - Light Mode
+   - Dark Mode (GitHub Dark)
+   - 4 Primary Colors: Blue, Green, Purple, Orange
+
+   Quy ước Dark Mode:
+   - Main:      #0d1117
+   - Header:    #010409
+   - Sidebar:   #010409
+   - Card:      #161b22
+   - Secondary: #21262d
+===================================================== */
+
+
+/* =====================================================
+   1. LIGHT MODE - DEFAULT
+===================================================== */
+
+html {
+    color-scheme: light;
+
+    /* Background */
+    --bg-main: #ffffff;
+    --bg-sidebar: #f6f8fa;
+    --bg-header: #ffffff;
+    --bg-card: #ffffff;
+    --bg-secondary: #f6f8fa;
+    --bg-hover: #f3f4f6;
+    --bg-input: #ffffff;
+
+    /* Border */
+    --border-color: #d1d9e0;
+
+    /* Text */
+    --text-primary: #1f2328;
+    --text-secondary: #656d76;
+    --text-muted: #9198a1;
+
+    /* Primary */
+    --primary-color: #0969da;
+    --primary-hover: #0550ae;
+    --primary-light: #ddf4ff;
+    --primary-border: #b6e3ff;
+
+    /* Shadow */
+    --shadow-color: rgba(31, 35, 40, 0.08);
+}
+
+
+/* =====================================================
+   2. LIGHT MODE - PRIMARY COLORS
+===================================================== */
+
+html[data-theme="light"][data-primary-color="blue"] {
+    --primary-color: #0969da;
+    --primary-hover: #0550ae;
+    --primary-light: #ddf4ff;
+    --primary-border: #b6e3ff;
+}
+
+html[data-theme="light"][data-primary-color="green"] {
+    --primary-color: #1f883d;
+    --primary-hover: #1a7f37;
+    --primary-light: #dafbe1;
+    --primary-border: #aceebb;
+}
+
+html[data-theme="light"][data-primary-color="purple"] {
+    --primary-color: #8250df;
+    --primary-hover: #6639ba;
+    --primary-light: #fbefff;
+    --primary-border: #d8b9ff;
+}
+
+html[data-theme="light"][data-primary-color="orange"] {
+    --primary-color: #bc4c00;
+    --primary-hover: #953800;
+    --primary-light: #fff1e5;
+    --primary-border: #ffceab;
+}
+
+
+/* =====================================================
+   3. DARK MODE - GLOBAL VARIABLES
+===================================================== */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Background */
+    --bg-main: #0d1117;
+    --bg-sidebar: #010409;
+    --bg-header: #010409;
+    --bg-card: #161b22;
+    --bg-secondary: #21262d;
+    --bg-hover: #30363d;
+    --bg-input: #0d1117;
+
+    /* Border */
+    --border-color: #30363d;
+
+    /* Text */
+    --text-primary: #e6edf3;
+    --text-secondary: #b1bac4;
+    --text-muted: #8b949e;
+
+    /* Primary */
+    --primary-color: #2f81f7;
+    --primary-hover: #1f6feb;
+    --primary-light: #1f3553;
+    --primary-border: #1f3b5d;
+
+    /* Shadow */
+    --shadow-color: rgba(0, 0, 0, 0.35);
+}
+
+
+/* =====================================================
+   4. DARK MODE - PRIMARY COLORS
+===================================================== */
+
+html[data-theme="dark"][data-primary-color="blue"] {
+    --primary-color: #2f81f7;
+    --primary-hover: #1f6feb;
+    --primary-light: #1f3553;
+    --primary-border: #1f3b5d;
+}
+
+html[data-theme="dark"][data-primary-color="green"] {
+    --primary-color: #3fb950;
+    --primary-hover: #2ea043;
+    --primary-light: #1b3828;
+    --primary-border: #245b36;
+}
+
+html[data-theme="dark"][data-primary-color="purple"] {
+    --primary-color: #a371f7;
+    --primary-hover: #8957e5;
+    --primary-light: #30234d;
+    --primary-border: #49336e;
+}
+
+html[data-theme="dark"][data-primary-color="orange"] {
+    --primary-color: #db6d28;
+    --primary-hover: #bd561d;
+    --primary-light: #432b1d;
+    --primary-border: #70401f;
+}
+
+
+/* =====================================================
+   5. GLOBAL - HTML & BODY
+===================================================== */
+
+html,
+body {
+    min-height: 100%;
+}
+
+html[data-theme="light"] body,
+html:not([data-theme]) body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+html[data-theme="dark"] body {
+    background-color: var(--bg-main) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] {
+    scrollbar-color: #484f58 #0d1117;
+}
+
+html[data-theme="dark"] * {
+    scrollbar-color: #484f58 #0d1117;
+}
+
+
+/* =====================================================
+   6. HEADER - ALL ADMIN PAGES
+===================================================== */
+
+/* Light Mode */
+
+html[data-theme="light"] header,
+html:not([data-theme]) header {
+    background-color: var(--bg-header);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* Dark Mode */
+
+html[data-theme="dark"] header {
+    background-color: #010409 !important;
+    background-image: none !important;
+    border-color: #30363d !important;
+    color: #e6edf3 !important;
+}
+
+/* Header text */
+
+html[data-theme="dark"] header h1,
+html[data-theme="dark"] header h2,
+html[data-theme="dark"] header h3,
+html[data-theme="dark"] header p,
+html[data-theme="dark"] header span,
+html[data-theme="dark"] header label {
+    color: var(--text-primary);
+}
+
+/* Header buttons and links */
+
+html[data-theme="dark"] header button,
+html[data-theme="dark"] header a {
+    color: var(--text-primary);
+}
+
+/* Header hover */
+
+html[data-theme="dark"] header button:hover,
+html[data-theme="dark"] header a:hover {
+    background-color: var(--bg-hover);
+}
+
+/* Header dropdown keeps its own surface */
+
+html[data-theme="dark"] header [role="menu"],
+html[data-theme="dark"] header .dropdown-menu {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+
+/* =====================================================
+   7. SIDEBAR
+===================================================== */
+
+/* Light Mode */
+
+html[data-theme="light"] #sidebar,
+html:not([data-theme]) #sidebar {
+    background-color: var(--bg-sidebar);
+}
+
+/* Dark Mode */
+
+html[data-theme="dark"] #sidebar {
+    background-color: #010409 !important;
+    background-image: none !important;
+    border-right: 1px solid var(--border-color);
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] #sidebar .text-white,
+html[data-theme="dark"] #sidebar .text-blue-100 {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] #sidebar .hover\:bg-white\/10:hover {
+    background-color: var(--bg-secondary) !important;
+}
+
+html[data-theme="dark"] #sidebar .border-white\/10 {
+    border-color: var(--border-color) !important;
+}
+
+
+/* =====================================================
+   8. MAIN CONTENT
+===================================================== */
+
+html[data-theme="dark"] main {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+/* Các vùng nội dung chính thường gặp */
+
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .page-content {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+
+/* =====================================================
+   9. BACKGROUND UTILITIES
+===================================================== */
+
+/* White surfaces -> Card */
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/70,
+html[data-theme="dark"] .bg-white\/75,
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] .bg-white\/90 {
+    background-color: var(--bg-card) !important;
+}
+
+/* Secondary backgrounds */
+
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/70 {
+    background-color: var(--bg-secondary) !important;
+}
+
+/* Main backgrounds */
+
+html[data-theme="dark"] .bg-slate-100 {
+    background-color: var(--bg-main) !important;
+}
+
+/* Hover backgrounds */
+
+html[data-theme="dark"] .bg-slate-200 {
+    background-color: var(--bg-hover) !important;
+}
+
+/* Primary soft backgrounds */
+
+html[data-theme="dark"] .bg-blue-50,
+html[data-theme="dark"] .bg-blue-50\/70 {
+    background-color: var(--primary-light) !important;
+}
+
+
+/* =====================================================
+   10. HOVER EFFECTS
+===================================================== */
+
+html[data-theme="dark"] .hover\:bg-white:hover,
+html[data-theme="dark"] .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .hover\:bg-slate-100:hover {
+    background-color: var(--bg-hover) !important;
+}
+
+html[data-theme="dark"] button,
+html[data-theme="dark"] a {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =====================================================
+   11. TEXT COLORS
+===================================================== */
+
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800,
+html[data-theme="dark"] .text-slate-700 {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500 {
+    color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .text-slate-400 {
+    color: var(--text-muted) !important;
+}
+
+
+/* =====================================================
+   12. BORDERS
+===================================================== */
+
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-300,
+html[data-theme="dark"] .border-blue-100,
+html[data-theme="dark"] .border-white {
+    border-color: var(--border-color) !important;
+}
+
+
+/* =====================================================
+   13. INPUT - SELECT - TEXTAREA
+===================================================== */
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"] select option {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+    border-color: var(--primary-color);
+    outline-color: var(--primary-color);
+}
+
+html[data-theme="dark"] input:disabled,
+html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] textarea:disabled {
+    background-color: var(--bg-secondary);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   14. TABLE
+===================================================== */
+
+html[data-theme="dark"] table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] thead,
+html[data-theme="dark"] th {
+    background-color: var(--bg-card);
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] td {
+    border-color: var(--border-color);
+}
+
+html[data-theme="dark"] tbody tr:hover {
+    background-color: var(--bg-secondary);
+}
+
+
+/* =====================================================
+   15. BUTTON & PRIMARY COLOR
+===================================================== */
+
+/* Primary button */
+
+html[data-theme="light"] .bg-blue-600,
+html[data-theme="dark"] .bg-blue-600 {
+    background-color: var(--primary-color) !important;
+}
+
+html[data-theme="light"] .hover\:bg-blue-700:hover,
+html[data-theme="dark"] .hover\:bg-blue-700:hover {
+    background-color: var(--primary-hover) !important;
+}
+
+/* Primary text */
+
+html[data-theme="light"] .text-blue-600,
+html[data-theme="dark"] .text-blue-600 {
+    color: var(--primary-color) !important;
+}
+
+/* Primary background */
+
+html[data-theme="light"] .bg-blue-50,
+html[data-theme="dark"] .bg-blue-50 {
+    background-color: var(--primary-light) !important;
+}
+
+/* Primary border */
+
+html[data-theme="light"] .border-blue-100,
+html[data-theme="dark"] .border-blue-100 {
+    border-color: var(--primary-border) !important;
+}
+
+/* Focus */
+
+html[data-theme="light"] input:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus,
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+    border-color: var(--primary-color);
+    outline-color: var(--primary-color);
+}
+
+/* Toggle */
+
+html[data-theme="light"] .toggle:checked,
+html[data-theme="dark"] .toggle:checked {
+    background-color: var(--primary-color) !important;
+}
+
+
+/* =====================================================
+   16. STATUS COLORS
+===================================================== */
+
+/* Success */
+
+html[data-theme="dark"] .bg-green-50,
+html[data-theme="dark"] .bg-emerald-50 {
+    background-color: #122a1c !important;
+}
+
+html[data-theme="dark"] .text-green-700,
+html[data-theme="dark"] .text-green-800,
+html[data-theme="dark"] .text-emerald-700 {
+    color: #56d364 !important;
+}
+
+/* Warning */
+
+html[data-theme="dark"] .bg-yellow-50,
+html[data-theme="dark"] .bg-amber-50 {
+    background-color: #332b17 !important;
+}
+
+html[data-theme="dark"] .text-yellow-700,
+html[data-theme="dark"] .text-amber-700 {
+    color: #e3b341 !important;
+}
+
+/* Error */
+
+html[data-theme="dark"] .bg-red-50 {
+    background-color: #351b1e !important;
+}
+
+html[data-theme="dark"] .text-red-600,
+html[data-theme="dark"] .text-red-700 {
+    color: #ff7b72 !important;
+}
+
+/* Information */
+
+html[data-theme="dark"] .bg-sky-50 {
+    background-color: #13283a !important;
+}
+
+html[data-theme="dark"] .text-sky-600,
+html[data-theme="dark"] .text-sky-700 {
+    color: #79c0ff !important;
+}
+
+
+/* =====================================================
+   17. DROPDOWN & MODAL
+===================================================== */
+
+html[data-theme="dark"] [role="menu"],
+html[data-theme="dark"] .dropdown-menu {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+html[data-theme="dark"] .shadow-lg,
+html[data-theme="dark"] .shadow-xl,
+html[data-theme="dark"] .shadow-md {
+    --tw-shadow-color: var(--shadow-color);
+}
+
+
+/* =====================================================
+   18. REPORT PAGE
+===================================================== */
+
+html[data-theme="dark"] .report-card,
+html[data-theme="dark"] .report-chart {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .report-card h2,
+html[data-theme="dark"] .report-card h3,
+html[data-theme="dark"] .report-chart h2,
+html[data-theme="dark"] .report-chart h3 {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .report-card p,
+html[data-theme="dark"] .report-chart p {
+    color: var(--text-secondary) !important;
+}
+
+
+/* =====================================================
+   19. FLOOR PLAN - SIDEBAR
+===================================================== */
+
+html[data-theme="dark"] .floor-plan-sidebar {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-sidebar > div:first-child {
+    color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-sidebar .floor-btn {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-sidebar .floor-btn.active {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+}
+
+
+/* =====================================================
+   20. FLOOR PLAN - CONTENT
+===================================================== */
+
+html[data-theme="dark"] .floor-plan-content {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-content h1,
+html[data-theme="dark"] .floor-plan-content h2 {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-content p {
+    color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-content .text-slate-500 {
+    color: var(--text-secondary) !important;
+}
+
+
+/* =====================================================
+   21. FLOOR PLAN - LEGEND
+===================================================== */
+
+html[data-theme="dark"] .floor-plan-legend {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-legend > div:first-child {
+    color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .floor-plan-legend > div:last-child {
+    background-color: var(--bg-input) !important;
+    border-color: var(--border-color) !important;
+    color: var(--primary-color) !important;
+}
+
+
+/* =====================================================
+   22. FLOOR PLAN - CANVAS
+   Giữ nguyên màu gốc của sơ đồ SVG và ảnh
+===================================================== */
+
+html[data-theme="dark"] .floor-plan-canvas {
+    background-color: #ffffff !important;
+    border-color: var(--border-color) !important;
+    color: #1f2937 !important;
+    color-scheme: light;
+}
+
+html[data-theme="dark"] .floor-plan-canvas image {
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] .floor-plan-canvas svg {
+    background-color: #ffffff !important;
+    color-scheme: light;
+}
+
+html[data-theme="dark"] .floor-plan-canvas svg text {
+    color: initial;
+}
+
+
+/* =====================================================
+   23. FLOOR PLAN - ROOM MODAL
+===================================================== */
+
+html[data-theme="dark"] #roomModal > div {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] #roomModal h3 {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] #roomModal p,
+html[data-theme="dark"] #roomModal #modalBody {
+    color: var(--text-secondary) !important;
+}
+
+
+/* =====================================================
+   24. SCROLLBAR
+===================================================== */
+
+html[data-theme="dark"] ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+    background-color: #0d1117;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background-color: #484f58;
+    border-radius: 10px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background-color: #6e7681;
+}
+
+
+/* =====================================================
+   25. GLOBAL TRANSITIONS
+===================================================== */
+
+body,
+header,
+#sidebar,
+main,
+.floor-plan-sidebar,
+.floor-plan-content,
+.floor-plan-legend,
+.report-card,
+.report-chart,
+.dropdown-menu {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* =========================================
+   ĐỒNG BỘ GIAO DIỆN TRANG CÀI ĐẶT
+========================================= */
+
+html[data-theme="dark"] body:has(#systemSettings) {
+    background: #0d1117 !important;
+    color: #e6edf3;
+}
+
+/* Header trang cài đặt */
+html[data-theme="dark"] body:has(#systemSettings) header {
+    background: #161b22 !important;
+    border-color: #30363d !important;
+}
+
+/* Các khung cài đặt */
+html[data-theme="dark"] body:has(#systemSettings)
+:is(#systemSettings, #notificationSettings,
+    #securitySettings, #appearanceSettings) {
+    color: #e6edf3;
+}
+
+/* Các vùng có nền xanh/slate của Tailwind */
+html[data-theme="dark"] body:has(#systemSettings)
+:is(#systemSettings, #notificationSettings,
+    #securitySettings, #appearanceSettings)
+[class*="bg-indigo-"],
+html[data-theme="dark"] body:has(#systemSettings)
+:is(#systemSettings, #notificationSettings,
+    #securitySettings, #appearanceSettings)
+[class*="bg-blue-"] {
+    background-color: #161b22 !important;
+    border-color: #30363d !important;
+}
+
+/* Khung phụ */
+html[data-theme="dark"] body:has(#systemSettings)
+:is(#systemSettings, #notificationSettings,
+    #securitySettings, #appearanceSettings)
+[class*="bg-slate-800"],
+html[data-theme="dark"] body:has(#systemSettings)
+:is(#systemSettings, #notificationSettings,
+    #securitySettings, #appearanceSettings)
+[class*="bg-slate-700"] {
+    background-color: #21262d !important;
+}
+
+/* Ô nhập liệu */
+html[data-theme="dark"] body:has(#systemSettings) input,
+html[data-theme="dark"] body:has(#systemSettings) select,
+html[data-theme="dark"] body:has(#systemSettings) textarea {
+    background-color: #0d1117 !important;
+    color: #e6edf3 !important;
+    border-color: #30363d !important;
+}
+
+/* Chữ phụ */
+html[data-theme="dark"] body:has(#systemSettings)
+.text-slate-500,
+html[data-theme="dark"] body:has(#systemSettings)
+.text-slate-400 {
+    color: #8b949e !important;
+}

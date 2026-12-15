@@ -17,6 +17,7 @@ router.post('/api/login', async (req, res) => {
                 FROM TaiKhoan
                 WHERE TenDangNhap = @username 
                 AND MatKhau = @password
+                AND TrangThai = 1
             `);
 
         // Không tìm thấy tài khoản
@@ -28,7 +29,6 @@ router.post('/api/login', async (req, res) => {
         }
 
         const account = result.recordset[0];
-        console.log(result)
         // Kiểm tra tài khoản bị khóa
         if (account.TrangThai === false || account.TrangThai === 0) {
             return res.status(403).json({
@@ -40,7 +40,7 @@ router.post('/api/login', async (req, res) => {
         authLogin(req,account);
         //Đưa tài khoản đến đúng trang đã phân quyền
         const roleRedirect = {
-            1: '/resident/pages/home.html',
+            1: '/Resident/Dashboard.html',
             2: '/company/pages/home.html',
             3: '/technical/pages/home.html',
             4: 'admin/pages/home.html'

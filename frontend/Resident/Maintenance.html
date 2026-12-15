@@ -1,0 +1,1463 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảo trì - Resident Portal</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./resident-theme.css">
+    <script src="./resident-theme.js"></script>
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --page-bg: var(--rt-bg, #f1f5fc);
+            --panel-bg: var(--rt-surface, #ffffff);
+            --panel-border: var(--rt-border, rgba(75,99,139,.16));
+            --main-text: var(--rt-text, #17233b);
+            --muted-text: var(--rt-muted, #667895);
+            --accent: var(--rt-accent, #6d28d9);
+        }
+
+        body {
+            margin: 0;
+            background: var(--rt-bg, var(--page-bg));
+            color: var(--main-text);
+        }
+
+        .profile-accent-soft {
+            background: var(--rt-accent-soft) !important;
+            color: var(--rt-accent) !important;
+        }
+
+        .profile-accent-text {
+            color: var(--rt-accent) !important;
+        }
+
+        /* MAIN LAYOUT - GIỐNG DASHBOARD */
+        .app-main {
+            margin-left: 16rem;
+            min-height: 100vh;
+        }
+
+        /* TOPBAR - GIỐNG DASHBOARD */
+        .topbar {
+            height: 80px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--rt-topbar, var(--rt-surface, #fff));
+            color: var(--rt-text, #17233b);
+            border-bottom: 1px solid var(--rt-border, rgba(75,99,139,.16));
+            backdrop-filter: blur(12px);
+        }
+
+        /* ACCOUNT MENU - GIỐNG DASHBOARD */
+        .account-menu {
+            position: relative;
+        }
+
+        .account-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border: 2px solid var(--rt-text);
+            border-radius: 22px;
+            background: var(--rt-surface);
+            color: var(--rt-text);
+            cursor: pointer;
+            text-align: left;
+            transition: .2s;
+        }
+
+        .account-trigger:hover,
+        .account-trigger[aria-expanded="true"] {
+            border-color: var(--rt-accent);
+        }
+
+        .account-avatar {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--rt-accent-soft);
+            color: var(--rt-accent);
+        }
+
+        .account-dropdown {
+            position: absolute;
+            top: calc(100% + 14px);
+            right: 0;
+            width: 330px;
+            background: var(--rt-surface);
+            color: var(--rt-text);
+            border: 1px solid var(--rt-border);
+            border-radius: 22px;
+            box-shadow: 0 15px 40px rgba(0,0,0,.16);
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .account-dropdown.hidden {
+            display: none !important;
+        }
+
+        .account-info {
+            padding: 25px;
+        }
+
+        .account-role {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 9px 17px;
+            border-radius: 30px;
+            background: var(--rt-accent-soft);
+            color: var(--rt-accent);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .account-menu-item {
+            width: 100%;
+            min-height: 70px;
+            padding: 17px 28px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            border: 0;
+            border-top: 1px solid var(--rt-border);
+            background: transparent;
+            color: var(--rt-text);
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .account-menu-item:hover {
+            background: var(--rt-accent-soft);
+        }
+
+        .account-menu-item.logout {
+            color: #c2413a;
+            font-weight: 700;
+        }
+
+        .account-menu-item.logout:hover {
+            background: rgba(239,68,68,.09);
+        }
+
+        .account-menu-item.logout:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        /* MAINTENANCE PAGE */
+        .maintenance-panel {
+            background: var(--rt-surface);
+            border: 1px solid var(--rt-border);
+            border-radius: 15px;
+            min-width: 0;
+        }
+
+        .maintenance-accent-soft {
+            background: var(--rt-accent-soft) !important;
+            color: var(--rt-accent) !important;
+            border-color: var(--rt-accent-border, var(--rt-border)) !important;
+        }
+
+        .maintenance-accent-text {
+            color: var(--rt-accent) !important;
+        }
+
+        .maintenance-primary-button {
+            background: var(--rt-accent) !important;
+            border: 1px solid var(--rt-accent) !important;
+            color: #fff !important;
+            transition: filter .2s ease;
+        }
+
+        .maintenance-primary-button:hover {
+            filter: brightness(1.08);
+        }
+
+        .maintenance-primary-button:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        .maintenance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .maintenance-table th {
+            padding: 15px 20px;
+            color: var(--rt-muted);
+            font-weight: 600;
+            background: var(--rt-surface-2, #f8fafc);
+            white-space: nowrap;
+        }
+
+        .maintenance-table td {
+            padding: 16px 20px;
+            color: var(--rt-text);
+            border-top: 1px solid var(--rt-border);
+            white-space: nowrap;
+        }
+
+        .maintenance-table tbody tr:hover {
+            background: var(--rt-surface-2, #f8fafc);
+        }
+
+        .maintenance-modal-content {
+            background: var(--rt-surface, #fff);
+            color: var(--rt-text, #17233b);
+        }
+
+        .maintenance-input {
+            width: 100%;
+            border: 1px solid var(--rt-border);
+            border-radius: 12px;
+            padding: 12px;
+            outline: none;
+            background: var(--rt-surface);
+            color: var(--rt-text);
+        }
+
+        .maintenance-input::placeholder {
+            color: var(--rt-muted);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--rt-accent) !important;
+            box-shadow: 0 0 0 2px var(--rt-accent-soft) !important;
+            outline: none;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--rt-accent);
+            outline-offset: 2px;
+        }
+
+        .maintenance-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        @media(max-width: 1100px) {
+            .app-main {
+                margin-left: 235px;
+            }
+
+            .topbar {
+                padding: 0 24px;
+            }
+        }
+
+        @media(max-width: 780px) {
+            .app-main {
+                margin-left: 76px;
+            }
+
+            .topbar {
+                padding: 0 16px;
+                height: 64px;
+            }
+
+            .page-content {
+                padding: 20px 16px !important;
+            }
+        }
+
+        @media(max-width: 560px) {
+            .app-main {
+                margin-left: 0;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .account-trigger {
+                padding: 6px;
+                border-radius: 50%;
+            }
+
+            .account-trigger-copy,
+            .account-chevron {
+                display: none;
+            }
+
+            .account-dropdown {
+                position: fixed;
+                top: 75px;
+                right: 12px;
+                width: min(330px, calc(100vw - 24px));
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-layout">
+
+    <!-- SIDEBAR: GIỐNG DASHBOARD -->
+    <aside class="w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 flex flex-col"
+           data-resident-sidebar>
+
+        <!-- LOGO -->
+        <div class="p-6 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
+                    <i data-lucide="building-2" class="w-6 h-6 profile-accent-text"></i>
+                </div>
+
+                <div>
+                    <h1 class="font-bold text-slate-900 text-sm">BUILDING</h1>
+                    <p class="text-xs profile-accent-text">Resident Portal</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU CHÍNH -->
+        <div class="px-4 py-5 flex-1">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-3">
+                Menu chính
+            </p>
+
+            <nav class="space-y-1">
+
+                <a href="./Dashboard.html"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Tổng quan
+                </a>
+
+                <a href="./Profile.html"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+                    <i data-lucide="user-round" class="w-5 h-5"></i>
+                    Hồ sơ cá nhân
+                </a>
+
+                <a href="./Invoices.html"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+                    <i data-lucide="receipt" class="w-5 h-5"></i>
+                    Hóa đơn
+                </a>
+
+                <a href="./Vehicles.html"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+                    <i data-lucide="car-front" class="w-5 h-5"></i>
+                    Phương tiện
+                </a>
+
+                <a href="./Maintenance.html"
+                   class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm"
+                   aria-current="page">
+                    <i data-lucide="wrench" class="w-5 h-5"></i>
+                    Bảo trì &amp; sửa chữa
+                </a>
+
+                <a href="./Setting.html"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    Cài đặt
+                </a>
+
+            </nav>
+        </div>
+
+        <!-- TÀI KHOẢN CUỐI SIDEBAR -->
+        <div class="p-4 border-t border-slate-100">
+            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+
+                <div class="w-10 h-10 rounded-full profile-accent-soft flex items-center justify-center">
+                    <i data-lucide="user-round" class="w-5 h-5 profile-accent-text"></i>
+                </div>
+
+                <div class="min-w-0">
+                    <p id="sidebarName" class="text-sm font-semibold truncate">
+                        Cư dân
+                    </p>
+
+                    <p class="text-xs text-slate-400">
+                        Tài khoản
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="app-main">
+
+        <!-- TOPBAR: GIỐNG DASHBOARD -->
+        <header class="topbar" data-resident-topbar>
+
+            <div>
+                <p class="text-xs muted">Resident Portal</p>
+                <h2 class="font-bold text-base mt-1">Bảo trì & sửa chữa</h2>
+            </div>
+
+            <div class="flex items-center gap-5">
+
+                <!-- THÔNG BÁO -->
+                <button type="button"
+                        class="relative text-slate-400 hover:text-white"
+                        aria-label="Thông báo">
+                    <i data-lucide="bell" size="22"></i>
+                    <span class="absolute -top-2 -right-2 w-3 h-3 rounded-full bg-red-500"></span>
+                </button>
+
+                <!-- MENU TÀI KHOẢN -->
+                <div class="account-menu">
+
+                    <button type="button"
+                            id="accountMenuButton"
+                            class="account-trigger"
+                            aria-expanded="false"
+                            aria-controls="accountDropdown">
+
+                        <div class="account-avatar">
+                            <i data-lucide="user-round" size="27"></i>
+                        </div>
+
+                        <div class="account-trigger-copy">
+                            <p id="headerName" class="font-bold text-base">
+                                Cư dân
+                            </p>
+
+                            <p class="text-sm muted">
+                                Cư dân
+                            </p>
+                        </div>
+
+                        <i data-lucide="chevron-down"
+                           class="account-chevron muted"
+                           size="20"></i>
+                    </button>
+
+                    <!-- DROPDOWN -->
+                    <div id="accountDropdown" class="account-dropdown hidden">
+
+                        <div class="account-info">
+
+                            <div class="flex items-center gap-4">
+
+                                <div class="account-avatar" style="width:80px;height:80px">
+                                    <i data-lucide="user-round" size="40"></i>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <p id="accountName" class="text-xl font-bold">
+                                        Cư dân
+                                    </p>
+
+                                    <p id="accountEmail"
+                                       class="text-sm muted mt-1 break-all">
+                                        Tài khoản cư dân
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <span class="account-role">
+                                Cư dân
+                            </span>
+                        </div>
+
+                        <!-- CÀI ĐẶT TÀI KHOẢN -->
+                        <a href="./Settings.html" class="account-menu-item">
+                            <i data-lucide="settings" size="25" class="muted"></i>
+                            <span>Cài đặt tài khoản</span>
+                        </a>
+
+                        <!-- ĐĂNG XUẤT -->
+                        <button id="logoutBtn"
+                                type="button"
+                                class="account-menu-item logout">
+
+                            <i data-lucide="log-out" size="25"></i>
+                            <span>Đăng xuất</span>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content p-7 space-y-6" data-resident-content>
+
+            <!-- TIÊU ĐỀ VÀ NÚT GỬI YÊU CẦU -->
+            <section class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+
+                <div>
+                    <h1 class="text-2xl font-bold">
+                        Bảo trì & sửa chữa
+                    </h1>
+
+                    <p class="text-sm muted mt-1">
+                        Theo dõi và gửi yêu cầu hỗ trợ cho ban quản lý.
+                    </p>
+                </div>
+
+                <button type="button"
+                        onclick="openModal()"
+                        class="maintenance-primary-button flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium">
+
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Gửi yêu cầu mới
+                </button>
+
+            </section>
+
+            <!-- THỐNG KÊ -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <!-- TỔNG YÊU CẦU -->
+                <div class="maintenance-panel p-5">
+
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm muted">
+                            Tổng yêu cầu
+                        </p>
+
+                        <div class="p-2 bg-blue-500/15 text-blue-400 rounded-lg">
+                            <i data-lucide="clipboard-list"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="totalRequests" class="text-2xl font-bold mt-4">
+                        0
+                    </h2>
+
+                    <p class="text-xs muted mt-2">
+                        Tổng yêu cầu đã gửi
+                    </p>
+                </div>
+
+                <!-- ĐANG XỬ LÝ -->
+                <div class="maintenance-panel p-5">
+
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm muted">
+                            Đang xử lý
+                        </p>
+
+                        <div class="p-2 bg-orange-500/15 text-orange-400 rounded-lg">
+                            <i data-lucide="clock"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="processingRequests"
+                        class="text-2xl font-bold mt-4 text-orange-500">
+                        0
+                    </h2>
+
+                    <p class="text-xs muted mt-2">
+                        Đã tiếp nhận hoặc đang xử lý
+                    </p>
+                </div>
+
+                <!-- ĐÃ HOÀN THÀNH -->
+                <div class="maintenance-panel p-5">
+
+                    <div class="flex justify-between items-center">
+                        <p class="text-sm muted">
+                            Đã hoàn thành
+                        </p>
+
+                        <div class="p-2 bg-emerald-500/15 text-emerald-400 rounded-lg">
+                            <i data-lucide="circle-check"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="completedRequests"
+                        class="text-2xl font-bold mt-4 text-emerald-500">
+                        0
+                    </h2>
+
+                    <p class="text-xs muted mt-2">
+                        Yêu cầu đã hoàn thành
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- DANH SÁCH YÊU CẦU -->
+            <section class="maintenance-panel overflow-hidden">
+
+                <div class="p-5 border-b"
+                     style="border-color:var(--rt-border)">
+
+                    <h3 class="font-bold text-base">
+                        Danh sách yêu cầu
+                    </h3>
+
+                    <p class="text-xs muted mt-1">
+                        Lịch sử yêu cầu bảo trì của cư dân
+                    </p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="maintenance-table">
+
+                        <thead>
+                            <tr>
+                                <th>Mã yêu cầu</th>
+                                <th>Nội dung</th>
+                                <th>Danh mục</th>
+                                <th>Căn hộ</th>
+                                <th>Ngày gửi</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requestTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center muted py-12">
+                                    Đang tải dữ liệu...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </section>
+
+            <!-- THÔNG TIN HỖ TRỢ -->
+            <section class="maintenance-accent-soft border rounded-2xl p-5 flex gap-3">
+
+                <div>
+                    <i data-lucide="info"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-semibold">
+                        Thông tin hỗ trợ
+                    </h3>
+
+                    <p class="text-sm mt-1">
+                        Sau khi gửi yêu cầu, ban quản lý sẽ tiếp nhận và cập nhật trạng thái xử lý.
+                    </p>
+                </div>
+
+            </section>
+
+            <footer class="text-center muted text-xs py-3">
+                Resident Portal © 2026
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<!-- FORM MODAL -->
+<div id="requestModal"
+     class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+
+    <div class="maintenance-modal-content rounded-2xl w-full max-w-lg p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">
+                Gửi yêu cầu bảo trì
+            </h2>
+
+            <button type="button"
+                    onclick="closeModal()"
+                    class="text-slate-400 hover:text-slate-700">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="requestForm" class="space-y-4">
+
+            <div>
+                <label class="block text-sm font-medium mb-2"
+                       for="maMatBang">
+                    Căn hộ / Mặt bằng
+                </label>
+
+                <select id="maMatBang"
+                        required
+                        class="maintenance-input">
+                    <option value="">Đang tải mặt bằng...</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2"
+                       for="tieuDe">
+                    Tiêu đề yêu cầu
+                </label>
+
+                <input type="text"
+                       id="tieuDe"
+                       required
+                       maxlength="200"
+                       placeholder="Nhập tiêu đề yêu cầu"
+                       class="maintenance-input">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2"
+                       for="loaiSuCo">
+                    Danh mục sự cố
+                </label>
+
+                <select id="loaiSuCo"
+                        required
+                        class="maintenance-input">
+
+                    <option value="">Chọn danh mục</option>
+                    <option value="Điện">Điện</option>
+                    <option value="Nước">Nước</option>
+                    <option value="Thiết bị">Thiết bị</option>
+                    <option value="Vệ sinh">Vệ sinh</option>
+                    <option value="Khác">Khác</option>
+
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium mb-2"
+                       for="moTa">
+                    Mô tả vấn đề
+                </label>
+
+                <textarea id="moTa"
+                          rows="4"
+                          required
+                          maxlength="2000"
+                          placeholder="Mô tả chi tiết vấn đề..."
+                          class="maintenance-input resize-none"></textarea>
+            </div>
+
+            <p id="formMessage" class="text-sm hidden"></p>
+
+            <div class="flex gap-3 pt-2">
+
+                <button type="button"
+                        onclick="closeModal()"
+                        class="flex-1 border border-slate-200 rounded-xl p-3 font-medium hover:bg-slate-50">
+                    Hủy
+                </button>
+
+                <button type="submit"
+                        id="submitRequestBtn"
+                        class="maintenance-primary-button flex-1 rounded-xl p-3 font-medium">
+                    Gửi yêu cầu
+                </button>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal"
+     class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+
+    <div class="maintenance-modal-content rounded-2xl w-full max-w-lg p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">
+                Chi tiết yêu cầu
+            </h2>
+
+            <button type="button"
+                    onclick="closeDetail()"
+                    class="text-slate-400 hover:text-slate-700">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div id="detailContent" class="space-y-4"></div>
+
+        <button type="button"
+                onclick="closeDetail()"
+                class="maintenance-primary-button w-full rounded-xl p-3 mt-6">
+            Đóng
+        </button>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // ==============================
+    // ELEMENTS
+    // ==============================
+
+    const requestModal = document.getElementById("requestModal");
+    const detailModal = document.getElementById("detailModal");
+    const requestForm = document.getElementById("requestForm");
+    const requestTableBody = document.getElementById("requestTableBody");
+    const apartmentSelect = document.getElementById("maMatBang");
+    const formMessage = document.getElementById("formMessage");
+    const submitRequestBtn = document.getElementById("submitRequestBtn");
+
+    const accountMenuButton = document.getElementById("accountMenuButton");
+    const accountDropdown = document.getElementById("accountDropdown");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let requestList = [];
+    let apartmentList = [];
+
+    // ==============================
+    // ACCOUNT MENU
+    // ==============================
+
+    function openAccountMenu() {
+        accountDropdown.classList.remove("hidden");
+        accountMenuButton.setAttribute("aria-expanded", "true");
+    }
+
+    function closeAccountMenu() {
+        accountDropdown.classList.add("hidden");
+        accountMenuButton.setAttribute("aria-expanded", "false");
+    }
+
+    accountMenuButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpening =
+            accountDropdown.classList.contains("hidden");
+
+        if (isOpening) {
+            openAccountMenu();
+        } else {
+            closeAccountMenu();
+        }
+    });
+
+    // Bấm bên ngoài thì đóng menu
+    document.addEventListener("click", function (event) {
+        if (
+            !accountMenuButton.contains(event.target) &&
+            !accountDropdown.contains(event.target)
+        ) {
+            closeAccountMenu();
+        }
+    });
+
+    // Nhấn Escape thì đóng menu
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeAccountMenu();
+
+            if (!requestModal.classList.contains("hidden")) {
+                closeModal();
+            }
+
+            if (!detailModal.classList.contains("hidden")) {
+                closeDetail();
+            }
+        }
+    });
+
+    // ==============================
+    // LOAD RESIDENT ACCOUNT
+    // ==============================
+
+    async function loadResidentAccount() {
+        try {
+            const response = await fetch("/api/resident/profile", {
+                method: "GET",
+                credentials: "include"
+            });
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error("Máy chủ không trả về JSON.");
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Không lấy được thông tin cư dân."
+                );
+            }
+
+            const resident = result.data?.resident || {};
+
+            const residentName =
+                resident.HoTen || resident.hoTen || "Cư dân";
+
+            const residentEmail =
+                resident.Email || resident.email || "Tài khoản cư dân";
+
+            document.getElementById("headerName").textContent =
+                residentName;
+
+            document.getElementById("accountName").textContent =
+                residentName;
+
+            document.getElementById("accountEmail").textContent =
+                residentEmail;
+
+            document.getElementById("sidebarName").textContent =
+                residentName;
+
+        } catch (error) {
+            console.error("Lỗi tải thông tin cư dân:", error);
+        }
+    }
+
+    // ==============================
+    // LOGOUT
+    // ==============================
+
+    async function logoutResident() {
+        const confirmed = confirm(
+            "Bạn có chắc chắn muốn đăng xuất không?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        logoutBtn.disabled = true;
+
+        logoutBtn.innerHTML = `
+            <i data-lucide="loader-circle" size="25"></i>
+            <span>Đang đăng xuất...</span>
+        `;
+
+        lucide.createIcons();
+
+        try {
+            const response = await fetch("/api/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            let result = {};
+
+            if (contentType.includes("application/json")) {
+                result = await response.json();
+            }
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message || "Đăng xuất không thành công."
+                );
+            }
+
+            window.location.replace("/");
+
+        } catch (error) {
+            console.error("Lỗi đăng xuất:", error);
+
+            alert(
+                error.message || "Không thể đăng xuất. Vui lòng thử lại."
+            );
+
+            logoutBtn.disabled = false;
+
+            logoutBtn.innerHTML = `
+                <i data-lucide="log-out" size="25"></i>
+                <span>Đăng xuất</span>
+            `;
+
+            lucide.createIcons();
+        }
+    }
+
+    logoutBtn.addEventListener("click", logoutResident);
+
+    // ==============================
+    // FORM MODAL
+    // ==============================
+
+    function openModal() {
+        formMessage.classList.add("hidden");
+
+        if (apartmentList.length === 0) {
+            alert(
+                "Bạn chưa có mặt bằng với hợp đồng đang hiệu lực để gửi yêu cầu."
+            );
+            return;
+        }
+
+        requestModal.classList.remove("hidden");
+        requestModal.classList.add("flex");
+    }
+
+    function closeModal() {
+        requestModal.classList.add("hidden");
+        requestModal.classList.remove("flex");
+    }
+
+    // ==============================
+    // DETAIL MODAL
+    // ==============================
+
+    function closeDetail() {
+        detailModal.classList.add("hidden");
+        detailModal.classList.remove("flex");
+    }
+
+    // Click ra ngoài modal để đóng
+    requestModal.addEventListener("click", function (event) {
+        if (event.target === requestModal) {
+            closeModal();
+        }
+    });
+
+    detailModal.addEventListener("click", function (event) {
+        if (event.target === detailModal) {
+            closeDetail();
+        }
+    });
+
+    // ==============================
+    // FORMAT DATE
+    // ==============================
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) {
+            return "—";
+        }
+
+        return date.toLocaleDateString("vi-VN");
+    }
+
+    // ==============================
+    // GET REQUEST STATUS
+    // ==============================
+
+    function getStatus(status) {
+        const statuses = {
+            CHO_TIEP_NHAN: {
+                text: "Chờ tiếp nhận",
+                class: "bg-yellow-500/15 text-yellow-500"
+            },
+
+            DA_TIEP_NHAN: {
+                text: "Đã tiếp nhận",
+                class: "bg-blue-500/15 text-blue-400"
+            },
+
+            DANG_XU_LY: {
+                text: "Đang xử lý",
+                class: "bg-orange-500/15 text-orange-400"
+            },
+
+            HOAN_THANH: {
+                text: "Hoàn thành",
+                class: "bg-emerald-500/15 text-emerald-400"
+            },
+
+            TU_CHOI: {
+                text: "Từ chối",
+                class: "bg-red-500/15 text-red-400"
+            }
+        };
+
+        return statuses[status] || {
+            text: status || "Không xác định",
+            class: "bg-slate-500/15 text-slate-400"
+        };
+    }
+
+    // ==============================
+    // RENDER APARTMENTS
+    // ==============================
+
+    function renderApartments(data) {
+        apartmentList = Array.isArray(data) ? data : [];
+
+        apartmentSelect.innerHTML = "";
+
+        if (apartmentList.length === 0) {
+            apartmentSelect.innerHTML =
+                '<option value="">Không có mặt bằng đang thuê</option>';
+            return;
+        }
+
+        apartmentSelect.innerHTML =
+            '<option value="">Chọn căn hộ / mặt bằng</option>';
+
+        apartmentList.forEach(apartment => {
+            const option = document.createElement("option");
+
+            option.value = apartment.MaMatBang;
+            option.textContent = apartment.MaSo || "Mặt bằng";
+
+            apartmentSelect.appendChild(option);
+        });
+    }
+
+    // ==============================
+    // UPDATE STATISTICS
+    // ==============================
+
+    function updateStatistics(data) {
+        document.getElementById("totalRequests").textContent =
+            data.length;
+
+        const processing = data.filter(item =>
+            [
+                "DA_TIEP_NHAN",
+                "DANG_XU_LY"
+            ].includes(item.TrangThai)
+        ).length;
+
+        const completed = data.filter(item =>
+            item.TrangThai === "HOAN_THANH"
+        ).length;
+
+        document.getElementById("processingRequests").textContent =
+            processing;
+
+        document.getElementById("completedRequests").textContent =
+            completed;
+    }
+
+    // ==============================
+    // SHOW REQUEST DETAIL
+    // ==============================
+
+    function showDetail(id) {
+        const item = requestList.find(request =>
+            String(request.MaYeuCau) === String(id)
+        );
+
+        if (!item) return;
+
+        const status = getStatus(item.TrangThai);
+        const content = document.getElementById("detailContent");
+
+        content.innerHTML = "";
+
+        const fields = [
+            ["Mã yêu cầu", item.MaYeuCau],
+            ["Tiêu đề", item.TieuDe],
+            ["Danh mục", item.LoaiSuCo],
+            ["Căn hộ / Mặt bằng", item.MaSo],
+            ["Ngày gửi", formatDate(item.NgayGui)],
+            ["Mức độ ưu tiên", item.MucDoUuTien],
+            ["Mô tả", item.MoTa],
+            ["Ngày hoàn thành", formatDate(item.NgayHoanThanh)],
+            ["Kết quả xử lý", item.KetQuaXuLy]
+        ];
+
+        fields.forEach(([label, value]) => {
+            const wrapper = document.createElement("div");
+
+            const heading = document.createElement("p");
+            const text = document.createElement("p");
+
+            heading.className = "text-xs muted mb-1";
+            heading.textContent = label;
+
+            text.className =
+                "text-sm font-medium whitespace-pre-line";
+
+            text.textContent = value ?? "Chưa có thông tin";
+
+            wrapper.append(heading, text);
+            content.appendChild(wrapper);
+        });
+
+        const statusWrapper = document.createElement("div");
+        const statusBadge = document.createElement("span");
+
+        statusBadge.className =
+            `maintenance-status ${status.class}`;
+
+        statusBadge.textContent = status.text;
+
+        statusWrapper.appendChild(statusBadge);
+        content.appendChild(statusWrapper);
+
+        detailModal.classList.remove("hidden");
+        detailModal.classList.add("flex");
+    }
+
+    // ==============================
+    // RENDER REQUESTS
+    // ==============================
+
+    function renderRequests(data) {
+        requestTableBody.innerHTML = "";
+
+        if (!data.length) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.className = "text-center muted py-12";
+            cell.textContent = "Chưa có yêu cầu bảo trì nào.";
+
+            row.appendChild(cell);
+            requestTableBody.appendChild(row);
+
+            return;
+        }
+
+        data.forEach(item => {
+            const row = document.createElement("tr");
+
+            const values = [
+                item.MaYeuCau,
+                item.TieuDe,
+                item.LoaiSuCo,
+                item.MaSo || "—",
+                formatDate(item.NgayGui)
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+
+                cell.textContent = value ?? "—";
+                row.appendChild(cell);
+            });
+
+            // Trạng thái
+            const statusCell = document.createElement("td");
+
+            const status = getStatus(item.TrangThai);
+            const badge = document.createElement("span");
+
+            badge.className =
+                `maintenance-status ${status.class}`;
+
+            badge.textContent = status.text;
+
+            statusCell.appendChild(badge);
+            row.appendChild(statusCell);
+
+            // Thao tác
+            const actionCell = document.createElement("td");
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className =
+                "maintenance-accent-text hover:opacity-75 font-semibold";
+
+            button.textContent = "Chi tiết";
+
+            button.addEventListener("click", () => {
+                showDetail(item.MaYeuCau);
+            });
+
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+
+            requestTableBody.appendChild(row);
+        });
+    }
+
+    // ==============================
+    // READ JSON RESPONSE
+    // ==============================
+
+    async function readJsonResponse(response) {
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "Máy chủ không trả về JSON. Hãy đăng nhập lại hoặc kiểm tra API bảo trì."
+            );
+        }
+
+        return await response.json();
+    }
+
+    // ==============================
+    // LOAD MAINTENANCE DATA
+    // ==============================
+
+    async function loadMaintenance() {
+        try {
+            requestTableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center muted py-12">
+                        Đang tải dữ liệu...
+                    </td>
+                </tr>
+            `;
+
+            const response = await fetch("/api/resident/maintenance", {
+                method: "GET",
+                credentials: "include"
+            });
+
+            const result = await readJsonResponse(response);
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Không thể tải dữ liệu bảo trì."
+                );
+            }
+
+            requestList = Array.isArray(result.data?.requests)
+                ? result.data.requests
+                : [];
+
+            apartmentList = Array.isArray(result.data?.apartments)
+                ? result.data.apartments
+                : [];
+
+            renderApartments(apartmentList);
+            updateStatistics(requestList);
+            renderRequests(requestList);
+
+        } catch (error) {
+            console.error("Lỗi tải dữ liệu bảo trì:", error);
+
+            requestTableBody.innerHTML = "";
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.className = "text-center text-red-500 py-12";
+            cell.textContent = error.message;
+
+            row.appendChild(cell);
+            requestTableBody.appendChild(row);
+        }
+    }
+
+    // ==============================
+    // FORM MESSAGE
+    // ==============================
+
+    function showFormMessage(message, success) {
+        formMessage.textContent = message;
+
+        formMessage.className = success
+            ? "text-sm text-green-600"
+            : "text-sm text-red-600";
+
+        formMessage.classList.remove("hidden");
+    }
+
+    // ==============================
+    // SUBMIT MAINTENANCE REQUEST
+    // ==============================
+
+    requestForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const requestData = {
+            maMatBang: apartmentSelect.value,
+            tieuDe: document.getElementById("tieuDe").value.trim(),
+            loaiSuCo: document.getElementById("loaiSuCo").value,
+            moTa: document.getElementById("moTa").value.trim()
+        };
+
+        if (
+            !requestData.maMatBang ||
+            !requestData.tieuDe ||
+            !requestData.loaiSuCo ||
+            !requestData.moTa
+        ) {
+            showFormMessage(
+                "Vui lòng nhập đầy đủ thông tin.",
+                false
+            );
+
+            return;
+        }
+
+        try {
+            submitRequestBtn.disabled = true;
+            submitRequestBtn.textContent = "Đang gửi...";
+
+            const response = await fetch("/api/resident/maintenance", {
+                method: "POST",
+                credentials: "include",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(requestData)
+            });
+
+            const result = await readJsonResponse(response);
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Gửi yêu cầu thất bại."
+                );
+            }
+
+            alert(
+                result.message || "Gửi yêu cầu thành công!"
+            );
+
+            requestForm.reset();
+            closeModal();
+
+            await loadMaintenance();
+
+        } catch (error) {
+            console.error("Lỗi gửi yêu cầu:", error);
+
+            showFormMessage(error.message, false);
+
+        } finally {
+            submitRequestBtn.disabled = false;
+            submitRequestBtn.textContent = "Gửi yêu cầu";
+        }
+    });
+
+    // ==============================
+    // INITIALIZE
+    // ==============================
+
+    loadResidentAccount();
+    loadMaintenance();
+</script>
+
+</body>
+</html>

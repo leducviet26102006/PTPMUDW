@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QLTN | Thông báo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+
+<script src="/js/theme.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            900: "#1e3a8a",
+                            950: "#172554"
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+
+    <div class="flex min-h-screen">
+
+        <!-- MAIN -->
+        <main class="flex-1 min-w-0 flex flex-col">
+            <!-- CONTENT -->
+            <div class="p-4 md:p-7 flex-1">
+
+                <!-- TITLE -->
+                <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold">Danh sách thông báo</h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Quản lý các thông báo và hoạt động trong tòa nhà
+                        </p>
+                    </div>
+
+                    <button type="button" id="markAllReadBtn"
+                        class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-2.5 rounded-lg text-sm font-medium self-start md:self-auto">
+                        Đánh dấu tất cả đã đọc
+                    </button>
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+                    <!-- TOTAL -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center">
+                            <p class="text-sm text-gray-500">Tổng thông báo</p>
+                            <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                                <i data-lucide="bell"></i>
+                            </div>
+                        </div>
+                        <h3 id="totalCount" class="text-2xl font-bold mt-3">0</h3>
+                    </div>
+
+                    <!-- UNREAD -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center">
+                            <p class="text-sm text-gray-500">Chưa đọc</p>
+                            <div class="p-2 bg-red-100 text-red-600 rounded-lg">
+                                <i data-lucide="mail"></i>
+                            </div>
+                        </div>
+                        <h3 id="unreadCount" class="text-2xl font-bold mt-3">0</h3>
+                    </div>
+
+                    <!-- READ -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center">
+                            <p class="text-sm text-gray-500">Đã đọc</p>
+                            <div class="p-2 bg-green-100 text-green-600 rounded-lg">
+                                <i data-lucide="mail-open"></i>
+                            </div>
+                        </div>
+                        <h3 id="readCount" class="text-2xl font-bold mt-3">0</h3>
+                    </div>
+                </div>
+
+                <!-- NOTIFICATION LIST -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+
+                    <!-- FILTER -->
+                    <div class="p-5 border-b flex flex-col md:flex-row md:justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold">Thông báo gần đây</h3>
+                            <p class="text-sm text-gray-500 mt-1">
+                                Danh sách thông báo gửi đến quản trị viên
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input id="searchInput" type="text" placeholder="Tìm kiếm thông báo..."
+                                class="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+
+                            <select id="typeFilter" class="border rounded-lg px-3 py-2 text-sm outline-none">
+                                <option value="">Tất cả loại thông báo</option>
+                                <option value="CU_DAN">Cư dân</option>
+                                <option value="CONG_TY">Doanh nghiệp</option>
+                                <option value="KY_THUAT">Kỹ thuật</option>
+                                <option value="HE_THONG">Hệ thống</option>
+                            </select>
+
+                            <select id="readFilter" class="border rounded-lg px-3 py-2 text-sm outline-none">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="unread">Chưa đọc</option>
+                                <option value="read">Đã đọc</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- DATA WILL BE RENDERED HERE -->
+                    <div id="notificationList" class="divide-y">
+                        <div id="emptyState" class="p-12 text-center text-gray-400">
+                            <i data-lucide="bell-off" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
+                            <p class="font-medium">Chưa có thông báo</p>
+                            <p class="text-sm mt-1">
+                                Các thông báo sẽ được hiển thị tại đây
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div class="p-4 border-t text-sm text-gray-500">
+                        Hiển thị <span id="visibleCount">0</span> thông báo
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="detailModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl w-full max-w-lg p-6">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-xl font-bold">Chi tiết thông báo</h3>
+                <button type="button" id="closeDetailBtn" class="text-gray-500 hover:text-gray-800">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <!-- JS đổ nội dung chi tiết vào đây -->
+            <div id="detailContent" class="text-sm text-gray-600 leading-7 space-y-3"></div>
+
+            <div class="flex justify-end mt-6">
+                <button type="button" id="detailDoneBtn"
+                    class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/notifications.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

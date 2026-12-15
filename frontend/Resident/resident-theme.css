@@ -1,0 +1,135 @@
+/* QLTN Resident - shared theme layer */
+:root {
+  color-scheme: dark;
+  --rt-bg: #0b1020;
+  --rt-sidebar: #080d19;
+  --rt-surface: #121a2b;
+  --rt-surface-2: #182238;
+  --rt-border: rgba(148, 163, 184, .16);
+  --rt-text: #e8edf8;
+  --rt-muted: #94a3b8;
+  --rt-accent: #9b5cff;
+  --rt-accent-soft: rgba(155, 92, 255, .16);
+  --rt-shadow: 0 14px 36px rgba(0, 0, 0, .24);
+  --rt-radius: 16px;
+}
+
+:root[data-rt-theme="light"] {
+  color-scheme: light;
+  --rt-bg: #f3f5fb;
+  --rt-sidebar: #101a30;
+  --rt-surface: #ffffff;
+  --rt-surface-2: #f8f9fd;
+  --rt-border: rgba(100, 116, 139, .18);
+  --rt-text: #172033;
+  --rt-muted: #64748b;
+  --rt-accent-soft: color-mix(in srgb, var(--rt-accent) 12%, transparent);
+  --rt-shadow: 0 12px 30px rgba(20, 32, 60, .08);
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--rt-bg); }
+body {
+  min-height: 100vh;
+  background: var(--rt-bg) !important;
+  color: var(--rt-text) !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color .22s ease, color .22s ease;
+}
+
+/* Shared surfaces. These selectors also restyle common Tailwind-based pages. */
+header, .topbar, #topbar, [data-resident-topbar] {
+  background: var(--rt-surface) !important;
+  color: var(--rt-text) !important;
+  border-color: var(--rt-border) !important;
+}
+aside, .sidebar, #sidebar, [data-resident-sidebar] {
+  background: var(--rt-sidebar) !important;
+  color: #e8edf8 !important;
+  border-color: rgba(148, 163, 184, .12) !important;
+}
+main, .main-content, #main-content, [data-resident-content] {
+  color: var(--rt-text);
+}
+
+/* Catch frequently used fixed-width sidebar containers in the existing pages. */
+body [class~="w-64"], body [class~="w-60"], body [class~="w-56"] {
+  background-color: var(--rt-sidebar) !important;
+}
+aside a, .sidebar a, #sidebar a, [data-resident-sidebar] a,
+body [class~="w-64"] a, body [class~="w-60"] a, body [class~="w-56"] a {
+  color: #aeb9ce;
+  border-radius: 10px;
+  transition: background-color .18s ease, color .18s ease;
+}
+aside a:hover, .sidebar a:hover, #sidebar a:hover, [data-resident-sidebar] a:hover,
+body [class~="w-64"] a:hover, body [class~="w-60"] a:hover, body [class~="w-56"] a:hover {
+  background: rgba(148, 163, 184, .12) !important;
+  color: #fff !important;
+}
+aside a.active, .sidebar a.active, #sidebar a.active,
+[data-resident-sidebar] a.active, body [class~="w-64"] a.active,
+body [class~="w-60"] a.active, body [class~="w-56"] a.active {
+  background: var(--rt-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--rt-accent) 34%, transparent);
+}
+
+/* Existing white/light Tailwind cards become dark or light theme surfaces. */
+body [class*="bg-white"], body [class*="bg-gray-50"], body [class*="bg-slate-50"],
+body [class*="bg-gray-100"], body [class*="bg-slate-100"] {
+  background-color: var(--rt-surface) !important;
+  color: var(--rt-text) !important;
+}
+body [class*="shadow"] {
+  box-shadow: var(--rt-shadow) !important;
+}
+body [class*="border-gray-"], body [class*="border-slate-"], body [class*="border-teal-"] {
+  border-color: var(--rt-border) !important;
+}
+body [class*="text-gray-900"], body [class*="text-gray-800"], body [class*="text-slate-900"],
+body [class*="text-slate-800"] { color: var(--rt-text) !important; }
+body [class*="text-gray-700"], body [class*="text-gray-600"], body [class*="text-gray-500"],
+body [class*="text-slate-700"], body [class*="text-slate-600"], body [class*="text-slate-500"] {
+  color: var(--rt-muted) !important;
+}
+
+/* Accent buttons / links commonly used by the Resident pages. */
+body button[class*="bg-teal-"], body button[class*="bg-blue-"], body button[class*="bg-indigo-"],
+body button[class*="bg-purple-"], body a[class*="bg-teal-"], body a[class*="bg-blue-"],
+body a[class*="bg-indigo-"], body a[class*="bg-purple-"] {
+  background: var(--rt-accent) !important;
+  border-color: var(--rt-accent) !important;
+  color: #fff !important;
+}
+body button[class*="bg-teal-"]:hover, body button[class*="bg-blue-"]:hover,
+body button[class*="bg-indigo-"]:hover, body button[class*="bg-purple-"]:hover,
+body a[class*="bg-teal-"]:hover, body a[class*="bg-blue-"]:hover,
+body a[class*="bg-indigo-"]:hover, body a[class*="bg-purple-"]:hover {
+  filter: brightness(1.08);
+}
+
+input, select, textarea {
+  background-color: var(--rt-surface-2) !important;
+  color: var(--rt-text) !important;
+  border-color: var(--rt-border) !important;
+}
+input::placeholder, textarea::placeholder { color: var(--rt-muted) !important; }
+table { color: var(--rt-text); }
+thead { background: var(--rt-surface-2) !important; }
+th, td { border-color: var(--rt-border) !important; }
+tr:hover td { background-color: color-mix(in srgb, var(--rt-accent) 5%, transparent); }
+hr { border-color: var(--rt-border) !important; }
+
+/* A small, consistent visual language for newly created Resident screens. */
+.rt-page { min-height: 100vh; background: var(--rt-bg); color: var(--rt-text); }
+.rt-card {
+  background: var(--rt-surface);
+  border: 1px solid var(--rt-border);
+  border-radius: var(--rt-radius);
+  box-shadow: var(--rt-shadow);
+}
+.rt-muted { color: var(--rt-muted); }
+.rt-accent { color: var(--rt-accent); }
+.rt-accent-bg { background: var(--rt-accent); color: #fff; }
+.rt-focus:focus-visible { outline: 3px solid color-mix(in srgb, var(--rt-accent) 42%, transparent); outline-offset: 2px; }

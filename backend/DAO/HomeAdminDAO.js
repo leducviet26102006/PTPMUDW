@@ -26,22 +26,43 @@ function formatRelativeTime(date) {
     return time.toLocaleDateString("vi-VN");
 }
 
+
 // =========================================================
-// 2. DANH SÁCH CÔNG VIỆC CẦN XỬ LÝ
+// 2. KIỂM TRA THAM SỐ PHÂN TRANG
 // =========================================================
 
-export const getPendingTasks = async (limit = 5) => {
-    const db = await connectDB();
-
+function normalizePagination(limit, offset) {
     const safeLimit = Math.max(
         1,
-        Math.min(Number.parseInt(limit, 10) || 5, 20)
+        Math.min(Number.parseInt(limit, 10) || 5, 100)
+    );
+
+    const safeOffset = Math.max(
+        0,
+        Number.parseInt(offset, 10) || 0
+    );
+
+    return { safeLimit, safeOffset };
+}
+
+
+// =========================================================
+// 3. DANH SÁCH CÔNG VIỆC CẦN XỬ LÝ
+// =========================================================
+
+export const getPendingTasks = async (limit = 5, offset = 0) => {
+    const db = await connectDB();
+
+    const { safeLimit, safeOffset } = normalizePagination(
+        limit,
+        offset
     );
 
     const result = await db.request()
         .input("limit", sql.Int, safeLimit)
+        .input("offset", sql.Int, safeOffset)
         .query(`
-            SELECT TOP (@limit)
+            SELECT
                 title,
                 subtitle,
                 icon,
@@ -222,7 +243,12 @@ export const getPendingTasks = async (limit = 5) => {
 
             ) AS tasks
 
-            ORDER BY priority ASC, createdAt DESC;
+            ORDER BY
+                priority ASC,
+                createdAt DESC
+
+            OFFSET @offset ROWS
+            FETCH NEXT @limit ROWS ONLY;
         `);
 
     return result.recordset.map(item => ({
@@ -234,22 +260,24 @@ export const getPendingTasks = async (limit = 5) => {
     }));
 };
 
+
 // =========================================================
-// 3. HOẠT ĐỘNG GẦN ĐÂY
+// 4. HOẠT ĐỘNG GẦN ĐÂY
 // =========================================================
 
-export const getRecentActivities = async (limit = 5) => {
+export const getRecentActivities = async (limit = 5, offset = 0) => {
     const db = await connectDB();
 
-    const safeLimit = Math.max(
-        1,
-        Math.min(Number.parseInt(limit, 10) || 5, 20)
+    const { safeLimit, safeOffset } = normalizePagination(
+        limit,
+        offset
     );
 
     const result = await db.request()
         .input("limit", sql.Int, safeLimit)
+        .input("offset", sql.Int, safeOffset)
         .query(`
-            SELECT TOP (@limit)
+            SELECT
                 title,
                 subtitle,
                 icon,
@@ -427,7 +455,10 @@ export const getRecentActivities = async (limit = 5) => {
 
             WHERE createdAt IS NOT NULL
 
-            ORDER BY createdAt DESC;
+            ORDER BY createdAt DESC
+
+            OFFSET @offset ROWS
+            FETCH NEXT @limit ROWS ONLY;
         `);
 
     return result.recordset.map(item => ({

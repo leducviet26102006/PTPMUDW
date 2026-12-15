@@ -1,0 +1,887 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QLTN | Quản lý nhân viên</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <script src="/js/theme.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            950: '#0b1730',
+                            900: '#102344',
+                            800: '#17345f',
+                            700: '#24539a',
+                            600: '#2d73d2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background: #f1f5ff;
+        }
+
+        /* SIDEBAR */
+        .sidebar-collapsed {
+            width: 76px !important;
+        }
+
+        .sidebar-collapsed .sidebar-label {
+            display: none !important;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+
+        /* INPUT */
+        .staff-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            font-size: 13px;
+            outline: none;
+            background: white;
+            transition: all .2s ease;
+        }
+
+        .staff-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+        }
+
+        /* BUTTON */
+        .action-btn {
+            transition: all .2s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(.97);
+        }
+
+        /* TABLE */
+        .staff-table th {
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .staff-table td {
+            white-space: nowrap;
+        }
+
+        /* STATUS */
+        .status-active {
+            color: #047857;
+            background: #d1fae5;
+        }
+
+        .status-inactive {
+            color: #b45309;
+            background: #fef3c7;
+        }
+
+        /* ROLE */
+        .role-admin {
+            color: #6d28d9;
+            background: #ede9fe;
+        }
+
+        .role-technician {
+            color: #0369a1;
+            background: #e0f2fe;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            background: rgba(15, 23, 42, .5);
+            backdrop-filter: blur(2px);
+        }
+
+        /* MOBILE */
+        @media(max-width:767px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                height: 100dvh;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+
+            #sidebar.mobile-open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+    <div class="h-screen flex overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar"
+            class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+
+            <!-- LOGO -->
+            <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+
+                <div
+                    class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                    <i data-lucide="building-2"></i>
+                </div>
+
+                <div class="sidebar-label">
+                    <div class="font-bold text-lg tracking-wide">QLTN</div>
+                    <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+                </div>
+
+            </div>
+
+            <!-- MENU -->
+            <nav class="p-3 space-y-1 text-sm flex-1">
+
+                <a href="../pages/home.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tổng quan</span>
+                </a>
+
+                <a href="../pages/resident.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cư dân</span>
+                </a>
+
+                <a href="../pages/company.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Doanh nghiệp</span>
+                </a>
+
+                <a href="../pages/floorPlan.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="house" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Mặt bằng</span>
+                </a>
+
+                <a href="../pages/contract.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Hợp đồng</span>
+                </a>
+
+                <a href="../pages/service.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Dịch vụ</span>
+                </a>
+
+                <a href="../pages/finance.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tài chính</span>
+                </a>
+
+                <a href="../pages/staff.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="contact-round" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Nhân viên</span>
+                </a>
+
+                <a href="../pages/report.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="chart-column" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Báo cáo</span>
+                </a>
+
+                <a href="../pages/setting.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cài đặt</span>
+                </a>
+
+            </nav>
+
+            <!-- BUILDING IMAGE -->
+            <div id="buildingInfo"
+                class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+
+                <div class="building-image-container h-28 overflow-hidden">
+                    <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà"
+                        class="w-full h-full object-cover">
+                </div>
+
+            </div>
+
+            <!-- COLLAPSE -->
+            <button id="collapseBtn"
+                class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+
+                <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                <span class="sidebar-label">Thu gọn</span>
+
+            </button>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="min-w-0 flex-1 h-screen overflow-y-auto overflow-x-hidden">
+
+            <!-- HEADER -->
+            <header
+                class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+
+                <div class="flex items-center gap-3 min-w-0">
+
+                    <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Mở menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+
+                    <div
+                        class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
+
+                        <i data-lucide="search" class="w-4 h-4"></i>
+
+                        <input class="bg-transparent outline-none text-sm w-full text-slate-700"
+                            placeholder="Tìm kiếm thông tin..." />
+
+                    </div>
+
+                </div>
+
+                <div class="flex items-center gap-4">
+
+                    <!-- NOTIFICATION -->
+                    <a href="../pages/notifications.html"
+                        class="relative p-2 rounded-lg hover:bg-slate-100"
+                        aria-label="Thông báo">
+
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+
+                        <span data-bind="notificationCount"
+                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1">
+                        </span>
+
+                    </a>
+
+                    <!-- ADMIN -->
+                    <div class="relative" id="adminDropdownWrapper">
+
+                        <button id="adminMenuBtn" type="button"
+                            class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
+
+                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                                <i data-lucide="user-round" class="w-5 h-5"></i>
+                            </div>
+
+                            <div class="hidden sm:block">
+
+                                <div data-bind="adminName"
+                                    class="text-sm font-semibold text-slate-800">
+                                    Admin
+                                </div>
+
+                                <div data-bind="adminRole"
+                                    class="text-xs text-slate-500">
+                                    Quản trị viên
+                                </div>
+
+                            </div>
+
+                            <i id="adminChevron" data-lucide="chevron-down"
+                                class="w-4 h-4 text-slate-400 transition-transform duration-200">
+                            </i>
+
+                        </button>
+
+                        <!-- DROPDOWN -->
+                        <div id="adminDropdownMenu"
+                            class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+
+                            <div class="px-4 py-3 border-b border-slate-100">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
+                                        <i data-lucide="user-round" class="w-5 h-5"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+
+                                        <p data-bind="adminName"
+                                            class="text-sm font-semibold text-slate-800 truncate">
+                                            Admin
+                                        </p>
+
+                                        <p data-bind="adminEmail"
+                                            class="text-xs text-slate-500 truncate">
+                                            admin@example.com
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <span data-bind="adminRole"
+                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
+                                    Quản trị viên
+                                </span>
+
+                            </div>
+
+                            <div class="py-1">
+
+                                <a href="#profile"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <i data-lucide="user-cog" class="w-4 h-4 text-slate-400"></i>
+                                    Hồ sơ cá nhân
+                                </a>
+
+                                <a href="../pages/setting.html"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                                    Cài đặt tài khoản
+                                </a>
+
+                            </div>
+
+                            <div class="border-t border-slate-100 pt-1">
+
+                                <button id="logoutBtn" type="button"
+                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span class="font-medium">Đăng xuất</span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <div class="p-4 md:p-7 max-w-[1500px] mx-auto">
+
+                <!-- TITLE -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                    <div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                            <span>Quản trị</span>
+                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                            <span class="text-blue-600 font-medium">Nhân viên</span>
+                        </div>
+
+                        <h1 class="text-2xl font-bold text-slate-800">
+                            Quản lý nhân viên
+                        </h1>
+
+                        <p class="text-sm text-slate-500 mt-1">
+                            Quản lý thông tin và tài khoản nhân viên vận hành tòa nhà
+                        </p>
+
+                    </div>
+
+                    <button id="addStaffBtn" type="button"
+                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold shadow-md shadow-blue-200 hover:bg-blue-700 hover:shadow-lg">
+
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        Thêm nhân viên
+
+                    </button>
+
+                </div>
+
+                <!-- STATISTICS -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+
+                    <!-- TOTAL -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+
+                        <div class="flex items-center justify-between">
+
+                            <div>
+                                <p class="text-sm text-slate-500">Tổng nhân viên</p>
+                                <h3 id="totalStaff"
+                                    class="text-2xl font-bold text-slate-800 mt-2">--</h3>
+                            </div>
+
+                            <div
+                                class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-3">
+                            Tổng số nhân sự nội bộ
+                        </p>
+
+                    </div>
+
+                    <!-- ADMIN -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+
+                        <div class="flex items-center justify-between">
+
+                            <div>
+                                <p class="text-sm text-slate-500">Quản trị viên</p>
+                                <h3 id="totalAdmin"
+                                    class="text-2xl font-bold text-slate-800 mt-2">--</h3>
+                            </div>
+
+                            <div
+                                class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 grid place-items-center">
+                                <i data-lucide="shield-check" class="w-6 h-6"></i>
+                            </div>
+
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-3">
+                            Nhân viên có quyền ADMIN
+                        </p>
+
+                    </div>
+
+                    <!-- TECHNICIAN -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+
+                        <div class="flex items-center justify-between">
+
+                            <div>
+                                <p class="text-sm text-slate-500">Nhân viên kỹ thuật</p>
+                                <h3 id="totalTechnician"
+                                    class="text-2xl font-bold text-slate-800 mt-2">--</h3>
+                            </div>
+
+                            <div
+                                class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 grid place-items-center">
+                                <i data-lucide="wrench" class="w-6 h-6"></i>
+                            </div>
+
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-3">
+                            Nhân viên có quyền KYTHUAT
+                        </p>
+
+                    </div>
+
+                    <!-- ACTIVE -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+
+                        <div class="flex items-center justify-between">
+
+                            <div>
+                                <p class="text-sm text-slate-500">Đang hoạt động</p>
+                                <h3 id="activeStaff"
+                                    class="text-2xl font-bold text-slate-800 mt-2">--</h3>
+                            </div>
+
+                            <div
+                                class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 grid place-items-center">
+                                <i data-lucide="user-check" class="w-6 h-6"></i>
+                            </div>
+
+                        </div>
+
+                        <p class="text-xs text-slate-400 mt-3">
+                            Tài khoản đang được sử dụng
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <!-- STAFF LIST -->
+                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <!-- SECTION HEADER -->
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+
+                        <div>
+                            <h2 class="font-bold text-slate-800">
+                                Danh sách nhân viên
+                            </h2>
+
+                            <p class="text-xs text-slate-500 mt-1">
+                                Danh sách tài khoản nhân sự đang thuộc hệ thống
+                            </p>
+                        </div>
+
+                        <button id="refreshStaffBtn" type="button"
+                            class="action-btn flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-50">
+
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            Làm mới
+
+                        </button>
+
+                    </div>
+
+                    <!-- FILTERS -->
+                    <div class="p-5 flex flex-col sm:flex-row gap-3">
+
+                        <div class="relative flex-1">
+
+                            <i data-lucide="search"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400">
+                            </i>
+
+                            <input id="searchStaff" type="text"
+                                placeholder="Tìm tên, mã nhân viên, số điện thoại..."
+                                class="staff-input pl-10">
+
+                        </div>
+
+                        <select id="filterStaffRole" class="staff-input sm:w-52">
+
+                            <option value="">Tất cả chức vụ</option>
+                            <option value="ADMIN">Quản trị viên</option>
+                            <option value="KYTHUAT">Nhân viên kỹ thuật</option>
+
+                        </select>
+
+                        <select id="filterStaffStatus" class="staff-input sm:w-48">
+
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="ACTIVE">Đang hoạt động</option>
+                            <option value="INACTIVE">Ngừng hoạt động</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="overflow-x-auto">
+
+                        <table class="staff-table w-full text-left">
+
+                            <thead>
+                                <tr>
+                                    <th class="px-5 py-3">Nhân viên</th>
+                                    <th class="px-5 py-3">Mã nhân viên</th>
+                                    <th class="px-5 py-3">Số điện thoại</th>
+                                    <th class="px-5 py-3">Tên đăng nhập</th>
+                                    <th class="px-5 py-3">Chức vụ</th>
+                                    <th class="px-5 py-3">Trạng thái</th>
+                                    <th class="px-5 py-3 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="staffTableBody" class="divide-y divide-slate-100">
+
+                                <tr>
+                                    <td colspan="7" class="px-5 py-12 text-center text-slate-400">
+
+                                        <i data-lucide="users" class="w-8 h-8 mx-auto mb-2"></i>
+
+                                        <p class="text-sm">
+                                            Chưa có dữ liệu nhân viên
+                                        </p>
+
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- PAGINATION -->
+                    <div
+                        class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+
+                        <p id="staffPaginationInfo" class="text-xs text-slate-500">
+                            Hiển thị 0 nhân viên
+                        </p>
+
+                        <div id="staffPagination" class="flex items-center gap-1">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ROLE INFORMATION -->
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+
+                        <div class="flex items-center gap-3 mb-3">
+
+                            <div
+                                class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 grid place-items-center">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+
+                            <div>
+                                <h3 class="font-semibold text-slate-800">Quản trị viên</h3>
+                                <p class="text-xs text-slate-400">ADMIN</p>
+                            </div>
+
+                        </div>
+
+                        <p class="text-sm text-slate-500 leading-relaxed">
+                            Quản lý dữ liệu, tài khoản, hợp đồng, dịch vụ, tài chính
+                            và các hoạt động vận hành chung của tòa nhà.
+                        </p>
+
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+
+                        <div class="flex items-center gap-3 mb-3">
+
+                            <div
+                                class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 grid place-items-center">
+                                <i data-lucide="wrench" class="w-5 h-5"></i>
+                            </div>
+
+                            <div>
+                                <h3 class="font-semibold text-slate-800">Nhân viên kỹ thuật</h3>
+                                <p class="text-xs text-slate-400">KYTHUAT</p>
+                            </div>
+
+                        </div>
+
+                        <p class="text-sm text-slate-500 leading-relaxed">
+                            Tiếp nhận công việc được phân công, xử lý yêu cầu sửa chữa,
+                            bảo trì và cập nhật tình trạng công việc.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ADD / EDIT STAFF MODAL -->
+    <div id="staffModal"
+        class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+
+            <!-- MODAL HEADER -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+
+                <div>
+                    <h2 id="staffModalTitle" class="text-lg font-bold text-slate-800">
+                        Thêm nhân viên
+                    </h2>
+
+                    <p class="text-xs text-slate-500 mt-1">
+                        Nhập thông tin nhân viên vận hành tòa nhà
+                    </p>
+                </div>
+
+                <button id="closeStaffModal" type="button"
+                    class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+
+                    <i data-lucide="x" class="w-5 h-5"></i>
+
+                </button>
+
+            </div>
+
+            <!-- FORM -->
+            <form id="staffForm">
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <input type="hidden" id="staffId">
+
+                    <!-- NAME -->
+                    <div>
+                        <label for="staffName"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Họ và tên <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="staffName" type="text" required
+                            placeholder="Nhập họ và tên"
+                            class="staff-input">
+                    </div>
+
+                    <!-- PHONE -->
+                    <div>
+                        <label for="staffPhone"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Số điện thoại <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="staffPhone" type="tel" required
+                            placeholder="Nhập số điện thoại"
+                            class="staff-input">
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div>
+                        <label for="staffEmail"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Email
+                        </label>
+
+                        <input id="staffEmail" type="email"
+                            placeholder="Nhập email"
+                            class="staff-input">
+                    </div>
+
+                    <!-- ROLE -->
+                    <div>
+                        <label for="staffRole"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Chức vụ <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="staffRole" required class="staff-input">
+
+                            <option value="">Chọn chức vụ</option>
+                            <option value="ADMIN">Quản trị viên</option>
+                            <option value="KYTHUAT">Nhân viên kỹ thuật</option>
+
+                        </select>
+                    </div>
+
+                    <!-- USERNAME -->
+                    <div>
+                        <label for="staffUsername"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Tên đăng nhập <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="staffUsername" type="text" required
+                            placeholder="Nhập tên đăng nhập"
+                            class="staff-input">
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div>
+                        <label for="staffPassword"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Mật khẩu
+                            <span id="passwordRequired" class="text-red-500">*</span>
+                        </label>
+
+                        <input id="staffPassword" type="password"
+                            placeholder="Nhập mật khẩu"
+                            class="staff-input">
+
+                        <p class="text-xs text-slate-400 mt-1">
+                            Khi chỉnh sửa, để trống nếu không muốn đổi mật khẩu.
+                        </p>
+                    </div>
+
+                    <!-- ADDRESS -->
+                    <div class="md:col-span-2">
+                        <label for="staffAddress"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Địa chỉ
+                        </label>
+
+                        <input id="staffAddress" type="text"
+                            placeholder="Nhập địa chỉ"
+                            class="staff-input">
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="md:col-span-2">
+                        <label for="staffStatus"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            Trạng thái tài khoản
+                        </label>
+
+                        <select id="staffStatus" class="staff-input">
+
+                            <option value="ACTIVE">Đang hoạt động</option>
+                            <option value="INACTIVE">Ngừng hoạt động</option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- MODAL FOOTER -->
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+
+                    <button id="cancelStaffBtn" type="button"
+                        class="action-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-100">
+
+                        Hủy
+
+                    </button>
+
+                    <button type="submit"
+                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Lưu thông tin
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"
+        class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
+
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+
+        <span id="toastMessage">
+            Thông báo
+        </span>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../js/sidebar_header.js"></script>
+    <script src="../js/staff.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

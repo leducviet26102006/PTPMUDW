@@ -1,0 +1,1692 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QLTN | Cài đặt hệ thống</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <script src="/js/theme.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            950: '#0b1730',
+                            900: '#102344',
+                            800: '#17345f',
+                            700: '#24539a',
+                            600: '#2d73d2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* =====================================================
+           1. THEME VARIABLES
+        ===================================================== */
+
+        :root {
+            color-scheme: light;
+
+            --setting-bg: #f1f5ff;
+            --setting-surface: #ffffff;
+            --setting-surface-2: #f8fafc;
+            --setting-sidebar: #102344;
+
+            --setting-text: #1e293b;
+            --setting-text-secondary: #64748b;
+            --setting-text-muted: #94a3b8;
+
+            --setting-border: #e2e8f0;
+            --setting-divider: #f1f5f9;
+
+            --setting-accent: #2563eb;
+            --setting-accent-hover: #1d4ed8;
+            --setting-accent-soft: #eff6ff;
+            --setting-accent-border: #bfdbfe;
+
+            --setting-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+            --setting-input-bg: #ffffff;
+
+            --setting-sidebar-text: #cbd5e1;
+            --setting-sidebar-hover: rgba(255, 255, 255, .09);
+            --setting-sidebar-active: var(--setting-accent);
+        }
+
+        /* MÀU CHỦ ĐẠO */
+
+        html[data-primary-color="blue"] {
+            --setting-accent: #2563eb;
+            --setting-accent-hover: #1d4ed8;
+            --setting-accent-soft: #eff6ff;
+            --setting-accent-border: #bfdbfe;
+        }
+
+        html[data-primary-color="green"] {
+            --setting-accent: #059669;
+            --setting-accent-hover: #047857;
+            --setting-accent-soft: #ecfdf5;
+            --setting-accent-border: #a7f3d0;
+        }
+
+        html[data-primary-color="purple"] {
+            --setting-accent: #9333ea;
+            --setting-accent-hover: #7e22ce;
+            --setting-accent-soft: #faf5ff;
+            --setting-accent-border: #e9d5ff;
+        }
+
+        html[data-primary-color="orange"] {
+            --setting-accent: #ea580c;
+            --setting-accent-hover: #c2410c;
+            --setting-accent-soft: #fff7ed;
+            --setting-accent-border: #fed7aa;
+        }
+
+        html[data-primary-color="teal"] {
+            --setting-accent: #0d9488;
+            --setting-accent-hover: #0f766e;
+            --setting-accent-soft: #f0fdfa;
+            --setting-accent-border: #99f6e4;
+        }
+
+        /* CHẾ ĐỘ TỐI - ĐỒNG BỘ VỚI CÁC TRANG ADMIN */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Nền tổng thể */
+    --setting-bg: #0d1117;
+
+    /* Khối nội dung */
+    --setting-surface: #161b22;
+    --setting-surface-2: #21262d;
+
+    /* Sidebar */
+    --setting-sidebar: #010409;
+
+    /* Màu chữ */
+    --setting-text: #e6edf3;
+    --setting-text-secondary: #b1bac4;
+    --setting-text-muted: #8b949e;
+
+    /* Đường viền */
+    --setting-border: #30363d;
+    --setting-divider: #30363d;
+
+    /* Giữ màu chủ đạo theo lựa chọn */
+    --setting-accent-soft: color-mix(
+        in srgb,
+        var(--setting-accent) 17%,
+        #161b22
+    );
+
+    --setting-accent-border: color-mix(
+        in srgb,
+        var(--setting-accent) 45%,
+        #30363d
+    );
+
+    --setting-shadow: 0 3px 12px rgba(0, 0, 0, .16);
+
+    /* Ô nhập liệu */
+    --setting-input-bg: #0d1117;
+
+    --setting-sidebar-text: #b1bac4;
+    --setting-sidebar-hover: rgba(255, 255, 255, .08);
+}
+
+        /* =====================================================
+           2. GLOBAL
+        ===================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 95px;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--setting-bg);
+            color: var(--setting-text);
+            font-family: Inter, sans-serif;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+        /* =====================================================
+           3. SIDEBAR
+        ===================================================== */
+
+        #sidebar {
+            background: linear-gradient(
+                180deg,
+                var(--setting-sidebar),
+                color-mix(in srgb, var(--setting-sidebar) 88%, #000000)
+            );
+            transition: width .2s ease, transform .2s ease;
+        }
+
+        .sidebar-collapsed {
+            width: 76px !important;
+        }
+
+        .sidebar-collapsed .sidebar-label {
+            display: none !important;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+
+        .nav-item {
+            color: var(--setting-sidebar-text);
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--setting-sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-item.active {
+            background: var(--setting-sidebar-active);
+            color: #ffffff;
+            box-shadow: 0 5px 15px color-mix(in srgb, var(--setting-accent) 25%, transparent);
+        }
+
+        /* =====================================================
+           4. HEADER
+        ===================================================== */
+
+        header {
+            background: color-mix(in srgb, var(--setting-surface) 94%, transparent) !important;
+            border-color: var(--setting-border) !important;
+            color: var(--setting-text);
+        }
+
+        header input {
+            color: var(--setting-text) !important;
+        }
+
+        header input::placeholder {
+            color: var(--setting-text-muted);
+        }
+
+        header button,
+        header a {
+            transition: background .2s ease, color .2s ease;
+        }
+
+        header button:hover,
+        header a:hover {
+            background: var(--setting-surface-2);
+        }
+
+        /* =====================================================
+           5. GENERAL SURFACES
+        ===================================================== */
+
+        .setting-panel,
+        .setting-section,
+        .setting-navigation {
+            background: var(--setting-surface);
+            border: 1px solid var(--setting-border);
+            box-shadow: var(--setting-shadow);
+            color: var(--setting-text);
+        }
+
+        .setting-section {
+            scroll-margin-top: 95px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .setting-section-header {
+            border-bottom: 1px solid var(--setting-divider);
+        }
+
+        .setting-divider {
+            border-color: var(--setting-divider);
+        }
+
+        /* =====================================================
+           6. TEXT COLORS
+        ===================================================== */
+
+        html[data-theme="dark"] .text-slate-800,
+        html[data-theme="dark"] .text-slate-700,
+        html[data-theme="dark"] .text-slate-600 {
+            color: var(--setting-text) !important;
+        }
+
+        html[data-theme="dark"] .text-slate-500 {
+            color: var(--setting-text-secondary) !important;
+        }
+
+        html[data-theme="dark"] .text-slate-400 {
+            color: var(--setting-text-muted) !important;
+        }
+
+        /* =====================================================
+           7. BACKGROUND COLORS
+        ===================================================== */
+
+        html[data-theme="dark"] body,
+        html[data-theme="dark"] .bg-slate-100 {
+            background: var(--setting-bg) !important;
+        }
+
+        html[data-theme="dark"] .bg-white {
+            background: var(--setting-surface) !important;
+        }
+
+        html[data-theme="dark"] .bg-slate-50,
+        html[data-theme="dark"] .hover\:bg-slate-50:hover,
+        html[data-theme="dark"] .hover\:bg-slate-100:hover {
+            background: var(--setting-surface-2) !important;
+        }
+
+        html[data-theme="dark"] .bg-blue-50,
+        html[data-theme="dark"] .bg-emerald-50,
+        html[data-theme="dark"] .bg-purple-50,
+        html[data-theme="dark"] .bg-orange-50,
+        html[data-theme="dark"] .bg-amber-50 {
+            background: var(--setting-surface-2) !important;
+        }
+
+        /* =====================================================
+           8. BORDER COLORS
+        ===================================================== */
+
+        html[data-theme="dark"] .border-slate-100,
+        html[data-theme="dark"] .border-slate-200,
+        html[data-theme="dark"] .border-blue-100,
+        html[data-theme="dark"] .border-amber-100 {
+            border-color: var(--setting-border) !important;
+        }
+
+        html[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: var(--setting-divider) !important;
+        }
+
+        /* =====================================================
+           9. ACCENT COLORS
+        ===================================================== */
+
+        .accent-bg {
+            background: var(--setting-accent) !important;
+            color: #ffffff !important;
+        }
+
+        .accent-bg:hover {
+            background: var(--setting-accent-hover) !important;
+        }
+
+        .accent-text {
+            color: var(--setting-accent) !important;
+        }
+
+        .accent-soft {
+            background: var(--setting-accent-soft) !important;
+            color: var(--setting-accent) !important;
+        }
+
+        .accent-border {
+            border-color: var(--setting-accent-border) !important;
+        }
+
+        html[data-theme="dark"] .bg-blue-600,
+        html[data-theme="dark"] .bg-emerald-600,
+        html[data-theme="dark"] .bg-purple-600,
+        html[data-theme="dark"] .bg-orange-500 {
+            background: var(--setting-accent) !important;
+        }
+
+        html[data-theme="dark"] .text-blue-600,
+        html[data-theme="dark"] .text-blue-700 {
+            color: var(--setting-accent) !important;
+        }
+
+        html[data-theme="dark"] .border-blue-600 {
+            border-color: var(--setting-accent) !important;
+        }
+
+        /* =====================================================
+           10. SETTING NAVIGATION
+        ===================================================== */
+
+        .setting-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--setting-text-secondary);
+            border-radius: 11px;
+            transition: all .2s ease;
+        }
+
+        .setting-nav:hover {
+            background: var(--setting-surface-2);
+            color: var(--setting-accent);
+        }
+
+        .setting-nav.active {
+            background: var(--setting-accent-soft);
+            color: var(--setting-accent);
+            font-weight: 600;
+        }
+
+        /* =====================================================
+           11. INPUTS
+        ===================================================== */
+
+        .setting-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--setting-border);
+            border-radius: 11px;
+            font-size: 13px;
+            outline: none;
+            background: var(--setting-input-bg);
+            color: var(--setting-text);
+            transition: all .2s ease;
+        }
+
+        .setting-input:focus {
+            border-color: var(--setting-accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--setting-accent) 13%, transparent);
+        }
+
+        .setting-input option {
+            background: var(--setting-surface);
+            color: var(--setting-text);
+        }
+
+        /* =====================================================
+           12. TOGGLE
+        ===================================================== */
+
+        .toggle {
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+            width: 46px;
+            height: 25px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .2s ease;
+        }
+
+        .toggle::before {
+            content: "";
+            position: absolute;
+            width: 19px;
+            height: 19px;
+            left: 3px;
+            top: 3px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+            transition: transform .2s ease;
+        }
+
+        .toggle:checked {
+            background: var(--setting-accent);
+        }
+
+        .toggle:checked::before {
+            transform: translateX(21px);
+        }
+
+        .toggle:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--setting-accent) 25%, transparent);
+            outline-offset: 3px;
+        }
+
+        /* =====================================================
+           13. THEME OPTIONS
+        ===================================================== */
+
+        .theme-option input {
+            display: none;
+        }
+
+        .theme-card {
+            padding: 12px;
+            border: 1.5px solid var(--setting-border);
+            border-radius: 14px;
+            background: var(--setting-surface-2);
+            transition: all .2s ease;
+        }
+
+        .theme-option:hover .theme-card {
+            border-color: var(--setting-border);
+            background: var(--setting-surface-2);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .theme-option input:checked + .theme-card {
+            border-color: var(--setting-accent);
+            background: var(--setting-accent-soft);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--setting-accent) 10%, transparent);
+        }
+
+        .theme-check {
+            width: 23px;
+            height: 23px;
+            border-radius: 50%;
+            background: var(--setting-border);
+            color: transparent;
+            display: grid;
+            place-items: center;
+            transition: all .2s ease;
+        }
+
+        .theme-option input:checked + .theme-card .theme-check {
+            background: var(--setting-accent);
+            color: #ffffff;
+        }
+
+        /* =====================================================
+           14. COLOR OPTIONS
+        ===================================================== */
+
+        .color-option input {
+            display: none;
+        }
+
+        .color-circle {
+            display: block;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid var(--setting-surface);
+            outline: 2px solid transparent;
+            transition: all .2s ease;
+        }
+
+        .color-option:hover .color-circle {
+            transform: scale(1.12);
+        }
+
+        .color-option input:checked + .color-circle {
+            outline-color: var(--setting-accent);
+            transform: scale(1.1);
+        }
+
+        /* =====================================================
+           15. BUTTONS
+        ===================================================== */
+
+        .action-btn {
+            transition: all .2s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(.97);
+        }
+
+        .primary-button {
+            background: var(--setting-accent) !important;
+            color: #ffffff !important;
+        }
+
+        .primary-button:hover {
+            background: var(--setting-accent-hover) !important;
+        }
+
+        .secondary-button {
+            background: var(--setting-surface);
+            color: var(--setting-text-secondary);
+            border: 1px solid var(--setting-border);
+        }
+
+        .secondary-button:hover {
+            background: var(--setting-surface-2);
+            color: var(--setting-text);
+        }
+
+        /* =====================================================
+           16. DROPDOWN
+        ===================================================== */
+
+        #adminDropdownMenu {
+            background: var(--setting-surface);
+            border-color: var(--setting-border);
+            color: var(--setting-text);
+        }
+
+        #adminDropdownMenu .border-slate-100,
+        #adminDropdownMenu .border-slate-200 {
+            border-color: var(--setting-border) !important;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu .text-slate-700,
+        html[data-theme="dark"] #adminDropdownMenu .text-slate-800 {
+            color: var(--setting-text) !important;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu .hover\:bg-slate-50:hover {
+            background: var(--setting-surface-2) !important;
+        }
+
+        /* =====================================================
+           17. INFO BOX
+        ===================================================== */
+
+        .setting-info {
+            background: var(--setting-accent-soft);
+            border: 1px solid var(--setting-accent-border);
+            color: var(--setting-text-secondary);
+            border-radius: 12px;
+        }
+
+        .setting-info strong,
+        .setting-info .info-icon {
+            color: var(--setting-accent);
+        }
+
+        /* =====================================================
+           18. THEME PREVIEW
+        ===================================================== */
+
+        .theme-preview {
+            height: 96px;
+            padding: 12px;
+            border-radius: 9px;
+            box-sizing: border-box;
+        }
+
+        .theme-preview-light {
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        .theme-preview-light .theme-preview-header {
+            width: 35%;
+            height: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            background: #cbd5e1 !important;
+        }
+
+        .theme-preview-light .theme-preview-content {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-preview-light .theme-preview-block {
+            height: 48px;
+            border-radius: 5px;
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0;
+        }
+
+        .theme-preview-light .theme-preview-block:first-child {
+            width: 28%;
+        }
+
+        .theme-preview-light .theme-preview-block:last-child {
+            flex: 1;
+        }
+
+        .theme-preview-dark {
+            background: #0f172a !important;
+            border: 1px solid #334155 !important;
+        }
+
+        .theme-preview-dark .theme-preview-header {
+            width: 35%;
+            height: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            background: #475569 !important;
+        }
+
+        .theme-preview-dark .theme-preview-content {
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-preview-dark .theme-preview-block {
+            height: 48px;
+            border-radius: 5px;
+            background: #334155 !important;
+        }
+
+        .theme-preview-dark .theme-preview-block:first-child {
+            width: 28%;
+        }
+
+        .theme-preview-dark .theme-preview-block:last-child {
+            flex: 1;
+        }
+
+        /* =====================================================
+           19. TOAST
+        ===================================================== */
+
+        #toast {
+            background: var(--setting-sidebar);
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+        }
+
+        /* =====================================================
+           20. MOBILE
+        ===================================================== */
+
+        @media(max-width: 767px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                height: 100dvh;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+
+            #sidebar.mobile-open {
+                transform: translateX(0);
+            }
+        }
+
+        @media(max-width: 640px) {
+            .setting-section-header {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .setting-section-content {
+                padding: 16px;
+            }
+        }
+
+        /* =====================================================
+           21. TRANSITIONS
+        ===================================================== */
+
+        body,
+        header,
+        #sidebar,
+        .setting-section,
+        .setting-navigation,
+        .setting-panel,
+        .setting-input,
+        .setting-nav,
+        .theme-card,
+        #adminDropdownMenu {
+            transition:
+                background-color .2s ease,
+                border-color .2s ease,
+                color .2s ease,
+                box-shadow .2s ease;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <div class="h-screen flex overflow-hidden">
+
+        <!-- =================================================
+             SIDEBAR
+        ================================================== -->
+
+        <aside id="sidebar"
+            class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto text-white flex flex-col transition-all duration-200">
+
+            <!-- LOGO -->
+            <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+
+                <div
+                    class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
+                    <i data-lucide="building-2"></i>
+                </div>
+
+                <div class="sidebar-label">
+                    <div class="font-bold text-lg tracking-wide">QLTN</div>
+                    <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+                </div>
+
+            </div>
+
+            <!-- MENU -->
+            <nav class="p-3 space-y-1 text-sm flex-1">
+
+                <a href="../pages/home.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tổng quan</span>
+                </a>
+
+                <a href="../pages/resident.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cư dân</span>
+                </a>
+
+                <a href="../pages/company.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Doanh nghiệp</span>
+                </a>
+
+                <a href="../pages/floorPlan.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="house" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Mặt bằng</span>
+                </a>
+
+                <a href="../pages/contract.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Hợp đồng</span>
+                </a>
+
+                <a href="../pages/service.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Dịch vụ</span>
+                </a>
+
+                <a href="../pages/finance.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Tài chính</span>
+                </a>
+
+                <a href="../pages/staff.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="contact-round" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Nhân viên</span>
+                </a>
+
+                <a href="../pages/report.html"
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="chart-column" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Báo cáo</span>
+                </a>
+
+                <a href="../pages/setting.html"
+                    class="nav-item active flex items-center gap-3 rounded-xl px-3 py-3">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="sidebar-label">Cài đặt</span>
+                </a>
+
+            </nav>
+
+            <!-- BUILDING IMAGE -->
+            <div id="buildingInfo"
+                class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+
+                <div class="building-image-container h-28 overflow-hidden">
+                    <img src="../../assets/Images/building.webp"
+                        alt="Ảnh tòa nhà"
+                        class="w-full h-full object-cover">
+                </div>
+
+            </div>
+
+            <!-- COLLAPSE -->
+            <button id="collapseBtn"
+                class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+
+                <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                <span class="sidebar-label">Thu gọn</span>
+
+            </button>
+
+        </aside>
+
+        <!-- =================================================
+             MAIN
+        ================================================== -->
+
+        <main class="min-w-0 flex-1 h-screen overflow-y-auto overflow-x-hidden">
+
+            <!-- HEADER -->
+            <header
+                class="sticky top-0 z-20 h-[72px] backdrop-blur border-b flex items-center justify-between px-4 md:px-7">
+
+                <div class="flex items-center gap-3 min-w-0">
+
+                    <button id="mobileMenu"
+                        class="p-2 rounded-lg"
+                        aria-label="Mở menu">
+
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+
+                    </button>
+
+                    <div
+                        class="hidden sm:flex items-center gap-2 rounded-full px-4 py-2 w-64 lg:w-80"
+                        style="background:var(--setting-surface-2);color:var(--setting-text-muted)">
+
+                        <i data-lucide="search" class="w-4 h-4"></i>
+
+                        <input
+                            class="bg-transparent outline-none text-sm w-full"
+                            style="color:var(--setting-text)"
+                            placeholder="Tìm kiếm thông tin...">
+
+                    </div>
+
+                </div>
+
+                <div class="flex items-center gap-4">
+
+                    <!-- NOTIFICATION -->
+                    <a href="../pages/notifications.html"
+                        class="relative p-2 rounded-lg"
+                        aria-label="Thông báo">
+
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+
+                        <span data-bind="notificationCount"
+                            class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1">
+                        </span>
+
+                    </a>
+
+                    <!-- ADMIN DROPDOWN -->
+                    <div class="relative" id="adminDropdownWrapper">
+
+                        <button id="adminMenuBtn"
+                            type="button"
+                            class="flex items-center gap-2 p-1.5 rounded-xl transition-colors cursor-pointer text-left">
+
+                            <div
+                                class="w-9 h-9 rounded-full grid place-items-center accent-soft">
+
+                                <i data-lucide="user-round" class="w-5 h-5"></i>
+
+                            </div>
+
+                            <div class="hidden sm:block">
+
+                                <div data-bind="adminName"
+                                    class="text-sm font-semibold">
+                                    Admin
+                                </div>
+
+                                <div data-bind="adminRole"
+                                    class="text-xs"
+                                    style="color:var(--setting-text-muted)">
+                                    Quản trị viên
+                                </div>
+
+                            </div>
+
+                            <i id="adminChevron"
+                                data-lucide="chevron-down"
+                                class="w-4 h-4 transition-transform duration-200"
+                                style="color:var(--setting-text-muted)">
+                            </i>
+
+                        </button>
+
+                        <!-- DROPDOWN MENU -->
+                        <div id="adminDropdownMenu"
+                            class="hidden absolute right-0 mt-2 w-64 rounded-xl shadow-lg border py-2 z-50">
+
+                            <div class="px-4 py-3 border-b"
+                                style="border-color:var(--setting-border)">
+
+                                <div class="flex items-center gap-3">
+
+                                    <div class="w-10 h-10 rounded-full grid place-items-center accent-soft shrink-0">
+                                        <i data-lucide="user-round" class="w-5 h-5"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+
+                                        <p data-bind="adminName"
+                                            class="text-sm font-semibold truncate">
+                                            Admin
+                                        </p>
+
+                                        <p data-bind="adminEmail"
+                                            class="text-xs truncate"
+                                            style="color:var(--setting-text-muted)">
+                                            admin@example.com
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <span data-bind="adminRole"
+                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium rounded-full accent-soft">
+                                    Quản trị viên
+                                </span>
+
+                            </div>
+
+                            <div class="py-1">
+
+                                <a href="../pages/settingAcount.html"
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm transition-colors"
+                                    style="color:var(--setting-text-secondary)">
+
+                                    <i data-lucide="settings" class="w-4 h-4"></i>
+                                    <span>Cài đặt tài khoản</span>
+
+                                </a>
+
+                            </div>
+
+                            <div class="border-t pt-1"
+                                style="border-color:var(--setting-border)">
+
+                                <button id="logoutBtn"
+                                    type="button"
+                                    class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors cursor-pointer">
+
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span class="font-medium">Đăng xuất</span>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- =================================================
+                 PAGE CONTENT
+            ================================================== -->
+
+            <div class="p-4 md:p-7 max-w-[1500px] mx-auto">
+
+                <!-- PAGE TITLE -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                    <div>
+
+                        <div class="flex items-center gap-2 text-xs mb-2"
+                            style="color:var(--setting-text-muted)">
+
+                            <span>Quản trị</span>
+
+                            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+
+                            <span class="font-medium accent-text">Cài đặt</span>
+
+                        </div>
+
+                        <h1 class="text-2xl font-bold"
+                            style="color:var(--setting-text)">
+                            Cài đặt hệ thống
+                        </h1>
+
+                        <p class="text-sm mt-1"
+                            style="color:var(--setting-text-secondary)">
+                            Quản lý cấu hình và tùy chỉnh hệ thống quản lý tòa nhà
+                        </p>
+
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="flex items-center gap-2">
+
+                        <button id="resetSettingsBtn"
+                            type="button"
+                            class="action-btn secondary-button flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium shadow-sm">
+
+                            <i data-lucide="rotate-ccw"
+                                class="w-4 h-4 transition-transform duration-300 group-hover:-rotate-45">
+                            </i>
+
+                            Khôi phục
+
+                        </button>
+
+                        <button id="saveSettingsBtn"
+                            type="button"
+                            class="action-btn primary-button flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md">
+
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            Lưu thay đổi
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- SETTINGS LAYOUT -->
+                <div class="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-5">
+
+                    <!-- LEFT NAVIGATION -->
+                    <aside class="setting-navigation h-fit rounded-2xl p-3">
+
+                        <p class="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider"
+                            style="color:var(--setting-text-muted)">
+                            Danh mục cài đặt
+                        </p>
+
+                        <nav class="space-y-1">
+
+                            <a href="#systemSettings"
+                                class="setting-nav active px-3 py-3 text-sm">
+
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                                Hệ thống
+
+                            </a>
+
+                            <a href="#notificationSettings"
+                                class="setting-nav px-3 py-3 text-sm">
+
+                                <i data-lucide="bell" class="w-4 h-4"></i>
+                                Thông báo
+
+                            </a>
+
+                            <a href="#appearanceSettings"
+                                class="setting-nav px-3 py-3 text-sm">
+
+                                <i data-lucide="palette" class="w-4 h-4"></i>
+                                Giao diện
+
+                            </a>
+
+                        </nav>
+
+                        <!-- INFO -->
+                        <div class="setting-info mt-5 p-3">
+
+                            <div class="flex items-center gap-2">
+
+                                <i data-lucide="info" class="w-4 h-4 info-icon"></i>
+
+                                <span class="text-xs font-semibold">
+                                    Lưu ý
+                                </span>
+
+                            </div>
+
+                            <p class="text-xs mt-2 leading-relaxed">
+                                Các thay đổi cấu hình cần được lưu để áp dụng cho hệ thống.
+                                Riêng giao diện có thể xem trước ngay khi lựa chọn.
+                            </p>
+
+                        </div>
+
+                    </aside>
+
+                    <!-- RIGHT CONTENT -->
+                    <div class="space-y-5 min-w-0">
+
+                        <!-- =====================================
+                             SYSTEM SETTINGS
+                        ====================================== -->
+
+                        <section id="systemSettings"
+                            class="setting-section">
+
+                            <div class="setting-section-header px-5 py-4 flex items-center gap-3">
+
+                                <div class="w-10 h-10 rounded-xl accent-soft grid place-items-center">
+                                    <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                                </div>
+
+                                <div>
+
+                                    <h2 class="font-bold"
+                                        style="color:var(--setting-text)">
+                                        Cấu hình hệ thống
+                                    </h2>
+
+                                    <p class="text-xs mt-1"
+                                        style="color:var(--setting-text-secondary)">
+                                        Thiết lập cách thức hoạt động của ứng dụng
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="setting-section-content p-5">
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                                    <div>
+
+                                        <label for="pageSize"
+                                            class="block text-sm font-medium mb-2">
+                                            Số bản ghi mỗi trang
+                                        </label>
+
+                                        <select id="pageSize" class="setting-input">
+
+                                            <option value="10">10 bản ghi</option>
+                                            <option value="20" selected>20 bản ghi</option>
+                                            <option value="50">50 bản ghi</option>
+                                            <option value="100">100 bản ghi</option>
+
+                                        </select>
+
+                                        <p class="text-xs mt-2"
+                                            style="color:var(--setting-text-muted)">
+                                            Số lượng dữ liệu hiển thị trong một trang
+                                        </p>
+
+                                    </div>
+
+                                    <div>
+
+                                        <label for="dateFormat"
+                                            class="block text-sm font-medium mb-2">
+                                            Định dạng ngày tháng
+                                        </label>
+
+                                        <select id="dateFormat" class="setting-input">
+
+                                            <option value="dd/MM/yyyy">DD/MM/YYYY</option>
+                                            <option value="MM/dd/yyyy">MM/DD/YYYY</option>
+                                            <option value="yyyy-MM-dd">YYYY-MM-DD</option>
+
+                                        </select>
+
+                                        <p class="text-xs mt-2"
+                                            style="color:var(--setting-text-muted)">
+                                            Định dạng ngày tháng trong toàn hệ thống
+                                        </p>
+
+                                    </div>
+
+                                    <div>
+
+                                        <label for="language"
+                                            class="block text-sm font-medium mb-2">
+                                            Ngôn ngữ
+                                        </label>
+
+                                        <select id="language" class="setting-input">
+
+                                            <option value="vi">Tiếng Việt</option>
+                                            <option value="en">English</option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <div>
+
+                                        <label for="timezone"
+                                            class="block text-sm font-medium mb-2">
+                                            Múi giờ
+                                        </label>
+
+                                        <select id="timezone" class="setting-input">
+
+                                            <option value="Asia/Ho_Chi_Minh">
+                                                GMT+7 (Việt Nam)
+                                            </option>
+
+                                            <option value="UTC">
+                                                UTC
+                                            </option>
+
+                                        </select>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <!-- =====================================
+                             NOTIFICATION SETTINGS
+                        ====================================== -->
+
+                        <section id="notificationSettings"
+                            class="setting-section">
+
+                            <div class="setting-section-header px-5 py-4 flex items-center gap-3">
+
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 grid place-items-center">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </div>
+
+                                <div>
+
+                                    <h2 class="font-bold"
+                                        style="color:var(--setting-text)">
+                                        Cài đặt thông báo
+                                    </h2>
+
+                                    <p class="text-xs mt-1"
+                                        style="color:var(--setting-text-secondary)">
+                                        Quản lý các loại thông báo của hệ thống
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="setting-section-content p-5 divide-y"
+                                style="border-color:var(--setting-divider)">
+
+                                <!-- REPAIR -->
+                                <div class="py-4 first:pt-0 flex items-center justify-between gap-4">
+
+                                    <div class="flex items-center gap-3">
+
+                                        <div class="w-10 h-10 rounded-xl accent-soft grid place-items-center shrink-0">
+                                            <i data-lucide="wrench" class="w-5 h-5"></i>
+                                        </div>
+
+                                        <div>
+
+                                            <p class="text-sm font-semibold">
+                                                Yêu cầu sửa chữa
+                                            </p>
+
+                                            <p class="text-xs mt-1"
+                                                style="color:var(--setting-text-muted)">
+                                                Khi có yêu cầu sửa chữa mới từ cư dân
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <input id="notifyRepair"
+                                        type="checkbox"
+                                        class="toggle"
+                                        checked>
+
+                                </div>
+
+                                <!-- CONTRACT -->
+                                <div class="py-4 flex items-center justify-between gap-4">
+
+                                    <div class="flex items-center gap-3">
+
+                                        <div class="w-10 h-10 rounded-xl accent-soft grid place-items-center shrink-0">
+                                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                                        </div>
+
+                                        <div>
+
+                                            <p class="text-sm font-semibold">
+                                                Hợp đồng
+                                            </p>
+
+                                            <p class="text-xs mt-1"
+                                                style="color:var(--setting-text-muted)">
+                                                Khi hợp đồng sắp hết hạn hoặc có hợp đồng mới
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <input id="notifyContract"
+                                        type="checkbox"
+                                        class="toggle"
+                                        checked>
+
+                                </div>
+
+                                <!-- PAYMENT -->
+                                <div class="py-4 flex items-center justify-between gap-4">
+
+                                    <div class="flex items-center gap-3">
+
+                                        <div class="w-10 h-10 rounded-xl accent-soft grid place-items-center shrink-0">
+                                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                                        </div>
+
+                                        <div>
+
+                                            <p class="text-sm font-semibold">
+                                                Thanh toán
+                                            </p>
+
+                                            <p class="text-xs mt-1"
+                                                style="color:var(--setting-text-muted)">
+                                                Khi phát sinh hóa đơn hoặc thanh toán
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <input id="notifyPayment"
+                                        type="checkbox"
+                                        class="toggle"
+                                        checked>
+
+                                </div>
+
+                                <!-- SERVICE -->
+                                <div class="py-4 last:pb-0 flex items-center justify-between gap-4">
+
+                                    <div class="flex items-center gap-3">
+
+                                        <div class="w-10 h-10 rounded-xl accent-soft grid place-items-center shrink-0">
+                                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                                        </div>
+
+                                        <div>
+
+                                            <p class="text-sm font-semibold">
+                                                Đăng ký dịch vụ
+                                            </p>
+
+                                            <p class="text-xs mt-1"
+                                                style="color:var(--setting-text-muted)">
+                                                Khi có đăng ký dịch vụ mới
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+
+                                    <input id="notifyService"
+                                        type="checkbox"
+                                        class="toggle"
+                                        checked>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <!-- =====================================
+                             APPEARANCE SETTINGS
+                        ====================================== -->
+
+                        <section id="appearanceSettings"
+                            class="setting-section">
+
+                            <div class="setting-section-header px-5 py-4 flex items-center gap-3">
+
+                                <div class="w-10 h-10 rounded-xl accent-soft grid place-items-center">
+                                    <i data-lucide="palette" class="w-5 h-5"></i>
+                                </div>
+
+                                <div>
+
+                                    <h2 class="font-bold"
+                                        style="color:var(--setting-text)">
+                                        Giao diện
+                                    </h2>
+
+                                    <p class="text-xs mt-1"
+                                        style="color:var(--setting-text-secondary)">
+                                        Tùy chỉnh cách hiển thị ứng dụng
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="setting-section-content p-5 space-y-6">
+
+                                <!-- THEME -->
+                                <div>
+
+                                    <p class="text-sm font-semibold mb-3">
+                                        Chế độ hiển thị
+                                    </p>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                                        <!-- LIGHT -->
+                                        <label class="theme-option cursor-pointer">
+
+                                            <input type="radio"
+                                                name="theme"
+                                                value="light"
+                                                checked>
+
+                                            <div class="theme-card">
+
+                                                <div class="theme-preview theme-preview-light">
+
+                                                    <div class="theme-preview-header"></div>
+
+                                                    <div class="theme-preview-content">
+                                                        <div class="theme-preview-block"></div>
+                                                        <div class="theme-preview-block"></div>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="flex items-center justify-between mt-3">
+
+                                                    <div>
+
+                                                        <p class="text-sm font-semibold">
+                                                            Sáng
+                                                        </p>
+
+                                                        <p class="text-xs mt-1"
+                                                            style="color:var(--setting-text-muted)">
+                                                            Giao diện sáng mặc định
+                                                        </p>
+
+                                                    </div>
+
+                                                    <span class="theme-check">
+                                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                                    </span>
+
+                                                </div>
+
+                                            </div>
+
+                                        </label>
+
+                                        <!-- DARK -->
+                                        <label class="theme-option cursor-pointer">
+
+                                            <input type="radio"
+                                                name="theme"
+                                                value="dark">
+
+                                            <div class="theme-card">
+
+                                                <div class="theme-preview theme-preview-dark">
+
+                                                    <div class="theme-preview-header"></div>
+
+                                                    <div class="theme-preview-content">
+                                                        <div class="theme-preview-block"></div>
+                                                        <div class="theme-preview-block"></div>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="flex items-center justify-between mt-3">
+
+                                                    <div>
+
+                                                        <p class="text-sm font-semibold">
+                                                            Tối
+                                                        </p>
+
+                                                        <p class="text-xs mt-1"
+                                                            style="color:var(--setting-text-muted)">
+                                                            Giao diện tối
+                                                        </p>
+
+                                                    </div>
+
+                                                    <span class="theme-check">
+                                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                                    </span>
+
+                                                </div>
+
+                                            </div>
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- PRIMARY COLOR -->
+                                <div>
+
+                                    <p class="text-sm font-semibold mb-2">
+                                        Màu chủ đạo
+                                    </p>
+
+                                    <p class="text-xs mb-4"
+                                        style="color:var(--setting-text-muted)">
+                                        Chọn màu sắc sử dụng cho các thành phần chính
+                                    </p>
+
+                                    <div class="flex flex-wrap items-center gap-5">
+
+                                        <label class="color-option" title="Xanh dương">
+                                            <input type="radio"
+                                                name="primaryColor"
+                                                value="blue"
+                                                checked>
+                                            <span class="color-circle" style="background:#2563eb"></span>
+                                        </label>
+
+                                        <label class="color-option" title="Xanh lá">
+                                            <input type="radio"
+                                                name="primaryColor"
+                                                value="green">
+                                            <span class="color-circle" style="background:#059669"></span>
+                                        </label>
+
+                                        <label class="color-option" title="Tím">
+                                            <input type="radio"
+                                                name="primaryColor"
+                                                value="purple">
+                                            <span class="color-circle" style="background:#9333ea"></span>
+                                        </label>
+
+                                        <label class="color-option" title="Cam">
+                                            <input type="radio"
+                                                name="primaryColor"
+                                                value="orange">
+                                            <span class="color-circle" style="background:#ea580c"></span>
+                                        </label>
+
+                                        <label class="color-option" title="Teal">
+                                            <input type="radio"
+                                                name="primaryColor"
+                                                value="teal">
+                                            <span class="color-circle" style="background:#0d9488"></span>
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <!-- =====================================
+                             BOTTOM ACTION
+                        ====================================== -->
+
+                        <div class="flex flex-wrap justify-between items-center gap-3 pb-5">
+
+                            <p class="text-xs"
+                                style="color:var(--setting-text-muted)">
+
+                                <i data-lucide="info"
+                                    class="w-3.5 h-3.5 inline-block mr-1">
+                                </i>
+
+                                Giao diện được xem trước ngay khi chọn. Nhấn Lưu để lưu cấu hình.
+
+                            </p>
+
+                            <button id="saveSettingsBottom"
+                                type="button"
+                                class="action-btn primary-button flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-md">
+
+                                <i data-lucide="check-check" class="w-4 h-4"></i>
+                                Lưu cài đặt
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- =====================================================
+         TOAST
+    ====================================================== -->
+
+    <div id="toast"
+        class="hidden fixed bottom-5 right-5 z-[60] rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
+
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+
+        <span id="toastMessage">
+            Thông báo
+        </span>
+
+    </div>
+
+    <!-- =====================================================
+         SCRIPTS
+    ====================================================== -->
+
+    <script src="../js/sidebar_header.js"></script>
+    <script src="../js/setting.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>
