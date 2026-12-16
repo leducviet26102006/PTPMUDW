@@ -9,10 +9,16 @@
 </head>
 <body class="bg-slate-100 text-slate-800" data-active="company">
 <div id="page"></div>
+<script src="/shared/auth.js"></script>
+<script>
+  Auth.checkRole(2); // 2 = công ty
+</script>
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/api.js"></script>
 <script>
-ready(() => {
+ready(async () => {
+  await loadData("company", "/me", {});
   const C = DATA.company;
   // [id, nhãn, cột SQL, cho sửa, maxlength]
   const F = [["ma", "Mã công ty", "MaCongTy", 0], ["ten", "Tên công ty", "TenCongTy", 0], ["mst", "Mã số thuế", "MaSoThue", 0], ["dd", "Người đại diện", "NguoiDaiDien", 1, 100],
@@ -28,14 +34,15 @@ ready(() => {
     $("#edit").classList.toggle("hidden", !on); $("#acts").classList.toggle("hidden", on); $("#acts").classList.toggle("inline-flex", !on); $("#err").classList.add("hidden"); };
   $("#edit").onclick = () => { lock(false); $("#dd").focus(); };
   $("#cancel").onclick = () => { ed.forEach(([id, , k]) => ($("#" + id).value = C[k] ?? "")); lock(true); };
-  $("#fm").onsubmit = (e) => { e.preventDefault();
+  $("#fm").onsubmit = async (e) => { e.preventDefault();
     const err = (m, id) => { $("#err").textContent = m; $("#err").classList.remove("hidden"); $("#" + id).focus(); };
     const sdt = $("#sdt").value.trim(), em = $("#email").value.trim();
     if (!$("#dd").value.trim()) return err("Nhập tên người đại diện.", "dd");
     if (sdt && !/^[0-9+\s.-]{9,15}$/.test(sdt)) return err("Số điện thoại không hợp lệ (9 đến 15 ký tự số).", "sdt");
     if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err("Địa chỉ email không hợp lệ.", "email");
-    ed.forEach(([id, , k]) => (C[k] = $("#" + id).value.trim())); // PUT /api/company/me
-    lock(true); toast("Đã cập nhật thông tin (mô phỏng, chưa ghi vào CSDL)"); };
+    const body = {}; ed.forEach(([id, , k]) => (body[k] = $("#" + id).value.trim()));
+    try { Object.assign(C, await api("/me", { method: "PUT", body })); } catch (e2) { return err(e2.message, "dd"); }
+    lock(true); toast("Đã cập nhật thông tin công ty"); };
 });
 </script>
 </body>
