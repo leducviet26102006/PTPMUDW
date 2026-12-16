@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -16,6 +15,12 @@
 
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
+
+    <!-- XÁC THỰC JWT VÀ KIỂM TRA QUYỀN CƯ DÂN -->
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(1);
+    </script>
 
     <style>
         * {
@@ -80,7 +85,7 @@
             color: var(--rt-muted);
         }
 
-        /* ACCOUNT MENU - GIỐNG DASHBOARD */
+        /* ACCOUNT MENU */
         .account-menu {
             position: relative;
         }
@@ -258,6 +263,63 @@
             white-space: nowrap;
         }
 
+        /* PAYMENT BUTTON */
+        .payment-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--rt-accent);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .payment-btn:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        /* PAYMENT MODAL */
+        .payment-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .payment-modal.show {
+            display: flex;
+        }
+
+        .payment-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, .65);
+            backdrop-filter: blur(4px);
+        }
+
+        .payment-modal-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 460px;
+            padding: 26px;
+            background: var(--rt-surface);
+            color: var(--rt-text);
+            border: 1px solid var(--rt-border);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+        }
+
         @media(max-width: 1100px) {
             .app-main {
                 margin-left: 235px;
@@ -308,6 +370,10 @@
                 right: 12px;
                 width: min(330px, calc(100vw - 24px));
             }
+
+            .payment-modal-content {
+                padding: 20px;
+            }
         }
     </style>
 </head>
@@ -315,11 +381,10 @@
 <body>
 <div class="app-layout">
 
-    <!-- SIDEBAR: GIỐNG DASHBOARD -->
+    <!-- SIDEBAR -->
     <aside class="w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 flex flex-col"
            data-resident-sidebar>
 
-        <!-- LOGO -->
         <div class="p-6 border-b border-slate-100">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
@@ -333,14 +398,12 @@
             </div>
         </div>
 
-        <!-- MENU -->
         <div class="px-4 py-5 flex-1">
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-3">
                 Menu chính
             </p>
 
             <nav class="space-y-1">
-
                 <a href="./Dashboard.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
@@ -377,27 +440,19 @@
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     Cài đặt
                 </a>
-
             </nav>
         </div>
 
-        <!-- THÔNG TIN TÀI KHOẢN CUỐI SIDEBAR -->
         <div class="p-4 border-t border-slate-100">
             <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
-
                 <div class="w-10 h-10 rounded-full profile-accent-soft flex items-center justify-center">
                     <i data-lucide="user-round" class="w-5 h-5 profile-accent-text"></i>
                 </div>
 
                 <div class="min-w-0">
-                    <p id="sidebarName" class="text-sm font-semibold truncate">
-                        Cư dân
-                    </p>
-                    <p class="text-xs text-slate-400">
-                        Tài khoản
-                    </p>
+                    <p id="sidebarName" class="text-sm font-semibold truncate">Cư dân</p>
+                    <p class="text-xs text-slate-400">Tài khoản</p>
                 </div>
-
             </div>
         </div>
     </aside>
@@ -405,17 +460,14 @@
     <!-- MAIN -->
     <main class="app-main">
 
-        <!-- TOPBAR: GIỐNG DASHBOARD -->
+        <!-- TOPBAR -->
         <header class="topbar" data-resident-topbar>
-
             <div>
                 <p class="text-xs muted">Resident Portal</p>
                 <h2 class="font-bold text-base mt-1">Hóa đơn</h2>
             </div>
 
             <div class="flex items-center gap-5">
-
-                <!-- THÔNG BÁO -->
                 <button type="button"
                         class="relative text-slate-400 hover:text-white"
                         aria-label="Thông báo">
@@ -423,9 +475,7 @@
                     <span class="absolute -top-2 -right-2 w-3 h-3 rounded-full bg-red-500"></span>
                 </button>
 
-                <!-- MENU TÀI KHOẢN -->
                 <div class="account-menu">
-
                     <button type="button"
                             id="accountMenuButton"
                             class="account-trigger"
@@ -437,12 +487,8 @@
                         </div>
 
                         <div class="account-trigger-copy">
-                            <p id="headerName" class="font-bold text-base">
-                                Cư dân
-                            </p>
-                            <p class="text-sm muted">
-                                Cư dân
-                            </p>
+                            <p id="headerName" class="font-bold text-base">Cư dân</p>
+                            <p class="text-sm muted">Cư dân</p>
                         </div>
 
                         <i data-lucide="chevron-down"
@@ -450,50 +496,36 @@
                            size="20"></i>
                     </button>
 
-                    <!-- DROPDOWN -->
                     <div id="accountDropdown" class="account-dropdown hidden">
-
                         <div class="account-info">
-
                             <div class="flex items-center gap-4">
-
                                 <div class="account-avatar" style="width:80px;height:80px">
                                     <i data-lucide="user-round" size="40"></i>
                                 </div>
 
                                 <div class="min-w-0">
-                                    <p id="accountName" class="text-xl font-bold">
-                                        Cư dân
-                                    </p>
-
+                                    <p id="accountName" class="text-xl font-bold">Cư dân</p>
                                     <p id="accountEmail"
                                        class="text-sm muted mt-1 break-all">
                                         Tài khoản cư dân
                                     </p>
                                 </div>
-
                             </div>
 
-                            <span class="account-role">
-                                Cư dân
-                            </span>
+                            <span class="account-role">Cư dân</span>
                         </div>
 
-                        <!-- CÀI ĐẶT -->
-                        <a href="./Settings.html" class="account-menu-item">
+                        <a href="./Setting.html" class="account-menu-item">
                             <i data-lucide="settings" size="25" class="muted"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
 
-                        <!-- ĐĂNG XUẤT -->
                         <button id="logoutBtn"
                                 type="button"
                                 class="account-menu-item logout">
-
                             <i data-lucide="log-out" size="25"></i>
                             <span>Đăng xuất</span>
                         </button>
-
                     </div>
                 </div>
             </div>
@@ -502,7 +534,6 @@
         <!-- PAGE CONTENT -->
         <div class="page-content p-7 space-y-6" data-resident-content>
 
-            <!-- TIÊU ĐỀ -->
             <section>
                 <h1 class="text-2xl font-bold">Quản lý hóa đơn</h1>
                 <p class="muted mt-1 text-sm">
@@ -512,156 +543,97 @@
 
             <!-- THỐNG KÊ -->
             <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-
-                <!-- TỔNG HÓA ĐƠN -->
                 <div class="panel p-5">
                     <div class="flex justify-between items-center">
                         <p class="text-sm muted">Tổng hóa đơn</p>
-
                         <div class="invoice-stat-icon bg-blue-500/15 text-blue-400">
                             <i data-lucide="receipt"></i>
                         </div>
                     </div>
-
-                    <h2 id="totalInvoices" class="text-2xl font-bold mt-4">
-                        —
-                    </h2>
-
-                    <p class="text-xs muted mt-2">
-                        Tổng số hóa đơn
-                    </p>
+                    <h2 id="totalInvoices" class="text-2xl font-bold mt-4">—</h2>
+                    <p class="text-xs muted mt-2">Tổng số hóa đơn</p>
                 </div>
 
-                <!-- ĐÃ THANH TOÁN -->
                 <div class="panel p-5">
                     <div class="flex justify-between items-center">
                         <p class="text-sm muted">Đã thanh toán</p>
-
                         <div class="invoice-stat-icon bg-emerald-500/15 text-emerald-400">
                             <i data-lucide="circle-check"></i>
                         </div>
                     </div>
-
-                    <h2 id="paidInvoices"
-                        class="text-2xl font-bold mt-4 text-emerald-500">
-                        —
-                    </h2>
-
-                    <p class="text-xs muted mt-2">
-                        Số hóa đơn đã thanh toán
-                    </p>
+                    <h2 id="paidInvoices" class="text-2xl font-bold mt-4 text-emerald-500">—</h2>
+                    <p class="text-xs muted mt-2">Số hóa đơn đã thanh toán</p>
                 </div>
 
-                <!-- CHƯA THANH TOÁN -->
                 <div class="panel p-5">
                     <div class="flex justify-between items-center">
                         <p class="text-sm muted">Chưa thanh toán</p>
-
                         <div class="invoice-stat-icon bg-orange-500/15 text-orange-400">
                             <i data-lucide="clock"></i>
                         </div>
                     </div>
-
-                    <h2 id="unpaidInvoices"
-                        class="text-2xl font-bold mt-4 text-orange-500">
-                        —
-                    </h2>
-
-                    <p class="text-xs muted mt-2">
-                        Cần thanh toán hoặc đang xử lý
-                    </p>
+                    <h2 id="unpaidInvoices" class="text-2xl font-bold mt-4 text-orange-500">—</h2>
+                    <p class="text-xs muted mt-2">Cần thanh toán hoặc đang xử lý</p>
                 </div>
-
             </section>
 
             <!-- BIỂU ĐỒ -->
             <section class="panel p-6">
-
                 <div class="mb-5">
-                    <h3 class="font-bold text-base">
-                        Thống kê thanh toán
-                    </h3>
-
+                    <h3 class="font-bold text-base">Thống kê thanh toán</h3>
                     <p class="text-xs muted mt-1">
                         Tỷ lệ hóa đơn theo trạng thái hiện tại
                     </p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-
                     <div class="chart-container">
                         <canvas id="invoiceChart"></canvas>
                     </div>
 
                     <div class="space-y-5">
-
                         <div class="flex items-center gap-3">
                             <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-
-                            <div class="flex-1">
-                                <p class="text-sm font-medium">Đã thanh toán</p>
-                            </div>
-
+                            <div class="flex-1"><p class="text-sm font-medium">Đã thanh toán</p></div>
                             <strong id="chartPaid">0</strong>
                         </div>
 
                         <div class="flex items-center gap-3">
                             <span class="w-3 h-3 rounded-full bg-orange-500"></span>
-
-                            <div class="flex-1">
-                                <p class="text-sm font-medium">Chưa thanh toán</p>
-                            </div>
-
+                            <div class="flex-1"><p class="text-sm font-medium">Chưa thanh toán</p></div>
                             <strong id="chartUnpaid">0</strong>
                         </div>
 
                         <div class="flex items-center gap-3">
                             <span class="w-3 h-3 rounded-full bg-blue-500"></span>
-
-                            <div class="flex-1">
-                                <p class="text-sm font-medium">Thanh toán một phần</p>
-                            </div>
-
+                            <div class="flex-1"><p class="text-sm font-medium">Thanh toán một phần</p></div>
                             <strong id="chartPartial">0</strong>
                         </div>
 
                         <div class="flex items-center gap-3">
                             <span class="w-3 h-3 rounded-full bg-red-500"></span>
-
-                            <div class="flex-1">
-                                <p class="text-sm font-medium">Quá hạn</p>
-                            </div>
-
+                            <div class="flex-1"><p class="text-sm font-medium">Quá hạn</p></div>
                             <strong id="chartOverdue">0</strong>
                         </div>
 
                         <div class="flex items-center gap-3">
                             <span class="w-3 h-3 rounded-full bg-slate-400"></span>
-
-                            <div class="flex-1">
-                                <p class="text-sm font-medium">Đã hủy</p>
-                            </div>
-
+                            <div class="flex-1"><p class="text-sm font-medium">Đã hủy</p></div>
                             <strong id="chartCancelled">0</strong>
                         </div>
-
                     </div>
                 </div>
             </section>
 
             <!-- THÔNG BÁO -->
-            <section id="invoiceNotice"
-                     class="panel p-5 flex items-center gap-3">
-
+            <section id="invoiceNotice" class="panel p-5 flex items-center gap-3">
                 <div class="p-2 bg-slate-100 text-slate-500 rounded-xl h-fit">
                     <i data-lucide="info"></i>
                 </div>
-
                 <div>
                     <h3 id="noticeTitle" class="font-semibold">
                         Đang tải dữ liệu hóa đơn
                     </h3>
-
                     <p id="noticeMessage" class="text-sm muted mt-1">
                         Vui lòng chờ trong giây lát.
                     </p>
@@ -670,13 +642,10 @@
 
             <!-- TÌM KIẾM VÀ LỌC -->
             <section class="panel p-5">
-
                 <div class="flex flex-col md:flex-row gap-4 justify-between">
-
                     <div class="relative flex-1">
                         <i data-lucide="search"
                            class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
-
                         <input type="text"
                                id="searchInput"
                                placeholder="Tìm kiếm hóa đơn..."
@@ -685,7 +654,6 @@
 
                     <select id="statusFilter"
                             class="border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none bg-transparent text-current">
-
                         <option value="all">Tất cả trạng thái</option>
                         <option value="DA_THANH_TOAN">Đã thanh toán</option>
                         <option value="CHUA_THANH_TOAN">Chưa thanh toán</option>
@@ -693,28 +661,18 @@
                         <option value="QUA_HAN">Quá hạn</option>
                         <option value="DA_HUY">Đã hủy</option>
                     </select>
-
                 </div>
             </section>
 
             <!-- DANH SÁCH HÓA ĐƠN -->
             <section class="panel overflow-hidden">
-
-                <div class="p-5 border-b"
-                     style="border-color:var(--rt-border)">
-
-                    <h3 class="font-bold text-base">
-                        Danh sách hóa đơn
-                    </h3>
-
-                    <p class="text-xs muted mt-1">
-                        Danh sách hóa đơn của cư dân
-                    </p>
+                <div class="p-5 border-b" style="border-color:var(--rt-border)">
+                    <h3 class="font-bold text-base">Danh sách hóa đơn</h3>
+                    <p class="text-xs muted mt-1">Danh sách hóa đơn của cư dân</p>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="invoice-table">
-
                         <thead>
                             <tr>
                                 <th>Mã hóa đơn</th>
@@ -734,7 +692,6 @@
                                 </td>
                             </tr>
                         </tbody>
-
                     </table>
                 </div>
 
@@ -743,15 +700,91 @@
                      style="border-color:var(--rt-border)">
                     Đang tải danh sách hóa đơn...
                 </div>
-
             </section>
 
             <footer class="text-center muted text-xs py-3">
                 Resident Portal © 2026
             </footer>
-
         </div>
     </main>
+</div>
+
+<!-- PAYMENT CONFIRMATION MODAL -->
+<div id="paymentModal"
+     class="payment-modal"
+     aria-hidden="true">
+
+    <div id="paymentBackdrop" class="payment-modal-backdrop"></div>
+
+    <div class="payment-modal-content" role="dialog" aria-modal="true"
+         aria-labelledby="paymentModalTitle">
+
+        <div class="flex justify-between items-center mb-5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl invoice-accent-soft flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 id="paymentModalTitle" class="font-bold text-lg">
+                        Thanh toán hóa đơn
+                    </h2>
+                    <p class="text-xs muted">Thanh toán mô phỏng</p>
+                </div>
+            </div>
+
+            <button type="button"
+                    id="closePaymentModal"
+                    class="muted hover:text-red-500"
+                    aria-label="Đóng cửa sổ thanh toán">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="rounded-xl p-4 mb-5"
+             style="background:var(--rt-surface-2, #f8fafc)">
+            <p class="text-xs muted">Mã hóa đơn</p>
+            <p id="paymentInvoiceId" class="font-bold mt-1">—</p>
+
+            <div class="border-t my-3" style="border-color:var(--rt-border)"></div>
+
+            <p class="text-xs muted">Nội dung hóa đơn</p>
+            <p id="paymentInvoiceContent" class="font-medium mt-1">—</p>
+
+            <div class="border-t my-3" style="border-color:var(--rt-border)"></div>
+
+            <p class="text-xs muted">Số tiền cần thanh toán</p>
+            <p id="paymentAmount" class="text-2xl font-bold invoice-accent-text mt-2">0 đ</p>
+        </div>
+
+        <div class="flex gap-3 p-3 rounded-xl mb-5"
+             style="background:rgba(59,130,246,.08)">
+            <i data-lucide="info" class="w-5 h-5 text-blue-500 flex-shrink-0"></i>
+            <p class="text-xs muted leading-5">
+                Đây là chức năng thanh toán mô phỏng phục vụ đồ án.
+                Không phát sinh giao dịch ngân hàng hoặc mất tiền thật.
+                Khi xác nhận, hệ thống sẽ cập nhật trạng thái hóa đơn.
+            </p>
+        </div>
+
+        <p id="paymentError" class="text-sm text-red-500 mb-3 hidden" role="alert"></p>
+
+        <div class="flex gap-3">
+            <button type="button"
+                    id="cancelPaymentBtn"
+                    class="flex-1 px-4 py-3 rounded-xl border text-sm font-semibold"
+                    style="border-color:var(--rt-border)">
+                Hủy
+            </button>
+
+            <button type="button"
+                    id="confirmPaymentBtn"
+                    class="flex-1 px-4 py-3 rounded-xl text-sm font-semibold text-white"
+                    style="background:var(--rt-accent)">
+                <i data-lucide="check-circle" class="w-4 h-4 inline-block mr-1"></i>
+                Xác nhận
+            </button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -770,8 +803,46 @@
     const accountDropdown = document.getElementById("accountDropdown");
     const logoutBtn = document.getElementById("logoutBtn");
 
+    const paymentModal = document.getElementById("paymentModal");
+    const paymentBackdrop = document.getElementById("paymentBackdrop");
+    const closePaymentModalBtn = document.getElementById("closePaymentModal");
+    const cancelPaymentBtn = document.getElementById("cancelPaymentBtn");
+    const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    const paymentError = document.getElementById("paymentError");
+
     let invoices = [];
     let invoiceChart = null;
+    let selectedInvoice = null;
+    let isPaying = false;
+
+    // ==============================
+    // GỬI API BẰNG JWT TOKEN
+    // ==============================
+
+    async function residentApiFetch(url, options = {}) {
+        const token = Auth.getToken();
+
+        if (!token) {
+            Auth.logout();
+            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+        }
+
+        const headers = new Headers(options.headers || {});
+        headers.set("Authorization", `Bearer ${token}`);
+
+        const response = await fetch(url, {
+            ...options,
+            headers,
+            credentials: "omit"
+        });
+
+        if (response.status === 401) {
+            Auth.logout();
+            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+        }
+
+        return response;
+    }
 
     // ==============================
     // ACCOUNT MENU
@@ -790,8 +861,7 @@
     accountMenuButton.addEventListener("click", function (event) {
         event.stopPropagation();
 
-        const isOpening =
-            accountDropdown.classList.contains("hidden");
+        const isOpening = accountDropdown.classList.contains("hidden");
 
         if (isOpening) {
             openAccountMenu();
@@ -800,7 +870,6 @@
         }
     });
 
-    // Bấm ra ngoài menu thì đóng
     document.addEventListener("click", function (event) {
         if (
             !accountMenuButton.contains(event.target) &&
@@ -810,10 +879,10 @@
         }
     });
 
-    // Nhấn Escape thì đóng menu
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
             closeAccountMenu();
+            closePaymentModal();
         }
     });
 
@@ -823,13 +892,11 @@
 
     async function loadResidentAccount() {
         try {
-            const response = await fetch("/api/resident/profile", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/profile", {
+                method: "GET"
             });
 
-            const contentType =
-                response.headers.get("content-type") || "";
+            const contentType = response.headers.get("content-type") || "";
 
             if (!contentType.includes("application/json")) {
                 throw new Error("Máy chủ không trả về JSON.");
@@ -838,30 +905,17 @@
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "Không lấy được thông tin cư dân."
-                );
+                throw new Error(result.message || "Không lấy được thông tin cư dân.");
             }
 
             const resident = result.data?.resident || {};
+            const residentName = resident.HoTen || resident.hoTen || "Cư dân";
+            const residentEmail = resident.Email || resident.email || "Tài khoản cư dân";
 
-            const residentName =
-                resident.HoTen || resident.hoTen || "Cư dân";
-
-            const residentEmail =
-                resident.Email || resident.email || "Tài khoản cư dân";
-
-            document.getElementById("headerName").textContent =
-                residentName;
-
-            document.getElementById("accountName").textContent =
-                residentName;
-
-            document.getElementById("accountEmail").textContent =
-                residentEmail;
-
-            document.getElementById("sidebarName").textContent =
-                residentName;
+            document.getElementById("headerName").textContent = residentName;
+            document.getElementById("accountName").textContent = residentName;
+            document.getElementById("accountEmail").textContent = residentEmail;
+            document.getElementById("sidebarName").textContent = residentName;
 
         } catch (error) {
             console.error("Lỗi tải thông tin cư dân:", error);
@@ -869,66 +923,15 @@
     }
 
     // ==============================
-    // LOGOUT
+    // LOGOUT BẰNG JWT
     // ==============================
 
-    async function logoutResident() {
-        const confirmed = confirm(
-            "Bạn có chắc chắn muốn đăng xuất không?"
-        );
+    function logoutResident() {
+        const confirmed = confirm("Bạn có chắc chắn muốn đăng xuất không?");
 
-        if (!confirmed) {
-            return;
-        }
+        if (!confirmed) return;
 
-        logoutBtn.disabled = true;
-
-        logoutBtn.innerHTML = `
-            <i data-lucide="loader-circle" size="25"></i>
-            <span>Đang đăng xuất...</span>
-        `;
-
-        lucide.createIcons();
-
-        try {
-            const response = await fetch("/api/logout", {
-                method: "POST",
-                credentials: "include"
-            });
-
-            const contentType =
-                response.headers.get("content-type") || "";
-
-            let result = {};
-
-            if (contentType.includes("application/json")) {
-                result = await response.json();
-            }
-
-            if (!response.ok || result.success === false) {
-                throw new Error(
-                    result.message || "Đăng xuất không thành công."
-                );
-            }
-
-            window.location.replace("/");
-
-        } catch (error) {
-            console.error("Lỗi đăng xuất:", error);
-
-            alert(
-                error.message || "Không thể đăng xuất. Vui lòng thử lại."
-            );
-
-            logoutBtn.disabled = false;
-
-            logoutBtn.innerHTML = `
-                <i data-lucide="log-out" size="25"></i>
-                <span>Đăng xuất</span>
-            `;
-
-            lucide.createIcons();
-        }
+        Auth.logout();
     }
 
     logoutBtn.addEventListener("click", logoutResident);
@@ -946,9 +949,7 @@
 
         const date = new Date(value);
 
-        if (isNaN(date.getTime())) {
-            return "—";
-        }
+        if (isNaN(date.getTime())) return "—";
 
         return date.toLocaleDateString("vi-VN");
     }
@@ -959,9 +960,9 @@
 
     function getStatus(status) {
         const statuses = {
-            CHUA_THANH_TOAN: "Chưa thanh toán",
+            CHUA_THAN_TOAN: "Chưa thanh toán",
             THANH_TOAN_MOT_PHAN: "Thanh toán một phần",
-            DA_THANH_TOAN: "Đã thanh toán",
+            DA_THAN_TOAN: "Đã thanh toán",
             QUA_HAN: "Quá hạn",
             DA_HUY: "Đã hủy"
         };
@@ -971,8 +972,8 @@
 
     function getStatusClass(status) {
         const classes = {
-            DA_THANH_TOAN: "bg-emerald-500/15 text-emerald-400",
-            CHUA_THANH_TOAN: "bg-orange-500/15 text-orange-400",
+            DA_THAN_TOAN: "bg-emerald-500/15 text-emerald-400",
+            CHUA_THAN_TOAN: "bg-orange-500/15 text-orange-400",
             THANH_TOAN_MOT_PHAN: "bg-blue-500/15 text-blue-400",
             QUA_HAN: "bg-red-500/15 text-red-400",
             DA_HUY: "bg-slate-500/15 text-slate-400"
@@ -987,48 +988,30 @@
 
     function updateStatistics() {
         const paid = invoices.filter(
-            item => item.TrangThai === "DA_THANH_TOAN"
+            item => item.TrangThai === "DA_THAN_TOAN"
         ).length;
 
         const unpaid = invoices.filter(item =>
-            [
-                "CHUA_THANH_TOAN",
-                "THANH_TOAN_MOT_PHAN",
-                "QUA_HAN"
-            ].includes(item.TrangThai)
+            ["CHUA_THAN_TOAN", "THANH_TOAN_MOT_PHAN", "QUA_HAN"].includes(item.TrangThai)
         ).length;
 
-        document.getElementById("totalInvoices").textContent =
-            invoices.length;
+        document.getElementById("totalInvoices").textContent = invoices.length;
+        document.getElementById("paidInvoices").textContent = paid;
+        document.getElementById("unpaidInvoices").textContent = unpaid;
 
-        document.getElementById("paidInvoices").textContent =
-            paid;
-
-        document.getElementById("unpaidInvoices").textContent =
-            unpaid;
-
-        document.getElementById("chartPaid").textContent =
-            paid;
-
-        document.getElementById("chartUnpaid").textContent =
-            invoices.filter(
-                item => item.TrangThai === "CHUA_THANH_TOAN"
-            ).length;
-
-        document.getElementById("chartPartial").textContent =
-            invoices.filter(
-                item => item.TrangThai === "THANH_TOAN_MOT_PHAN"
-            ).length;
-
-        document.getElementById("chartOverdue").textContent =
-            invoices.filter(
-                item => item.TrangThai === "QUA_HAN"
-            ).length;
-
-        document.getElementById("chartCancelled").textContent =
-            invoices.filter(
-                item => item.TrangThai === "DA_HUY"
-            ).length;
+        document.getElementById("chartPaid").textContent = paid;
+        document.getElementById("chartUnpaid").textContent = invoices.filter(
+            item => item.TrangThai === "CHUA_THAN_TOAN"
+        ).length;
+        document.getElementById("chartPartial").textContent = invoices.filter(
+            item => item.TrangThai === "THANH_TOAN_MOT_PHAN"
+        ).length;
+        document.getElementById("chartOverdue").textContent = invoices.filter(
+            item => item.TrangThai === "QUA_HAN"
+        ).length;
+        document.getElementById("chartCancelled").textContent = invoices.filter(
+            item => item.TrangThai === "DA_HUY"
+        ).length;
 
         updateChart();
     }
@@ -1039,25 +1022,11 @@
 
     function updateChart() {
         const counts = [
-            invoices.filter(item =>
-                item.TrangThai === "DA_THANH_TOAN"
-            ).length,
-
-            invoices.filter(item =>
-                item.TrangThai === "CHUA_THANH_TOAN"
-            ).length,
-
-            invoices.filter(item =>
-                item.TrangThai === "THANH_TOAN_MOT_PHAN"
-            ).length,
-
-            invoices.filter(item =>
-                item.TrangThai === "QUA_HAN"
-            ).length,
-
-            invoices.filter(item =>
-                item.TrangThai === "DA_HUY"
-            ).length
+            invoices.filter(item => item.TrangThai === "DA_THANH_TOAN").length,
+            invoices.filter(item => item.TrangThai === "CHUA_THAN_TOAN").length,
+            invoices.filter(item => item.TrangThai === "THANH_TOAN_MOT_PHAN").length,
+            invoices.filter(item => item.TrangThai === "QUA_HAN").length,
+            invoices.filter(item => item.TrangThai === "DA_HUY").length
         ];
 
         const canvas = document.getElementById("invoiceChart");
@@ -1068,7 +1037,6 @@
 
         invoiceChart = new Chart(canvas, {
             type: "doughnut",
-
             data: {
                 labels: [
                     "Đã thanh toán",
@@ -1077,10 +1045,8 @@
                     "Quá hạn",
                     "Đã hủy"
                 ],
-
                 datasets: [{
                     data: counts,
-
                     backgroundColor: [
                         "#10b981",
                         "#f97316",
@@ -1088,32 +1054,137 @@
                         "#ef4444",
                         "#94a3b8"
                     ],
-
                     borderWidth: 0,
                     hoverOffset: 8
                 }]
             },
-
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: "68%",
-
                 plugins: {
-                    legend: {
-                        display: false
-                    },
-
+                    legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: context =>
-                                ` ${context.label}: ${context.raw} hóa đơn`
+                            label: context => ` ${context.label}: ${context.raw} hóa đơn`
                         }
                     }
                 }
             }
         });
     }
+
+    // ==============================
+    // PAYMENT MODAL
+    // ==============================
+
+    function openPaymentModal(invoice) {
+        // Chỉ cho thanh toán hóa đơn chưa thanh toán hoặc quá hạn.
+        if (!["CHUA_THAN_TOAN", "QUA_HAN"].includes(invoice.TrangThai)) {
+            return;
+        }
+
+        selectedInvoice = invoice;
+
+        document.getElementById("paymentInvoiceId").textContent = invoice.MaHoaDon ?? "—";
+        document.getElementById("paymentInvoiceContent").textContent =
+            invoice.ThangThanhToan || "Hóa đơn";
+        document.getElementById("paymentAmount").textContent = formatMoney(invoice.TongTien);
+
+        paymentError.textContent = "";
+        paymentError.classList.add("hidden");
+
+        paymentModal.classList.add("show");
+        paymentModal.setAttribute("aria-hidden", "false");
+
+        lucide.createIcons();
+        confirmPaymentBtn.focus();
+    }
+
+    function closePaymentModal() {
+        if (isPaying) return;
+
+        paymentModal.classList.remove("show");
+        paymentModal.setAttribute("aria-hidden", "true");
+        selectedInvoice = null;
+    }
+
+    closePaymentModalBtn.addEventListener("click", closePaymentModal);
+    cancelPaymentBtn.addEventListener("click", closePaymentModal);
+    paymentBackdrop.addEventListener("click", closePaymentModal);
+
+    // ==============================
+    // SIMULATED PAYMENT
+    // ==============================
+
+    async function confirmSimulatedPayment() {
+        if (!selectedInvoice || isPaying) return;
+
+        const maHoaDon = selectedInvoice.MaHoaDon;
+
+        try {
+            isPaying = true;
+
+            confirmPaymentBtn.disabled = true;
+            cancelPaymentBtn.disabled = true;
+            closePaymentModalBtn.disabled = true;
+
+            confirmPaymentBtn.textContent = "Đang xử lý...";
+            paymentError.textContent = "";
+            paymentError.classList.add("hidden");
+
+            // Backend sẽ kiểm tra quyền sở hữu và cập nhật trạng thái hóa đơn.
+            const response = await residentApiFetch(
+                `/api/resident/invoices/${encodeURIComponent(maHoaDon)}/pay`,
+                { method: "POST" }
+            );
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error("Máy chủ không trả về dữ liệu JSON.");
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Thanh toán không thành công.");
+            }
+
+            paymentModal.classList.remove("show");
+            paymentModal.setAttribute("aria-hidden", "true");
+            selectedInvoice = null;
+
+            // Tải lại dữ liệu gốc từ Database để cập nhật bảng và biểu đồ.
+            await loadInvoices();
+
+            showNotice(
+                "Thanh toán mô phỏng thành công",
+                result.message || `Hóa đơn ${maHoaDon} đã được cập nhật.`
+            );
+
+        } catch (error) {
+            console.error("Lỗi thanh toán:", error);
+            paymentError.textContent = error.message;
+            paymentError.classList.remove("hidden");
+
+        } finally {
+            isPaying = false;
+
+            confirmPaymentBtn.disabled = false;
+            cancelPaymentBtn.disabled = false;
+            closePaymentModalBtn.disabled = false;
+
+            confirmPaymentBtn.innerHTML = `
+                <i data-lucide="check-circle" class="w-4 h-4 inline-block mr-1"></i>
+                Xác nhận
+            `;
+
+            lucide.createIcons();
+        }
+    }
+
+    confirmPaymentBtn.addEventListener("click", confirmSimulatedPayment);
 
     // ==============================
     // RENDER INVOICES
@@ -1125,17 +1196,11 @@
 
         const filtered = invoices.filter(invoice => {
             const matchesKeyword =
-                String(invoice.MaHoaDon ?? "")
-                    .toLowerCase()
-                    .includes(keyword) ||
-
-                String(invoice.ThangThanhToan ?? "")
-                    .toLowerCase()
-                    .includes(keyword);
+                String(invoice.MaHoaDon ?? "").toLowerCase().includes(keyword) ||
+                String(invoice.ThangThanhToan ?? "").toLowerCase().includes(keyword);
 
             const matchesStatus =
-                selectedStatus === "all" ||
-                invoice.TrangThai === selectedStatus;
+                selectedStatus === "all" || invoice.TrangThai === selectedStatus;
 
             return matchesKeyword && matchesStatus;
         });
@@ -1148,17 +1213,13 @@
 
             cell.colSpan = 7;
             cell.className = "text-center muted py-16";
-
             cell.textContent = invoices.length === 0
                 ? "Chưa có dữ liệu hóa đơn."
                 : "Không tìm thấy hóa đơn phù hợp.";
 
             row.appendChild(cell);
             invoiceTableBody.appendChild(row);
-
-            invoiceFooter.textContent =
-                "Không có hóa đơn để hiển thị";
-
+            invoiceFooter.textContent = "Không có hóa đơn để hiển thị";
             return;
         }
 
@@ -1172,8 +1233,7 @@
 
             // Nội dung
             const contentCell = document.createElement("td");
-            contentCell.textContent =
-                invoice.ThangThanhToan ?? "Hóa đơn";
+            contentCell.textContent = invoice.ThangThanhToan ?? "Hóa đơn";
             row.appendChild(contentCell);
 
             // Ngày phát hành
@@ -1183,8 +1243,7 @@
 
             // Hạn thanh toán
             const dueDateCell = document.createElement("td");
-            dueDateCell.textContent =
-                formatDate(invoice.HanThanhToan);
+            dueDateCell.textContent = formatDate(invoice.HanThanhToan);
             row.appendChild(dueDateCell);
 
             // Số tiền
@@ -1195,27 +1254,50 @@
 
             // Trạng thái
             const statusCell = document.createElement("td");
-
             const badge = document.createElement("span");
-            badge.className =
-                `invoice-status ${getStatusClass(invoice.TrangThai)}`;
-
+            badge.className = `invoice-status ${getStatusClass(invoice.TrangThai)}`;
             badge.textContent = getStatus(invoice.TrangThai);
-
             statusCell.appendChild(badge);
             row.appendChild(statusCell);
 
             // Thao tác
             const actionCell = document.createElement("td");
-            actionCell.className = "muted";
-            actionCell.textContent = "—";
-            row.appendChild(actionCell);
 
+            if (["CHUA_THAN_TOAN", "QUA_HAN"].includes(invoice.TrangThai)) {
+                const payButton = document.createElement("button");
+                payButton.type = "button";
+                payButton.className = "payment-btn";
+                payButton.innerHTML = `
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    Thanh toán
+                `;
+
+                payButton.addEventListener("click", function () {
+                    openPaymentModal(invoice);
+                });
+
+                actionCell.appendChild(payButton);
+
+            } else if (invoice.TrangThai === "DA_THAN_TOAN") {
+                const completed = document.createElement("span");
+                completed.className = "text-emerald-500 text-xs font-semibold";
+                completed.innerHTML = `
+                    <i data-lucide="check-circle" class="w-4 h-4 inline-block mr-1"></i>
+                    Hoàn tất
+                `;
+                actionCell.appendChild(completed);
+
+            } else {
+                actionCell.className = "muted";
+                actionCell.textContent = "—";
+            }
+
+            row.appendChild(actionCell);
             invoiceTableBody.appendChild(row);
         });
 
-        invoiceFooter.textContent =
-            `Hiển thị ${filtered.length} / ${invoices.length} hóa đơn`;
+        invoiceFooter.textContent = `Hiển thị ${filtered.length} / ${invoices.length} hóa đơn`;
+        lucide.createIcons();
     }
 
     // ==============================
@@ -1223,11 +1305,8 @@
     // ==============================
 
     function showNotice(title, message) {
-        document.getElementById("noticeTitle").textContent =
-            title;
-
-        document.getElementById("noticeMessage").textContent =
-            message;
+        document.getElementById("noticeTitle").textContent = title;
+        document.getElementById("noticeMessage").textContent = message;
     }
 
     // ==============================
@@ -1241,13 +1320,11 @@
                 "Vui lòng chờ trong giây lát."
             );
 
-            const response = await fetch("/api/resident/invoices", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/invoices", {
+                method: "GET"
             });
 
-            const contentType =
-                response.headers.get("content-type") || "";
+            const contentType = response.headers.get("content-type") || "";
 
             if (!contentType.includes("application/json")) {
                 throw new Error(
@@ -1258,14 +1335,10 @@
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "Không lấy được danh sách hóa đơn."
-                );
+                throw new Error(result.message || "Không lấy được danh sách hóa đơn.");
             }
 
-            invoices = Array.isArray(result.data)
-                ? result.data
-                : [];
+            invoices = Array.isArray(result.data) ? result.data : [];
 
             updateStatistics();
             renderInvoices();
@@ -1285,11 +1358,7 @@
         } catch (error) {
             console.error("Lỗi tải hóa đơn:", error);
 
-            showNotice(
-                "Không thể tải dữ liệu",
-                error.message
-            );
-
+            showNotice("Không thể tải dữ liệu", error.message);
             invoiceTableBody.innerHTML = "";
 
             const row = document.createElement("tr");
@@ -1301,7 +1370,6 @@
 
             row.appendChild(cell);
             invoiceTableBody.appendChild(row);
-
             invoiceFooter.textContent = "Lỗi tải dữ liệu";
         }
     }

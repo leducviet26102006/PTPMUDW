@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -16,6 +15,12 @@
     <!-- Giao diện dùng chung -->
     <link rel="stylesheet" href="resident-theme.css">
     <script src="resident-theme.js"></script>
+
+    <!-- Xác thực JWT và kiểm tra quyền Cư dân -->
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(1);
+    </script>
 
     <style>
         :root {
@@ -362,7 +367,7 @@
                         </div>
 
                         <!-- CÀI ĐẶT -->
-                        <a href="./Settings.html" class="account-menu-item">
+                        <a href="./Setting.html" class="account-menu-item">
                             <i data-lucide="settings" size="25"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
@@ -698,6 +703,35 @@
 
     let residentData = null;
 
+    // ==============================
+    // GỬI API BẰNG JWT TOKEN
+    // ==============================
+
+    async function residentApiFetch(url, options = {}) {
+        const token = Auth.getToken();
+
+        if (!token) {
+            Auth.logout();
+            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+        }
+
+        const headers = new Headers(options.headers || {});
+        headers.set("Authorization", `Bearer ${token}`);
+
+        const response = await fetch(url, {
+            ...options,
+            headers,
+            credentials: "omit"
+        });
+
+        if (response.status === 401) {
+            Auth.logout();
+            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+        }
+
+        return response;
+    }
+
     const editModal = document.getElementById("editModal");
     const profileForm = document.getElementById("profileForm");
     const profileNotice = document.getElementById("profileNotice");
@@ -852,9 +886,8 @@
     // Lấy thông tin hồ sơ từ Backend
     async function loadProfile() {
         try {
-            const response = await fetch("/api/resident/profile", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/profile", {
+                method: "GET"
             });
 
             const result = await readApiResponse(response);
@@ -945,9 +978,8 @@
             saveBtn.disabled = true;
             saveBtn.textContent = "Đang lưu...";
 
-            const response = await fetch("/api/resident/profile", {
+            const response = await residentApiFetch("/api/resident/profile", {
                 method: "PUT",
-                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -982,58 +1014,17 @@
         }
     });
 
-    // ĐĂNG XUẤT GIỐNG DASHBOARD
-    async function logoutResident() {
-        const button = document.getElementById("logoutBtn");
-        const accountDropdown = document.getElementById("accountDropdown");
+    // ==============================
+    // ĐĂNG XUẤT BẰNG JWT TOKEN
+    // ==============================
 
-        if (!button) return;
-
+    function logoutResident() {
         if (!confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
             return;
         }
 
-        button.disabled = true;
-
-        button.innerHTML = `
-            <i data-lucide="loader-circle" size="25"></i>
-            <span>Đang đăng xuất...</span>
-        `;
-
-        lucide.createIcons();
-
-        try {
-            const response = await fetch("/api/logout", {
-                method: "POST",
-                credentials: "include"
-            });
-
-            const result = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                throw new Error(
-                    result.message || "Đăng xuất thất bại. Vui lòng thử lại."
-                );
-            }
-
-            // Quay về trang đăng nhập
-            window.location.replace("/");
-
-        } catch (error) {
-            console.error("Lỗi đăng xuất:", error);
-
-            alert(error.message || "Không thể kết nối tới máy chủ.");
-
-            button.disabled = false;
-
-            button.innerHTML = `
-                <i data-lucide="log-out" size="25"></i>
-                <span>Đăng xuất</span>
-            `;
-
-            lucide.createIcons();
-            accountDropdown?.classList.remove("hidden");
-        }
+        // Xóa qltn_access_token, qltn_user và chuyển về trang đăng nhập.
+        Auth.logout();
     }
 
     // ĐIỀU KHIỂN MENU TÀI KHOẢN
