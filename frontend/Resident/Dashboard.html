@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -16,6 +15,12 @@
 
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
+
+    <!-- Xác thực JWT và kiểm tra quyền Cư dân -->
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(1);
+    </script>
 
     <style>
         * {
@@ -511,7 +516,7 @@
                             </span>
                         </div>
 
-                        <a href="./Settings.html" class="account-menu-item">
+                        <a href="./Setting.html" class="account-menu-item">
                             <i data-lucide="settings" size="25" class="muted"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
@@ -874,6 +879,36 @@
     let invoiceChart = null;
 
     // ==============================
+    // GỬI API BẰNG JWT TOKEN
+    // ==============================
+
+    async function residentApiFetch(url, options = {}) {
+        const token = Auth.getToken();
+
+        if (!token) {
+            Auth.logout();
+            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+        }
+
+        const headers = new Headers(options.headers || {});
+        headers.set("Authorization", `Bearer ${token}`);
+
+        const response = await fetch(url, {
+            ...options,
+            headers,
+            // Không sử dụng Session Cookie để xác thực nữa.
+            credentials: "omit"
+        });
+
+        if (response.status === 401) {
+            Auth.logout();
+            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+        }
+
+        return response;
+    }
+
+    // ==============================
     // HÀM DÙNG CHUNG
     // ==============================
 
@@ -1024,9 +1059,8 @@
 
     async function loadResidentInfo() {
         try {
-            const response = await fetch("/api/resident/profile", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/profile", {
+                method: "GET"
             });
 
             const contentType =
@@ -1134,9 +1168,8 @@
 
     async function loadDashboard() {
         try {
-            const response = await fetch("/api/resident/dashboard", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/dashboard", {
+                method: "GET"
             });
 
             const contentType =
@@ -1425,20 +1458,14 @@
     // ĐĂNG XUẤT
     // ==============================
 
-    async function logoutResident() {
+    function logoutResident() {
         const button = document.getElementById("logoutBtn");
-        const accountDropdown =
-            document.getElementById("accountDropdown");
 
-        if (
-            !button ||
-            !confirm("Bạn có chắc chắn muốn đăng xuất không?")
-        ) {
+        if (!button || !confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
             return;
         }
 
         button.disabled = true;
-
         button.innerHTML = `
             <i data-lucide="loader-circle" size="25"></i>
             <span>Đang đăng xuất...</span>
@@ -1446,38 +1473,8 @@
 
         lucide.createIcons();
 
-        try {
-            const response = await fetch("/api/logout", {
-                method: "POST",
-                credentials: "include"
-            });
-
-            const result = await response.json().catch(() => ({}));
-
-            if (!response.ok || result.success === false) {
-                throw new Error(
-                    result.message || "Đăng xuất thất bại. Vui lòng thử lại."
-                );
-            }
-
-            window.location.replace("/");
-
-        } catch (error) {
-            console.error("Lỗi đăng xuất:", error);
-
-            alert(error.message || "Không thể kết nối tới máy chủ.");
-
-            button.disabled = false;
-
-            button.innerHTML = `
-                <i data-lucide="log-out" size="25"></i>
-                <span>Đăng xuất</span>
-            `;
-
-            lucide.createIcons();
-
-            accountDropdown?.classList.remove("hidden");
-        }
+        // Auth.logout() xóa qltn_access_token, qltn_user và chuyển về trang đăng nhập.
+        Auth.logout();
     }
 
     // ==============================

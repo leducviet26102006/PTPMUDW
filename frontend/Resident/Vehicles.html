@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -15,6 +14,12 @@
 
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
+
+    <!-- XÁC THỰC JWT VÀ KIỂM TRA QUYỀN CƯ DÂN -->
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(1);
+    </script>
 
     <style>
         * {
@@ -382,7 +387,7 @@
                     Bảo trì &amp; sửa chữa
                 </a>
 
-                <a href="./Settings.html"
+                <a href="./Setting.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     Cài đặt
@@ -791,6 +796,36 @@
     let vehicleList = [];
 
     // ==============================
+    // GỬI API BẰNG JWT TOKEN
+    // ==============================
+
+    async function residentApiFetch(url, options = {}) {
+        const token = Auth.getToken();
+
+        if (!token) {
+            Auth.logout();
+            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+        }
+
+        const headers = new Headers(options.headers || {});
+
+        headers.set("Authorization", `Bearer ${token}`);
+
+        const response = await fetch(url, {
+            ...options,
+            headers,
+            credentials: "omit"
+        });
+
+        if (response.status === 401) {
+            Auth.logout();
+            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+        }
+
+        return response;
+    }
+
+    // ==============================
     // ACCOUNT MENU
     // ==============================
 
@@ -840,9 +875,8 @@
 
     async function loadResidentAccount() {
         try {
-            const response = await fetch("/api/resident/profile", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/profile", {
+                method: "GET"
             });
 
             const contentType =
@@ -886,10 +920,10 @@
     }
 
     // ==============================
-    // LOGOUT
+    // LOGOUT BẰNG JWT
     // ==============================
 
-    async function logoutResident() {
+    function logoutResident() {
         const confirmed = confirm(
             "Bạn có chắc chắn muốn đăng xuất không?"
         );
@@ -898,54 +932,8 @@
             return;
         }
 
-        logoutBtn.disabled = true;
-
-        logoutBtn.innerHTML = `
-            <i data-lucide="loader-circle" size="25"></i>
-            <span>Đang đăng xuất...</span>
-        `;
-
-        lucide.createIcons();
-
-        try {
-            const response = await fetch("/api/logout", {
-                method: "POST",
-                credentials: "include"
-            });
-
-            const contentType =
-                response.headers.get("content-type") || "";
-
-            let result = {};
-
-            if (contentType.includes("application/json")) {
-                result = await response.json();
-            }
-
-            if (!response.ok || result.success === false) {
-                throw new Error(
-                    result.message || "Đăng xuất không thành công."
-                );
-            }
-
-            window.location.replace("/");
-
-        } catch (error) {
-            console.error("Lỗi đăng xuất:", error);
-
-            alert(
-                error.message || "Không thể đăng xuất. Vui lòng thử lại."
-            );
-
-            logoutBtn.disabled = false;
-
-            logoutBtn.innerHTML = `
-                <i data-lucide="log-out" size="25"></i>
-                <span>Đăng xuất</span>
-            `;
-
-            lucide.createIcons();
-        }
+        // Xóa qltn_access_token và qltn_user.
+        Auth.logout();
     }
 
     logoutBtn.addEventListener("click", logoutResident);
@@ -1192,9 +1180,8 @@
                 </tr>
             `;
 
-            const response = await fetch("/api/resident/vehicles", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/vehicles", {
+                method: "GET"
             });
 
             const result = await readJsonResponse(response);
@@ -1275,9 +1262,8 @@
             submitVehicleBtn.disabled = true;
             submitVehicleBtn.textContent = "Đang gửi...";
 
-            const response = await fetch("/api/resident/vehicles", {
+            const response = await residentApiFetch("/api/resident/vehicles", {
                 method: "POST",
-                credentials: "include",
 
                 headers: {
                     "Content-Type": "application/json"

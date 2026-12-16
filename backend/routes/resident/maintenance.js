@@ -9,7 +9,8 @@ const router = Router();
 // =====================================================
 router.get("/maintenance", async (req, res) => {
     try {
-        const maCuDan = req.session.user?.maCuDan;
+        // Lấy mã cư dân từ thông tin JWT đã được giải mã
+        const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
             return res.status(401).json({
@@ -86,7 +87,8 @@ router.get("/maintenance", async (req, res) => {
 // =====================================================
 router.post("/maintenance", async (req, res) => {
     try {
-        const maCuDan = req.session.user?.maCuDan;
+        // Lấy mã cư dân từ thông tin JWT đã được giải mã
+        const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
             return res.status(401).json({

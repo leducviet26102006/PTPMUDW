@@ -7,8 +7,8 @@ const router = Router();
 // API lấy danh sách hóa đơn của cư dân đang đăng nhập
 router.get("/invoices", async (req, res) => {
     try {
-        // Lấy mã cư dân từ session
-        const maCuDan = req.session.user?.maCuDan;
+        // Lấy mã cư dân từ thông tin JWT đã được giải mã
+        const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
             return res.status(401).json({
