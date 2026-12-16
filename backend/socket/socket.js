@@ -1,43 +1,92 @@
 
 import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
 
-let io;
+let io = null;
 
-export function initSocket(server, sessionMiddleware) {
-    io = new Server(server);
-
-    // Sử dụng chung session với Express
-    io.engine.use(sessionMiddleware);
-
-    // Kiểm tra quyền truy cập Socket
-    io.use((socket, next) => {
-        const session = socket.request.session;
-
-        if (!session || session.role !== "ADMIN") {
-            return next(new Error("Không có quyền truy cập"));
+// Khởi tạo Socket.IO
+export const initSocket = (server) => {
+    io = new Server(server, {
+        cors: {
+            origin: true,
+            credentials: true
         }
-
-        next();
     });
 
-    io.on("connection", socket => {
-        console.log("Admin đã kết nối Socket:", socket.id);
+    // Xác thực JWT trước khi cho phép kết nối
+    io.use((socket, next) => {
+        try {
+            const token = socket.handshake.auth?.token;
 
-        // Đưa Admin vào phòng riêng
-        socket.join("ADMIN");
+            if (!token) {
+                return next(new Error("UNAUTHORIZED"));
+            }
 
-        socket.on("disconnect", () => {
-            console.log("Admin đã ngắt kết nối:", socket.id);
+            const decoded = jwt.verify(
+                token,
+                process.env.JWT_ACCESS_SECRET
+            );
+
+            // Chỉ cho phép Admin kết nối
+            if (Number(decoded.role) !== 4) {
+                return next(new Error("FORBIDDEN"));
+            }
+
+            // Lưu thông tin tài khoản vào socket
+            socket.user = {
+                id: decoded.id,
+                username: decoded.username,
+                role: decoded.role
+            };
+
+            next();
+
+        } catch (error) {
+            return next(new Error("UNAUTHORIZED"));
+        }
+    });
+
+    // Xử lý khi Admin kết nối thành công
+    io.on("connection", (socket) => {
+        console.log(
+            `Admin ${socket.user.username} đã kết nối Socket.IO`
+        );
+
+        // Đưa Admin vào phòng chung
+        socket.join("admins");
+
+        // Khi Admin ngắt kết nối
+        socket.on("disconnect", (reason) => {
+            console.log(
+                `Admin ${socket.user.username} đã ngắt kết nối: ${reason}`
+            );
         });
     });
 
-    return io;
-}
+    console.log("Socket.IO đã khởi tạo thành công");
 
-export function getIO() {
+    return io;
+};
+
+
+// Gửi thông báo đến tất cả Admin đang online
+export const emitToAdmins = (event, data) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    io.to("admins").emit(event, data);
+
+    return true;
+};
+
+
+// Lấy instance Socket.IO nếu cần sử dụng
+export const getIO = () => {
     if (!io) {
         throw new Error("Socket.IO chưa được khởi tạo");
     }
 
     return io;
-}
+};

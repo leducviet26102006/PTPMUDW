@@ -716,8 +716,10 @@ export const countMaintenanceInProgress = async () => {
 };
 
 
+
+
 // =====================================================
-// 22. ĐẾM SỐ YÊU CẦU CHƯA TIẾP NHẬN
+// 22. ĐẾM SỐ YÊU CẦU CHƯA HOÀN THÀNH
 // =====================================================
 export const countMaintenancePending = async () => {
     const db = await connectDB();
@@ -725,7 +727,11 @@ export const countMaintenancePending = async () => {
     const result = await db.request().query(`
         SELECT COUNT(*) AS SoLuong
         FROM YeuCauSuaChua
-        WHERE TrangThai = 'CHO_TIEP_NHAN'
+        WHERE TrangThai IN (
+            'CHO_TIEP_NHAN',
+            'DA_TIEP_NHAN',
+            'DANG_XU_LY'
+        )
     `);
 
     return result.recordset[0].SoLuong;

@@ -1,418 +1,417 @@
-
 document.addEventListener("DOMContentLoaded", () => {
-    Contract.init();
+  Contract.init();
 });
 
 const Contract = (() => {
+  // =====================================================
+  // 1. CONFIG & STATE
+  // =====================================================
 
-    // =====================================================
-    // 1. CONFIG & STATE
-    // =====================================================
+  const API = "/api/admin/contracts";
 
-    const API = "/api/admin/contracts";
+  const state = {
+    contracts: [],
+    residents: [],
+    companies: [],
+    spaces: [],
 
-    const state = {
-        contracts: [],
-        residents: [],
-        companies: [],
-        spaces: [],
+    // Danh sách hợp đồng sắp hết hạn
+    expiringContracts: [],
 
-        // Danh sách hợp đồng sắp hết hạn
-        expiringContracts: [],
+    type: "",
+    currentPage: 1,
+    pageSize: 8,
 
-        type: "",
-        currentPage: 1,
-        pageSize: 8,
+    // Phân trang riêng cho hợp đồng sắp hết hạn
+    expiringPage: 1,
+    expiringPageSize: 5,
 
-        // Phân trang riêng cho hợp đồng sắp hết hạn
-        expiringPage: 1,
-        expiringPageSize: 5,
+    editingId: null,
+    loading: false,
+  };
 
-        editingId: null,
-        loading: false
-    };
+  const $ = (id) => document.getElementById(id);
 
-    const $ = id => document.getElementById(id);
+  // =====================================================
+  // 2. HELPERS
+  // =====================================================
 
-    // =====================================================
-    // 2. HELPERS
-    // =====================================================
+  function escapeHTML(value) {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[char],
+    );
+  }
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
+  function formatMoney(value) {
+    return new Intl.NumberFormat("vi-VN").format(Number(value) || 0) + " đ";
+  }
+
+  function formatDate(value) {
+    if (!value) return "--";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "--";
+
+    return date.toLocaleDateString("vi-VN");
+  }
+
+  function dateInput(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return String(value).slice(0, 10);
     }
 
-    function formatMoney(value) {
-        return new Intl.NumberFormat("vi-VN").format(
-            Number(value) || 0
-        ) + " đ";
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+  function showToast(message) {
+    const toast = $("toast");
+    const toastMessage = $("toastMessage");
+
+    if (!toast || !toastMessage) {
+      alert(message);
+      return;
     }
 
-    function formatDate(value) {
-        if (!value) return "--";
+    toastMessage.textContent = message;
 
-        const date = new Date(value);
+    toast.classList.remove("hidden");
+    toast.classList.add("flex");
 
-        if (Number.isNaN(date.getTime())) return "--";
+    clearTimeout(showToast.timer);
 
-        return date.toLocaleDateString("vi-VN");
-    }
+    showToast.timer = setTimeout(() => {
+      toast.classList.add("hidden");
+      toast.classList.remove("flex");
+    }, 3000);
+  }
 
-    function dateInput(value) {
-        if (!value) return "";
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return String(value).slice(0, 10);
-        }
-
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-    }
-
-    function showToast(message) {
-        const toast = $("toast");
-        const toastMessage = $("toastMessage");
-
-        if (!toast || !toastMessage) {
-            alert(message);
-            return;
-        }
-
-        toastMessage.textContent = message;
-
-        toast.classList.remove("hidden");
-        toast.classList.add("flex");
-
-        clearTimeout(showToast.timer);
-
-        showToast.timer = setTimeout(() => {
-            toast.classList.add("hidden");
-            toast.classList.remove("flex");
-        }, 3000);
-    }
-
-    async function fetchAPI(url, options = {}) {
+  async function fetchAPI(url, options = {}) {
     const token = sessionStorage.getItem("qltn_access_token");
 
     const response = await fetch(url, {
-        ...options,
-        headers: {
-            ...options.headers,
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json"
-        },
-        credentials: "omit"
+      ...options,
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
+      credentials: "omit",
     });
 
-
-        if (response.status === 401 || response.status === 403) {
-            throw new Error("Bạn không có quyền thực hiện thao tác này.");
-        }
-
-        const result = await response.json();
-
-        if (!response.ok || result.success === false) {
-            throw new Error(result.message || "Có lỗi xảy ra.");
-        }
-
-        return result.data ?? result;
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("Bạn không có quyền thực hiện thao tác này.");
     }
 
-    function setText(id, value) {
-        const element = $(id);
-        if (element) element.textContent = value ?? "--";
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+      throw new Error(result.message || "Có lỗi xảy ra.");
     }
 
-    function setWidth(id, value) {
-        const element = $(id);
+    return result.data ?? result;
+  }
 
-        if (element) {
-            element.style.width =
-                `${Math.max(0, Math.min(100, Number(value) || 0))}%`;
-        }
+  function setText(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value ?? "--";
+  }
+
+  function setWidth(id, value) {
+    const element = $(id);
+
+    if (element) {
+      element.style.width = `${Math.max(0, Math.min(100, Number(value) || 0))}%`;
+    }
+  }
+
+  function getTypeLabel(type) {
+    return type === "CAN_HO" ? "Căn hộ" : "Văn phòng";
+  }
+
+  function getStatus(contract) {
+    const status = contract.TrangThaiHienThi || contract.TrangThai;
+
+    if (status === "DA_HUY" || status === "CANCELLED") {
+      return "CANCELLED";
     }
 
-    function getTypeLabel(type) {
-        return type === "CAN_HO" ? "Căn hộ" : "Văn phòng";
+    if (status === "CHO_HIEU_LUC" || status === "PENDING") {
+      return "PENDING";
     }
 
-    function getStatus(contract) {
-        const status = contract.TrangThaiHienThi ||
-            contract.TrangThai;
-
-        if (status === "DA_HUY" || status === "CANCELLED") {
-            return "CANCELLED";
-        }
-
-        if (status === "CHO_HIEU_LUC" || status === "PENDING") {
-            return "PENDING";
-        }
-
-        if (status === "HET_HAN" || status === "EXPIRED") {
-            return "EXPIRED";
-        }
-
-        if (status === "EXPIRING") {
-            return "EXPIRING";
-        }
-
-        if (status === "HIEU_LUC") {
-            const end = new Date(contract.NgayKetThuc);
-            const today = new Date();
-
-            today.setHours(0, 0, 0, 0);
-
-            const diff = Math.ceil(
-                (end - today) / (1000 * 60 * 60 * 24)
-            );
-
-            if (diff < 0) return "EXPIRED";
-            if (diff <= 30) return "EXPIRING";
-        }
-
-        return status === "ACTIVE" ? "ACTIVE" : "ACTIVE";
+    if (status === "HET_HAN" || status === "EXPIRED") {
+      return "EXPIRED";
     }
 
-    function getStatusLabel(status) {
-        return {
-            ACTIVE: "Đang hiệu lực",
-            EXPIRING: "Sắp hết hạn",
-            EXPIRED: "Đã hết hạn",
-            PENDING: "Chờ xác nhận",
-            CANCELLED: "Đã hủy"
-        }[status] || "Không xác định";
+    if (status === "EXPIRING") {
+      return "EXPIRING";
     }
 
-    function getStatusClass(status) {
-        return {
-            ACTIVE: "status-active",
-            EXPIRING: "status-expiring",
-            EXPIRED: "status-expired",
-            PENDING: "status-pending",
-            CANCELLED: "status-expired"
-        }[status] || "status-pending";
+    if (status === "HIEU_LUC") {
+      const end = new Date(contract.NgayKetThuc);
+      const today = new Date();
+
+      today.setHours(0, 0, 0, 0);
+
+      const diff = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+
+      if (diff < 0) return "EXPIRED";
+      if (diff <= 30) return "EXPIRING";
     }
 
-    function getContractCode(id) {
-        return `HD${String(id).padStart(5, "0")}`;
+    return status === "ACTIVE" ? "ACTIVE" : "ACTIVE";
+  }
+
+  function getStatusLabel(status) {
+    return (
+      {
+        ACTIVE: "Đang hiệu lực",
+        EXPIRING: "Sắp hết hạn",
+        EXPIRED: "Đã hết hạn",
+        PENDING: "Chờ xác nhận",
+        CANCELLED: "Đã hủy",
+      }[status] || "Không xác định"
+    );
+  }
+
+  function getStatusClass(status) {
+    return (
+      {
+        ACTIVE: "status-active",
+        EXPIRING: "status-expiring",
+        EXPIRED: "status-expired",
+        PENDING: "status-pending",
+        CANCELLED: "status-expired",
+      }[status] || "status-pending"
+    );
+  }
+
+  function getContractCode(id) {
+    return `HD${String(id).padStart(5, "0")}`;
+  }
+
+  // =====================================================
+  // 3. LOAD DATA
+  // =====================================================
+
+  async function loadAll() {
+    if (state.loading) return;
+
+    state.loading = true;
+
+    try {
+      await Promise.all([loadSummary(), loadContracts(), loadOptions()]);
+    } catch (error) {
+      console.error("Contract:", error);
+      showToast(error.message);
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  async function loadSummary() {
+    const data = await fetchAPI(`${API}/summary`);
+
+    renderSummary(data);
+  }
+
+  async function loadContracts() {
+    const params = new URLSearchParams({
+      type: state.type,
+      sort: $("filterContractSort")?.value || "newest",
+    });
+
+    const status = $("filterContractStatus")?.value || "";
+    const keyword = $("searchContract")?.value.trim() || "";
+
+    if (status) params.set("status", status);
+    if (keyword) params.set("keyword", keyword);
+
+    state.contracts = await fetchAPI(`${API}?${params}`);
+
+    const sort = $("filterContractSort")?.value || "newest";
+
+    state.contracts.sort((a, b) => {
+        const dateA = new Date(a.NgayKy || a.NgayBatDau).getTime();
+        const dateB = new Date(b.NgayKy || b.NgayBatDau).getTime();
+
+        return sort === "oldest"
+            ? dateA - dateB
+            : dateB - dateA;
+    });
+
+    state.currentPage = 1;
+
+    renderContracts();
+  }
+
+  async function loadOptions() {
+    const data = await fetchAPI(`${API}/options`);
+
+    state.residents = data.residents || [];
+    state.companies = data.companies || [];
+    state.spaces = data.spaces || [];
+
+    renderCustomerOptions();
+    renderSpaceOptions();
+  }
+
+  // =====================================================
+  // 4. SUMMARY
+  // =====================================================
+
+  function renderSummary(data) {
+    const total = Number(data.TongHopDong) || 0;
+    const active = Number(data.HopDongHieuLuc) || 0;
+    const expiring = Number(data.HopDongSapHetHan) || 0;
+    const expired = Number(data.HopDongHetHan) || 0;
+
+    const apartmentTotal = Number(data.HopDongCanHo) || 0;
+    const officeTotal = Number(data.HopDongVanPhong) || 0;
+
+    const apartmentActive = Number(data.CanHoHieuLuc) || 0;
+    const officeActive = Number(data.VanPhongHieuLuc) || 0;
+
+    const officeExpiringCount = Number(data.vanPhongSapHetHan) ||0;
+    const apartmentExpiringCount = Number(data.CanHoSapHetHan) ||0;
+    const apartmentExpiredCount = Number(data.CanHoHetHan) ||0;
+    const officeExpiredCount = Number(data.VanPhongHetHan) ||0;
+    // Thống kê tổng quan
+    setText("totalContracts", total);
+    setText("activeContracts", active);
+    setText("expiringContracts", expiring);
+    setText("expiringCount", expiring);
+    setText("expiredContracts", expired);
+
+    // Thống kê theo loại mặt bằng
+    setText("apartmentContractCount", apartmentTotal);
+    setText("officeContractCount", officeTotal);
+
+    setText("apartmentActiveCount", apartmentActive);
+    setText("officeActiveCount", officeActive);
+
+    // API hiện tại chưa trả về các số liệu này
+    setText("apartmentExpiringCount", apartmentExpiringCount);
+    setText("officeExpiringCount", officeExpiringCount);
+    setText("apartmentExpiredCount", apartmentExpiredCount);
+    setText("officeExpiredCount", officeExpiredCount);
+
+    // Tỷ lệ thống kê
+    const activeRate = total ? (active / total) * 100 : 0;
+    const expiringRate = total ? (expiring / total) * 100 : 0;
+    const expiredRate = total ? (expired / total) * 100 : 0;
+
+    setText("activePercent", `${activeRate.toFixed(1)}%`);
+    setText("expiringPercent", `${expiringRate.toFixed(1)}%`);
+    setText("expiredPercent", `${expiredRate.toFixed(1)}%`);
+
+    setWidth("activeProgress", activeRate);
+    setWidth("expiringProgress", expiringRate);
+    setWidth("expiredProgress", expiredRate);
+
+    // Thanh tiến trình căn hộ
+    setWidth(
+      "apartmentActiveProgress",
+      apartmentTotal ? (apartmentActive / apartmentTotal) * 100 : 0,
+    );
+
+    // Thanh tiến trình văn phòng
+    setWidth(
+      "officeActiveProgress",
+      officeTotal ? (officeActive / officeTotal) * 100 : 0,
+    );
+
+    // Lưu danh sách sắp hết hạn vào state
+    state.expiringContracts = Array.isArray(data.expiringList)
+      ? data.expiringList
+      : [];
+
+    // Khi tải dữ liệu mới, quay về trang đầu
+    state.expiringPage = 1;
+
+    renderExpiringList();
+  }
+
+  // =====================================================
+  // 5. EXPIRING CONTRACTS
+  // =====================================================
+
+  function renderExpiringList() {
+    const container = $("expiringContractList");
+    const pagination = $("expiringContractPagination");
+
+    if (!container) return;
+
+    const contracts = state.expiringContracts;
+
+    const total = contracts.length;
+
+    const totalPages = Math.ceil(total / state.expiringPageSize);
+
+    // Kiểm tra trang hiện tại
+    if (totalPages > 0 && state.expiringPage > totalPages) {
+      state.expiringPage = totalPages;
     }
 
-    // =====================================================
-    // 3. LOAD DATA
-    // =====================================================
-
-    async function loadAll() {
-        if (state.loading) return;
-
-        state.loading = true;
-
-        try {
-            await Promise.all([
-                loadSummary(),
-                loadContracts(),
-                loadOptions()
-            ]);
-        } catch (error) {
-            console.error("Contract:", error);
-            showToast(error.message);
-        } finally {
-            state.loading = false;
-        }
+    if (totalPages === 0) {
+      state.expiringPage = 1;
     }
 
-    async function loadSummary() {
-        const data = await fetchAPI(`${API}/summary`);
+    // Số lượng hợp đồng
+    setText("expiringListCount", `${total} hợp đồng`);
 
-        renderSummary(data);
-    }
-
-    async function loadContracts() {
-        const params = new URLSearchParams({
-            type: state.type,
-            sort: $("filterContractSort")?.value || "newest"
-        });
-
-        const status = $("filterContractStatus")?.value || "";
-        const keyword = $("searchContract")?.value.trim() || "";
-
-        if (status) params.set("status", status);
-        if (keyword) params.set("keyword", keyword);
-
-        state.contracts = await fetchAPI(`${API}?${params}`);
-
-        state.currentPage = 1;
-
-        renderContracts();
-    }
-
-    async function loadOptions() {
-        const data = await fetchAPI(`${API}/options`);
-
-        state.residents = data.residents || [];
-        state.companies = data.companies || [];
-        state.spaces = data.spaces || [];
-
-        renderCustomerOptions();
-        renderSpaceOptions();
-    }
-
-    // =====================================================
-    // 4. SUMMARY
-    // =====================================================
-
-    function renderSummary(data) {
-        const total = Number(data.TongHopDong) || 0;
-        const active = Number(data.HopDongHieuLuc) || 0;
-        const expiring = Number(data.HopDongSapHetHan) || 0;
-        const expired = Number(data.HopDongHetHan) || 0;
-
-        const apartmentTotal = Number(data.HopDongCanHo) || 0;
-        const officeTotal = Number(data.HopDongVanPhong) || 0;
-
-        const apartmentActive = Number(data.CanHoHieuLuc) || 0;
-        const officeActive = Number(data.VanPhongHieuLuc) || 0;
-
-        // Thống kê tổng quan
-        setText("totalContracts", total);
-        setText("activeContracts", active);
-        setText("expiringContracts", expiring);
-        setText("expiringCount", expiring);
-        setText("expiredContracts", expired);
-
-        // Thống kê theo loại mặt bằng
-        setText("apartmentContractCount", apartmentTotal);
-        setText("officeContractCount", officeTotal);
-
-        setText("apartmentActiveCount", apartmentActive);
-        setText("officeActiveCount", officeActive);
-
-        // API hiện tại chưa trả về các số liệu này
-        setText("apartmentExpiringCount", 0);
-        setText("officeExpiringCount", 0);
-        setText("apartmentExpiredCount", 0);
-        setText("officeExpiredCount", 0);
-
-        // Tỷ lệ thống kê
-        const activeRate = total ? active / total * 100 : 0;
-        const expiringRate = total ? expiring / total * 100 : 0;
-        const expiredRate = total ? expired / total * 100 : 0;
-
-        setText("activePercent", `${activeRate.toFixed(1)}%`);
-        setText("expiringPercent", `${expiringRate.toFixed(1)}%`);
-        setText("expiredPercent", `${expiredRate.toFixed(1)}%`);
-
-        setWidth("activeProgress", activeRate);
-        setWidth("expiringProgress", expiringRate);
-        setWidth("expiredProgress", expiredRate);
-
-        // Thanh tiến trình căn hộ
-        setWidth(
-            "apartmentActiveProgress",
-            apartmentTotal
-                ? apartmentActive / apartmentTotal * 100
-                : 0
-        );
-
-        // Thanh tiến trình văn phòng
-        setWidth(
-            "officeActiveProgress",
-            officeTotal
-                ? officeActive / officeTotal * 100
-                : 0
-        );
-
-        // Lưu danh sách sắp hết hạn vào state
-        state.expiringContracts = Array.isArray(data.expiringList)
-            ? data.expiringList
-            : [];
-
-        // Khi tải dữ liệu mới, quay về trang đầu
-        state.expiringPage = 1;
-
-        renderExpiringList();
-    }
-
-    // =====================================================
-    // 5. EXPIRING CONTRACTS
-    // =====================================================
-
-    function renderExpiringList() {
-        const container = $("expiringContractList");
-        const pagination = $("expiringContractPagination");
-
-        if (!container) return;
-
-        const contracts = state.expiringContracts;
-
-        const total = contracts.length;
-
-        const totalPages = Math.ceil(
-            total / state.expiringPageSize
-        );
-
-        // Kiểm tra trang hiện tại
-        if (totalPages > 0 && state.expiringPage > totalPages) {
-            state.expiringPage = totalPages;
-        }
-
-        if (totalPages === 0) {
-            state.expiringPage = 1;
-        }
-
-        // Số lượng hợp đồng
-        setText("expiringListCount", `${total} hợp đồng`);
-
-        // Không có dữ liệu
-        if (total === 0) {
-            container.innerHTML = `
+    // Không có dữ liệu
+    if (total === 0) {
+      container.innerHTML = `
                 <div class="px-5 py-8 text-center text-sm text-slate-400">
                     Không có hợp đồng sắp hết hạn
                 </div>
             `;
 
-            if (pagination) {
-                pagination.innerHTML = "";
-            }
+      if (pagination) {
+        pagination.innerHTML = "";
+      }
 
-            return;
-        }
+      return;
+    }
 
-        // Tính dữ liệu của trang hiện tại
-        const start = (state.expiringPage - 1) *
-            state.expiringPageSize;
+    // Tính dữ liệu của trang hiện tại
+    const start = (state.expiringPage - 1) * state.expiringPageSize;
 
-        const items = contracts.slice(
-            start,
-            start + state.expiringPageSize
+    const items = contracts.slice(start, start + state.expiringPageSize);
+
+    // Hiển thị danh sách
+    container.innerHTML = items
+      .map((contract) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const endDate = new Date(contract.NgayKetThuc);
+        endDate.setHours(0, 0, 0, 0);
+
+        const days = Math.max(
+          0,
+          Math.ceil((endDate - today) / (1000 * 60 * 60 * 24)),
         );
 
-        // Hiển thị danh sách
-        container.innerHTML = items.map(contract => {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const endDate = new Date(contract.NgayKetThuc);
-            endDate.setHours(0, 0, 0, 0);
-
-            const days = Math.max(
-                0,
-                Math.ceil(
-                    (endDate - today) / (1000 * 60 * 60 * 24)
-                )
-            );
-
-            return `
+        return `
                 <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
 
                     <div class="min-w-0">
@@ -439,37 +438,34 @@ const Contract = (() => {
 
                 </div>
             `;
-        }).join("");
+      })
+      .join("");
 
-        // Hiển thị phân trang
-        renderExpiringPagination(total, totalPages);
+    // Hiển thị phân trang
+    renderExpiringPagination(total, totalPages);
+  }
+
+  // =====================================================
+  // 6. EXPIRING PAGINATION
+  // =====================================================
+
+  function renderExpiringPagination(total, totalPages) {
+    const pagination = $("expiringContractPagination");
+
+    if (!pagination) return;
+
+    if (totalPages <= 1) {
+      pagination.innerHTML = "";
+      return;
     }
 
-    // =====================================================
-    // 6. EXPIRING PAGINATION
-    // =====================================================
+    const current = state.expiringPage;
 
-    function renderExpiringPagination(total, totalPages) {
-        const pagination = $("expiringContractPagination");
+    const start = (current - 1) * state.expiringPageSize + 1;
 
-        if (!pagination) return;
+    const end = Math.min(current * state.expiringPageSize, total);
 
-        if (totalPages <= 1) {
-            pagination.innerHTML = "";
-            return;
-        }
-
-        const current = state.expiringPage;
-
-        const start = (current - 1) *
-            state.expiringPageSize + 1;
-
-        const end = Math.min(
-            current * state.expiringPageSize,
-            total
-        );
-
-        pagination.innerHTML = `
+    pagination.innerHTML = `
             <div class="flex items-center justify-between gap-3 px-5 py-3">
 
                 <span class="text-xs text-slate-500">
@@ -503,48 +499,43 @@ const Contract = (() => {
                 </div>
             </div>
         `;
+  }
+
+  // =====================================================
+  // 7. CONTRACT TABLE
+  // =====================================================
+
+  function renderContracts() {
+    const tbody = $("contractTableBody");
+
+    if (!tbody) return;
+
+    const total = state.contracts.length;
+
+    const totalPages = Math.ceil(total / state.pageSize);
+
+    if (totalPages > 0 && state.currentPage > totalPages) {
+      state.currentPage = totalPages;
     }
 
-    // =====================================================
-    // 7. CONTRACT TABLE
-    // =====================================================
+    const start = (state.currentPage - 1) * state.pageSize;
 
-    function renderContracts() {
-        const tbody = $("contractTableBody");
+    const items = state.contracts.slice(start, start + state.pageSize);
 
-        if (!tbody) return;
-
-        const total = state.contracts.length;
-
-        const totalPages = Math.ceil(
-            total / state.pageSize
-        );
-
-        if (totalPages > 0 && state.currentPage > totalPages) {
-            state.currentPage = totalPages;
-        }
-
-        const start = (state.currentPage - 1) *
-            state.pageSize;
-
-        const items = state.contracts.slice(
-            start,
-            start + state.pageSize
-        );
-
-        if (!items.length) {
-            tbody.innerHTML = `
+    if (!items.length) {
+      tbody.innerHTML = `
                 <tr>
                     <td colspan="9" class="px-5 py-12 text-center text-slate-400">
                         Không tìm thấy hợp đồng phù hợp
                     </td>
                 </tr>
             `;
-        } else {
-            tbody.innerHTML = items.map(contract => {
-                const status = getStatus(contract);
+    } else {
+      tbody.innerHTML = items
+        .map((contract) => {
+          const status = getStatus(contract);
 
-                return `
+          return `
                     <tr class="border-b border-slate-100 hover:bg-slate-50">
 
                         <td class="px-5 py-4 font-semibold text-blue-600">
@@ -608,39 +599,34 @@ const Contract = (() => {
 
                     </tr>
                 `;
-            }).join("");
-        }
-
-        renderPagination(total, totalPages);
-
-        if (window.lucide) {
-            lucide.createIcons();
-        }
+        })
+        .join("");
     }
 
-    // =====================================================
-    // 8. CONTRACT TABLE PAGINATION
-    // =====================================================
+    renderPagination(total, totalPages);
 
-    function renderPagination(total, totalPages) {
-        const info = $("contractPaginationInfo");
-        const pagination = $("contractPagination");
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  }
 
-        if (!info || !pagination) return;
+  // =====================================================
+  // 8. CONTRACT TABLE PAGINATION
+  // =====================================================
 
-        const start = total
-            ? (state.currentPage - 1) * state.pageSize + 1
-            : 0;
+  function renderPagination(total, totalPages) {
+    const info = $("contractPaginationInfo");
+    const pagination = $("contractPagination");
 
-        const end = Math.min(
-            state.currentPage * state.pageSize,
-            total
-        );
+    if (!info || !pagination) return;
 
-        info.textContent =
-            `Hiển thị ${start}-${end} trên ${total} hợp đồng`;
+    const start = total ? (state.currentPage - 1) * state.pageSize + 1 : 0;
 
-        let html = `
+    const end = Math.min(state.currentPage * state.pageSize, total);
+
+    info.textContent = `Hiển thị ${start}-${end} trên ${total} hợp đồng`;
+
+    let html = `
             <button
                 type="button"
                 data-page="${state.currentPage - 1}"
@@ -650,21 +636,23 @@ const Contract = (() => {
             </button>
         `;
 
-        for (let i = 1; i <= totalPages; i++) {
-            html += `
+    for (let i = 1; i <= totalPages; i++) {
+      html += `
                 <button
                     type="button"
                     data-page="${i}"
                     class="min-w-9 px-3 py-2 rounded-lg text-xs
-                    ${i === state.currentPage
+                    ${
+                      i === state.currentPage
                         ? "bg-blue-600 text-white"
-                        : "border border-slate-200 hover:bg-slate-50"}">
+                        : "border border-slate-200 hover:bg-slate-50"
+                    }">
                     ${i}
                 </button>
             `;
-        }
+    }
 
-        html += `
+    html += `
             <button
                 type="button"
                 data-page="${state.currentPage + 1}"
@@ -674,69 +662,76 @@ const Contract = (() => {
             </button>
         `;
 
-        pagination.innerHTML = html;
-    }
+    pagination.innerHTML = html;
+  }
 
-    // =====================================================
-    // 9. FORM OPTIONS
-    // =====================================================
+  // =====================================================
+  // 9. FORM OPTIONS
+  // =====================================================
 
-    function renderCustomerOptions(selectedId = "") {
-        const select = $("contractCustomer");
+  function renderCustomerOptions(selectedId = "") {
+    const select = $("contractCustomer");
 
-        if (!select) return;
+    if (!select) return;
 
-        const type = $("contractType")?.value;
+    const type = $("contractType")?.value;
 
-        let options = `
+    let options = `
             <option value="">Chọn đối tượng thuê</option>
         `;
 
-        if (type === "CANHO") {
-            options += state.residents.map(item => `
+    if (type === "CANHO") {
+      options += state.residents
+        .map(
+          (item) => `
                 <option
                     value="${item.MaCuDan}"
                     ${String(selectedId) === String(item.MaCuDan) ? "selected" : ""}>
                     ${escapeHTML(item.HoTen)}
                 </option>
-            `).join("");
-        }
+            `,
+        )
+        .join("");
+    }
 
-        if (type === "VANPHONG") {
-            options += state.companies.map(item => `
+    if (type === "VANPHONG") {
+      options += state.companies
+        .map(
+          (item) => `
                 <option
                     value="${item.MaCongTy}"
                     ${String(selectedId) === String(item.MaCongTy) ? "selected" : ""}>
                     ${escapeHTML(item.TenCongTy)}
                 </option>
-            `).join("");
-        }
-
-        select.innerHTML = options;
+            `,
+        )
+        .join("");
     }
 
-    function renderSpaceOptions(selectedId = "") {
-        const select = $("contractSpace");
+    select.innerHTML = options;
+  }
 
-        if (!select) return;
+  function renderSpaceOptions(selectedId = "") {
+    const select = $("contractSpace");
 
-        const type = $("contractType")?.value;
+    if (!select) return;
 
-        const dbType = type === "CANHO"
-            ? "CAN_HO"
-            : type === "VANPHONG"
-                ? "VAN_PHONG"
-                : "";
+    const type = $("contractType")?.value;
 
-        let options = `
+    const dbType =
+      type === "CANHO" ? "CAN_HO" : type === "VANPHONG" ? "VAN_PHONG" : "";
+
+    let options = `
             <option value="">Chọn mặt bằng</option>
         `;
 
-        const spaces = state.spaces.filter(space =>
-            !dbType || space.LoaiMatBang === dbType
-        );
+    const spaces = state.spaces.filter(
+      (space) => !dbType || space.LoaiMatBang === dbType,
+    );
 
-        options += spaces.map(space => `
+    options += spaces
+      .map(
+        (space) => `
             <option
                 value="${space.MaMatBang}"
                 data-rent="${Number(space.GiaThue) || 0}"
@@ -746,401 +741,376 @@ const Contract = (() => {
                 (${space.LoaiMatBang === "CAN_HO" ? "Căn hộ" : "Văn phòng"})
                 ${space.TrangThai === "DANG_THUE" ? "- Đang thuê" : ""}
             </option>
-        `).join("");
+        `,
+      )
+      .join("");
 
-        select.innerHTML = options;
+    select.innerHTML = options;
+  }
+
+  // =====================================================
+  // 10. MODAL
+  // =====================================================
+
+  function openModal(contract = null) {
+    const modal = $("contractModal");
+    const form = $("contractForm");
+
+    if (!modal || !form) return;
+
+    form.reset();
+
+    state.editingId = contract?.MaHopDong ?? null;
+
+    setText(
+      "contractModalTitle",
+      contract ? "Cập nhật hợp đồng" : "Tạo hợp đồng",
+    );
+
+    $("contractId").value = contract?.MaHopDong ?? "";
+
+    $("contractCode").value = contract
+      ? getContractCode(contract.MaHopDong)
+      : "Tự động tạo khi lưu";
+
+    $("contractCode").readOnly = true;
+
+    $("contractType").value = contract
+      ? contract.LoaiMatBang === "CAN_HO"
+        ? "CANHO"
+        : "VANPHONG"
+      : "";
+
+    renderCustomerOptions(contract?.MaCuDan ?? contract?.MaCongTy ?? "");
+
+    renderSpaceOptions(contract?.MaMatBang ?? "");
+
+    $("contractCustomer").value = contract?.MaCuDan ?? contract?.MaCongTy ?? "";
+
+    $("contractSpace").value = contract?.MaMatBang ?? "";
+
+    $("contractRent").value = contract?.GiaThue ?? "";
+
+    $("contractDeposit").value = contract?.TienCoc ?? "";
+
+    $("contractStartDate").value = dateInput(contract?.NgayBatDau);
+
+    $("contractEndDate").value = dateInput(contract?.NgayKetThuc);
+
+    $("contractStatus").value = contract
+      ? contract.TrangThai === "CHO_HIEU_LUC"
+        ? "PENDING"
+        : contract.TrangThai === "HET_HAN"
+          ? "EXPIRED"
+          : "ACTIVE"
+      : "ACTIVE";
+
+    $("contractNote").value = contract?.GhiChu ?? "";
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  function closeModal() {
+    const modal = $("contractModal");
+
+    modal?.classList.add("hidden");
+    modal?.classList.remove("flex");
+
+    state.editingId = null;
+  }
+
+  // =====================================================
+  // 11. SAVE CONTRACT
+  // =====================================================
+
+  async function saveContract(event) {
+    event.preventDefault();
+
+    const type = $("contractType").value;
+    const customerId = Number($("contractCustomer").value);
+    const spaceId = Number($("contractSpace").value);
+
+    if (!type || !customerId || !spaceId) {
+      showToast("Vui lòng chọn loại hợp đồng, đối tượng thuê và mặt bằng.");
+      return;
     }
 
-    // =====================================================
-    // 10. MODAL
-    // =====================================================
+    const data = {
+      MaMatBang: spaceId,
 
-    function openModal(contract = null) {
-        const modal = $("contractModal");
-        const form = $("contractForm");
+      MaCuDan: type === "CANHO" ? customerId : null,
+      MaCongTy: type === "VANPHONG" ? customerId : null,
 
-        if (!modal || !form) return;
+      NgayKy: dateInput(new Date()),
+      NgayBatDau: $("contractStartDate").value,
+      NgayKetThuc: $("contractEndDate").value,
 
-        form.reset();
+      GiaThue: Number($("contractRent").value),
+      TienCoc: Number($("contractDeposit").value || 0),
 
-        state.editingId = contract?.MaHopDong ?? null;
-
-        setText(
-            "contractModalTitle",
-            contract ? "Cập nhật hợp đồng" : "Tạo hợp đồng"
-        );
-
-        $("contractId").value = contract?.MaHopDong ?? "";
-
-        $("contractCode").value = contract
-            ? getContractCode(contract.MaHopDong)
-            : "Tự động tạo khi lưu";
-
-        $("contractCode").readOnly = true;
-
-        $("contractType").value = contract
-            ? contract.LoaiMatBang === "CAN_HO"
-                ? "CANHO"
-                : "VANPHONG"
-            : "";
-
-        renderCustomerOptions(
-            contract?.MaCuDan ?? contract?.MaCongTy ?? ""
-        );
-
-        renderSpaceOptions(contract?.MaMatBang ?? "");
-
-        $("contractCustomer").value =
-            contract?.MaCuDan ?? contract?.MaCongTy ?? "";
-
-        $("contractSpace").value =
-            contract?.MaMatBang ?? "";
-
-        $("contractRent").value =
-            contract?.GiaThue ?? "";
-
-        $("contractDeposit").value =
-            contract?.TienCoc ?? "";
-
-        $("contractStartDate").value =
-            dateInput(contract?.NgayBatDau);
-
-        $("contractEndDate").value =
-            dateInput(contract?.NgayKetThuc);
-
-        $("contractStatus").value = contract
-            ? contract.TrangThai === "CHO_HIEU_LUC"
-                ? "PENDING"
-                : contract.TrangThai === "HET_HAN"
-                    ? "EXPIRED"
-                    : "ACTIVE"
-            : "ACTIVE";
-
-        $("contractNote").value =
-            contract?.GhiChu ?? "";
-
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-    }
-
-    function closeModal() {
-        const modal = $("contractModal");
-
-        modal?.classList.add("hidden");
-        modal?.classList.remove("flex");
-
-        state.editingId = null;
-    }
-
-    // =====================================================
-    // 11. SAVE CONTRACT
-    // =====================================================
-
-    async function saveContract(event) {
-        event.preventDefault();
-
-        const type = $("contractType").value;
-        const customerId = Number($("contractCustomer").value);
-        const spaceId = Number($("contractSpace").value);
-
-        if (!type || !customerId || !spaceId) {
-            showToast(
-                "Vui lòng chọn loại hợp đồng, đối tượng thuê và mặt bằng."
-            );
-            return;
-        }
-
-        const data = {
-            MaMatBang: spaceId,
-
-            MaCuDan: type === "CANHO" ? customerId : null,
-            MaCongTy: type === "VANPHONG" ? customerId : null,
-
-            NgayKy: dateInput(new Date()),
-            NgayBatDau: $("contractStartDate").value,
-            NgayKetThuc: $("contractEndDate").value,
-
-            GiaThue: Number($("contractRent").value),
-            TienCoc: Number($("contractDeposit").value || 0),
-
-            TrangThai: $("contractStatus").value,
-            GhiChu: $("contractNote").value.trim()
-        };
-
-        if (!data.NgayBatDau || !data.NgayKetThuc || !data.GiaThue) {
-            showToast(
-                "Vui lòng nhập đầy đủ ngày thuê và giá thuê."
-            );
-            return;
-        }
-
-        if (data.GiaThue < 0 || data.TienCoc < 0) {
-            showToast(
-                "Giá thuê và tiền cọc không được âm."
-            );
-            return;
-        }
-
-        if (data.NgayKetThuc <= data.NgayBatDau) {
-            showToast(
-                "Ngày kết thúc phải sau ngày bắt đầu."
-            );
-            return;
-        }
-
-        try {
-            const editing = Boolean(state.editingId);
-
-            await fetchAPI(
-                editing
-                    ? `${API}/${state.editingId}`
-                    : API,
-                {
-                    method: editing ? "PUT" : "POST",
-                    body: JSON.stringify(data)
-                }
-            );
-
-            closeModal();
-
-            await loadAll();
-
-            showToast(
-                editing
-                    ? "Cập nhật hợp đồng thành công."
-                    : "Tạo hợp đồng thành công."
-            );
-
-        } catch (error) {
-            console.error(error);
-            showToast(error.message);
-        }
-    }
-
-    // =====================================================
-    // 12. EDIT CONTRACT
-    // =====================================================
-
-    async function editContract(id) {
-        try {
-            const contract = await fetchAPI(`${API}/${id}`);
-
-            openModal(contract);
-
-        } catch (error) {
-            showToast(error.message);
-        }
-    }
-
-    // =====================================================
-    // 13. CANCEL CONTRACT
-    // =====================================================
-
-    async function deleteContract(id) {
-        const confirmed = confirm(
-            "Bạn có chắc chắn muốn hủy hợp đồng này không?"
-        );
-
-        if (!confirmed) return;
-
-        try {
-            await fetchAPI(`${API}/${id}`, {
-                method: "DELETE"
-            });
-
-            await loadAll();
-
-            showToast("Đã hủy hợp đồng.");
-
-        } catch (error) {
-            showToast(error.message);
-        }
-    }
-
-    // =====================================================
-    // 14. EVENTS
-    // =====================================================
-
-    function bindEvents() {
-
-        // Thêm hợp đồng
-        $("addContractBtn")?.addEventListener("click", () => {
-            openModal();
-        });
-
-        // Đóng modal
-        $("closeContractModal")?.addEventListener("click", closeModal);
-        $("cancelContractBtn")?.addEventListener("click", closeModal);
-
-        // Submit form
-        $("contractForm")?.addEventListener("submit", saveContract);
-
-        // Thay đổi loại hợp đồng
-        $("contractType")?.addEventListener("change", () => {
-            renderCustomerOptions();
-            renderSpaceOptions();
-        });
-
-        // Tự động điền giá thuê
-        $("contractSpace")?.addEventListener("change", event => {
-            const option = event.target.selectedOptions[0];
-
-            if (option?.dataset.rent) {
-                $("contractRent").value = option.dataset.rent;
-            }
-        });
-
-        // Sự kiện bảng hợp đồng
-        $("contractTableBody")?.addEventListener("click", event => {
-            const editButton = event.target.closest("[data-edit]");
-            const deleteButton = event.target.closest("[data-delete]");
-
-            if (editButton) {
-                editContract(Number(editButton.dataset.edit));
-            }
-
-            if (deleteButton) {
-                deleteContract(Number(deleteButton.dataset.delete));
-            }
-        });
-
-        // Phân trang bảng hợp đồng chính
-        $("contractPagination")?.addEventListener("click", event => {
-            const button = event.target.closest("[data-page]");
-
-            if (!button || button.disabled) return;
-
-            const page = Number(button.dataset.page);
-
-            const totalPages = Math.ceil(
-                state.contracts.length / state.pageSize
-            );
-
-            if (page < 1 || page > totalPages) return;
-
-            state.currentPage = page;
-
-            renderContracts();
-        });
-
-        // Phân trang hợp đồng sắp hết hạn
-        $("expiringContractPagination")?.addEventListener("click", event => {
-            const button = event.target.closest("[data-expiring-page]");
-
-            if (!button || button.disabled) return;
-
-            const page = Number(button.dataset.expiringPage);
-
-            const totalPages = Math.ceil(
-                state.expiringContracts.length / state.expiringPageSize
-            );
-
-            if (page < 1 || page > totalPages) return;
-
-            state.expiringPage = page;
-
-            renderExpiringList();
-        });
-
-        // Tìm kiếm
-        $("searchContract")?.addEventListener("input", () => {
-            loadContracts().catch(error => showToast(error.message));
-        });
-
-        // Lọc trạng thái
-        $("filterContractStatus")?.addEventListener("change", () => {
-            loadContracts().catch(error => showToast(error.message));
-        });
-
-        // Sắp xếp
-        $("filterContractSort")?.addEventListener("change", () => {
-            loadContracts().catch(error => showToast(error.message));
-        });
-
-        // Lọc loại mặt bằng
-        document.querySelectorAll("[data-contract-type]").forEach(button => {
-            button.addEventListener("click", () => {
-                state.type = button.dataset.contractType;
-
-                document.querySelectorAll("[data-contract-type]").forEach(item => {
-                    item.classList.remove("active");
-                });
-
-                button.classList.add("active");
-
-                loadContracts().catch(error => showToast(error.message));
-            });
-        });
-
-        // Xem hợp đồng căn hộ
-        $("viewApartmentContracts")?.addEventListener("click", () => {
-            selectContractType("CANHO");
-        });
-
-        // Xem hợp đồng văn phòng
-        $("viewOfficeContracts")?.addEventListener("click", () => {
-            selectContractType("VANPHONG");
-        });
-
-        // Làm mới
-        $("refreshContractsBtn")?.addEventListener("click", async () => {
-            try {
-                await Promise.all([
-                    loadSummary(),
-                    loadContracts(),
-                    loadOptions()
-                ]);
-
-                showToast("Đã làm mới danh sách hợp đồng.");
-
-            } catch (error) {
-                showToast(error.message);
-            }
-        });
-
-        // Click ra ngoài modal để đóng
-        $("contractModal")?.addEventListener("click", event => {
-            if (event.target === $("contractModal")) {
-                closeModal();
-            }
-        });
-    }
-
-    // =====================================================
-    // 15. SELECT CONTRACT TYPE
-    // =====================================================
-
-    function selectContractType(type) {
-        state.type = type;
-
-        document.querySelectorAll("[data-contract-type]").forEach(button => {
-            button.classList.toggle(
-                "active",
-                button.dataset.contractType === type
-            );
-        });
-
-        loadContracts().then(() => {
-            $("contractListSection")?.scrollIntoView({
-                behavior: "smooth"
-            });
-        }).catch(error => showToast(error.message));
-    }
-
-    // =====================================================
-    // 16. INIT
-    // =====================================================
-
-    async function init() {
-        bindEvents();
-
-        await loadAll();
-    }
-
-    return {
-        init,
-        loadAll,
-        loadContracts
+      TrangThai: $("contractStatus").value,
+      GhiChu: $("contractNote").value.trim(),
     };
 
+    if (!data.NgayBatDau || !data.NgayKetThuc || !data.GiaThue) {
+      showToast("Vui lòng nhập đầy đủ ngày thuê và giá thuê.");
+      return;
+    }
+
+    if (data.GiaThue < 0 || data.TienCoc < 0) {
+      showToast("Giá thuê và tiền cọc không được âm.");
+      return;
+    }
+
+    if (data.NgayKetThuc <= data.NgayBatDau) {
+      showToast("Ngày kết thúc phải sau ngày bắt đầu.");
+      return;
+    }
+
+    try {
+      const editing = Boolean(state.editingId);
+
+      await fetchAPI(editing ? `${API}/${state.editingId}` : API, {
+        method: editing ? "PUT" : "POST",
+        body: JSON.stringify(data),
+      });
+
+      closeModal();
+
+      await loadAll();
+
+      showToast(
+        editing ? "Cập nhật hợp đồng thành công." : "Tạo hợp đồng thành công.",
+      );
+    } catch (error) {
+      console.error(error);
+      showToast(error.message);
+    }
+  }
+
+  // =====================================================
+  // 12. EDIT CONTRACT
+  // =====================================================
+
+  async function editContract(id) {
+    try {
+      const contract = await fetchAPI(`${API}/${id}`);
+
+      openModal(contract);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  // =====================================================
+  // 13. CANCEL CONTRACT
+  // =====================================================
+
+  async function deleteContract(id) {
+    const confirmed = confirm("Bạn có chắc chắn muốn hủy hợp đồng này không?");
+
+    if (!confirmed) return;
+
+    try {
+      await fetchAPI(`${API}/${id}`, {
+        method: "DELETE",
+      });
+
+      await loadAll();
+
+      showToast("Đã hủy hợp đồng.");
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  // =====================================================
+  // 14. EVENTS
+  // =====================================================
+
+  function bindEvents() {
+    // Thêm hợp đồng
+    $("addContractBtn")?.addEventListener("click", () => {
+      openModal();
+    });
+
+    // Đóng modal
+    $("closeContractModal")?.addEventListener("click", closeModal);
+    $("cancelContractBtn")?.addEventListener("click", closeModal);
+
+    // Submit form
+    $("contractForm")?.addEventListener("submit", saveContract);
+
+    // Thay đổi loại hợp đồng
+    $("contractType")?.addEventListener("change", () => {
+      renderCustomerOptions();
+      renderSpaceOptions();
+    });
+
+    // Tự động điền giá thuê
+    $("contractSpace")?.addEventListener("change", (event) => {
+      const option = event.target.selectedOptions[0];
+
+      if (option && option.dataset.rent !== undefined) {
+        $("contractRent").value = Number(option.dataset.rent);
+      }
+    });
+
+    // Tăng giá thuê 100.000đ
+    $("increaseRentBtn")?.addEventListener("click", () => {
+      const input = $("contractRent");
+      input.value = (Number(input.value) || 0) + 100000;
+    });
+
+    // Giảm giá thuê 100.000đ
+    $("decreaseRentBtn")?.addEventListener("click", () => {
+      const input = $("contractRent");
+      input.value = Math.max(0, (Number(input.value) || 0) - 100000);
+    });
+
+    // Sự kiện bảng hợp đồng
+    $("contractTableBody")?.addEventListener("click", (event) => {
+      const editButton = event.target.closest("[data-edit]");
+      const deleteButton = event.target.closest("[data-delete]");
+
+      if (editButton) {
+        editContract(Number(editButton.dataset.edit));
+      }
+
+      if (deleteButton) {
+        deleteContract(Number(deleteButton.dataset.delete));
+      }
+    });
+
+    // Phân trang bảng hợp đồng chính
+    $("contractPagination")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-page]");
+
+      if (!button || button.disabled) return;
+
+      const page = Number(button.dataset.page);
+
+      const totalPages = Math.ceil(state.contracts.length / state.pageSize);
+
+      if (page < 1 || page > totalPages) return;
+
+      state.currentPage = page;
+
+      renderContracts();
+    });
+
+    // Phân trang hợp đồng sắp hết hạn
+    $("expiringContractPagination")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-expiring-page]");
+
+      if (!button || button.disabled) return;
+
+      const page = Number(button.dataset.expiringPage);
+
+      const totalPages = Math.ceil(
+        state.expiringContracts.length / state.expiringPageSize,
+      );
+
+      if (page < 1 || page > totalPages) return;
+
+      state.expiringPage = page;
+
+      renderExpiringList();
+    });
+
+    // Tìm kiếm
+    $("searchContract")?.addEventListener("input", () => {
+      loadContracts().catch((error) => showToast(error.message));
+    });
+
+    // Lọc trạng thái
+    $("filterContractStatus")?.addEventListener("change", () => {
+      loadContracts().catch((error) => showToast(error.message));
+    });
+
+    // Sắp xếp
+    $("filterContractSort")?.addEventListener("change", () => {
+      loadContracts().catch((error) => showToast(error.message));
+    });
+
+    // Lọc loại mặt bằng
+    document.querySelectorAll("[data-contract-type]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.type = button.dataset.contractType;
+
+        document.querySelectorAll("[data-contract-type]").forEach((item) => {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        loadContracts().catch((error) => showToast(error.message));
+      });
+    });
+
+    // Xem hợp đồng căn hộ
+    $("viewApartmentContracts")?.addEventListener("click", () => {
+      selectContractType("CANHO");
+    });
+
+    // Xem hợp đồng văn phòng
+    $("viewOfficeContracts")?.addEventListener("click", () => {
+      selectContractType("VANPHONG");
+    });
+
+    // Làm mới
+    $("refreshContractsBtn")?.addEventListener("click", async () => {
+      try {
+        await Promise.all([loadSummary(), loadContracts(), loadOptions()]);
+
+        showToast("Đã làm mới danh sách hợp đồng.");
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+
+    // Click ra ngoài modal để đóng
+    $("contractModal")?.addEventListener("click", (event) => {
+      if (event.target === $("contractModal")) {
+        closeModal();
+      }
+    });
+  }
+
+  // =====================================================
+  // 15. SELECT CONTRACT TYPE
+  // =====================================================
+
+  function selectContractType(type) {
+    state.type = type;
+
+    document.querySelectorAll("[data-contract-type]").forEach((button) => {
+      button.classList.toggle("active", button.dataset.contractType === type);
+    });
+
+    loadContracts()
+      .then(() => {
+        $("contractListSection")?.scrollIntoView({
+          behavior: "smooth",
+        });
+      })
+      .catch((error) => showToast(error.message));
+  }
+
+  // =====================================================
+  // 16. INIT
+  // =====================================================
+
+  async function init() {
+    bindEvents();
+
+    await loadAll();
+  }
+
+  return {
+    init,
+    loadAll,
+    loadContracts,
+  };
 })();

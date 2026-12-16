@@ -2,9 +2,11 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer } from "node:http";
 import dotenv from "dotenv";
 
 import { connectDB } from "./config/database.js";
+import { initSocket } from "./socket/socket.js";
 
 import { verifyToken } from "./middlewares/verifyToken.js";
 import { requireJWT } from "./middlewares/requireJWT.js";
@@ -42,6 +44,7 @@ dotenv.config({
 });
 
 const app = express();
+const server = createServer(app);
 
 const PORT = process.env.PORT || 3000;
 
@@ -267,11 +270,16 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(PORT, () => {
+        // Khởi tạo Socket.IO
+        initSocket(server);
+
+        // Chạy HTTP Server (Express + Socket.IO)
+        server.listen(PORT, () => {
             console.log("-----------------------------------");
             console.log("QLTN SERVER STARTED");
             console.log(`URL: http://localhost:${PORT}`);
             console.log(`Frontend: ${frontendPath}`);
+            console.log("Socket.IO: ENABLED");
             console.log("-----------------------------------");
         });
 
