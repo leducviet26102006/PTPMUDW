@@ -24,6 +24,8 @@ import companiesRouter from "./routes/admin/companiesRouter.js";
 import reportRouter from "./routes/admin/reportRouter.js";
 import financeRouter from "./routes/admin/financeRouter.js";
 import contractRouter from "./routes/admin/contractRouter.js";
+import serviceRouter from "./routes/admin/serviceRouter.js"
+import staffRouter from "./routes/admin/staffRouter.js";
 
 // Resident routers
 import residentDashboard from "./routes/resident/dashboard.js";
@@ -230,6 +232,17 @@ app.use(
     contractRouter
 );
 
+app.use(
+    "/api/admin/services",
+    ...adminAuth,
+    serviceRouter
+);
+
+app.use(
+    "/api/admin/staff",
+    ...adminAuth,
+    staffRouter
+);
 // ========================================
 // 9. 404 API HANDLER
 // ========================================

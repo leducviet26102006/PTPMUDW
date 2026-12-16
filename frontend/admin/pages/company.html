@@ -17,6 +17,7 @@
 
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -34,6 +35,16 @@
     </script>
 
     <style>
+        /* =========================================
+           GLOBAL
+        ========================================= */
+
+        body {
+            background: #f1f5ff;
+            color: #1e293b;
+            transition: background .2s ease, color .2s ease;
+        }
+
         /* SIDEBAR */
         .sidebar-collapsed {
             width: 76px !important;
@@ -51,16 +62,22 @@
         .company-input {
             width: 100%;
             padding: 10px 13px;
-            border: 1px solid var(--border-color, #d1d5db);
+            border: 1px solid #e2e8f0;
             border-radius: 10px;
             outline: none;
             font-size: 13px;
-            transition: .2s;
+            color: #334155;
+            background: #fff;
+            transition: all .2s ease;
         }
 
         .company-input:focus {
             border-color: #2d73d2;
             box-shadow: 0 0 0 3px rgba(45, 115, 210, .12);
+        }
+
+        .company-input::placeholder {
+            color: #94a3b8;
         }
 
         /* BUTTON */
@@ -79,15 +96,22 @@
             text-transform: uppercase;
             letter-spacing: .04em;
             white-space: nowrap;
+            color: #64748b;
+            background: #f8fafc;
         }
 
         .company-table td {
             font-size: 13px;
             white-space: nowrap;
+            color: #334155;
         }
 
         .company-table tbody tr {
             transition: background .15s ease;
+        }
+
+        .company-table tbody tr:hover {
+            background: #f8fafc;
         }
 
         /* STATUS */
@@ -102,34 +126,35 @@
         }
 
         .status-active {
-            color: #16a34a;
-            background: rgba(34, 197, 94, .12);
+            color: #047857;
+            background: #d1fae5;
         }
 
         .status-expiring {
-            color: #d97706;
-            background: rgba(245, 158, 11, .12);
+            color: #b45309;
+            background: #fef3c7;
         }
 
         .status-expired {
-            color: #dc2626;
-            background: rgba(239, 68, 68, .12);
+            color: #b91c1c;
+            background: #fee2e2;
         }
 
         .status-pending {
-            color: #2563eb;
-            background: rgba(59, 130, 246, .12);
+            color: #1d4ed8;
+            background: #dbeafe;
         }
 
         /* MODAL */
         .modal-overlay {
-            background: rgba(0, 0, 0, .55);
+            background: rgba(15, 23, 42, .55);
             backdrop-filter: blur(3px);
         }
 
         .modal-content {
             max-height: calc(100vh - 40px);
             overflow-y: auto;
+            background: #fff;
         }
 
         /* MOBILE */
@@ -148,10 +173,287 @@
                 transform: translateX(0);
             }
         }
+        /* =========================================
+   DARK MODE
+========================================= */
+
+        html[data-theme="dark"] body {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        /* HEADER */
+        html[data-theme="dark"] header {
+            background: rgba(15, 23, 42, .94);
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] header button:hover,
+        html[data-theme="dark"] header a:hover {
+            background: #334155;
+        }
+
+        html[data-theme="dark"] header .bg-slate-100 {
+            background: #1e293b;
+        }
+
+        html[data-theme="dark"] header input {
+            color: #e2e8f0;
+        }
+
+        html[data-theme="dark"] header input::placeholder {
+            color: #94a3b8;
+        }
+
+        html[data-theme="dark"] header [data-bind="adminName"] {
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] header [data-bind="adminRole"],
+        html[data-theme="dark"] header .text-slate-400 {
+            color: #94a3b8;
+        }
+
+        /* PAGE TEXT */
+        html[data-theme="dark"] .text-slate-800 {
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] .text-slate-700,
+        html[data-theme="dark"] .text-slate-600 {
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] .text-slate-500,
+        html[data-theme="dark"] .text-slate-400 {
+            color: #94a3b8;
+        }
+
+        /* CARD / SECTION */
+        html[data-theme="dark"] .rounded-2xl.border,
+        html[data-theme="dark"] section.rounded-2xl {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+
+        /* STATISTIC ICON BACKGROUNDS */
+        html[data-theme="dark"] .bg-blue-500\/10 {
+            background: rgba(59, 130, 246, .15);
+        }
+
+        html[data-theme="dark"] .bg-emerald-500\/10 {
+            background: rgba(16, 185, 129, .15);
+        }
+
+        html[data-theme="dark"] .bg-amber-500\/10 {
+            background: rgba(245, 158, 11, .15);
+        }
+
+        html[data-theme="dark"] .bg-red-500\/10 {
+            background: rgba(239, 68, 68, .15);
+        }
+
+        /* INPUT */
+        html[data-theme="dark"] .company-input {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-color: #475569;
+        }
+
+        html[data-theme="dark"] .company-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+        }
+
+        html[data-theme="dark"] .company-input::placeholder {
+            color: #64748b;
+        }
+
+        html[data-theme="dark"] .company-input option {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        /* =========================================
+   COMPANY TABLE - DARK MODE
+========================================= */
+
+        /* Nền chung của bảng */
+        html[data-theme="dark"] .company-table {
+            background: #17191b;
+            color: #e2e8f0;
+        }
+
+        /* Tiêu đề cột */
+        html[data-theme="dark"] .company-table thead,
+        html[data-theme="dark"] .company-table th {
+            background: #121316;
+            color: #cbd5e1;
+            border-color: #0e0f10;
+        }
+
+        /* Các dòng dữ liệu */
+        html[data-theme="dark"] .company-table tbody tr {
+            background: #0c0e12;
+            border-color: #0e0e0e;
+            transition: background .15s ease;
+        }
+
+        /* Hover */
+        html[data-theme="dark"] .company-table tbody tr:hover {
+            background: #334155;
+        }
+
+        /* Chữ trong ô */
+        html[data-theme="dark"] .company-table td {
+            color: #e2e8f0;
+            border-color: #3b4a60;
+        }
+
+        /* Trạng thái - màu dịu hơn */
+        html[data-theme="dark"] .company-table .status-active {
+            color: #6ee7b7 !important;
+            background: rgba(16, 185, 129, .15);
+        }
+
+        html[data-theme="dark"] .company-table .status-expiring {
+            color: #fcd34d !important;
+            background: rgba(245, 158, 11, .15);
+        }
+
+        html[data-theme="dark"] .company-table .status-expired {
+            color: #fca5a5 !important;
+            background: rgba(239, 68, 68, .15);
+        }
+
+        html[data-theme="dark"] .company-table .status-pending {
+            color: #93c5fd !important;
+            background: rgba(59, 130, 246, .15);
+        }
+
+        /* BORDERS */
+        html[data-theme="dark"] .border,
+        html[data-theme="dark"] .border-b,
+        html[data-theme="dark"] .border-t,
+        html[data-theme="dark"] .border-y {
+            border-color: #334155;
+        }
+
+        /* FILTER / BUTTONS */
+        html[data-theme="dark"] button.border,
+        html[data-theme="dark"] .border.rounded-lg {
+            border-color: #475569;
+        }
+
+        html[data-theme="dark"] button.hover\:bg-slate-100:hover {
+            background: #334155;
+        }
+
+        html[data-theme="dark"] .hover\:bg-slate-50:hover {
+            background: #334155;
+        }
+
+        /* DROPDOWN */
+        html[data-theme="dark"] #adminDropdownMenu {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu .border-b,
+        html[data-theme="dark"] #adminDropdownMenu .border-t {
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu p,
+        html[data-theme="dark"] #adminDropdownMenu a {
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu a:hover,
+        html[data-theme="dark"] #adminDropdownMenu button:hover {
+            background: #334155;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu .bg-blue-50 {
+            background: rgba(59, 130, 246, .15);
+            color: #93c5fd;
+        }
+
+        /* MODAL */
+        html[data-theme="dark"] .modal-content,
+        html[data-theme="dark"] #companyDetailModal>div {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        html[data-theme="dark"] .modal-content label {
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] .modal-content h2,
+        html[data-theme="dark"] .modal-content h3 {
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] .modal-content .border-t,
+        html[data-theme="dark"] .modal-content .border-b {
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] .modal-content button.border {
+            color: #cbd5e1;
+            border-color: #475569;
+        }
+
+        html[data-theme="dark"] .modal-content button.hover\:bg-slate-100:hover {
+            background: #334155;
+        }
+
+        /* DETAIL MODAL */
+        html[data-theme="dark"] #companyDetailContent {
+            color: #cbd5e1;
+        }
+
+        /* NOTE */
+        html[data-theme="dark"] .mt-5.rounded-xl.border {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        /* TOAST */
+        html[data-theme="dark"] #toast {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+
+        /* PAGINATION */
+        html[data-theme="dark"] #companyPaginationInfo,
+        html[data-theme="dark"] #currentPageInfo {
+            color: #94a3b8;
+        }
+
+        html[data-theme="dark"] #prevPageBtn,
+        html[data-theme="dark"] #nextPageBtn {
+            color: #cbd5e1;
+            border-color: #475569;
+        }
+
+        /* SCROLLBAR */
+        html[data-theme="dark"] .modal-content::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        html[data-theme="dark"] .modal-content::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 10px;
+        }
+
     </style>
 </head>
 
-<body class="min-h-screen">
+<body class="min-h-screen bg-slate-100 text-slate-800">
 
     <div class="h-screen flex overflow-hidden">
 
@@ -259,10 +561,12 @@
             <!-- HEADER -->
             <header
                 class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+
                 <div class="flex items-center gap-3 min-w-0">
                     <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
+
                     <div
                         class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
                         <i data-lucide="search" class="w-4 h-4"></i>
@@ -272,7 +576,8 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <!-- Nút thông báo -->
+
+                    <!-- NOTIFICATION -->
                     <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100"
                         aria-label="Thông báo">
                         <i data-lucide="bell" class="w-5 h-5"></i>
@@ -280,46 +585,52 @@
                             class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
                     </a>
 
-                    <!-- Khu vực Admin + Dropdown Popup -->
+                    <!-- ADMIN DROPDOWN -->
                     <div class="relative" id="adminDropdownWrapper">
-                        <!-- Nút bấm mở popup -->
+
                         <button id="adminMenuBtn" type="button"
                             class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
+
                             <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
                                 <i data-lucide="user-round" class="w-5 h-5"></i>
                             </div>
+
                             <div class="hidden sm:block">
                                 <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
                                 <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
                             </div>
+
                             <i id="adminChevron" data-lucide="chevron-down"
                                 class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
                         </button>
 
-                        <!-- Bảng Popup thông tin tài khoản -->
+                        <!-- DROPDOWN MENU -->
                         <div id="adminDropdownMenu"
                             class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-                            <!-- Thông tin chi tiết -->
+
                             <div class="px-4 py-3 border-b border-slate-100">
                                 <div class="flex items-center gap-3">
                                     <div
                                         class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
                                         <i data-lucide="user-round" class="w-5 h-5"></i>
                                     </div>
+
                                     <div class="min-w-0">
                                         <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">
-                                            Admin</p>
+                                            Admin
+                                        </p>
                                         <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">
-                                            admin@example.com</p>
+                                            admin@example.com
+                                        </p>
                                     </div>
                                 </div>
+
                                 <span data-bind="adminRole"
                                     class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
                                     Quản trị viên
                                 </span>
                             </div>
 
-                            <!-- Các tùy chọn tài khoản -->
                             <div class="py-1">
                                 <a href="../pages/settingAcount.html"
                                     class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
@@ -328,7 +639,6 @@
                                 </a>
                             </div>
 
-                            <!-- Nút Đăng xuất -->
                             <div class="border-t border-slate-100 pt-1">
                                 <button id="logoutBtn" type="button"
                                     class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
@@ -336,6 +646,7 @@
                                     <span class="font-medium">Đăng xuất</span>
                                 </button>
                             </div>
+
                         </div>
                     </div>
                 </div>
@@ -348,17 +659,17 @@
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
 
                     <div>
-                        <div class="flex items-center gap-2 text-xs mb-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
                             <span>Quản trị</span>
                             <i data-lucide="chevron-right" class="w-3 h-3"></i>
                             <span class="font-medium text-blue-500">Doanh nghiệp</span>
                         </div>
 
-                        <h1 class="text-2xl font-bold">
+                        <h1 class="text-2xl font-bold text-slate-800">
                             Quản lý doanh nghiệp
                         </h1>
 
-                        <p class="text-sm mt-1 opacity-70">
+                        <p class="text-sm text-slate-500 mt-1">
                             Quản lý thông tin các công ty đang thuê mặt bằng tại tòa nhà
                         </p>
                     </div>
@@ -375,26 +686,26 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 
                     <!-- TOTAL -->
-                    <div class="rounded-2xl border p-5 shadow-sm">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm opacity-70">Tổng doanh nghiệp</p>
-                                <h3 id="totalCompanies" class="text-2xl font-bold mt-2">--</h3>
+                                <p class="text-sm text-slate-500">Tổng doanh nghiệp</p>
+                                <h3 id="totalCompanies" class="text-2xl font-bold mt-2 text-slate-800">--</h3>
                             </div>
 
                             <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 grid place-items-center">
                                 <i data-lucide="building-2" class="w-6 h-6"></i>
                             </div>
                         </div>
-                        <p class="text-xs mt-3 opacity-60">Tổng số doanh nghiệp đã đăng ký</p>
+                        <p class="text-xs text-slate-400 mt-3">Tổng số doanh nghiệp đã đăng ký</p>
                     </div>
 
                     <!-- ACTIVE -->
-                    <div class="rounded-2xl border p-5 shadow-sm">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm opacity-70">Đang hoạt động</p>
-                                <h3 id="activeCompanies" class="text-2xl font-bold mt-2">--</h3>
+                                <p class="text-sm text-slate-500">Đang hoạt động</p>
+                                <h3 id="activeCompanies" class="text-2xl font-bold mt-2 text-slate-800">--</h3>
                             </div>
 
                             <div
@@ -402,56 +713,56 @@
                                 <i data-lucide="check-circle" class="w-6 h-6"></i>
                             </div>
                         </div>
-                        <p class="text-xs mt-3 opacity-60">Doanh nghiệp đang thuê mặt bằng</p>
+                        <p class="text-xs text-slate-400 mt-3">Doanh nghiệp đang thuê mặt bằng</p>
                     </div>
 
                     <!-- EXPIRING -->
-                    <div class="rounded-2xl border p-5 shadow-sm">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm opacity-70">Sắp hết hạn</p>
-                                <h3 id="expiringCompanies" class="text-2xl font-bold mt-2">--</h3>
+                                <p class="text-sm text-slate-500">Sắp hết hạn</p>
+                                <h3 id="expiringCompanies" class="text-2xl font-bold mt-2 text-slate-800">--</h3>
                             </div>
 
                             <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 grid place-items-center">
                                 <i data-lucide="clock" class="w-6 h-6"></i>
                             </div>
                         </div>
-                        <p class="text-xs mt-3 opacity-60">Hợp đồng sắp đến ngày kết thúc</p>
+                        <p class="text-xs text-slate-400 mt-3">Hợp đồng sắp đến ngày kết thúc</p>
                     </div>
 
                     <!-- EXPIRED -->
-                    <div class="rounded-2xl border p-5 shadow-sm">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm opacity-70">Đã hết hạn</p>
-                                <h3 id="expiredCompanies" class="text-2xl font-bold mt-2">--</h3>
+                                <p class="text-sm text-slate-500">Đã hết hạn</p>
+                                <h3 id="expiredCompanies" class="text-2xl font-bold mt-2 text-slate-800">--</h3>
                             </div>
 
                             <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-500 grid place-items-center">
                                 <i data-lucide="alert-circle" class="w-6 h-6"></i>
                             </div>
                         </div>
-                        <p class="text-xs mt-3 opacity-60">Hợp đồng đã hết thời hạn</p>
+                        <p class="text-xs text-slate-400 mt-3">Hợp đồng đã hết thời hạn</p>
                     </div>
 
                 </div>
 
                 <!-- COMPANY LIST -->
-                <section class="rounded-2xl border shadow-sm overflow-hidden">
+                <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
 
                     <!-- SECTION HEADER -->
-                    <div class="p-5 border-b flex flex-wrap items-center justify-between gap-4">
+                    <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
 
                         <div>
-                            <h2 class="font-bold text-lg">Danh sách doanh nghiệp</h2>
-                            <p class="text-xs opacity-60 mt-1">
+                            <h2 class="font-bold text-lg text-slate-800">Danh sách doanh nghiệp</h2>
+                            <p class="text-xs text-slate-500 mt-1">
                                 Thông tin các doanh nghiệp đang và đã thuê mặt bằng
                             </p>
                         </div>
 
                         <button id="refreshCompaniesBtn" type="button"
-                            class="action-btn flex items-center gap-2 px-3 py-2 rounded-lg border text-sm hover:bg-slate-100">
+                            class="action-btn flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-slate-600 text-sm hover:bg-slate-100">
                             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                             Làm mới
                         </button>
@@ -463,7 +774,7 @@
 
                         <div class="relative flex-1 max-w-md">
                             <i data-lucide="search"
-                                class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+                                class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
 
                             <input id="searchCompany" type="text" placeholder="Tìm theo tên, mã công ty, mã số thuế..."
                                 class="company-input pl-10">
@@ -492,7 +803,7 @@
 
                         <table class="company-table w-full text-left">
 
-                            <thead class="border-y">
+                            <thead class="border-y border-slate-200">
                                 <tr>
                                     <th class="px-5 py-4">Doanh nghiệp</th>
                                     <th class="px-5 py-4">Mã số thuế</th>
@@ -505,10 +816,9 @@
                                 </tr>
                             </thead>
 
-                            <tbody id="companyTableBody" class="divide-y">
-                                <!-- Dữ liệu được đổ bằng company.js -->
+                            <tbody id="companyTableBody" class="divide-y divide-slate-100">
                                 <tr>
-                                    <td colspan="8" class="text-center py-12 opacity-60">
+                                    <td colspan="8" class="text-center py-12 text-slate-400">
                                         <div class="flex flex-col items-center gap-2">
                                             <i data-lucide="database" class="w-8 h-8"></i>
                                             <span>Đang tải dữ liệu doanh nghiệp...</span>
@@ -522,23 +832,23 @@
                     </div>
 
                     <!-- TABLE FOOTER -->
-                    <div class="p-4 border-t flex flex-wrap items-center justify-between gap-3">
+                    <div class="p-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
 
-                        <p id="companyPaginationInfo" class="text-xs opacity-60">
+                        <p id="companyPaginationInfo" class="text-xs text-slate-500">
                             Hiển thị 0 doanh nghiệp
                         </p>
 
                         <div class="flex items-center gap-2">
                             <button id="prevPageBtn"
-                                class="px-3 py-2 rounded-lg border text-sm hover:bg-slate-100 disabled:opacity-40"
+                                class="px-3 py-2 rounded-lg border border-slate-200 text-slate-600 text-sm hover:bg-slate-100 disabled:opacity-40"
                                 disabled>
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                             </button>
 
-                            <span id="currentPageInfo" class="text-sm px-2">1 / 1</span>
+                            <span id="currentPageInfo" class="text-sm px-2 text-slate-600">1 / 1</span>
 
                             <button id="nextPageBtn"
-                                class="px-3 py-2 rounded-lg border text-sm hover:bg-slate-100 disabled:opacity-40"
+                                class="px-3 py-2 rounded-lg border border-slate-200 text-slate-600 text-sm hover:bg-slate-100 disabled:opacity-40"
                                 disabled>
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
@@ -549,11 +859,11 @@
                 </section>
 
                 <!-- NOTE -->
-                <div class="mt-5 rounded-xl border p-4 flex gap-3">
+                <div class="mt-5 rounded-xl border border-slate-200 bg-white p-4 flex gap-3">
                     <i data-lucide="info" class="w-5 h-5 text-blue-500 shrink-0"></i>
                     <div>
-                        <p class="text-sm font-semibold">Lưu ý</p>
-                        <p class="text-xs opacity-70 mt-1 leading-relaxed">
+                        <p class="text-sm font-semibold text-slate-800">Lưu ý</p>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                             Thông tin doanh nghiệp được quản lý cùng với hợp đồng thuê mặt bằng.
                             Khi hợp đồng hết hạn, trạng thái doanh nghiệp cần được cập nhật tương ứng.
                         </p>
@@ -567,18 +877,21 @@
     <!-- COMPANY MODAL -->
     <div id="companyModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
 
-        <div class="modal-content w-full max-w-3xl rounded-2xl shadow-2xl border">
+        <div class="modal-content w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200">
 
             <!-- MODAL HEADER -->
-            <div class="px-6 py-4 border-b flex items-center justify-between">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                    <h2 id="companyModalTitle" class="text-lg font-bold">Thêm doanh nghiệp</h2>
-                    <p class="text-xs opacity-60 mt-1">
+                    <h2 id="companyModalTitle" class="text-lg font-bold text-slate-800">
+                        Thêm doanh nghiệp
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">
                         Nhập thông tin doanh nghiệp thuê mặt bằng
                     </p>
                 </div>
 
-                <button id="closeCompanyModalBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100">
+                <button id="closeCompanyModalBtn" type="button"
+                    class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -590,7 +903,7 @@
 
                     <!-- COMPANY INFORMATION -->
                     <div>
-                        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+                        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2 text-slate-800">
                             <i data-lucide="building-2" class="w-4 h-4 text-blue-500"></i>
                             Thông tin doanh nghiệp
                         </h3>
@@ -598,7 +911,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Tên doanh nghiệp <span class="text-red-500">*</span>
                                 </label>
                                 <input id="companyName" name="companyName" class="company-input"
@@ -606,14 +919,14 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Mã số thuế
                                 </label>
                                 <input id="taxCode" name="taxCode" class="company-input" placeholder="Nhập mã số thuế">
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Người đại diện
                                 </label>
                                 <input id="representative" name="representative" class="company-input"
@@ -621,7 +934,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Số điện thoại
                                 </label>
                                 <input id="companyPhone" name="phone" type="tel" class="company-input"
@@ -629,7 +942,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Email
                                 </label>
                                 <input id="companyEmail" name="email" type="email" class="company-input"
@@ -637,7 +950,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Địa chỉ trụ sở
                                 </label>
                                 <input id="companyAddress" name="address" class="company-input"
@@ -647,11 +960,11 @@
                         </div>
                     </div>
 
-                    <div class="border-t"></div>
+                    <div class="border-t border-slate-200"></div>
 
                     <!-- RENTAL INFORMATION -->
                     <div>
-                        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+                        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2 text-slate-800">
                             <i data-lucide="file-text" class="w-4 h-4 text-blue-500"></i>
                             Thông tin thuê mặt bằng
                         </h3>
@@ -659,7 +972,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Mã mặt bằng
                                 </label>
                                 <select id="companyFloor" name="floor" class="company-input">
@@ -668,7 +981,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Diện tích (m²)
                                 </label>
                                 <input id="companyArea" name="area" type="number" min="0" step="0.01"
@@ -676,7 +989,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Mã hợp đồng
                                 </label>
                                 <input id="contractCode" name="contractCode" class="company-input"
@@ -684,7 +997,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Trạng thái
                                 </label>
                                 <select id="companyStatus" name="status" class="company-input">
@@ -696,14 +1009,14 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Ngày bắt đầu
                                 </label>
                                 <input id="startDate" name="startDate" type="date" class="company-input">
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium mb-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">
                                     Ngày kết thúc
                                 </label>
                                 <input id="endDate" name="endDate" type="date" class="company-input">
@@ -714,7 +1027,7 @@
 
                     <!-- NOTE -->
                     <div>
-                        <label class="block text-sm font-medium mb-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
                             Ghi chú
                         </label>
                         <textarea id="companyNote" name="note" rows="3" class="company-input resize-none"
@@ -726,10 +1039,10 @@
                 </div>
 
                 <!-- MODAL FOOTER -->
-                <div class="px-6 py-4 border-t flex justify-end gap-3">
+                <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
 
                     <button id="cancelCompanyBtn" type="button"
-                        class="action-btn px-4 py-2.5 rounded-xl border text-sm font-medium hover:bg-slate-100">
+                        class="action-btn px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-100">
                         Hủy
                     </button>
 
@@ -748,15 +1061,17 @@
     <!-- DETAIL MODAL -->
     <div id="companyDetailModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
 
-        <div class="w-full max-w-xl rounded-2xl shadow-2xl border overflow-hidden">
+        <div class="w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 bg-white overflow-hidden">
 
-            <div class="p-5 border-b flex items-center justify-between">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                    <h2 class="font-bold text-lg">Chi tiết doanh nghiệp</h2>
-                    <p class="text-xs opacity-60 mt-1">Thông tin doanh nghiệp và mặt bằng thuê</p>
+                    <h2 class="font-bold text-lg text-slate-800">Chi tiết doanh nghiệp</h2>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Thông tin doanh nghiệp và mặt bằng thuê
+                    </p>
                 </div>
 
-                <button id="closeDetailModalBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100">
+                <button id="closeDetailModalBtn" type="button" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -765,9 +1080,9 @@
                 <!-- JS hiển thị thông tin -->
             </div>
 
-            <div class="p-4 border-t flex justify-end">
+            <div class="p-4 border-t border-slate-200 flex justify-end">
                 <button id="closeDetailBottomBtn" type="button"
-                    class="px-4 py-2 rounded-xl border text-sm hover:bg-slate-100">
+                    class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm hover:bg-slate-100">
                     Đóng
                 </button>
             </div>
@@ -777,17 +1092,15 @@
 
     <!-- TOAST -->
     <div id="toast"
-        class="hidden fixed bottom-5 right-5 z-[60] rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2 border">
+        class="hidden fixed bottom-5 right-5 z-[60] rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2 border border-slate-200 bg-white text-slate-800">
         <i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i>
         <span id="toastMessage">Thông báo</span>
     </div>
 
     <!-- SCRIPTS -->
     <script src="../js/sidebar_header.js"></script>
-<script src="/socket.io/socket.io.js"></script>
-
-<!-- Admin Socket -->
-<script src="/admin/js/adminSocket.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/admin/js/adminSocket.js"></script>
     <script src="../js/company.js"></script>
     <script src="../js/hightlight.js"></script>
 

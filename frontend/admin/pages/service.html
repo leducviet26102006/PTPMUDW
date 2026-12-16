@@ -427,16 +427,18 @@
 
                             <select id="filterServiceType" class="filter-input">
                                 <option value="">Tất cả loại dịch vụ</option>
-                                <option value="Sinh hoạt">Sinh hoạt</option>
-                                <option value="Tiện ích">Tiện ích</option>
-                                <option value="Gửi xe">Gửi xe</option>
-                                <option value="Khác">Khác</option>
+                                <option value="SINH_HOAT">Sinh hoạt</option>
+                                <option value="TIEN_ICH">Tiện ích</option>
+                                <option value="GUI_XE">Gửi xe</option>
+                                <option value="VE_SINH">Vệ sinh</option>
+                                <option value="SUA_CHUA">Sửa chữa</option>
+                                <option value="KHAC">Khác</option>
                             </select>
 
                             <select id="filterServiceStatus" class="filter-input">
                                 <option value="">Tất cả trạng thái</option>
-                                <option value="Đang hoạt động">Đang hoạt động</option>
-                                <option value="Tạm ngừng">Tạm ngừng</option>
+                                <option value="HOAT_DONG">Đang hoạt động</option>
+                                <option value="NGUNG">Tạm ngừng</option>
                             </select>
 
                         </div>
@@ -523,9 +525,12 @@
 
                             <select id="filterRegistrationStatus" class="filter-input">
                                 <option value="">Tất cả trạng thái đăng ký</option>
-                                <option value="Chờ xác nhận">Chờ xác nhận</option>
-                                <option value="Đã xác nhận">Đã xác nhận</option>
-                                <option value="Đã từ chối">Đã từ chối</option>
+                                <option value="CHO_DUYET">Chờ xác nhận</option>
+                                <option value="DA_DUYET">Đã xác nhận</option>
+                                <option value="TU_CHOI">Đã từ chối</option>
+                                <option value="DANG_SU_DUNG">Đang sử dụng</option>
+                                <option value="HOAN_THANH">Hoàn thành</option>
+                                <option value="DA_HUY">Đã hủy</option>
                             </select>
 
                         </div>
@@ -569,6 +574,10 @@
                             Hiển thị 0 đăng ký
                         </p>
                     </div>
+                    <div class="px-5 pb-4 flex justify-end">
+                        <div id="registrationPagination" class="flex items-center gap-2">
+                        </div>
+                    </div>
 
                 </section>
 
@@ -593,10 +602,10 @@
 
     <!-- SCRIPTS -->
     <script src="../js/sidebar_header.js"></script>
-<script src="/socket.io/socket.io.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
 
-<!-- Admin Socket -->
-<script src="/admin/js/adminSocket.js"></script>
+    <!-- Admin Socket -->
+    <script src="/admin/js/adminSocket.js"></script>
     <script src="../js/service.js"></script>
 
     <script>

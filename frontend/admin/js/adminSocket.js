@@ -11,16 +11,188 @@
     if (window.adminSocket) return;
 
     const socket = io({
-        auth: {
-            token: token
-        }
+        auth: { token }
     });
 
     window.adminSocket = socket;
 
-    socket.on("connect", () => {
-        console.log("Admin đã kết nối Socket.IO:", socket.id);
-    });
+    // ==============================
+    // TOAST CONTAINER
+    // ==============================
+    function getToastContainer() {
+        let container = document.getElementById("adminToastContainer");
+
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "adminToastContainer";
+
+            container.className = `
+                fixed top-5 right-5 z-[9999]
+                flex flex-col gap-3
+                w-[calc(100%-2rem)] max-w-sm
+                pointer-events-none
+            `;
+
+            document.body.appendChild(container);
+        }
+
+        return container;
+    }
+
+    // ==============================
+    // HIỂN THỊ TOAST
+    // ==============================
+    function showToast(notification = {}) {
+        const container = getToastContainer();
+
+        const title = notification.TieuDe
+            || notification.tieuDe
+            || notification.title
+            || "Thông báo mới";
+
+        const message = notification.NoiDung
+            || notification.noiDung
+            || notification.message
+            || "Bạn có một thông báo mới.";
+
+        const toast = document.createElement("div");
+
+        toast.className = `
+            pointer-events-auto
+            flex items-start gap-3
+            p-4 rounded-xl
+            bg-white text-slate-800
+            border border-slate-200
+            shadow-xl
+            animate-[toastIn_.25s_ease-out]
+        `;
+
+        const icon = document.createElement("div");
+        icon.className = `
+            shrink-0 w-10 h-10 rounded-full
+            bg-blue-100 text-blue-600
+            flex items-center justify-center
+        `;
+        icon.innerHTML = '<i data-lucide="bell" class="w-5 h-5"></i>';
+
+        const content = document.createElement("div");
+        content.className = "min-w-0 flex-1";
+
+        const heading = document.createElement("p");
+        heading.className = "font-semibold text-sm";
+        heading.textContent = title;
+
+        const body = document.createElement("p");
+        body.className = "text-sm text-slate-500 mt-1 break-words";
+        body.textContent = message;
+
+        content.append(heading, body);
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "text-slate-400 hover:text-slate-700";
+        closeButton.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+        closeButton.setAttribute("aria-label", "Đóng thông báo");
+
+        toast.append(icon, content, closeButton);
+        container.appendChild(toast);
+
+        if (window.lucide) {
+            window.lucide.createIcons({ nodes: [toast] });
+        }
+
+        const removeToast = () => {
+            if (!toast.isConnected) return;
+
+            toast.style.transition = "opacity .2s, transform .2s";
+            toast.style.opacity = "0";
+            toast.style.transform = "translateX(20px)";
+
+            setTimeout(() => toast.remove(), 200);
+        };
+
+        closeButton.addEventListener("click", removeToast);
+
+        const timeout = setTimeout(removeToast, 5000);
+
+        toast.addEventListener("mouseenter", () => clearTimeout(timeout));
+    }
+
+    // ==============================
+    // CẬP NHẬT SỐ THÔNG BÁO
+    // ==============================
+    function updateNotificationCount() {
+        document.querySelectorAll('[data-bind="notificationCount"]').forEach(element => {
+            const current = Number(element.textContent.trim()) || 0;
+            const next = current + 1;
+
+            element.textContent = next > 99 ? "99+" : next;
+            element.classList.remove("hidden");
+        });
+    }
+
+    // ==============================
+// KIỂM TRA CÀI ĐẶT THÔNG BÁO
+// ==============================
+function isNotificationEnabled(notification) {
+    const STORAGE_KEY = "qltn_admin_settings";
+
+    const defaultSettings = {
+        notifyRepair: true,
+        notifyContract: true,
+        notifyPayment: true,
+        notifyService: true
+    };
+
+    let settings = { ...defaultSettings };
+
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+            settings = {
+                ...defaultSettings,
+                ...JSON.parse(saved)
+            };
+        }
+    } catch (error) {
+        console.error("Không đọc được cài đặt thông báo:", error);
+    }
+
+    const type = notification.LoaiThongBao
+        || notification.loaiThongBao
+        || notification.type;
+
+    const notificationSettings = {
+        YEU_CAU_SUA_CHUA: "notifyRepair",
+        HOP_DONG: "notifyContract",
+        THANH_TOAN: "notifyPayment",
+        DANG_KY_DICH_VU: "notifyService"
+    };
+
+    const settingKey = notificationSettings[type];
+
+    // Loại thông báo chưa xác định: tạm thời không hiện Toast
+    if (!settingKey) {
+        console.warn("Loại thông báo chưa được hỗ trợ:", type);
+        return false;
+    }
+
+    return settings[settingKey] === true;
+}
+    // ==============================
+    // SOCKET EVENTS
+    // ==============================
+    socket.on("notification:new", (notification) => {
+    console.log("Nhận thông báo mới:", notification);
+
+    if (!isNotificationEnabled(notification)) {
+        return;
+    }
+
+    updateNotificationCount();
+    showToast(notification);
+});
 
     socket.on("connect_error", (error) => {
         console.error("Socket.IO lỗi:", error.message);
@@ -29,10 +201,12 @@
     socket.on("notification:new", (notification) => {
         console.log("Nhận thông báo mới:", notification);
 
-        // Sẽ tích hợp cập nhật chuông thông báo tại đây
+        updateNotificationCount();
+        showToast(notification);
     });
 
     socket.on("disconnect", (reason) => {
         console.log("Socket.IO đã ngắt kết nối:", reason);
     });
+
 })();
