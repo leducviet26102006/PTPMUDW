@@ -30,6 +30,8 @@ import residentMaintenance from "./routes/resident/maintenance.js";
 import residentProfile from "./routes/resident/profile.js";
 import residentVehicles from "./routes/resident/vehicles.js";
 
+import companyRouter from "./routes/company/companyRouter.js";
+
 // ========================================
 // 1. INITIALIZATION
 // ========================================
@@ -140,7 +142,7 @@ const adminAuth = [
     verifyToken,
     requireJWT(4),
 ];
-
+ const companyAuth = [ verifyToken, requireJWT(2), ]; 
 // ========================================
 // 7. RESIDENT API
 // ========================================
@@ -226,7 +228,7 @@ app.use(
     ...adminAuth,
     contractRouter
 );
-
+app.use("/api/company", ...companyAuth, companyRouter);
 // ========================================
 // 9. 404 API HANDLER
 // ========================================
