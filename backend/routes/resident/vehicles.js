@@ -1,6 +1,7 @@
 
 import { Router } from "express";
 import { connectDB } from "../../config/database.js";
+import { emitToAdmins } from "../../socket/socket.js";
 
 const router = Router();
 
@@ -60,9 +61,10 @@ router.get("/vehicles", async (req, res) => {
 // =====================================================
 // 2. API ĐĂNG KÝ DỊCH VỤ GỬI XE
 // =====================================================
+
 router.post("/vehicles", async (req, res) => {
     try {
-        // Lấy mã cư dân từ thông tin JWT đã được giải mã
+        // Lấy mã cư dân từ JWT
         const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
@@ -72,10 +74,14 @@ router.post("/vehicles", async (req, res) => {
             });
         }
 
-        // Nhận thông tin từ frontend
-        const { tenPhuongTien, loaiPhuongTien, bienSo, hangXe } = req.body;
+        // Nhận dữ liệu từ frontend
+        const {
+            tenPhuongTien,
+            loaiPhuongTien,
+            bienSo,
+            hangXe
+        } = req.body;
 
-        // Kiểm tra dữ liệu đầu vào
         if (!tenPhuongTien || !loaiPhuongTien || !bienSo || !hangXe) {
             return res.status(400).json({
                 success: false,
@@ -83,7 +89,7 @@ router.post("/vehicles", async (req, res) => {
             });
         }
 
-        // Chỉ hỗ trợ hai dịch vụ gửi xe đang có trong database
+        // Xác định dịch vụ
         let tenDichVu;
 
         if (loaiPhuongTien === "XE_MAY") {
@@ -99,7 +105,7 @@ router.post("/vehicles", async (req, res) => {
 
         const pool = await connectDB();
 
-        // Tìm dịch vụ gửi xe tương ứng
+        // Tìm dịch vụ gửi xe
         const serviceResult = await pool.request()
             .input("tenDichVu", tenDichVu)
             .query(`
@@ -121,13 +127,13 @@ router.post("/vehicles", async (req, res) => {
 
         const dichVu = serviceResult.recordset[0];
 
-        // Lưu thông tin xe vào trường GhiChu có sẵn
+        // Lưu thông tin phương tiện
         const ghiChu = `Tên phương tiện: ${tenPhuongTien};
 Hãng xe: ${hangXe};
 Biển số: ${bienSo}`;
 
-        // Tạo đăng ký dịch vụ gửi xe
-        await pool.request()
+        // Tạo đăng ký và lấy mã vừa tạo
+        const insertResult = await pool.request()
             .input("maDichVu", dichVu.MaDichVu)
             .input("maCuDan", maCuDan)
             .input("donGia", dichVu.DonGia)
@@ -142,6 +148,7 @@ Biển số: ${bienSo}`;
                     TrangThai,
                     GhiChu
                 )
+                OUTPUT INSERTED.MaDangKy
                 VALUES (
                     @maDichVu,
                     @maCuDan,
@@ -153,9 +160,24 @@ Biển số: ${bienSo}`;
                 )
             `);
 
+        const maDangKy = insertResult.recordset[0].MaDangKy;
+
+        // Phát thông báo realtime đến tất cả Admin
+        emitToAdmins("notification:new", {
+    LoaiThongBao: "DANG_KY_DICH_VU",
+    TieuDe: "Đăng ký gửi xe mới",
+    NoiDung: `Cư dân vừa đăng ký ${tenPhuongTien} - Biển số: ${bienSo}`,
+    MaDoiTuong: maDangKy,
+    MaCuDan: maCuDan,
+    MaDangKy: maDangKy
+});
+
         return res.status(201).json({
             success: true,
-            message: "Đăng ký gửi xe thành công. Vui lòng chờ ban quản lý xét duyệt."
+            message: "Đăng ký gửi xe thành công. Vui lòng chờ ban quản lý xét duyệt.",
+            data: {
+                maDangKy
+            }
         });
 
     } catch (error) {
@@ -167,5 +189,6 @@ Biển số: ${bienSo}`;
         });
     }
 });
+
 
 export default router;

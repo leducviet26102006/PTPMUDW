@@ -183,30 +183,55 @@ function isNotificationEnabled(notification) {
     // ==============================
     // SOCKET EVENTS
     // ==============================
-    socket.on("notification:new", (notification) => {
+    // ==============================
+// SOCKET EVENTS
+// ==============================
+
+// Nhận thông báo mới
+socket.on("notification:new", (notification) => {
     console.log("Nhận thông báo mới:", notification);
 
+    // Kiểm tra cài đặt thông báo
     if (!isNotificationEnabled(notification)) {
         return;
     }
 
+    // Tăng số lượng thông báo
     updateNotificationCount();
+
+    // Hiển thị Toast
     showToast(notification);
+
+    // Xử lý cập nhật dữ liệu theo loại thông báo
+    const type = notification.LoaiThongBao;
+
+    switch (type) {
+        case "DANG_KY_DICH_VU":
+            console.log("Có đăng ký dịch vụ mới:", notification.MaDangKy);
+            break;
+
+        case "YEU_CAU_SUA_CHUA":
+            console.log("Có yêu cầu sửa chữa mới");
+            break;
+
+        case "HOP_DONG":
+            console.log("Có cập nhật hợp đồng");
+            break;
+
+        case "THANH_TOAN":
+            console.log("Có cập nhật thanh toán");
+            break;
+    }
 });
 
-    socket.on("connect_error", (error) => {
-        console.error("Socket.IO lỗi:", error.message);
-    });
+// Lỗi kết nối
+socket.on("connect_error", (error) => {
+    console.error("Socket.IO lỗi:", error.message);
+});
 
-    socket.on("notification:new", (notification) => {
-        console.log("Nhận thông báo mới:", notification);
-
-        updateNotificationCount();
-        showToast(notification);
-    });
-
-    socket.on("disconnect", (reason) => {
-        console.log("Socket.IO đã ngắt kết nối:", reason);
-    });
+// Ngắt kết nối
+socket.on("disconnect", (reason) => {
+    console.log("Socket.IO đã ngắt kết nối:", reason);
+});
 
 })();

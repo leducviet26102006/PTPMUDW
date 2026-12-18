@@ -151,31 +151,31 @@ const adminAuth = [
 // ========================================
 
 app.use(
-    "/api/resident/dashboard",
+    "/api/resident",
     ...residentAuth,
     residentDashboard
 );
 
 app.use(
-    "/api/resident/invoices",
+    "/api/resident",
     ...residentAuth,
     residentInvoices
 );
 
 app.use(
-    "/api/resident/maintenance",
+    "/api/resident",
     ...residentAuth,
     residentMaintenance
 );
 
 app.use(
-    "/api/resident/profile",
+    "/api/resident",
     ...residentAuth,
     residentProfile
 );
 
 app.use(
-    "/api/resident/vehicles",
+    "/api/resident",
     ...residentAuth,
     residentVehicles
 );

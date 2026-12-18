@@ -1,6 +1,7 @@
 
 import { Router } from "express";
 import { connectDB } from "../../config/database.js";
+import { emitToAdmins } from "../../socket/socket.js";
 
 const router = Router();
 
@@ -9,7 +10,6 @@ const router = Router();
 // =====================================================
 router.get("/maintenance", async (req, res) => {
     try {
-        // Lấy mã cư dân từ thông tin JWT đã được giải mã
         const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
@@ -43,7 +43,7 @@ router.get("/maintenance", async (req, res) => {
                 ORDER BY yc.NgayGui DESC
             `);
 
-        // Lấy các căn hộ/mặt bằng có hợp đồng còn hiệu lực
+        // Lấy các mặt bằng có hợp đồng còn hiệu lực
         const apartmentResult = await pool.request()
             .input("maCuDan", maCuDan)
             .query(`
@@ -83,11 +83,10 @@ router.get("/maintenance", async (req, res) => {
 
 
 // =====================================================
-// 2. API GỬI YÊU CẦU BẢO TRÌ MỚI
+// 2. API GỬI YÊU CẦU BẢO TRÌ MỚI + SOCKET.IO
 // =====================================================
 router.post("/maintenance", async (req, res) => {
     try {
-        // Lấy mã cư dân từ thông tin JWT đã được giải mã
         const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
@@ -97,9 +96,20 @@ router.post("/maintenance", async (req, res) => {
             });
         }
 
-        const { maMatBang, tieuDe, loaiSuCo, moTa } = req.body;
+        const {
+            maMatBang,
+            tieuDe,
+            loaiSuCo,
+            moTa
+        } = req.body;
 
-        if (!maMatBang || !tieuDe?.trim() || !loaiSuCo?.trim() || !moTa?.trim()) {
+        // Kiểm tra dữ liệu đầu vào
+        if (
+            !maMatBang ||
+            !tieuDe?.trim() ||
+            !loaiSuCo?.trim() ||
+            !moTa?.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Vui lòng nhập đầy đủ thông tin yêu cầu"
@@ -113,8 +123,12 @@ router.post("/maintenance", async (req, res) => {
             .input("maMatBang", maMatBang)
             .input("maCuDan", maCuDan)
             .query(`
-                SELECT TOP 1 hd.MaMatBang
+                SELECT TOP 1
+                    hd.MaMatBang,
+                    mb.MaSo
                 FROM HopDong hd
+                INNER JOIN MatBang mb
+                    ON hd.MaMatBang = mb.MaMatBang
                 WHERE hd.MaMatBang = @maMatBang
                     AND hd.MaCuDan = @maCuDan
                     AND hd.TrangThai = 'HIEU_LUC'
@@ -131,8 +145,10 @@ router.post("/maintenance", async (req, res) => {
             });
         }
 
-        // Tạo yêu cầu sửa chữa
-        await pool.request()
+        const maSoMatBang = apartmentResult.recordset[0].MaSo;
+
+        // Tạo yêu cầu sửa chữa và lấy mã vừa tạo
+        const insertResult = await pool.request()
             .input("maMatBang", maMatBang)
             .input("maCuDan", maCuDan)
             .input("tieuDe", tieuDe.trim())
@@ -149,6 +165,7 @@ router.post("/maintenance", async (req, res) => {
                     NgayGui,
                     TrangThai
                 )
+                OUTPUT INSERTED.MaYeuCau
                 VALUES (
                     @maMatBang,
                     @maCuDan,
@@ -161,9 +178,26 @@ router.post("/maintenance", async (req, res) => {
                 )
             `);
 
+        const maYeuCau = insertResult.recordset[0].MaYeuCau;
+
+        // Gửi thông báo realtime đến tất cả Admin đang online
+        emitToAdmins("notification:new", {
+            LoaiThongBao: "YEU_CAU_SUA_CHUA",
+            TieuDe: "Yêu cầu sửa chữa mới",
+            NoiDung: `Cư dân vừa gửi yêu cầu sửa chữa: ${tieuDe.trim()} - Mặt bằng ${maSoMatBang}`,
+            MaYeuCau: maYeuCau,
+            MaCuDan: maCuDan,
+            MaMatBang: maMatBang,
+            MaSo: maSoMatBang,
+            TrangThai: "CHO_TIEP_NHAN"
+        });
+
         return res.status(201).json({
             success: true,
-            message: "Gửi yêu cầu bảo trì thành công"
+            message: "Gửi yêu cầu bảo trì thành công",
+            data: {
+                maYeuCau
+            }
         });
 
     } catch (error) {
