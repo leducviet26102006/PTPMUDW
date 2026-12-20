@@ -1,29 +1,72 @@
 
 (() => {
-    const token = sessionStorage.getItem("qltn_access_token");
+    // =====================================================
+    // QLTN - ADMIN SOCKET.IO
+    // =====================================================
+
+    // Tránh khởi tạo nhiều Socket.IO trên cùng một trang
+    if (window.adminSocket) {
+        return;
+    }
+
+    const getAccessToken = () => {
+        return sessionStorage.getItem("qltn_access_token");
+    };
+
+    let token = getAccessToken();
 
     if (!token) {
         console.warn("Không tìm thấy JWT. Socket.IO không kết nối.");
         return;
     }
 
-    // Tránh tạo nhiều kết nối trên cùng một trang
-    if (window.adminSocket) return;
+    // =====================================================
+    // SOCKET INITIALIZATION
+    // =====================================================
 
     const socket = io({
-        auth: { token }
+        auth: { token },
+        autoConnect: false
     });
 
     window.adminSocket = socket;
 
-    // ==============================
+    // Kết nối lần đầu
+    socket.connect();
+
+    // =====================================================
+    // TOKEN SYNCHRONIZATION
+    // =====================================================
+
+    window.addEventListener("qltn:token-refreshed", (event) => {
+        const newToken = event.detail?.accessToken;
+
+        if (!newToken) return;
+
+        console.log("Socket.IO nhận Access Token mới.");
+
+        // Cập nhật token cho lần handshake tiếp theo
+        socket.auth = {
+            token: newToken
+        };
+
+        // Chỉ kết nối lại khi token thực sự thay đổi
+        if (socket.connected) {
+            socket.disconnect();
+            socket.connect();
+        }
+    });
+
+    // =====================================================
     // TOAST CONTAINER
-    // ==============================
+    // =====================================================
+
     function getToastContainer() {
         let container = document.getElementById("adminToastContainer");
 
         if (!container) {
             container = document.createElement("div");
+
             container.id = "adminToastContainer";
 
             container.className = `
@@ -39,21 +82,24 @@
         return container;
     }
 
-    // ==============================
-    // HIỂN THỊ TOAST
-    // ==============================
+    // =====================================================
+    // SHOW TOAST
+    // =====================================================
+
     function showToast(notification = {}) {
         const container = getToastContainer();
 
-        const title = notification.TieuDe
-            || notification.tieuDe
-            || notification.title
-            || "Thông báo mới";
+        const title =
+            notification.TieuDe ||
+            notification.tieuDe ||
+            notification.title ||
+            "Thông báo mới";
 
-        const message = notification.NoiDung
-            || notification.noiDung
-            || notification.message
-            || "Bạn có một thông báo mới.";
+        const message =
+            notification.NoiDung ||
+            notification.noiDung ||
+            notification.message ||
+            "Bạn có một thông báo mới.";
 
         const toast = document.createElement("div");
 
@@ -68,12 +114,16 @@
         `;
 
         const icon = document.createElement("div");
+
         icon.className = `
             shrink-0 w-10 h-10 rounded-full
             bg-blue-100 text-blue-600
             flex items-center justify-center
         `;
-        icon.innerHTML = '<i data-lucide="bell" class="w-5 h-5"></i>';
+
+        icon.innerHTML = `
+            <i data-lucide="bell" class="w-5 h-5"></i>
+        `;
 
         const content = document.createElement("div");
         content.className = "min-w-0 flex-1";
@@ -89,16 +139,23 @@
         content.append(heading, body);
 
         const closeButton = document.createElement("button");
+
         closeButton.type = "button";
         closeButton.className = "text-slate-400 hover:text-slate-700";
-        closeButton.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+
+        closeButton.innerHTML = `
+            <i data-lucide="x" class="w-4 h-4"></i>
+        `;
+
         closeButton.setAttribute("aria-label", "Đóng thông báo");
 
         toast.append(icon, content, closeButton);
         container.appendChild(toast);
 
         if (window.lucide) {
-            window.lucide.createIcons({ nodes: [toast] });
+            window.lucide.createIcons({
+                nodes: [toast]
+            });
         }
 
         const removeToast = () => {
@@ -115,123 +172,151 @@
 
         const timeout = setTimeout(removeToast, 5000);
 
-        toast.addEventListener("mouseenter", () => clearTimeout(timeout));
-    }
-
-    // ==============================
-    // CẬP NHẬT SỐ THÔNG BÁO
-    // ==============================
-    function updateNotificationCount() {
-        document.querySelectorAll('[data-bind="notificationCount"]').forEach(element => {
-            const current = Number(element.textContent.trim()) || 0;
-            const next = current + 1;
-
-            element.textContent = next > 99 ? "99+" : next;
-            element.classList.remove("hidden");
+        toast.addEventListener("mouseenter", () => {
+            clearTimeout(timeout);
         });
     }
 
-    // ==============================
-// KIỂM TRA CÀI ĐẶT THÔNG BÁO
-// ==============================
-function isNotificationEnabled(notification) {
-    const STORAGE_KEY = "qltn_admin_settings";
+    // =====================================================
+    // UPDATE NOTIFICATION COUNT
+    // =====================================================
 
-    const defaultSettings = {
-        notifyRepair: true,
-        notifyContract: true,
-        notifyPayment: true,
-        notifyService: true
-    };
+    function updateNotificationCount() {
+        document
+            .querySelectorAll('[data-bind="notificationCount"]')
+            .forEach(element => {
+                const current = Number(element.textContent.trim()) || 0;
+                const next = current + 1;
 
-    let settings = { ...defaultSettings };
+                element.textContent = next > 99 ? "99+" : next;
 
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+                element.classList.remove("hidden");
+            });
+    }
 
-        if (saved) {
-            settings = {
-                ...defaultSettings,
-                ...JSON.parse(saved)
-            };
+    // =====================================================
+    // NOTIFICATION SETTINGS
+    // =====================================================
+
+    function isNotificationEnabled(notification) {
+        const STORAGE_KEY = "qltn_admin_settings";
+
+        const defaultSettings = {
+            notifyRepair: true,
+            notifyContract: true,
+            notifyPayment: true,
+            notifyService: true
+        };
+
+        let settings = { ...defaultSettings };
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+
+            if (saved) {
+                settings = {
+                    ...defaultSettings,
+                    ...JSON.parse(saved)
+                };
+            }
+        } catch (error) {
+            console.error(
+                "Không đọc được cài đặt thông báo:",
+                error
+            );
         }
-    } catch (error) {
-        console.error("Không đọc được cài đặt thông báo:", error);
+
+        const type =
+            notification.LoaiThongBao ||
+            notification.loaiThongBao ||
+            notification.type;
+
+        const notificationSettings = {
+            YEU_CAU_SUA_CHUA: "notifyRepair",
+            HOP_DONG: "notifyContract",
+            THANH_TOAN: "notifyPayment",
+            DANG_KY_DICH_VU: "notifyService"
+        };
+
+        const settingKey = notificationSettings[type];
+
+        if (!settingKey) {
+            console.warn(
+                "Loại thông báo chưa được hỗ trợ:",
+                type
+            );
+
+            return false;
+        }
+
+        return settings[settingKey] === true;
     }
 
-    const type = notification.LoaiThongBao
-        || notification.loaiThongBao
-        || notification.type;
-
-    const notificationSettings = {
-        YEU_CAU_SUA_CHUA: "notifyRepair",
-        HOP_DONG: "notifyContract",
-        THANH_TOAN: "notifyPayment",
-        DANG_KY_DICH_VU: "notifyService"
-    };
-
-    const settingKey = notificationSettings[type];
-
-    // Loại thông báo chưa xác định: tạm thời không hiện Toast
-    if (!settingKey) {
-        console.warn("Loại thông báo chưa được hỗ trợ:", type);
-        return false;
-    }
-
-    return settings[settingKey] === true;
-}
-    // ==============================
+    // =====================================================
     // SOCKET EVENTS
-    // ==============================
-    // ==============================
-// SOCKET EVENTS
-// ==============================
+    // =====================================================
 
-// Nhận thông báo mới
-socket.on("notification:new", (notification) => {
-    console.log("Nhận thông báo mới:", notification);
+    // Kết nối thành công
+    socket.on("connect", () => {
+        console.log(
+            "Socket.IO đã kết nối:",
+            socket.id
+        );
+    });
 
-    // Kiểm tra cài đặt thông báo
-    if (!isNotificationEnabled(notification)) {
-        return;
-    }
+    // Nhận thông báo mới
+    socket.on("notification:new", (notification) => {
+        console.log("Nhận thông báo mới:", notification);
 
-    // Tăng số lượng thông báo
-    updateNotificationCount();
+        if (!isNotificationEnabled(notification)) {
+            return;
+        }
 
-    // Hiển thị Toast
-    showToast(notification);
+        updateNotificationCount();
 
-    // Xử lý cập nhật dữ liệu theo loại thông báo
-    const type = notification.LoaiThongBao;
+        showToast(notification);
 
-    switch (type) {
-        case "DANG_KY_DICH_VU":
-            console.log("Có đăng ký dịch vụ mới:", notification.MaDangKy);
-            break;
+        const type =
+            notification.LoaiThongBao ||
+            notification.loaiThongBao ||
+            notification.type;
 
-        case "YEU_CAU_SUA_CHUA":
-            console.log("Có yêu cầu sửa chữa mới");
-            break;
+        switch (type) {
+            case "DANG_KY_DICH_VU":
+                console.log(
+                    "Có đăng ký dịch vụ mới:",
+                    notification.MaDangKy
+                );
+                break;
 
-        case "HOP_DONG":
-            console.log("Có cập nhật hợp đồng");
-            break;
+            case "YEU_CAU_SUA_CHUA":
+                console.log("Có yêu cầu sửa chữa mới");
+                break;
 
-        case "THANH_TOAN":
-            console.log("Có cập nhật thanh toán");
-            break;
-    }
-});
+            case "HOP_DONG":
+                console.log("Có cập nhật hợp đồng");
+                break;
 
-// Lỗi kết nối
-socket.on("connect_error", (error) => {
-    console.error("Socket.IO lỗi:", error.message);
-});
+            case "THANH_TOAN":
+                console.log("Có cập nhật thanh toán");
+                break;
+        }
+    });
 
-// Ngắt kết nối
-socket.on("disconnect", (reason) => {
-    console.log("Socket.IO đã ngắt kết nối:", reason);
-});
+    // Lỗi kết nối
+    socket.on("connect_error", (error) => {
+        console.error(
+            "Socket.IO lỗi:",
+            error.message
+        );
+    });
+
+    // Ngắt kết nối
+    socket.on("disconnect", (reason) => {
+        console.log(
+            "Socket.IO đã ngắt kết nối:",
+            reason
+        );
+    });
 
 })();

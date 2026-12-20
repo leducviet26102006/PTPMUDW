@@ -239,57 +239,45 @@ export const getInvoiceDetails = async (maHoaDon) => {
 
 
 // =====================================================
-// 7. TẠO HÓA ĐƠN
-// =====================================================
-export const insertInvoice = async (invoice) => {
-    const db = await connectDB();
-
-    const result = await db.request()
-        .input("MaHopDong", sql.Int, invoice.MaHopDong)
-        .input("ThangThanhToan", sql.Date, invoice.ThangThanhToan)
-        .input("HanThanhToan", sql.Date, invoice.HanThanhToan)
-        .input("TongTien", sql.Decimal(18, 2), invoice.TongTien ?? 0)
-        .input("TrangThai", sql.VarChar(30), invoice.TrangThai ?? "CHUA_THANH_TOAN")
-        .input("GhiChu", sql.NVarChar(500), invoice.GhiChu ?? null)
-        .query(`
-            INSERT INTO HoaDon (
-                MaHopDong,
-                ThangThanhToan,
-                HanThanhToan,
-                TongTien,
-                TrangThai,
-                GhiChu
-            )
-            VALUES (
-                @MaHopDong,
-                @ThangThanhToan,
-                @HanThanhToan,
-                @TongTien,
-                @TrangThai,
-                @GhiChu
-            );
-
-            SELECT SCOPE_IDENTITY() AS MaHoaDon;
-        `);
-
-    return result.recordset[0].MaHoaDon;
-};
-
-
-// =====================================================
 // 8. THÊM KHOẢN THU VÀO HÓA ĐƠN
+// Hỗ trợ:
+// - Khoản thu dịch vụ: MaDangKyDichVu
+// - Khoản thu điện nước: MaChiSoDienNuoc
+// - Khoản thu khác: không cần khóa liên kết
 // =====================================================
+
 export const insertInvoiceDetail = async (detail) => {
     const db = await connectDB();
 
+    const hasService = detail.MaDangKyDichVu != null;
+    const hasUtility = detail.MaChiSoDienNuoc != null;
+
+    if (hasService && hasUtility) {
+        throw new Error(
+            "Một chi tiết hóa đơn không thể đồng thời liên kết đăng ký dịch vụ và chỉ số điện nước."
+        );
+    }
+
     const result = await db.request()
         .input("MaHoaDon", sql.Int, detail.MaHoaDon)
+        .input(
+            "MaDangKyDichVu",
+            sql.Int,
+            detail.MaDangKyDichVu ?? null
+        )
+        .input(
+            "MaChiSoDienNuoc",
+            sql.Int,
+            detail.MaChiSoDienNuoc ?? null
+        )
         .input("TenKhoanThu", sql.NVarChar(200), detail.TenKhoanThu)
-        .input("SoLuong", sql.Decimal(18, 2), detail.SoLuong ?? 1)
+        .input("SoLuong", sql.Decimal(12, 3), detail.SoLuong ?? 1)
         .input("DonGia", sql.Decimal(18, 2), detail.DonGia)
         .query(`
             INSERT INTO ChiTietHoaDon (
                 MaHoaDon,
+                MaChiSoDienNuoc,
+                MaDangKyDichVu,
                 TenKhoanThu,
                 SoLuong,
                 DonGia,
@@ -297,6 +285,8 @@ export const insertInvoiceDetail = async (detail) => {
             )
             VALUES (
                 @MaHoaDon,
+                @MaChiSoDienNuoc,
+                @MaDangKyDichVu,
                 @TenKhoanThu,
                 @SoLuong,
                 @DonGia,
@@ -308,7 +298,6 @@ export const insertInvoiceDetail = async (detail) => {
 
     return result.recordset[0].MaChiTiet;
 };
-
 
 // =====================================================
 // 9. CẬP NHẬT THÔNG TIN HÓA ĐƠN

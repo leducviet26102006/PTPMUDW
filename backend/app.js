@@ -4,9 +4,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 import dotenv from "dotenv";
-
+import cookieParser from "cookie-parser";
+import refreshTokenRouter from "./routes/refreshToken.js";
 import { connectDB } from "./config/database.js";
 import { initSocket } from "./socket/socket.js";
+
+
 
 import { verifyToken } from "./middlewares/verifyToken.js";
 import { requireJWT } from "./middlewares/requireJWT.js";
@@ -26,6 +29,7 @@ import financeRouter from "./routes/admin/financeRouter.js";
 import contractRouter from "./routes/admin/contractRouter.js";
 import serviceRouter from "./routes/admin/serviceRouter.js"
 import staffRouter from "./routes/admin/staffRouter.js";
+import vehicleRouter from "./routes/admin/vehicleRouter.js"
 
 // Resident routers
 import residentDashboard from "./routes/resident/dashboard.js";
@@ -60,6 +64,8 @@ const frontendPath = path.resolve(__dirname, "../frontend");
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Đọc cookie từ request
+app.use(cookieParser());
 // ========================================
 // 3. STATIC FILES
 // ========================================
@@ -110,17 +116,12 @@ app.use(
 // 4. PUBLIC PAGES
 // ========================================
 
-// Homepage
 app.get("/", (req, res) => {
     res.sendFile(path.join(frontendPath, "index.html"));
 });
-
-// Support page
 app.get("/support.html", (req, res) => {
     res.sendFile(path.join(frontendPath, "support.html"));
 });
-
-// Giữ đường dẫn cũ nếu file hiện tại vẫn tên suport.html
 app.get("/suport.html", (req, res) => {
     res.sendFile(path.join(frontendPath, "suport.html"));
 });
@@ -130,6 +131,7 @@ app.get("/suport.html", (req, res) => {
 // ========================================
 
 app.use(login);
+app.use(refreshTokenRouter);
 app.use(logout);
 
 // ========================================
@@ -242,6 +244,11 @@ app.use(
     "/api/admin/staff",
     ...adminAuth,
     staffRouter
+);
+app.use(
+    "/api/admin/vehicles",
+    ...adminAuth,
+    vehicleRouter
 );
 // ========================================
 // 9. 404 API HANDLER

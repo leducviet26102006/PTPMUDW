@@ -15,96 +15,6 @@ let isEditing = false;
 
 const $ = (id) => document.getElementById(id);
 
-// =====================================================
-// TOKEN
-// =====================================================
-
-function getAccessToken() {
-    return (
-        localStorage.getItem("accessToken") ||
-        localStorage.getItem("access_token") ||
-        localStorage.getItem("token") ||
-        sessionStorage.getItem("accessToken") ||
-        sessionStorage.getItem("access_token") ||
-        sessionStorage.getItem("token")
-    );
-}
-
-// =====================================================
-// API REQUEST
-// =====================================================
-
-
-/* =====================================================
-   STAFF - API REQUEST BẰNG JWT ACCESS TOKEN
-===================================================== */
-
-async function staffFetch(url, options = {}) {
-    const token = sessionStorage.getItem("qltn_access_token");
-
-    if (!token) {
-        sessionStorage.removeItem("qltn_user");
-        window.location.href = "/login.html";
-
-        throw new Error(
-            "Bạn chưa đăng nhập hoặc Access Token không tồn tại!"
-        );
-    }
-
-    const headers = {
-        ...options.headers,
-        Authorization: `Bearer ${token}`
-    };
-
-    if (
-        options.body &&
-        !(options.body instanceof FormData)
-    ) {
-        headers["Content-Type"] = "application/json";
-    }
-
-    const response = await fetch(url, {
-        ...options,
-        headers,
-        credentials: "omit"
-    });
-
-    const contentType =
-        response.headers.get("content-type") || "";
-
-    let result = null;
-
-    if (contentType.includes("application/json")) {
-        result = await response.json();
-    } else {
-        result = await response.text();
-    }
-
-    if (response.status === 401) {
-        sessionStorage.removeItem("qltn_access_token");
-        sessionStorage.removeItem("qltn_user");
-
-        window.location.href = "/login.html";
-
-        throw new Error(
-            result?.message ||
-            "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!"
-        );
-    }
-
-    if (!response.ok) {
-        const message =
-            result?.message ||
-            result?.error ||
-            result?.detail ||
-            (typeof result === "string" ? result : null) ||
-            `Lỗi HTTP ${response.status}`;
-
-        throw new Error(message);
-    }
-
-    return result;
-}
 
 // =====================================================
 // FORMAT
@@ -209,7 +119,7 @@ function setTableLoading() {
 // =====================================================
 
 async function loadStaffSummary() {
-    const result = await staffFetch(`${API}/summary`);
+    const result = await apiRequest(`${API}/summary`);
 
     const data = result.data;
 
@@ -246,7 +156,7 @@ async function loadStaffList() {
     });
 
     try {
-        const result = await staffFetch(`${API}?${params}`);
+        const result = await apiRequest(`${API}?${params}`);
 
         staffData = result.data || [];
 
@@ -572,7 +482,7 @@ $("cancelStaffBtn").addEventListener("click", closeStaffModal);
 
 async function editStaff(id) {
     try {
-        const result = await staffFetch(`${API}/${id}`);
+        const result = await apiRequest(`${API}/${id}`);
 
         const staff = result.data;
 
@@ -588,8 +498,6 @@ async function editStaff(id) {
         $("staffRole").disabled = false;
 
         $("staffUsername").value = staff.TenDangNhap || "";
-
-        $("staffStatus").value = staff.TrangThai;
 
         $("staffPassword").value = "";
         $("staffPassword").required = false;
@@ -643,7 +551,6 @@ $("staffForm").addEventListener("submit", async (event) => {
         role: $("staffRole").value,
         username: $("staffUsername").value.trim(),
         password: $("staffPassword").value,
-        status: $("staffStatus").value
     };
 
     if (!isEditing && data.password.length < 6) {
@@ -660,7 +567,7 @@ $("staffForm").addEventListener("submit", async (event) => {
 
     try {
         if (isEditing) {
-            await staffFetch(`${API}/${id}`, {
+            await apiRequest(`${API}/${id}`, {
                 method: "PUT",
                 body: JSON.stringify(data)
             });
@@ -668,7 +575,7 @@ $("staffForm").addEventListener("submit", async (event) => {
             showToast("Cập nhật nhân viên thành công");
 
         } else {
-            await staffFetch(API, {
+            await apiRequest(API, {
                 method: "POST",
                 body: JSON.stringify(data)
             });
@@ -722,7 +629,7 @@ async function toggleStaffStatus(id) {
     if (!confirmed) return;
 
     try {
-        await staffFetch(`${API}/${id}/status`, {
+        await apiRequest(`${API}/${id}/status`, {
             method: "PATCH",
             body: JSON.stringify({
                 status: isActive ? "INACTIVE" : "ACTIVE"

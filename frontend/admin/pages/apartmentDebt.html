@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QLTN | Yêu cầu sửa chữa</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="/admin/js/theme.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/shared/auth.js"></script>
+    <script>Auth.checkRole(4);</script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            950: '#0b1730',
+                            900: '#102344',
+                            800: '#17345f',
+                            700: '#24539a',
+                            600: '#2d73d2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body { background: #f1f5ff; }
+
+        .sidebar-collapsed { width: 76px !important; }
+        .sidebar-collapsed .sidebar-label { display: none !important; }
+        .sidebar-collapsed .nav-item { justify-content: center; }
+
+        .request-input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            outline: none;
+            background: white;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .request-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+        }
+
+        .action-btn { transition: .2s; }
+        .action-btn:active { transform: scale(.97); }
+
+        .kanban-column {
+            min-height: 280px;
+            background: #f8fafc;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .request-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 13px;
+            padding: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .request-card:hover {
+            transform: translateY(-2px);
+            border-color: #bfdbfe;
+            box-shadow: 0 8px 20px rgba(15,23,42,.06);
+        }
+
+        .priority-critical { color: #b91c1c; background: #fee2e2; }
+        .priority-high { color: #c2410c; background: #ffedd5; }
+        .priority-normal { color: #1d4ed8; background: #dbeafe; }
+        .priority-low { color: #047857; background: #d1fae5; }
+
+        .status-waiting { color: #a16207; background: #fef3c7; }
+        .status-received { color: #1d4ed8; background: #dbeafe; }
+        .status-processing { color: #7c3aed; background: #ede9fe; }
+        .status-completed { color: #047857; background: #d1fae5; }
+
+        .modal-overlay {
+            background: rgba(15,23,42,.55);
+            backdrop-filter: blur(3px);
+        }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+        @media(max-width:767px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                height: 100dvh;
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+
+            #sidebar.mobile-open { transform: translateX(0); }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-800">
+
+<div class="h-screen flex overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+        class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+
+        <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                <i data-lucide="building-2"></i>
+            </div>
+            <div class="sidebar-label">
+                <div class="font-bold text-lg tracking-wide">QLTN</div>
+                <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+            </div>
+        </div>
+
+        <nav class="p-3 space-y-1 text-sm flex-1">
+
+            <a href="../pages/home.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Tổng quan</span>
+            </a>
+
+            <a href="../pages/resident.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Cư dân</span>
+            </a>
+
+            <a href="../pages/company.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="briefcase-business" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Doanh nghiệp</span>
+            </a>
+
+            <a href="../pages/floorPlan.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="house" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Mặt bằng</span>
+            </a>
+
+            <a href="../pages/contract.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Hợp đồng</span>
+            </a>
+
+            <a href="../pages/service.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Dịch vụ</span>
+            </a>
+
+            <a href="../pages/finance.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Tài chính</span>
+            </a>
+
+            <a href="../pages/staff.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="contact-round" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Nhân viên</span>
+            </a>
+
+            <!-- REQUEST MENU -->
+            <div id="requestMenu" class="relative group">
+                <button type="button"
+                    class="w-full flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="headset" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-label flex-1 text-left">Tiếp nhận yêu cầu</span>
+                    <i data-lucide="chevron-down" class="sidebar-label w-4 h-4"></i>
+                </button>
+
+                <div id="requestSubmenu" class="ml-5 mt-1 pl-4 border-l border-white/20 space-y-1">
+                    <a href="../pages/vehicle.html"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-blue-100/80 hover:text-white hover:bg-white/10">
+                        <i data-lucide="car-front" class="w-4 h-4 shrink-0"></i>
+                        <span class="sidebar-label">Quản lý phương tiện</span>
+                    </a>
+
+                    <a href="../pages/repairRequest.html"
+                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 bg-white/15 text-white">
+                        <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+                        <span class="sidebar-label">Yêu cầu sửa chữa</span>
+                    </a>
+                </div>
+            </div>
+
+            <a href="../pages/setting.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Cài đặt</span>
+            </a>
+        </nav>
+
+        <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+            <div class="h-28 overflow-hidden">
+                <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà" class="w-full h-full object-cover">
+            </div>
+        </div>
+
+        <button id="collapseBtn" class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+            <span class="sidebar-label">Thu gọn</span>
+        </button>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="min-w-0 flex-1 h-screen overflow-y-auto overflow-x-hidden">
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="mobileMenu" class="p-2 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+
+                <div class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <input id="globalSearch" class="bg-transparent outline-none text-sm w-full text-slate-700"
+                        placeholder="Tìm kiếm thông tin...">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span data-bind="notificationCount"
+                        class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
+                </a>
+
+                <div class="relative" id="adminDropdownWrapper">
+                    <button id="adminMenuBtn" type="button"
+                        class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 text-left">
+                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                            <i data-lucide="user-round" class="w-5 h-5"></i>
+                        </div>
+                        <div class="hidden sm:block">
+                            <div data-bind="adminName" class="text-sm font-semibold">Admin</div>
+                            <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
+                        </div>
+                        <i id="adminChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                    </button>
+
+                    <div id="adminDropdownMenu"
+                        class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+                        <div class="px-4 py-3 border-b border-slate-100">
+                            <p data-bind="adminName" class="text-sm font-semibold">Admin</p>
+                            <p data-bind="adminEmail" class="text-xs text-slate-500">admin@example.com</p>
+                            <span data-bind="adminRole"
+                                class="inline-block mt-2 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">Quản trị viên</span>
+                        </div>
+                        <a href="../pages/setting.html" class="block px-4 py-2 text-sm hover:bg-slate-50">Cài đặt tài khoản</a>
+                        <button id="logoutBtn" type="button"
+                            class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                            Đăng xuất
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="p-4 md:p-7 max-w-[1600px] mx-auto">
+
+            <!-- TITLE -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                        <span>Tiếp nhận yêu cầu</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                        <span class="text-blue-600 font-medium">Sửa chữa</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white grid place-items-center shadow-lg shadow-blue-200">
+                            <i data-lucide="wrench" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-800">Trung tâm sửa chữa</h1>
+                            <p class="text-sm text-slate-500 mt-1">Tiếp nhận, điều phối và theo dõi sự cố trong tòa nhà</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="refreshRequestsBtn"
+                    class="action-btn flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold hover:bg-slate-50">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    Làm mới dữ liệu
+                </button>
+            </div>
+
+            <!-- PRIORITY BANNER -->
+            <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-950 via-brand-900 to-blue-800 text-white p-5 md:p-6 mb-6 shadow-lg">
+                <div class="absolute -right-10 -top-20 w-72 h-72 rounded-full border-[35px] border-white/5"></div>
+                <div class="absolute right-28 -bottom-28 w-64 h-64 rounded-full border-[30px] border-white/5"></div>
+
+                <div class="relative grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 items-center">
+                    <div>
+                        <div class="flex items-center gap-2 text-blue-200 text-xs font-semibold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Maintenance overview
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold mt-3">Mọi sự cố, trong tầm kiểm soát.</h2>
+                        <p class="text-sm text-blue-100/75 mt-2 max-w-xl">
+                            Theo dõi yêu cầu mới, điều phối nhân viên kỹ thuật và kiểm soát tiến độ xử lý trên cùng một màn hình.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-xl bg-white/10 border border-white/10 p-4 backdrop-blur">
+                            <p class="text-xs text-blue-100/70">Yêu cầu cần tiếp nhận</p>
+                            <div id="bannerWaiting" class="text-3xl font-bold mt-2">--</div>
+                            <p class="text-[11px] text-blue-100/60 mt-1">Đang chờ xử lý ban đầu</p>
+                        </div>
+                        <div class="rounded-xl bg-white/10 border border-white/10 p-4 backdrop-blur">
+                            <p class="text-xs text-blue-100/70">Đang xử lý</p>
+                            <div id="bannerProcessing" class="text-3xl font-bold mt-2">--</div>
+                            <p class="text-[11px] text-blue-100/60 mt-1">Đã giao cho kỹ thuật</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KPI -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-slate-500">Tổng yêu cầu</p>
+                            <h3 id="totalRequests" class="text-2xl font-bold mt-2">--</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
+                            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Tất cả yêu cầu sửa chữa</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-slate-500">Chờ tiếp nhận</p>
+                            <h3 id="waitingRequests" class="text-2xl font-bold mt-2 text-amber-600">--</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 grid place-items-center">
+                            <i data-lucide="inbox" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Cần kiểm tra và phản hồi</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-slate-500">Đang xử lý</p>
+                            <h3 id="processingRequests" class="text-2xl font-bold mt-2 text-violet-600">--</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 grid place-items-center">
+                            <i data-lucide="settings-2" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Đang được nhân viên xử lý</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-slate-500">Đã hoàn thành</p>
+                            <h3 id="completedRequests" class="text-2xl font-bold mt-2 text-emerald-600">--</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 grid place-items-center">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Yêu cầu đã xử lý xong</p>
+                </div>
+            </section>
+
+            <!-- WORKSPACE -->
+            <section class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-5 mb-6">
+
+                <!-- KANBAN -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-800">Luồng xử lý công việc</h2>
+                            <p class="text-xs text-slate-500 mt-1">Theo dõi yêu cầu theo từng giai đoạn</p>
+                        </div>
+                        <span class="text-xs text-slate-400">Bấm vào thẻ để xem chi tiết</span>
+                    </div>
+
+                    <div class="p-4 grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-3">
+
+                        <div>
+                            <div class="flex items-center justify-between mb-3 px-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                    <span class="text-sm font-semibold">Chờ tiếp nhận</span>
+                                </div>
+                                <span id="countWaiting" class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-lg">0</span>
+                            </div>
+                            <div id="kanbanWaiting" class="kanban-column space-y-3"></div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-3 px-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                    <span class="text-sm font-semibold">Đã tiếp nhận</span>
+                                </div>
+                                <span id="countReceived" class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-lg">0</span>
+                            </div>
+                            <div id="kanbanReceived" class="kanban-column space-y-3"></div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-3 px-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+                                    <span class="text-sm font-semibold">Đang xử lý</span>
+                                </div>
+                                <span id="countProcessing" class="text-xs bg-violet-100 text-violet-700 px-2 py-1 rounded-lg">0</span>
+                            </div>
+                            <div id="kanbanProcessing" class="kanban-column space-y-3"></div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-3 px-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    <span class="text-sm font-semibold">Hoàn thành</span>
+                                </div>
+                                <span id="countCompleted" class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg">0</span>
+                            </div>
+                            <div id="kanbanCompleted" class="kanban-column space-y-3"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- PRIORITY LIST -->
+                <aside class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 grid place-items-center">
+                                <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-slate-800">Cần chú ý</h2>
+                                <p class="text-xs text-slate-500">Yêu cầu ưu tiên cao</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="priorityList" class="p-4 space-y-3">
+                        <p class="text-sm text-slate-400 text-center py-8">Đang tải dữ liệu...</p>
+                    </div>
+                </aside>
+            </section>
+
+            <!-- REQUEST LIST -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-slate-800">Danh sách yêu cầu sửa chữa</h2>
+                        <p class="text-xs text-slate-500 mt-1">Tra cứu và quản lý toàn bộ yêu cầu từ cư dân</p>
+                    </div>
+                    <button id="resetFiltersBtn" class="text-sm text-blue-600 font-medium hover:text-blue-800">
+                        Xóa bộ lọc
+                    </button>
+                </div>
+
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                    <input id="searchRequest" class="request-input" placeholder="Tìm mã, căn hộ, cư dân...">
+
+                    <select id="filterStatus" class="request-input">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="CHO_TIEP_NHAN">Chờ tiếp nhận</option>
+                        <option value="DA_TIEP_NHAN">Đã tiếp nhận</option>
+                        <option value="DANG_XU_LY">Đang xử lý</option>
+                        <option value="HOAN_THANH">Hoàn thành</option>
+                    </select>
+
+                    <select id="filterPriority" class="request-input">
+                        <option value="">Tất cả mức độ</option>
+                        <option value="KHAN_CAP">Khẩn cấp</option>
+                        <option value="CAO">Cao</option>
+                        <option value="BINH_THUONG">Bình thường</option>
+                        <option value="THAP">Thấp</option>
+                    </select>
+
+                    <select id="filterCategory" class="request-input">
+                        <option value="">Tất cả loại sự cố</option>
+                        <option value="DIEN">Điện</option>
+                        <option value="NUOC">Nước</option>
+                        <option value="THIET_BI">Thiết bị</option>
+                        <option value="THANG_MAY">Thang máy</option>
+                        <option value="KHAC">Khác</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-xs text-slate-500">
+                            <tr>
+                                <th class="px-5 py-3 font-semibold">Yêu cầu</th>
+                                <th class="px-5 py-3 font-semibold">Căn hộ</th>
+                                <th class="px-5 py-3 font-semibold">Người gửi</th>
+                                <th class="px-5 py-3 font-semibold">Mức độ</th>
+                                <th class="px-5 py-3 font-semibold">Trạng thái</th>
+                                <th class="px-5 py-3 font-semibold">Ngày gửi</th>
+                                <th class="px-5 py-3 text-right font-semibold">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="7" class="text-center text-sm text-slate-400 py-12">
+                                    Đang tải yêu cầu sửa chữa...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <p id="paginationInfo" class="text-xs text-slate-500">Hiển thị 0 yêu cầu</p>
+                    <div id="pagination" class="flex items-center gap-1"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="requestDetailModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-3 md:p-5">
+    <div class="bg-white w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl">
+
+        <div class="sticky top-0 z-10 bg-white px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+            <div>
+                <p class="text-xs text-slate-400">HỒ SƠ YÊU CẦU</p>
+                <h2 id="detailTitle" class="font-bold text-lg mt-1">Chi tiết yêu cầu</h2>
+            </div>
+            <button id="closeDetailModal" class="p-2 rounded-lg hover:bg-slate-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="p-5 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-slate-50 rounded-xl p-3">
+                    <p class="text-xs text-slate-400">Mã yêu cầu</p>
+                    <p id="detailCode" class="font-semibold mt-1">--</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3">
+                    <p class="text-xs text-slate-400">Căn hộ</p>
+                    <p id="detailApartment" class="font-semibold mt-1">--</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3">
+                    <p class="text-xs text-slate-400">Ngày gửi</p>
+                    <p id="detailDate" class="font-semibold mt-1">--</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-bold mb-2">Nội dung sự cố</h3>
+                <p id="detailDescription" class="text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-4">--</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="text-sm font-bold mb-2">Thông tin người gửi</h3>
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-2 text-sm">
+                        <p><span class="text-slate-400">Họ tên:</span> <b id="detailResident">--</b></p>
+                        <p><span class="text-slate-400">Điện thoại:</span> <b id="detailPhone">--</b></p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold mb-2">Phân công kỹ thuật</h3>
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                        <select id="assignTechnician" class="request-input">
+                            <option value="">Chọn nhân viên kỹ thuật</option>
+                        </select>
+                        <button id="assignTechnicianBtn"
+                            class="w-full rounded-xl bg-blue-600 text-white text-sm font-semibold py-2.5 hover:bg-blue-700">
+                            Phân công nhân viên
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-bold mb-2">Cập nhật trạng thái</h3>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="updateRequestStatus" class="request-input">
+                        <option value="DA_TIEP_NHAN">Đã tiếp nhận</option>
+                        <option value="DANG_XU_LY">Đang xử lý</option>
+                        <option value="HOAN_THANH">Hoàn thành</option>
+                    </select>
+                    <button id="updateRequestStatusBtn"
+                        class="shrink-0 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-700">
+                        Cập nhật
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+            <button id="closeDetailFooter"
+                class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium hover:bg-slate-100">
+                Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"
+    class="hidden fixed bottom-5 right-5 z-[70] bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage">Thông báo</span>
+</div>
+
+<script src="../js/sidebar_header.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/api.js"></script>
+<script src="/admin/js/adminSocket.js"></script>
+<script src="../js/repairRequest.js"></script>
+<script>lucide.createIcons();</script>
+
+</body>
+</html>

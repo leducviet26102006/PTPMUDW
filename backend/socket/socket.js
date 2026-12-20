@@ -2,6 +2,7 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 
+
 let io = null;
 
 // Khởi tạo Socket.IO
@@ -27,16 +28,16 @@ export const initSocket = (server) => {
                 process.env.JWT_ACCESS_SECRET
             );
 
-            // Chỉ cho phép Admin kết nối
-            if (Number(decoded.role) !== 4) {
+            const role = Number(decoded.role);
+
+            if (![1, 2, 3, 4].includes(role)) {
                 return next(new Error("FORBIDDEN"));
             }
 
-            // Lưu thông tin tài khoản vào socket
             socket.user = {
                 id: decoded.id,
                 username: decoded.username,
-                role: decoded.role
+                role
             };
 
             next();
@@ -46,19 +47,40 @@ export const initSocket = (server) => {
         }
     });
 
-    // Xử lý khi Admin kết nối thành công
+    // Xử lý khi người dùng kết nối thành công
     io.on("connection", (socket) => {
+        const { id, username, role } = socket.user;
+
         console.log(
-            `Admin ${socket.user.username} đã kết nối Socket.IO`
+            `Tài khoản ${username} (role ${role}) đã kết nối Socket.IO`
         );
 
-        // Đưa Admin vào phòng chung
-        socket.join("admins");
+        // Phân phòng theo vai trò
+        switch (role) {
+            case 1:
+                socket.join("cudan");
 
-        // Khi Admin ngắt kết nối
+                // Phòng riêng của từng tài khoản cư dân
+                socket.join(`resident:${id}`);
+                break;
+
+            case 2:
+                socket.join("congty");
+                break;
+
+            case 3:
+                socket.join("kythuat");
+                break;
+
+            case 4:
+                socket.join("admins");
+                break;
+        }
+
+        // Ngắt kết nối
         socket.on("disconnect", (reason) => {
             console.log(
-                `Admin ${socket.user.username} đã ngắt kết nối: ${reason}`
+                `Tài khoản ${username} đã ngắt kết nối: ${reason}`
             );
         });
     });
@@ -69,7 +91,10 @@ export const initSocket = (server) => {
 };
 
 
-// Gửi thông báo đến tất cả Admin đang online
+// ================================================
+// GỬI THÔNG BÁO ĐẾN TẤT CẢ ADMIN
+// ================================================
+
 export const emitToAdmins = (event, data) => {
     if (!io) {
         console.error("Socket.IO chưa được khởi tạo");
@@ -82,7 +107,81 @@ export const emitToAdmins = (event, data) => {
 };
 
 
-// Lấy instance Socket.IO nếu cần sử dụng
+// ================================================
+// GỬI THÔNG BÁO THEO VAI TRÒ
+// ================================================
+
+export const emitToUser = ({ roles, event, data }) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    if (!Array.isArray(roles) || !event) {
+        console.error("Thiếu roles hoặc event");
+        return false;
+    }
+
+    const roleRooms = {
+        CUDAN: "cudan",
+        CONGTY: "congty",
+        KYTHUAT: "kythuat",
+        ADMIN: "admins"
+    };
+
+    const rooms = roles
+        .map(role => roleRooms[String(role).toUpperCase()])
+        .filter(Boolean);
+
+    if (rooms.length === 0) {
+        console.error("Không tìm thấy phòng Socket.IO phù hợp");
+        return false;
+    }
+
+    io.to(rooms).emit(event, data);
+
+    return true;
+};
+
+
+// ================================================
+// GỬI THÔNG BÁO ĐẾN CƯ DÂN CỤ THỂ
+// ================================================
+
+export const emitToResident = ({ accountIds, event, data }) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    if (!Array.isArray(accountIds) || !event) {
+        console.error("Thiếu accountIds hoặc event");
+        return false;
+    }
+
+    const rooms = [
+        ...new Set(
+            accountIds
+                .filter(id => id !== null && id !== undefined)
+                .map(id => `resident:${id}`)
+        )
+    ];
+
+    if (rooms.length === 0) {
+        console.error("Không tìm thấy tài khoản cư dân nhận thông báo");
+        return false;
+    }
+
+    io.to(rooms).emit(event, data);
+
+    return true;
+};
+
+
+// ================================================
+// LẤY INSTANCE SOCKET.IO
+// ================================================
+
 export const getIO = () => {
     if (!io) {
         throw new Error("Socket.IO chưa được khởi tạo");

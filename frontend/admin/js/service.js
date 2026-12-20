@@ -1,1124 +1,1953 @@
 
-const API = "/api/admin/services";
+document.addEventListener("DOMContentLoaded", () => {
+    // =====================================================
+    // 1. CONFIGURATION
+    // =====================================================
 
-const PAGE_SIZE = 10;
+    const API = "/api/admin/services";
+    const PAGE_SIZE = 10;
 
-let servicePage = 1;
-let registrationPage = 1;
-
-let serviceData = [];
-let registrationData = [];
-
-let serviceTotalPages = 1;
-let registrationTotalPages = 1;
-
-let searchTimer = null;
-
-const $ = (id) => document.getElementById(id);
-
-
-// =====================================================
-// FORMAT
-// =====================================================
-const formatMoney = (value) => {
-    return new Intl.NumberFormat("vi-VN", {
-        style: "currency",
-        currency: "VND",
-        maximumFractionDigits: 0
-    }).format(Number(value) || 0);
-};
-
-const formatDate = (value) => {
-    if (!value) return "--";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "--";
-
-    return date.toLocaleDateString("vi-VN");
-};
-
-const escapeHTML = (value) => {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
-};
-
-const SERVICE_TYPE_LABELS = {
-    SINH_HOAT: "Sinh hoạt",
-    TIEN_ICH: "Tiện ích",
-    GUI_XE: "Gửi xe",
-    VE_SINH: "Vệ sinh",
-    SUA_CHUA: "Sửa chữa",
-    KHAC: "Khác"
-};
-
-const SERVICE_STATUS_LABELS = {
-    HOAT_DONG: "Đang hoạt động",
-    NGUNG: "Tạm ngừng"
-};
-
-const REGISTRATION_STATUS_LABELS = {
-    CHO_DUYET: "Chờ xác nhận",
-    DA_DUYET: "Đã xác nhận",
-    TU_CHOI: "Đã từ chối",
-    DANG_SU_DUNG: "Đang sử dụng",
-    DA_HUY: "Đã hủy",
-    HOAN_THANH: "Hoàn thành"
-};
-
-
-// =====================================================
-// TOAST
-// =====================================================
-function showToast(message, type = "success") {
-    const toast = $("toast");
-
-    if (!toast) return;
-
-    const icon = toast.querySelector("i");
-    const messageElement = $("toastMessage");
-
-    messageElement.textContent = message;
-
-    toast.classList.remove("hidden");
-    toast.classList.add("flex");
-
-    toast.classList.toggle("bg-red-600", type === "error");
-    toast.classList.toggle("bg-slate-900", type !== "error");
-
-    if (icon) {
-        icon.setAttribute(
-            "data-lucide",
-            type === "error" ? "alert-circle" : "check-circle"
-        );
-
-        icon.className = type === "error"
-            ? "w-4 h-4 text-white"
-            : "w-4 h-4 text-emerald-400";
-    }
-
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-
-    clearTimeout(window.serviceToastTimer);
-
-    window.serviceToastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-        toast.classList.remove("flex");
-    }, 3000);
-}
-
-
-// =====================================================
-// API HELPER - JWT TOKEN
-// =====================================================
-
-async function apiRequest(url, options = {}) {
-    const token = sessionStorage.getItem("qltn_access_token");
-
-    if (!token) {
-        sessionStorage.removeItem("qltn_user");
-        window.location.href = "/login.html";
-        throw new Error("Bạn chưa đăng nhập hoặc Access Token không tồn tại!");
-    }
-
-    const headers = {
-        ...options.headers,
-        Authorization: `Bearer ${token}`,
+    const SERVICE_STATUS_LABELS = {
+        HOAT_DONG: "Đang hoạt động",
+        NGUNG: "Ngừng hoạt động"
     };
 
-    // Tự động khai báo JSON khi request có body
-    if (options.body && !headers["Content-Type"]) {
-        headers["Content-Type"] = "application/json";
-    }
+    const REGISTRATION_STATUS_LABELS = {
+        CHO_DUYET: "Chờ duyệt",
+        DA_DUYET: "Đã duyệt",
+        DANG_SU_DUNG: "Đang sử dụng",
+        TU_CHOI: "Từ chối",
+        DA_HUY: "Đã hủy",
+        HOAN_THANH: "Hoàn thành"
+    };
 
-    const response = await fetch(url, {
-        ...options,
-        headers,
-    });
+    const SERVICE_TYPE_LABELS = {
+        SINH_HOAT: "Sinh hoạt",
+        TIEN_ICH: "Tiện ích",
+        GUI_XE: "Gửi xe",
+        VE_SINH: "Vệ sinh",
+        SUA_CHUA: "Sửa chữa",
+        KHAC: "Khác"
+    };
 
-    if (response.status === 401) {
-        sessionStorage.removeItem("qltn_access_token");
-        sessionStorage.removeItem("qltn_user");
-        window.location.href = "/login.html";
-        throw new Error("Phiên đăng nhập hết hạn!");
-    }
+    const $ = (id) => document.getElementById(id);
 
-    if (response.status === 403) {
-        throw new Error("Bạn không có quyền thực hiện thao tác này!");
-    }
+    const elements = {
+        totalServices: $("totalServices"),
+        activeServices: $("activeServices"),
+        pausedServices: $("pausedServices"),
+        totalRegistrations: $("totalRegistrations"),
 
-    const data = await response.json();
+        serviceUsageChart: $("serviceUsageChart"),
+        serviceRevenueChart: $("serviceRevenueChart"),
+        serviceRevenueTotal: $("serviceRevenueTotal"),
 
-    if (!response.ok) {
-        throw new Error(data.message || "Có lỗi xảy ra khi gọi API!");
-    }
+        addServiceBtn: $("addServiceBtn"),
+        refreshServicesBtn: $("refreshServicesBtn"),
+        searchService: $("searchService"),
+        filterServiceType: $("filterServiceType"),
+        filterServiceStatus: $("filterServiceStatus"),
+        serviceTableBody: $("serviceTableBody"),
+        servicePaginationInfo: $("servicePaginationInfo"),
+        servicePagination: $("servicePagination"),
 
-    return data;
-}
+        searchRegistration: $("searchRegistration"),
+        filterRegistrationStatus: $("filterRegistrationStatus"),
+        registrationTableBody: $("registrationTableBody"),
+        registrationPaginationInfo: $("registrationPaginationInfo"),
+        registrationPagination: $("registrationPagination"),
 
+        toast: $("toast"),
+        toastMessage: $("toastMessage")
+    };
 
-// =====================================================
-// LOADING
-// =====================================================
-function setTableLoading(tableId, colspan, message = "Đang tải dữ liệu...") {
-    $(tableId).innerHTML = `
-        <tr>
-            <td colspan="${colspan}"
-                class="px-5 py-12 text-center text-slate-400">
-                <i data-lucide="loader-circle"
-                   class="w-7 h-7 mx-auto mb-3 animate-spin"></i>
-                ${message}
-            </td>
-        </tr>
-    `;
+    let servicePage = 1;
+    let registrationPage = 1;
 
-    if (window.lucide) lucide.createIcons();
-}
+    let serviceTotalPages = 1;
+    let registrationTotalPages = 1;
 
+    let serviceSearchTimer = null;
+    let registrationSearchTimer = null;
 
-// =====================================================
-// EMPTY STATE
-// =====================================================
-function renderEmpty(tableId, colspan, message) {
-    $(tableId).innerHTML = `
-        <tr>
-            <td colspan="${colspan}"
-                class="px-5 py-12 text-center text-slate-400">
-                <i data-lucide="inbox"
-                   class="w-8 h-8 mx-auto mb-3 opacity-50"></i>
-                <p>${escapeHTML(message)}</p>
-            </td>
-        </tr>
-    `;
+    let serviceUsageChart = null;
+    let serviceRevenueChart = null;
 
-    if (window.lucide) lucide.createIcons();
-}
+    let toastTimer = null;
+    let isSubmitting = false;
 
+    let previousBodyOverflow = "";
 
-// =====================================================
-// STATISTICS
-// =====================================================
-async function loadServiceSummary() {
-    try {
-        const result = await apiRequest(`${API}/summary`);
+    // =====================================================
+    // 2. HELPER FUNCTIONS
+    // =====================================================
 
-        const data = result.data;
+    const escapeHTML = (value) => {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    };
 
-        $("totalServices").textContent =
-            Number(data.TongDichVu || 0).toLocaleString("vi-VN");
+    const formatCurrency = (value) => {
+        const number = Number(value);
 
-        $("activeServices").textContent =
-            Number(data.DichVuHoatDong || 0).toLocaleString("vi-VN");
-
-        $("pausedServices").textContent =
-            Number(data.DichVuNgung || 0).toLocaleString("vi-VN");
-
-        $("totalRegistrations").textContent =
-            Number(data.TongDangKy || 0).toLocaleString("vi-VN");
-
-    } catch (error) {
-        console.error(error);
-        showToast(error.message, "error");
-    }
-}
-
-
-// =====================================================
-// LOAD SERVICES
-// =====================================================
-async function loadServices() {
-    setTableLoading("serviceTableBody", 7);
-
-    try {
-        const params = new URLSearchParams({
-            search: $("searchService").value.trim(),
-            type: $("filterServiceType").value,
-            status: $("filterServiceStatus").value,
-            page: servicePage,
-            limit: PAGE_SIZE
-        });
-
-        const result = await apiRequest(`${API}?${params}`);
-
-        serviceData = result.data;
-        serviceTotalPages = result.pagination.totalPages || 1;
-
-        // Nếu dữ liệu vừa bị lọc khiến trang hiện tại không còn
-        if (servicePage > serviceTotalPages) {
-            servicePage = serviceTotalPages;
-            return loadServices();
+        if (!Number.isFinite(number)) {
+            return "0 ₫";
         }
 
-        renderServices();
-        renderServicePagination(result.pagination);
+        return number.toLocaleString("vi-VN") + " ₫";
+    };
 
-    } catch (error) {
-        console.error(error);
+    const formatNumber = (value) => {
+        const number = Number(value);
 
-        renderEmpty(
-            "serviceTableBody",
-            7,
-            error.message
-        );
-    }
-}
+        return Number.isFinite(number)
+            ? number.toLocaleString("vi-VN")
+            : "0";
+    };
 
+    const formatDate = (value) => {
+        if (!value) return "—";
 
-// =====================================================
-// RENDER SERVICES
-// =====================================================
-function renderServices() {
-    if (!serviceData.length) {
-        renderEmpty(
-            "serviceTableBody",
-            7,
-            "Không tìm thấy dịch vụ phù hợp"
-        );
-        return;
-    }
+        const date = new Date(value);
 
-    $("serviceTableBody").innerHTML = serviceData.map(item => {
-        const active = item.TrangThai === "HOAT_DONG";
+        if (Number.isNaN(date.getTime())) {
+            return "—";
+        }
 
-        return `
-            <tr class="table-row hover:bg-slate-50 transition-colors">
+        return date.toLocaleDateString("vi-VN");
+    };
 
-                <td class="px-5 py-4">
-                    <div class="font-semibold text-slate-800">
-                        ${escapeHTML(item.TenDichVu)}
-                    </div>
+    const getStatusLabel = (status, labels) => {
+        return labels[status] || status || "Không xác định";
+    };
 
-                    <div class="text-xs text-slate-400 mt-1">
-                        Mã dịch vụ: DV${String(item.MaDichVu).padStart(3, "0")}
-                    </div>
+    const getStatusClass = (status) => {
+        const classes = {
+            HOAT_DONG: "status-success",
+            DA_DUYET: "status-success",
+            DANG_SU_DUNG: "status-success",
+            HOAN_THANH: "status-success",
+
+            CHO_DUYET: "status-warning",
+
+            NGUNG: "status-muted",
+            DA_HUY: "status-muted",
+
+            TU_CHOI: "status-danger"
+        };
+
+        return classes[status] || "status-muted";
+    };
+
+    const refreshIcons = () => {
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    };
+
+    const getErrorMessage = (error, fallback) => {
+        return error?.message || fallback;
+    };
+
+    const getQueryString = (params) => {
+        const query = new URLSearchParams();
+
+        Object.entries(params).forEach(([key, value]) => {
+            if (
+                value !== undefined &&
+                value !== null &&
+                value !== ""
+            ) {
+                query.set(key, value);
+            }
+        });
+
+        return query.toString();
+    };
+
+    // =====================================================
+    // 3. TOAST NOTIFICATION
+    // =====================================================
+
+    const showToast = (message, type = "success") => {
+        if (!elements.toast || !elements.toastMessage) {
+            alert(message);
+            return;
+        }
+
+        elements.toastMessage.textContent = message;
+
+        elements.toast.dataset.type = type;
+
+        elements.toast.classList.remove("hidden");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+            elements.toast.classList.add("hidden");
+        }, 3000);
+    };
+
+    // =====================================================
+    // 4. LOADING / EMPTY TABLE
+    // =====================================================
+
+    const setLoading = (
+        tbody,
+        colspan,
+        message = "Đang tải dữ liệu..."
+    ) => {
+        if (!tbody) return;
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="${colspan}"
+                    class="py-8 text-center"
+                    style="color: var(--text-secondary)">
+
+                    <i data-lucide="loader-circle"
+                       class="w-5 h-5 animate-spin inline-block mr-2">
+                    </i>
+
+                    ${escapeHTML(message)}
                 </td>
-
-                <td class="px-5 py-4 text-slate-600">
-                    ${escapeHTML(
-                        SERVICE_TYPE_LABELS[item.LoaiDichVu]
-                        || item.LoaiDichVu
-                    )}
-                </td>
-
-                <td class="px-5 py-4 font-semibold text-slate-800">
-                    ${formatMoney(item.DonGia)}
-                </td>
-
-                <td class="px-5 py-4 text-slate-600">
-                    ${escapeHTML(item.DonViTinh || "--")}
-                </td>
-
-                <td class="px-5 py-4">
-                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold">
-                        ${Number(item.SoDangKy || 0)}
-                    </span>
-                </td>
-
-                <td class="px-5 py-4">
-                    <span class="status-badge ${
-                        active ? "status-active" : "status-paused"
-                    }">
-                        <i data-lucide="${
-                            active ? "check-circle" : "pause-circle"
-                        }" class="w-3 h-3"></i>
-
-                        ${SERVICE_STATUS_LABELS[item.TrangThai]}
-                    </span>
-                </td>
-
-                <td class="px-5 py-4">
-                    <div class="flex items-center justify-center gap-1">
-
-                        <button
-                            type="button"
-                            data-action="edit"
-                            data-id="${item.MaDichVu}"
-                            title="Chỉnh sửa"
-                            class="p-2 rounded-lg text-blue-600 hover:bg-blue-50">
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-
-                        <button
-                            type="button"
-                            data-action="toggle"
-                            data-id="${item.MaDichVu}"
-                            title="${active ? "Tạm ngừng" : "Kích hoạt"}"
-                            class="p-2 rounded-lg text-amber-600 hover:bg-amber-50">
-                            <i data-lucide="${
-                                active ? "pause" : "play"
-                            }" class="w-4 h-4"></i>
-                        </button>
-
-                        <button
-                            type="button"
-                            data-action="delete"
-                            data-id="${item.MaDichVu}"
-                            title="Xóa dịch vụ"
-                            class="p-2 rounded-lg text-red-600 hover:bg-red-50">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-
-                    </div>
-                </td>
-
             </tr>
         `;
-    }).join("");
 
-    if (window.lucide) lucide.createIcons();
-}
+        refreshIcons();
+    };
 
+    const setEmpty = (tbody, colspan, message) => {
+        if (!tbody) return;
 
-// =====================================================
-// SERVICE PAGINATION
-// =====================================================
-function renderServicePagination(pagination) {
-    $("servicePaginationInfo").textContent =
-        `Hiển thị ${serviceData.length} / ${pagination.total} dịch vụ`;
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="${colspan}"
+                    class="py-8 text-center"
+                    style="color: var(--text-secondary)">
 
-    renderPagination(
-        "servicePagination",
-        servicePage,
-        serviceTotalPages,
-        "service"
-    );
-}
+                    <i data-lucide="inbox"
+                       class="w-8 h-8 mx-auto mb-2 opacity-50">
+                    </i>
 
+                    <div>${escapeHTML(message)}</div>
+                </td>
+            </tr>
+        `;
 
-// =====================================================
-// COMMON PAGINATION
-// =====================================================
-function renderPagination(containerId, currentPage, totalPages, type) {
-    const container = $(containerId);
+        refreshIcons();
+    };
 
-    if (totalPages <= 1) {
-        container.innerHTML = "";
-        return;
-    }
+    // =====================================================
+    // 5. API REQUEST
+    // =====================================================
 
-    const button = (page, label, disabled = false, active = false) => `
-        <button
-            type="button"
-            data-page-type="${type}"
-            data-page="${page}"
-            ${disabled ? "disabled" : ""}
-            class="min-w-9 h-9 px-3 rounded-lg border text-sm ${
-                active
-                    ? "bg-blue-600 text-white border-blue-600"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
-            } ${disabled ? "opacity-40 cursor-not-allowed" : ""}">
-            ${label}
-        </button>
-    `;
+    const request = async (url, options = {}) => {
+        const config = {
+            ...options,
+            headers: {
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {}),
+                ...options.headers
+            }
+        };
 
-    let html = "";
+        let result;
 
-    html += button(
-        currentPage - 1,
-        '<i data-lucide="chevron-left" class="w-4 h-4"></i>',
-        currentPage === 1
-    );
+        if (typeof window.apiRequest === "function") {
+            result = await window.apiRequest(url, config);
+        } else {
+            const response = await fetch(url, config);
 
-    const start = Math.max(1, currentPage - 2);
-    const end = Math.min(totalPages, currentPage + 2);
+            result = await response.json().catch(() => ({}));
 
-    if (start > 1) {
-        html += button(1, "1");
-        if (start > 2) html += `<span class="text-slate-400">...</span>`;
-    }
-
-    for (let page = start; page <= end; page++) {
-        html += button(page, page, false, page === currentPage);
-    }
-
-    if (end < totalPages) {
-        if (end < totalPages - 1) {
-            html += `<span class="text-slate-400">...</span>`;
+            if (!response.ok) {
+                throw new Error(
+                    result.message ||
+                    result.error ||
+                    "Có lỗi xảy ra khi gọi API."
+                );
+            }
         }
 
-        html += button(totalPages, totalPages);
-    }
-
-    html += button(
-        currentPage + 1,
-        '<i data-lucide="chevron-right" class="w-4 h-4"></i>',
-        currentPage === totalPages
-    );
-
-    container.innerHTML = html;
-
-    if (window.lucide) lucide.createIcons();
-}
-
-
-// =====================================================
-// LOAD REGISTRATIONS
-// =====================================================
-async function loadRegistrations() {
-    setTableLoading("registrationTableBody", 6);
-
-    try {
-        const params = new URLSearchParams({
-            search: $("searchRegistration").value.trim(),
-            status: $("filterRegistrationStatus").value,
-            page: registrationPage,
-            limit: PAGE_SIZE
-        });
-
-        const result = await apiRequest(
-            `${API}/registrations?${params}`
-        );
-
-        registrationData = result.data;
-        registrationTotalPages = result.pagination.totalPages || 1;
-
-        if (registrationPage > registrationTotalPages) {
-            registrationPage = registrationTotalPages;
-            return loadRegistrations();
+        if (result?.success === false) {
+            throw new Error(
+                result.message || "Yêu cầu không thành công."
+            );
         }
 
-        renderRegistrations(result.pagination);
+        return result;
+    };
 
-    } catch (error) {
-        console.error(error);
+    // =====================================================
+    // 6. SUMMARY
+    // =====================================================
 
-        renderEmpty(
-            "registrationTableBody",
-            6,
-            error.message
+    const loadSummary = async () => {
+        try {
+            const result = await request(`${API}/summary`);
+
+            const data = result?.data || {};
+
+            if (elements.totalServices) {
+                elements.totalServices.textContent =
+                    formatNumber(data.TongDichVu);
+            }
+
+            if (elements.activeServices) {
+                elements.activeServices.textContent =
+                    formatNumber(data.DichVuHoatDong);
+            }
+
+            if (elements.pausedServices) {
+                elements.pausedServices.textContent =
+                    formatNumber(data.DichVuNgung);
+            }
+
+            if (elements.totalRegistrations) {
+                elements.totalRegistrations.textContent =
+                    formatNumber(data.TongDangKy);
+            }
+
+            renderCharts(data);
+
+        } catch (error) {
+            console.error("Lỗi tải thống kê dịch vụ:", error);
+
+            showToast(
+                "Không thể tải thống kê dịch vụ.",
+                "error"
+            );
+        }
+    };
+
+    // =====================================================
+    // 7. CHART CONFIGURATION
+    // =====================================================
+
+    const getChartColors = () => {
+        const root = getComputedStyle(
+            document.documentElement
         );
-    }
-}
 
+        return {
+            text: root.getPropertyValue("--text-secondary")
+                .trim() || "#888",
 
-// =====================================================
-// RENDER REGISTRATIONS
-// =====================================================
-function renderRegistrations(pagination) {
-    if (!registrationData.length) {
-        renderEmpty(
-            "registrationTableBody",
-            6,
-            "Không tìm thấy đăng ký dịch vụ"
+            border: root.getPropertyValue("--border-color")
+                .trim() || "#ddd",
+
+            background: root.getPropertyValue("--bg-card")
+                .trim() || "#ffffff",
+
+            muted: root.getPropertyValue("--text-muted")
+                .trim() || "#888"
+        };
+    };
+
+    // =====================================================
+    // 8. EMPTY CHART
+    // =====================================================
+
+    const drawEmptyChart = (canvas, message) => {
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) return;
+
+        const width = canvas.clientWidth || 300;
+        const height = canvas.clientHeight || 200;
+
+        const ratio = window.devicePixelRatio || 1;
+
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.fillStyle = getChartColors().muted;
+
+        ctx.font = "13px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            message,
+            width / 2,
+            height / 2
         );
-    } else {
-        $("registrationTableBody").innerHTML =
-            registrationData.map(item => {
+    };
 
+    // =====================================================
+    // 9. RENDER CHARTS
+    // =====================================================
+
+    const renderCharts = (data = {}) => {
+        if (typeof Chart === "undefined") {
+            console.error("Không tìm thấy thư viện Chart.js.");
+            return;
+        }
+
+        const colors = getChartColors();
+
+        // -------------------------------------------------
+        // 9.1. USAGE CHART
+        // -------------------------------------------------
+
+        const usageCanvas = elements.serviceUsageChart;
+
+        if (usageCanvas) {
+            if (serviceUsageChart) {
+                serviceUsageChart.destroy();
+                serviceUsageChart = null;
+            }
+
+            const usageData = Array.isArray(
+                data.LuotSuDungTheoDichVu
+            )
+                ? data.LuotSuDungTheoDichVu
+                : [];
+
+            const labels = usageData.map(item =>
+                String(item.TenDichVu || "Chưa đặt tên")
+            );
+
+            const values = usageData.map(item => {
+                const value = Number(item.LuotSuDung);
+
+                return Number.isFinite(value) && value > 0
+                    ? value
+                    : 0;
+            });
+
+            const totalUsage = values.reduce(
+                (sum, value) => sum + value,
+                0
+            );
+
+            if (usageData.length === 0) {
+                drawEmptyChart(
+                    usageCanvas,
+                    "Chưa có dữ liệu sử dụng dịch vụ"
+                );
+            } else {
+                const emptyCenterTextPlugin = {
+                    id: "serviceUsageEmptyCenterText",
+
+                    afterDraw(chart) {
+                        if (totalUsage > 0) return;
+
+                        const { ctx, chartArea } = chart;
+
+                        if (!chartArea) return;
+
+                        const centerX =
+                            (chartArea.left + chartArea.right) / 2;
+
+                        const centerY =
+                            (chartArea.top + chartArea.bottom) / 2;
+
+                        ctx.save();
+
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = colors.text;
+                        ctx.font = "13px Arial";
+
+                        ctx.fillText(
+                            "Chưa có lượt sử dụng",
+                            centerX,
+                            centerY
+                        );
+
+                        ctx.restore();
+                    }
+                };
+
+                serviceUsageChart = new Chart(usageCanvas, {
+                    type: "doughnut",
+
+                    data: {
+                        labels,
+
+                        datasets: [{
+                            label: "Lượt sử dụng",
+
+                            data: values,
+
+                            backgroundColor: [
+                                "#3b82f6",
+                                "#16a34a",
+                                "#f59e0b",
+                                "#8b5cf6",
+                                "#ec4899",
+                                "#06b6d4",
+                                "#f97316",
+                                "#64748b"
+                            ],
+
+                            borderWidth: 2,
+                            borderColor: colors.background,
+                            hoverOffset: 8
+                        }]
+                    },
+
+                    plugins: [emptyCenterTextPlugin],
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "62%",
+
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: "bottom",
+
+                                labels: {
+                                    color: colors.text,
+                                    padding: 16,
+                                    usePointStyle: true,
+                                    pointStyle: "circle"
+                                }
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const value =
+                                            Number(context.raw) || 0;
+
+                                        const percentage =
+                                            totalUsage > 0
+                                                ? (
+                                                    value /
+                                                    totalUsage *
+                                                    100
+                                                ).toFixed(1)
+                                                : "0.0";
+
+                                        return `${context.label}: ${formatNumber(value)} lượt (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // -------------------------------------------------
+        // 9.2. REVENUE CHART
+        // -------------------------------------------------
+
+        const revenueCanvas = elements.serviceRevenueChart;
+
+        if (revenueCanvas) {
+            if (serviceRevenueChart) {
+                serviceRevenueChart.destroy();
+                serviceRevenueChart = null;
+            }
+
+            const revenueData = Array.isArray(
+                data.DoanhThuTheoThang
+            )
+                ? data.DoanhThuTheoThang
+                : [];
+
+            if (revenueData.length === 0) {
+                drawEmptyChart(
+                    revenueCanvas,
+                    "Chưa có dữ liệu doanh thu"
+                );
+            } else {
+                serviceRevenueChart = new Chart(revenueCanvas, {
+                    type: "bar",
+
+                    data: {
+                        labels: revenueData.map(item =>
+                            item.Thang
+                        ),
+
+                        datasets: [{
+                            label: "Doanh thu",
+
+                            data: revenueData.map(item => {
+                                const value = Number(item.DoanhThu);
+
+                                return Number.isFinite(value)
+                                    ? value
+                                    : 0;
+                            }),
+
+                            backgroundColor: "#3b82f6",
+                            borderRadius: 6,
+                            maxBarThickness: 36
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: context =>
+                                        formatCurrency(context.raw)
+                                }
+                            }
+                        },
+
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: colors.text
+                                },
+
+                                grid: {
+                                    display: false
+                                }
+                            },
+
+                            y: {
+                                beginAtZero: true,
+
+                                ticks: {
+                                    color: colors.text,
+
+                                    callback: value =>
+                                        Number(value)
+                                            .toLocaleString("vi-VN")
+                                },
+
+                                grid: {
+                                    color: colors.border
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // -------------------------------------------------
+        // 9.3. TOTAL REVENUE
+        // -------------------------------------------------
+
+        if (elements.serviceRevenueTotal) {
+            elements.serviceRevenueTotal.textContent =
+                data.TongDoanhThu != null
+                    ? formatCurrency(data.TongDoanhThu)
+                    : "—";
+        }
+    };
+
+    // =====================================================
+    // 10. SERVICE LIST
+    // =====================================================
+
+    const loadServices = async () => {
+        if (!elements.serviceTableBody) return;
+
+        setLoading(elements.serviceTableBody, 7);
+
+        try {
+            const query = getQueryString({
+                search: elements.searchService?.value.trim(),
+                type: elements.filterServiceType?.value,
+                status: elements.filterServiceStatus?.value,
+                page: servicePage,
+                limit: PAGE_SIZE
+            });
+
+            const result = await request(`${API}?${query}`);
+
+            const services = Array.isArray(result?.data)
+                ? result.data
+                : [];
+
+            const pagination = result?.pagination || {};
+
+            serviceTotalPages = Math.max(
+                1,
+                Number(pagination.totalPages || 1)
+            );
+
+            if (servicePage > serviceTotalPages) {
+                servicePage = serviceTotalPages;
+                return loadServices();
+            }
+
+            renderServices(services);
+            renderServicePagination(pagination);
+
+        } catch (error) {
+            console.error("Lỗi tải danh sách dịch vụ:", error);
+
+            setEmpty(
+                elements.serviceTableBody,
+                7,
+                "Không thể tải danh sách dịch vụ."
+            );
+        }
+    };
+
+    // =====================================================
+    // 11. RENDER SERVICES
+    // =====================================================
+
+    const renderServices = (services) => {
+        if (!services.length) {
+            setEmpty(
+                elements.serviceTableBody,
+                7,
+                "Không tìm thấy dịch vụ nào."
+            );
+
+            return;
+        }
+
+        elements.serviceTableBody.innerHTML = services.map(item => {
+            const id = Number(item.MaDichVu);
+            const status = item.TrangThai;
+
+            const isActive = status === "HOAT_DONG";
+
+            return `
+                <tr class="border-b"
+                    style="border-color: var(--border-color)">
+
+                    <td class="px-4 py-3 font-medium"
+                        style="color: var(--text-primary)">
+
+                        ${escapeHTML(item.TenDichVu)}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        ${escapeHTML(
+                            SERVICE_TYPE_LABELS[item.LoaiDichVu] ||
+                            item.LoaiDichVu ||
+                            "Khác"
+                        )}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        ${formatCurrency(item.DonGia)}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        ${escapeHTML(item.DonViTinh || "—")}
+                    </td>
+
+                    <td class="px-4 py-3 text-center">
+                        ${formatNumber(item.SoDangKy)}
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <span class="status-badge ${getStatusClass(status)}">
+                            ${escapeHTML(
+                                getStatusLabel(
+                                    status,
+                                    SERVICE_STATUS_LABELS
+                                )
+                            )}
+                        </span>
+                    </td>
+
+                    <td class="px-4 py-3">
+                        <div class="flex items-center justify-center gap-2">
+
+                            <button type="button"
+                                class="action-btn"
+                                data-action="edit-service"
+                                data-id="${id}"
+                                title="Chỉnh sửa"
+                                aria-label="Chỉnh sửa dịch vụ">
+
+                                <i data-lucide="pencil"
+                                   class="w-4 h-4"></i>
+                            </button>
+
+                            <button type="button"
+                                class="action-btn"
+                                data-action="toggle-service"
+                                data-id="${id}"
+                                data-status="${escapeHTML(status)}"
+                                title="${isActive
+                                    ? "Ngừng hoạt động"
+                                    : "Kích hoạt"}"
+                                aria-label="${isActive
+                                    ? "Ngừng hoạt động"
+                                    : "Kích hoạt dịch vụ"}">
+
+                                <i data-lucide="${
+                                    isActive ? "pause" : "play"
+                                }" class="w-4 h-4"></i>
+                            </button>
+
+                            <button type="button"
+                                class="action-btn action-btn-danger"
+                                data-action="delete-service"
+                                data-id="${id}"
+                                title="Xóa dịch vụ"
+                                aria-label="Xóa dịch vụ">
+
+                                <i data-lucide="trash-2"
+                                   class="w-4 h-4"></i>
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        refreshIcons();
+    };
+
+    // =====================================================
+    // 12. SERVICE PAGINATION
+    // =====================================================
+
+    const renderServicePagination = (pagination) => {
+        if (elements.servicePaginationInfo) {
+            const total = Number(pagination.total || 0);
+
+            elements.servicePaginationInfo.textContent =
+                total > 0
+                    ? `Trang ${servicePage}/${serviceTotalPages} · ${formatNumber(total)} dịch vụ`
+                    : "Không có dữ liệu";
+        }
+
+        if (!elements.servicePagination) return;
+
+        elements.servicePagination.innerHTML = `
+            <button type="button"
+                class="pagination-btn"
+                data-page="${servicePage - 1}"
+                ${servicePage <= 1 ? "disabled" : ""}
+                aria-label="Trang trước">
+
+                <i data-lucide="chevron-left"
+                   class="w-4 h-4"></i>
+            </button>
+
+            <span class="px-3 text-sm"
+                style="color: var(--text-secondary)">
+
+                ${servicePage} / ${serviceTotalPages}
+            </span>
+
+            <button type="button"
+                class="pagination-btn"
+                data-page="${servicePage + 1}"
+                ${servicePage >= serviceTotalPages ? "disabled" : ""}
+                aria-label="Trang tiếp theo">
+
+                <i data-lucide="chevron-right"
+                   class="w-4 h-4"></i>
+            </button>
+        `;
+
+        refreshIcons();
+    };
+
+    // =====================================================
+    // 13. REGISTRATION LIST
+    // =====================================================
+
+    const loadRegistrations = async () => {
+        if (!elements.registrationTableBody) return;
+
+        setLoading(elements.registrationTableBody, 6);
+
+        try {
+            const query = getQueryString({
+                search: elements.searchRegistration?.value.trim(),
+                status: elements.filterRegistrationStatus?.value,
+                page: registrationPage,
+                limit: PAGE_SIZE
+            });
+
+            const result = await request(
+                `${API}/registrations?${query}`
+            );
+
+            const registrations = Array.isArray(result?.data)
+                ? result.data
+                : [];
+
+            const pagination = result?.pagination || {};
+
+            registrationTotalPages = Math.max(
+                1,
+                Number(pagination.totalPages || 1)
+            );
+
+            if (registrationPage > registrationTotalPages) {
+                registrationPage = registrationTotalPages;
+                return loadRegistrations();
+            }
+
+            renderRegistrations(registrations);
+            renderRegistrationPagination(pagination);
+
+        } catch (error) {
+            console.error("Lỗi tải danh sách đăng ký:", error);
+
+            setEmpty(
+                elements.registrationTableBody,
+                6,
+                "Không thể tải danh sách đăng ký."
+            );
+        }
+    };
+
+    // =====================================================
+    // 14. RENDER REGISTRATIONS
+    // =====================================================
+
+    const renderRegistrations = (registrations) => {
+        if (!registrations.length) {
+            setEmpty(
+                elements.registrationTableBody,
+                6,
+                "Không tìm thấy đăng ký nào."
+            );
+
+            return;
+        }
+
+        elements.registrationTableBody.innerHTML =
+            registrations.map(item => {
+                const id = Number(item.MaDangKy);
                 const status = item.TrangThai;
 
-                let badgeClass = "status-pending";
-
-                if (status === "DA_DUYET" || status === "DANG_SU_DUNG") {
-                    badgeClass = "status-active";
-                }
-
-                if (status === "TU_CHOI" || status === "DA_HUY") {
-                    badgeClass = "status-paused";
-                }
+                const canApprove = status === "CHO_DUYET";
 
                 return `
-                    <tr class="table-row hover:bg-slate-50">
+                    <tr class="border-b"
+                        style="border-color: var(--border-color)">
 
-                        <td class="px-5 py-4">
-                            <div class="font-semibold text-slate-800">
-                                ${escapeHTML(item.TenNguoiDangKy)}
-                            </div>
+                        <td class="px-4 py-3 font-medium"
+                            style="color: var(--text-primary)">
 
-                            <div class="text-xs text-slate-400 mt-1">
-                                Mã đăng ký: DK${String(item.MaDangKy).padStart(3, "0")}
-                            </div>
+                            ${escapeHTML(item.TenNguoiDangKy || "—")}
                         </td>
 
-                        <td class="px-5 py-4 text-slate-700">
-                            ${escapeHTML(item.TenDichVu)}
+                        <td class="px-4 py-3">
+                            ${escapeHTML(item.TenDichVu || "—")}
                         </td>
 
-                        <td class="px-5 py-4 text-slate-600">
-                            ${escapeHTML(item.DoiTuong)}
+                        <td class="px-4 py-3">
+                            ${escapeHTML(item.DoiTuong || "—")}
                         </td>
 
-                        <td class="px-5 py-4 text-slate-600">
+                        <td class="px-4 py-3">
                             ${formatDate(item.NgayDangKy)}
                         </td>
 
-                        <td class="px-5 py-4">
-                            <span class="status-badge ${badgeClass}">
-                                ${REGISTRATION_STATUS_LABELS[status] || status}
+                        <td class="px-4 py-3">
+                            <span class="status-badge ${getStatusClass(status)}">
+
+                                ${escapeHTML(
+                                    getStatusLabel(
+                                        status,
+                                        REGISTRATION_STATUS_LABELS
+                                    )
+                                )}
+
                             </span>
                         </td>
 
-                        <td class="px-5 py-4">
+                        <td class="px-4 py-3">
                             ${
-                                status === "CHO_DUYET"
+                                canApprove
                                     ? `
                                         <div class="flex items-center justify-center gap-2">
 
-                                            <button
-                                                type="button"
-                                                data-registration-action="approve"
-                                                data-id="${item.MaDangKy}"
-                                                title="Xác nhận"
-                                                class="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50">
-                                                <i data-lucide="check" class="w-4 h-4"></i>
+                                            <button type="button"
+                                                class="action-btn action-btn-success"
+                                                data-action="approve-registration"
+                                                data-id="${id}"
+                                                title="Duyệt đăng ký">
+
+                                                <i data-lucide="check"
+                                                   class="w-4 h-4"></i>
                                             </button>
 
-                                            <button
-                                                type="button"
-                                                data-registration-action="reject"
-                                                data-id="${item.MaDangKy}"
-                                                title="Từ chối"
-                                                class="p-2 rounded-lg text-red-600 hover:bg-red-50">
-                                                <i data-lucide="x" class="w-4 h-4"></i>
+                                            <button type="button"
+                                                class="action-btn action-btn-danger"
+                                                data-action="reject-registration"
+                                                data-id="${id}"
+                                                title="Từ chối đăng ký">
+
+                                                <i data-lucide="x"
+                                                   class="w-4 h-4"></i>
                                             </button>
 
                                         </div>
                                     `
                                     : `
-                                        <span class="text-xs text-slate-400">
-                                            Không có thao tác
+                                        <span style="color: var(--text-muted)">
+                                            —
                                         </span>
                                     `
                             }
                         </td>
-
                     </tr>
                 `;
             }).join("");
-    }
 
-    $("registrationPaginationInfo").textContent =
-        `Hiển thị ${registrationData.length} / ${pagination.total} đăng ký`;
-
-    renderPagination(
-        "registrationPagination",
-        registrationPage,
-        registrationTotalPages,
-        "registration"
-    );
-
-    if (window.lucide) lucide.createIcons();
-}
-
-
-// =====================================================
-// MODAL
-// =====================================================
-function createServiceModal() {
-    if ($("serviceModal")) return;
-
-    const modal = document.createElement("div");
-
-    modal.id = "serviceModal";
-
-    modal.className =
-        "hidden fixed inset-0 z-[70] bg-slate-900/50 p-4 items-center justify-center";
-
-    modal.innerHTML = `
-        <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden">
-
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-
-                <div>
-                    <h2 id="serviceModalTitle"
-                        class="font-bold text-lg text-slate-800">
-                        Thêm dịch vụ
-                    </h2>
-
-                    <p class="text-xs text-slate-400 mt-1">
-                        Nhập thông tin dịch vụ của tòa nhà
-                    </p>
-                </div>
-
-                <button type="button"
-                    id="closeServiceModal"
-                    class="p-2 rounded-lg hover:bg-slate-100">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-
-            </div>
-
-            <form id="serviceForm" class="p-6 space-y-4">
-
-                <input type="hidden" id="serviceId">
-
-                <div>
-                    <label class="block text-sm font-medium mb-2">
-                        Tên dịch vụ <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        id="serviceName"
-                        maxlength="100"
-                        required
-                        class="filter-input"
-                        placeholder="Nhập tên dịch vụ">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium mb-2">
-                        Loại dịch vụ <span class="text-red-500">*</span>
-                    </label>
-
-                    <select id="serviceType" required class="filter-input">
-                        <option value="">Chọn loại dịch vụ</option>
-                        <option value="SINH_HOAT">Sinh hoạt</option>
-                        <option value="TIEN_ICH">Tiện ích</option>
-                        <option value="GUI_XE">Gửi xe</option>
-                        <option value="VE_SINH">Vệ sinh</option>
-                        <option value="SUA_CHUA">Sửa chữa</option>
-                        <option value="KHAC">Khác</option>
-                    </select>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                    <div>
-                        <label class="block text-sm font-medium mb-2">
-                            Đơn giá (VNĐ)
-                        </label>
-
-                        <input
-                            id="servicePrice"
-                            type="number"
-                            min="0"
-                            step="1000"
-                            required
-                            class="filter-input"
-                            placeholder="0">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium mb-2">
-                            Đơn vị tính
-                        </label>
-
-                        <input
-                            id="serviceUnit"
-                            maxlength="30"
-                            class="filter-input"
-                            placeholder="Ví dụ: Xe/Tháng">
-                    </div>
-
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium mb-2">
-                        Mô tả
-                    </label>
-
-                    <textarea
-                        id="serviceDescription"
-                        maxlength="500"
-                        rows="3"
-                        class="filter-input resize-none"
-                        placeholder="Mô tả dịch vụ..."></textarea>
-                </div>
-
-                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
-
-                    <button type="button"
-                        id="cancelServiceModal"
-                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">
-                        Hủy
-                    </button>
-
-                    <button type="submit"
-                        id="saveServiceBtn"
-                        class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                        Lưu dịch vụ
-                    </button>
-
-                </div>
-
-            </form>
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    if (window.lucide) lucide.createIcons();
-}
-
-
-function openServiceModal(item = null) {
-    createServiceModal();
-
-    $("serviceForm").reset();
-
-    $("serviceId").value = item?.MaDichVu || "";
-
-    $("serviceModalTitle").textContent =
-        item ? "Chỉnh sửa dịch vụ" : "Thêm dịch vụ";
-
-    $("saveServiceBtn").textContent =
-        item ? "Cập nhật dịch vụ" : "Lưu dịch vụ";
-
-    if (item) {
-        $("serviceName").value = item.TenDichVu;
-        $("serviceType").value = item.LoaiDichVu;
-        $("servicePrice").value = item.DonGia;
-        $("serviceUnit").value = item.DonViTinh || "";
-        $("serviceDescription").value = item.MoTa || "";
-    }
-
-    $("serviceModal").classList.remove("hidden");
-    $("serviceModal").classList.add("flex");
-}
-
-function closeServiceModal() {
-    if (!$("serviceModal")) return;
-
-    $("serviceModal").classList.add("hidden");
-    $("serviceModal").classList.remove("flex");
-}
-
-
-// =====================================================
-// ADD / UPDATE SERVICE
-// =====================================================
-async function saveService(event) {
-    event.preventDefault();
-
-    const id = $("serviceId").value;
-
-    const data = {
-        tenDichVu: $("serviceName").value.trim(),
-        loaiDichVu: $("serviceType").value,
-        donGia: Number($("servicePrice").value),
-        donViTinh: $("serviceUnit").value.trim(),
-        moTa: $("serviceDescription").value.trim()
+        refreshIcons();
     };
 
-    const button = $("saveServiceBtn");
+    // =====================================================
+    // 15. REGISTRATION PAGINATION
+    // =====================================================
 
-    button.disabled = true;
-    button.textContent = "Đang lưu...";
+    const renderRegistrationPagination = (pagination) => {
+        if (elements.registrationPaginationInfo) {
+            const total = Number(pagination.total || 0);
 
-    try {
-        const result = await apiRequest(
-            id ? `${API}/${id}` : API,
-            {
-                method: id ? "PUT" : "POST",
-                body: JSON.stringify(data)
-            }
-        );
-
-        closeServiceModal();
-
-        showToast(result.message);
-
-        await Promise.all([
-            loadServices(),
-            loadServiceSummary()
-        ]);
-
-    } catch (error) {
-        showToast(error.message, "error");
-    } finally {
-        button.disabled = false;
-
-        button.textContent = id
-            ? "Cập nhật dịch vụ"
-            : "Lưu dịch vụ";
-    }
-}
-
-
-// =====================================================
-// EDIT SERVICE
-// =====================================================
-async function editService(id) {
-    const item = serviceData.find(
-        service => service.MaDichVu === id
-    );
-
-    if (!item) return;
-
-    openServiceModal(item);
-}
-
-
-// =====================================================
-// TOGGLE SERVICE STATUS
-// =====================================================
-async function toggleService(id) {
-    const item = serviceData.find(
-        service => service.MaDichVu === id
-    );
-
-    if (!item) return;
-
-    const nextStatus =
-        item.TrangThai === "HOAT_DONG"
-            ? "NGUNG"
-            : "HOAT_DONG";
-
-    const action =
-        nextStatus === "NGUNG"
-            ? "tạm ngừng"
-            : "kích hoạt";
-
-    if (!confirm(`Bạn có chắc chắn muốn ${action} dịch vụ này?`)) {
-        return;
-    }
-
-    try {
-        const result = await apiRequest(
-            `${API}/${id}/status`,
-            {
-                method: "PATCH",
-                body: JSON.stringify({
-                    trangThai: nextStatus
-                })
-            }
-        );
-
-        showToast(result.message);
-
-        await Promise.all([
-            loadServices(),
-            loadServiceSummary()
-        ]);
-
-    } catch (error) {
-        showToast(error.message, "error");
-    }
-}
-
-
-// =====================================================
-// SOFT DELETE
-// =====================================================
-async function deleteService(id) {
-    const item = serviceData.find(
-        service => service.MaDichVu === id
-    );
-
-    if (!item) return;
-
-    const confirmed = confirm(
-        `Bạn có chắc chắn muốn xóa dịch vụ "${item.TenDichVu}"?\n\n` +
-        "Dịch vụ sẽ được ẩn khỏi danh sách quản lý. " +
-        "Lịch sử đăng ký cũ vẫn được giữ nguyên."
-    );
-
-    if (!confirmed) return;
-
-    try {
-        const result = await apiRequest(
-            `${API}/${id}`,
-            {
-                method: "DELETE"
-            }
-        );
-
-        showToast(result.message);
-
-        await Promise.all([
-            loadServices(),
-            loadServiceSummary()
-        ]);
-
-    } catch (error) {
-        showToast(error.message, "error");
-    }
-}
-
-
-// =====================================================
-// APPROVE / REJECT REGISTRATION
-// =====================================================
-async function processRegistration(id, action) {
-    const status = action === "approve"
-        ? "DA_DUYET"
-        : "TU_CHOI";
-
-    const message = action === "approve"
-        ? "Bạn có chắc chắn muốn xác nhận đăng ký này?"
-        : "Bạn có chắc chắn muốn từ chối đăng ký này?";
-
-    if (!confirm(message)) return;
-
-    try {
-        const result = await apiRequest(
-            `${API}/registrations/${id}/status`,
-            {
-                method: "PATCH",
-                body: JSON.stringify({
-                    trangThai: status
-                })
-            }
-        );
-
-        showToast(result.message);
-
-        await Promise.all([
-            loadRegistrations(),
-            loadServiceSummary(),
-            loadServices()
-        ]);
-
-    } catch (error) {
-        showToast(error.message, "error");
-    }
-}
-
-
-// =====================================================
-// EVENT DELEGATION
-// =====================================================
-document.addEventListener("click", async (event) => {
-
-    // Service actions
-    const serviceButton = event.target.closest("[data-action]");
-
-    if (serviceButton) {
-        const id = Number(serviceButton.dataset.id);
-
-        switch (serviceButton.dataset.action) {
-            case "edit":
-                editService(id);
-                break;
-
-            case "toggle":
-                toggleService(id);
-                break;
-
-            case "delete":
-                deleteService(id);
-                break;
+            elements.registrationPaginationInfo.textContent =
+                total > 0
+                    ? `Trang ${registrationPage}/${registrationTotalPages} · ${formatNumber(total)} đăng ký`
+                    : "Không có dữ liệu";
         }
 
-        return;
-    }
+        if (!elements.registrationPagination) return;
 
-    // Registration actions
-    const registrationButton =
-        event.target.closest("[data-registration-action]");
+        elements.registrationPagination.innerHTML = `
+            <button type="button"
+                class="pagination-btn"
+                data-page="${registrationPage - 1}"
+                ${registrationPage <= 1 ? "disabled" : ""}
+                aria-label="Trang trước">
 
-    if (registrationButton) {
-        const id = Number(registrationButton.dataset.id);
+                <i data-lucide="chevron-left"
+                   class="w-4 h-4"></i>
+            </button>
 
-        processRegistration(
-            id,
-            registrationButton.dataset.registrationAction
+            <span class="px-3 text-sm"
+                style="color: var(--text-secondary)">
+
+                ${registrationPage} / ${registrationTotalPages}
+            </span>
+
+            <button type="button"
+                class="pagination-btn"
+                data-page="${registrationPage + 1}"
+                ${registrationPage >= registrationTotalPages ? "disabled" : ""}
+                aria-label="Trang tiếp theo">
+
+                <i data-lucide="chevron-right"
+                   class="w-4 h-4"></i>
+            </button>
+        `;
+
+        refreshIcons();
+    };
+
+    // =====================================================
+    // 16. SERVICE MODAL
+    // =====================================================
+
+    const createServiceModal = () => {
+        if ($("serviceModal")) return;
+
+        const modal = document.createElement("div");
+
+        modal.id = "serviceModal";
+
+        modal.className =
+            "service-modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4";
+
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "serviceModalTitle");
+
+        modal.innerHTML = `
+            <div class="service-modal-panel w-full max-w-lg"
+                role="document">
+
+                <!-- HEADER -->
+
+                <div class="service-modal-heading">
+
+                    <div>
+                        <h3 id="serviceModalTitle">
+                            Thêm dịch vụ mới
+                        </h3>
+
+                        <p>
+                            Điền thông tin để tạo dịch vụ cho cư dân.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                        id="closeServiceModal"
+                        class="service-modal-close"
+                        aria-label="Đóng cửa sổ">
+
+                        <i data-lucide="x"
+                           class="w-5 h-5"></i>
+                    </button>
+
+                </div>
+
+                <!-- FORM -->
+
+                <form id="serviceForm">
+
+                    <div class="service-modal-body">
+
+                        <input type="hidden" id="serviceId">
+
+                        <!-- SERVICE NAME -->
+
+                        <div class="service-modal-field">
+
+                            <label for="serviceName">
+                                Tên dịch vụ
+                                <span>*</span>
+                            </label>
+
+                            <input id="serviceName"
+                                type="text"
+                                required
+                                maxlength="150"
+                                autocomplete="off"
+                                placeholder="Ví dụ: Dịch vụ vệ sinh">
+
+                        </div>
+
+                        <!-- SERVICE TYPE -->
+
+                        <div class="service-modal-field">
+
+                            <label for="serviceType">
+                                Loại dịch vụ
+                                <span>*</span>
+                            </label>
+
+                            <select id="serviceType" required>
+
+                                <option value="">
+                                    -- Chọn loại dịch vụ --
+                                </option>
+
+                                <option value="SINH_HOAT">
+                                    Sinh hoạt
+                                </option>
+
+                                <option value="TIEN_ICH">
+                                    Tiện ích
+                                </option>
+
+                                <option value="GUI_XE">
+                                    Gửi xe
+                                </option>
+
+                                <option value="VE_SINH">
+                                    Vệ sinh
+                                </option>
+
+                                <option value="SUA_CHUA">
+                                    Sửa chữa
+                                </option>
+
+                                <option value="KHAC">
+                                    Khác
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- PRICE AND UNIT -->
+
+                        <div class="service-modal-grid">
+
+                            <div class="service-modal-field">
+
+                                <label for="servicePrice">
+                                    Đơn giá
+                                    <span>*</span>
+                                </label>
+
+                                <input id="servicePrice"
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    required
+                                    placeholder="0">
+
+                            </div>
+
+                            <div class="service-modal-field">
+
+                                <label for="serviceUnit">
+                                    Đơn vị tính
+                                    <span>*</span>
+                                </label>
+
+                                <input id="serviceUnit"
+                                    type="text"
+                                    required
+                                    maxlength="50"
+                                    placeholder="Tháng, lượt...">
+
+                            </div>
+
+                        </div>
+
+                        <!-- DESCRIPTION -->
+
+                        <div class="service-modal-field">
+
+                            <label for="serviceDescription">
+                                Mô tả dịch vụ
+                            </label>
+
+                            <textarea id="serviceDescription"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Nhập mô tả chi tiết về dịch vụ..."></textarea>
+
+                            <small>
+                                Không bắt buộc.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FOOTER -->
+
+                    <div class="service-modal-footer">
+
+                        <button type="button"
+                            id="cancelServiceModal"
+                            class="service-modal-cancel">
+
+                            Hủy
+                        </button>
+
+                        <button type="submit"
+                            id="saveServiceBtn"
+                            class="service-modal-submit">
+
+                            <i data-lucide="save"
+                               class="w-4 h-4"></i>
+
+                            <span>Lưu dịch vụ</span>
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        refreshIcons();
+    };
+
+    // =====================================================
+    // 17. OPEN SERVICE MODAL
+    // =====================================================
+
+    const openServiceModal = (service = null) => {
+        createServiceModal();
+
+        const modal = $("serviceModal");
+        const form = $("serviceForm");
+
+        if (!modal || !form) return;
+
+        form.reset();
+
+        $("serviceId").value =
+            service?.MaDichVu ?? "";
+
+        $("serviceModalTitle").textContent =
+            service
+                ? "Chỉnh sửa dịch vụ"
+                : "Thêm dịch vụ mới";
+
+        $("serviceName").value =
+            service?.TenDichVu || "";
+
+        $("serviceType").value =
+            service?.LoaiDichVu || "";
+
+        $("servicePrice").value =
+            service?.DonGia ?? "";
+
+        $("serviceUnit").value =
+            service?.DonViTinh || "";
+
+        $("serviceDescription").value =
+            service?.MoTa || "";
+
+        const modalDescription = modal.querySelector(
+            ".service-modal-heading p"
         );
 
-        return;
-    }
+        if (modalDescription) {
+            modalDescription.textContent = service
+                ? "Cập nhật thông tin của dịch vụ hiện tại."
+                : "Điền thông tin để tạo dịch vụ cho cư dân.";
+        }
 
-    // Pagination
-    const pageButton = event.target.closest("[data-page-type]");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
 
-    if (pageButton && !pageButton.disabled) {
-        const page = Number(pageButton.dataset.page);
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
 
-        if (!Number.isInteger(page) || page < 1) return;
+        refreshIcons();
 
-        if (pageButton.dataset.pageType === "service") {
+        requestAnimationFrame(() => {
+            $("serviceName")?.focus();
+        });
+    };
+
+    // =====================================================
+    // 18. CLOSE SERVICE MODAL
+    // =====================================================
+
+    const closeServiceModal = () => {
+        const modal = $("serviceModal");
+
+        if (!modal) return;
+
+        if (isSubmitting) return;
+
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+
+        document.body.style.overflow =
+            previousBodyOverflow;
+    };
+
+    // =====================================================
+    // 19. SAVE SERVICE
+    // =====================================================
+
+    const saveService = async (event) => {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+
+        const form = $("serviceForm");
+
+        if (!form || !form.reportValidity()) {
+            return;
+        }
+
+        const id = $("serviceId").value;
+
+        const payload = {
+            tenDichVu: $("serviceName").value.trim(),
+            loaiDichVu: $("serviceType").value,
+            donGia: Number($("servicePrice").value),
+            donViTinh: $("serviceUnit").value.trim(),
+            moTa: $("serviceDescription").value.trim()
+        };
+
+        // Validate data
+
+        if (
+            !payload.tenDichVu ||
+            !payload.loaiDichVu ||
+            !payload.donViTinh ||
+            !Number.isFinite(payload.donGia) ||
+            payload.donGia < 0
+        ) {
+            showToast(
+                "Vui lòng kiểm tra lại thông tin.",
+                "error"
+            );
+
+            return;
+        }
+
+        const saveButton = $("saveServiceBtn");
+
+        const originalContent = `
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Lưu dịch vụ</span>
+        `;
+
+        try {
+            isSubmitting = true;
+
+            if (saveButton) {
+                saveButton.disabled = true;
+
+                saveButton.innerHTML = `
+                    <i data-lucide="loader-circle"
+                       class="w-4 h-4 animate-spin"></i>
+                    <span>Đang lưu...</span>
+                `;
+
+                refreshIcons();
+            }
+
+            if (id) {
+                await request(`${API}/${encodeURIComponent(id)}`, {
+                    method: "PUT",
+                    body: JSON.stringify(payload)
+                });
+
+                showToast("Cập nhật dịch vụ thành công.");
+
+            } else {
+                await request(API, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                showToast("Thêm dịch vụ thành công.");
+            }
+
+            // Close modal after successful save
+
+            const modal = $("serviceModal");
+
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+
+            document.body.style.overflow =
+                previousBodyOverflow;
+
+            await Promise.all([
+                loadServices(),
+                loadSummary()
+            ]);
+
+        } catch (error) {
+            console.error("Lỗi lưu dịch vụ:", error);
+
+            showToast(
+                getErrorMessage(
+                    error,
+                    "Không thể lưu dịch vụ."
+                ),
+                "error"
+            );
+
+        } finally {
+            isSubmitting = false;
+
+            if (saveButton) {
+                saveButton.disabled = false;
+                saveButton.innerHTML = originalContent;
+
+                refreshIcons();
+            }
+        }
+    };
+
+    // =====================================================
+    // 20. EDIT SERVICE
+    // =====================================================
+
+    const editService = async (id) => {
+        try {
+            const query = getQueryString({
+                search: "",
+                type: "",
+                status: "",
+                page: 1,
+                limit: 1000
+            });
+
+            const result = await request(`${API}?${query}`);
+
+            const services = Array.isArray(result?.data)
+                ? result.data
+                : [];
+
+            const service = services.find(
+                item => Number(item.MaDichVu) === Number(id)
+            );
+
+            if (!service) {
+                showToast(
+                    "Không tìm thấy dịch vụ cần chỉnh sửa.",
+                    "error"
+                );
+
+                return;
+            }
+
+            openServiceModal(service);
+
+        } catch (error) {
+            console.error("Lỗi lấy thông tin dịch vụ:", error);
+
+            showToast(
+                getErrorMessage(
+                    error,
+                    "Không thể lấy thông tin dịch vụ."
+                ),
+                "error"
+            );
+        }
+    };
+
+    // =====================================================
+    // 21. TOGGLE SERVICE STATUS
+    // =====================================================
+
+    const toggleService = async (id, currentStatus) => {
+        const newStatus =
+            currentStatus === "HOAT_DONG"
+                ? "NGUNG"
+                : "HOAT_DONG";
+
+        const confirmMessage =
+            newStatus === "NGUNG"
+                ? "Bạn có chắc muốn ngừng dịch vụ này?"
+                : "Bạn có chắc muốn kích hoạt dịch vụ này?";
+
+        if (!confirm(confirmMessage)) return;
+
+        try {
+            await request(
+                `${API}/${encodeURIComponent(id)}/status`,
+                {
+                    method: "PATCH",
+
+                    body: JSON.stringify({
+                        trangThai: newStatus
+                    })
+                }
+            );
+
+            showToast(
+                newStatus === "NGUNG"
+                    ? "Đã ngừng hoạt động dịch vụ."
+                    : "Đã kích hoạt dịch vụ."
+            );
+
+            await Promise.all([
+                loadServices(),
+                loadSummary()
+            ]);
+
+        } catch (error) {
+            console.error("Lỗi đổi trạng thái dịch vụ:", error);
+
+            showToast(
+                getErrorMessage(
+                    error,
+                    "Không thể cập nhật trạng thái."
+                ),
+                "error"
+            );
+        }
+    };
+
+    // =====================================================
+    // 22. DELETE SERVICE
+    // =====================================================
+
+    const deleteService = async (id) => {
+        const confirmed = confirm(
+            "Bạn có chắc muốn xóa dịch vụ này?\n\n" +
+            "Thao tác này có thể bị từ chối nếu dịch vụ đã có đăng ký."
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await request(
+                `${API}/${encodeURIComponent(id)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            showToast("Xóa dịch vụ thành công.");
+
+            await Promise.all([
+                loadServices(),
+                loadSummary()
+            ]);
+
+        } catch (error) {
+            console.error("Lỗi xóa dịch vụ:", error);
+
+            showToast(
+                getErrorMessage(
+                    error,
+                    "Không thể xóa dịch vụ."
+                ),
+                "error"
+            );
+        }
+    };
+
+    // =====================================================
+    // 23. UPDATE REGISTRATION STATUS
+    // =====================================================
+
+    const updateRegistrationStatus = async (id, status) => {
+        const message =
+            status === "DA_DUYET"
+                ? "Bạn có chắc muốn duyệt đăng ký này?"
+                : "Bạn có chắc muốn từ chối đăng ký này?";
+
+        if (!confirm(message)) return;
+
+        try {
+            await request(
+                `${API}/registrations/${encodeURIComponent(id)}/status`,
+                {
+                    method: "PATCH",
+
+                    body: JSON.stringify({
+                        trangThai: status
+                    })
+                }
+            );
+
+            showToast(
+                status === "DA_DUYET"
+                    ? "Đã duyệt đăng ký."
+                    : "Đã từ chối đăng ký."
+            );
+
+            await Promise.all([
+                loadRegistrations(),
+                loadSummary()
+            ]);
+
+        } catch (error) {
+            console.error("Lỗi cập nhật đăng ký:", error);
+
+            showToast(
+                getErrorMessage(
+                    error,
+                    "Không thể cập nhật đăng ký."
+                ),
+                "error"
+            );
+        }
+    };
+
+    // =====================================================
+    // 24. SERVICE TABLE EVENTS
+    // =====================================================
+
+    elements.serviceTableBody?.addEventListener(
+        "click",
+        (event) => {
+            const button = event.target.closest("[data-action]");
+
+            if (!button) return;
+
+            const id = button.dataset.id;
+            const action = button.dataset.action;
+
+            if (!id) return;
+
+            switch (action) {
+                case "edit-service":
+                    editService(id);
+                    break;
+
+                case "toggle-service":
+                    toggleService(
+                        id,
+                        button.dataset.status
+                    );
+                    break;
+
+                case "delete-service":
+                    deleteService(id);
+                    break;
+            }
+        }
+    );
+
+    // =====================================================
+    // 25. REGISTRATION TABLE EVENTS
+    // =====================================================
+
+    elements.registrationTableBody?.addEventListener(
+        "click",
+        (event) => {
+            const button = event.target.closest("[data-action]");
+
+            if (!button) return;
+
+            const id = button.dataset.id;
+            const action = button.dataset.action;
+
+            if (!id) return;
+
+            switch (action) {
+                case "approve-registration":
+                    updateRegistrationStatus(
+                        id,
+                        "DA_DUYET"
+                    );
+                    break;
+
+                case "reject-registration":
+                    updateRegistrationStatus(
+                        id,
+                        "TU_CHOI"
+                    );
+                    break;
+            }
+        }
+    );
+
+    // =====================================================
+    // 26. SERVICE PAGINATION EVENTS
+    // =====================================================
+
+    elements.servicePagination?.addEventListener(
+        "click",
+        (event) => {
+            const button = event.target.closest("[data-page]");
+
+            if (!button || button.disabled) return;
+
+            const page = Number(button.dataset.page);
+
+            if (
+                !Number.isInteger(page) ||
+                page < 1 ||
+                page > serviceTotalPages
+            ) {
+                return;
+            }
+
             servicePage = page;
+
             loadServices();
-        } else {
+        }
+    );
+
+    // =====================================================
+    // 27. REGISTRATION PAGINATION EVENTS
+    // =====================================================
+
+    elements.registrationPagination?.addEventListener(
+        "click",
+        (event) => {
+            const button = event.target.closest("[data-page]");
+
+            if (!button || button.disabled) return;
+
+            const page = Number(button.dataset.page);
+
+            if (
+                !Number.isInteger(page) ||
+                page < 1 ||
+                page > registrationTotalPages
+            ) {
+                return;
+            }
+
             registrationPage = page;
+
             loadRegistrations();
         }
-    }
+    );
+
+    // =====================================================
+    // 28. SERVICE SEARCH & FILTER
+    // =====================================================
+
+    elements.searchService?.addEventListener(
+        "input",
+        () => {
+            clearTimeout(serviceSearchTimer);
+
+            serviceSearchTimer = setTimeout(() => {
+                servicePage = 1;
+                loadServices();
+            }, 350);
+        }
+    );
+
+    elements.filterServiceType?.addEventListener(
+        "change",
+        () => {
+            servicePage = 1;
+            loadServices();
+        }
+    );
+
+    elements.filterServiceStatus?.addEventListener(
+        "change",
+        () => {
+            servicePage = 1;
+            loadServices();
+        }
+    );
+
+    // =====================================================
+    // 29. REGISTRATION SEARCH & FILTER
+    // =====================================================
+
+    elements.searchRegistration?.addEventListener(
+        "input",
+        () => {
+            clearTimeout(registrationSearchTimer);
+
+            registrationSearchTimer = setTimeout(() => {
+                registrationPage = 1;
+                loadRegistrations();
+            }, 350);
+        }
+    );
+
+    elements.filterRegistrationStatus?.addEventListener(
+        "change",
+        () => {
+            registrationPage = 1;
+            loadRegistrations();
+        }
+    );
+
+    // =====================================================
+    // 30. MODAL EVENTS
+    // =====================================================
+
+    elements.addServiceBtn?.addEventListener(
+        "click",
+        () => {
+            openServiceModal();
+        }
+    );
+
+    // Close button / cancel button / backdrop
+
+    document.addEventListener("click", (event) => {
+        const target = event.target;
+
+        if (!target) return;
+
+        if (
+            target.closest("#closeServiceModal") ||
+            target.closest("#cancelServiceModal")
+        ) {
+            closeServiceModal();
+            return;
+        }
+
+        if (target.id === "serviceModal") {
+            closeServiceModal();
+        }
+    });
+
+    // Submit service form
+
+    document.addEventListener("submit", (event) => {
+        if (event.target.id === "serviceForm") {
+            saveService(event);
+        }
+    });
+
+    // Close modal with Escape
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            closeServiceModal();
+        }
+    });
+
+    // =====================================================
+    // 31. REFRESH BUTTON
+    // =====================================================
+
+    elements.refreshServicesBtn?.addEventListener(
+        "click",
+        async () => {
+            const button = elements.refreshServicesBtn;
+
+            if (button.disabled) return;
+
+            button.disabled = true;
+
+            try {
+                await Promise.all([
+                    loadSummary(),
+                    loadServices(),
+                    loadRegistrations()
+                ]);
+
+                showToast("Đã làm mới dữ liệu.");
+
+            } catch (error) {
+                console.error("Lỗi làm mới dữ liệu:", error);
+
+                showToast(
+                    "Không thể làm mới dữ liệu.",
+                    "error"
+                );
+
+            } finally {
+                button.disabled = false;
+            }
+        }
+    );
+
+    // =====================================================
+    // 32. THEME CHANGE
+    // =====================================================
+
+    window.addEventListener("storage", (event) => {
+        if (
+            event.key === "theme" ||
+            event.key === "qltn_admin_settings"
+        ) {
+            loadSummary();
+        }
+    });
+
+    // =====================================================
+    // 33. INITIALIZATION
+    // =====================================================
+
+    const initialize = async () => {
+        createServiceModal();
+
+        refreshIcons();
+
+        await Promise.all([
+            loadSummary(),
+            loadServices(),
+            loadRegistrations()
+        ]);
+    };
+
+    initialize();
 });
-
-
-// =====================================================
-// EVENT LISTENERS
-// =====================================================
-$("addServiceBtn").addEventListener("click", () => {
-    openServiceModal();
-});
-
-$("refreshServicesBtn").addEventListener("click", async () => {
-    await Promise.all([
-        loadServices(),
-        loadRegistrations(),
-        loadServiceSummary()
-    ]);
-
-    showToast("Đã làm mới dữ liệu");
-});
-
-$("searchService").addEventListener("input", () => {
-    clearTimeout(searchTimer);
-
-    searchTimer = setTimeout(() => {
-        servicePage = 1;
-        loadServices();
-    }, 350);
-});
-
-$("filterServiceType").addEventListener("change", () => {
-    servicePage = 1;
-    loadServices();
-});
-
-$("filterServiceStatus").addEventListener("change", () => {
-    servicePage = 1;
-    loadServices();
-});
-
-$("searchRegistration").addEventListener("input", () => {
-    clearTimeout(searchTimer);
-
-    searchTimer = setTimeout(() => {
-        registrationPage = 1;
-        loadRegistrations();
-    }, 350);
-});
-
-$("filterRegistrationStatus").addEventListener("change", () => {
-    registrationPage = 1;
-    loadRegistrations();
-});
-
-
-// Modal
-document.addEventListener("click", (event) => {
-    if (
-        event.target.closest("#closeServiceModal") ||
-        event.target.closest("#cancelServiceModal")
-    ) {
-        closeServiceModal();
-    }
-
-    if (
-        event.target.id === "serviceModal"
-    ) {
-        closeServiceModal();
-    }
-});
-
-document.addEventListener("submit", (event) => {
-    if (event.target.id === "serviceForm") {
-        saveService(event);
-    }
-});
-
-
-// =====================================================
-// INITIALIZATION
-// =====================================================
-async function initServicePage() {
-    createServiceModal();
-
-    await Promise.all([
-        loadServiceSummary(),
-        loadServices(),
-        loadRegistrations()
-    ]);
-}
-
-document.addEventListener("DOMContentLoaded", initServicePage);

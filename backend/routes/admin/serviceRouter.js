@@ -1,4 +1,3 @@
-
 import express from "express";
 
 import {
@@ -17,18 +16,12 @@ const router = express.Router();
 
 router.get("/summary", getServiceSummary);
 router.get("/registrations", getRegistrations);
-
-router.patch(
-    "/registrations/:id/status",
-    changeRegistrationStatus
-);
-
-
+router.patch("/registrations/:id/status",changeRegistrationStatus);
 router.get("/", getServices);
 router.post("/", createService);
 router.get("/:id", getServiceDetail);
 router.put("/:id", updateService);
-router.delete("/:id", deleteService);
 router.patch("/:id/status", changeServiceStatus);
+router.delete("/:id", deleteService);
 
 export default router;

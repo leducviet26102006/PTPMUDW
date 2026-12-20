@@ -194,46 +194,7 @@ export const getApartmentsByStatus = async (trangThai) => {
 
 
 /* =====================================================
-   5. THÊM CĂN HỘ
-   ===================================================== */
-
-export const insertApartment = async (apartment) => {
-    const db = await connectDB();
-
-    const result = await db.request()
-        .input("MaTang", sql.Int, apartment.MaTang)
-        .input("MaSo", sql.VarChar(10), apartment.MaSo)
-        .input("ViTri", sql.VarChar(10), apartment.ViTri ?? "TRAI")
-        .input("DienTich", sql.Decimal(10, 2), apartment.DienTich ?? null)
-        .input("GiaThue", sql.Decimal(18, 2), apartment.GiaThue ?? null)
-        .input("TrangThai", sql.VarChar(20), apartment.TrangThai ?? "TRONG")
-        .query(`
-            INSERT INTO MatBang (
-                MaTang,
-                MaSo,
-                LoaiMatBang,
-                ViTri,
-                DienTich,
-                GiaThue,
-                TrangThai
-            )
-            VALUES (
-                @MaTang,
-                @MaSo,
-                'CAN_HO',
-                @ViTri,
-                @DienTich,
-                @GiaThue,
-                @TrangThai
-            )
-        `);
-
-    return result.rowsAffected[0];
-};
-
-
-/* =====================================================
-   6. CẬP NHẬT CĂN HỘ
+   5. CẬP NHẬT CĂN HỘ
    ===================================================== */
 
 export const updateApartment = async (maMatBang, apartment) => {
@@ -265,59 +226,7 @@ export const updateApartment = async (maMatBang, apartment) => {
 
 
 /* =====================================================
-   7. XÓA CĂN HỘ
-   ===================================================== */
-
-export const deleteApartment = async (maMatBang) => {
-    const db = await connectDB();
-
-    const result = await db.request()
-        .input("MaMatBang", sql.Int, maMatBang)
-        .query(`
-            DELETE FROM MatBang
-            WHERE MaMatBang = @MaMatBang
-              AND LoaiMatBang = 'CAN_HO'
-        `);
-
-    return result.rowsAffected[0];
-};
-
-
-/* =====================================================
-   8. TÌM KIẾM CĂN HỘ
-   ===================================================== */
-
-export const searchApartments = async (keyword) => {
-    const db = await connectDB();
-
-    const result = await db.request()
-        .input("Keyword", sql.NVarChar(100), `%${keyword}%`)
-        .query(`
-            SELECT
-                mb.MaMatBang,
-                mb.MaSo,
-                mb.ViTri,
-                mb.DienTich,
-                mb.GiaThue,
-                mb.TrangThai,
-                t.SoTang
-            FROM MatBang mb
-            JOIN Tang t
-                ON mb.MaTang = t.MaTang
-            WHERE mb.LoaiMatBang = 'CAN_HO'
-              AND (
-                    mb.MaSo LIKE @Keyword
-                    OR CAST(t.SoTang AS NVARCHAR(10)) LIKE @Keyword
-                  )
-            ORDER BY t.SoTang, mb.MaSo
-        `);
-
-    return result.recordset;
-};
-
-
-/* =====================================================
-   9. ĐẾM SỐ LƯỢNG CĂN HỘ THEO TRẠNG THÁI
+   6. ĐẾM SỐ LƯỢNG CĂN HỘ THEO TRẠNG THÁI
    ===================================================== */
 
 export const countApartmentsByStatus = async (status) => {
@@ -337,7 +246,7 @@ export const countApartmentsByStatus = async (status) => {
 
 
 /* =====================================================
-   10. ĐẾM TỔNG SỐ CĂN HỘ
+   7. ĐẾM TỔNG SỐ CĂN HỘ
    ===================================================== */
 
 export const countApartments = async () => {

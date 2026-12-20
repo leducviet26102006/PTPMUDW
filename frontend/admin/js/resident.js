@@ -1,6 +1,19 @@
+const API_RESIDENT = "/api/admin/residents";
+const API_CONTRACT = "/api/admin/contracts";
 
+// =====================================================
+// 1. DOM ELEMENTS
+// =====================================================
+
+// Bảng cư dân
 const tableBody = document.getElementById("residentTableBody");
+const pagination = document.getElementById("residentPagination");
+
+// Nút thao tác
 const addBtn = document.getElementById("addResidentBtn");
+const exportBtn = document.getElementById("exportResidentBtn");
+
+// Popup cư dân
 const formModal = document.getElementById("residentFormModal");
 const form = document.getElementById("residentForm");
 
@@ -9,6 +22,7 @@ const cancelFormBtn = document.getElementById("cancelResidentFormBtn");
 
 const formTitle = document.getElementById("residentFormTitle");
 
+// Form cư dân
 const residentId = document.getElementById("residentId");
 const residentName = document.getElementById("residentName");
 const residentPhone = document.getElementById("residentPhone");
@@ -17,25 +31,57 @@ const residentApartment = document.getElementById("residentApartment");
 const residentStatus = document.getElementById("residentStatus");
 const residentRole = document.getElementById("residentRole");
 const residentCCCD = document.getElementById("residentCCCD");
+const residentDob = document.getElementById("residentDob");
+const residentGender = document.getElementById("residentGender");
 
+// Tìm kiếm và lọc
 const residentSearch = document.getElementById("residentSearch");
 const floorFilter = document.getElementById("floorFilter");
 const statusFilter = document.getElementById("residentStatusFilter");
 
-const residentDob = document.getElementById("residentDob");
-const residentGender = document.getElementById("residentGender");
+// Popup hợp đồng
+const contractModal = document.getElementById("residentContractModal");
+const contractForm = document.getElementById("residentContractForm");
 
-// ===============================
-// 1. DỮ LIỆU
-// ===============================
+const contractCustomerId = document.getElementById(
+  "residentContractCustomerId",
+);
+const contractSpaceId = document.getElementById("residentContractSpaceId");
+
+const contractCustomer = document.getElementById("residentContractCustomer");
+const contractSpace = document.getElementById("residentContractSpace");
+
+const contractRent = document.getElementById("residentContractRent");
+const contractDeposit = document.getElementById("residentContractDeposit");
+
+const contractStartDate = document.getElementById("residentContractStartDate");
+const contractEndDate = document.getElementById("residentContractEndDate");
+
+const contractStatus = document.getElementById("residentContractStatus");
+const contractNote = document.getElementById("residentContractNote");
+
+const closeContractBtn = document.getElementById("closeResidentContractBtn");
+const cancelContractBtn = document.getElementById("cancelResidentContractBtn");
+
+// =====================================================
+// 2. DATA & STATE
+// =====================================================
 
 let residents = [];
 let apartment = [];
-let totalResidentFromBackEnd = 0 ;
-// ===============================
-// 2. PHÂN TRANG
-// ===============================
-const pagination = document.getElementById("residentPagination");
+
+let totalResidentFromBackEnd = 0;
+let currentPage = 1;
+
+// Dữ liệu cư dân đang chờ tạo hợp đồng
+let pendingResidentData = null;
+
+// Đánh dấu luồng tạo chủ hộ
+let residentContractFlow = false;
+
+// =====================================================
+// 3. PAGINATION SETTINGS
+// =====================================================
 
 const allowedPageSizes = [5, 10, 20, 50, 100];
 
@@ -44,226 +90,281 @@ const STORAGE_KEY = "qltn_admin_settings";
 let savedSettings = {};
 
 try {
-    savedSettings = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "{}"
-    );
+  savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 } catch {
-    savedSettings = {};
+  savedSettings = {};
 }
 
 const savedPageSize = Number(savedSettings.pageSize);
 
-const pageSize = allowedPageSizes.includes(savedPageSize)
-    ? savedPageSize
-    : 20;
-
-let currentPage = 1;
-// ===============================
-// 3. GỌI API
-// ===============================
-
-async function fetchAPI(url, options = {}) {
-    const token = sessionStorage.getItem("qltn_access_token");
-
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            ...options.headers,
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json"
-        },
-        credentials: "omit"
-    });
+const pageSize = allowedPageSizes.includes(savedPageSize) ? savedPageSize : 20;
 
 
-    const result = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
-        throw new Error(result.message || "Có lỗi xảy ra");
+// =====================================================
+// 5. LOAD RESIDENTS
+// =====================================================
+function getResponseData(response) {
+    if (response && Object.hasOwn(response, "data")) {
+        return response.data;
     }
 
-    return result;
+    return response;
 }
-
-// ===============================
-// 4. LẤY DỮ LIỆU CƯ DÂN
-// ===============================
 
 async function loadResidents() {
-    try {
-        const result = await fetchAPI("/api/admin/residents/resident");
+  try {
+    const result = await apiRequest(`${API_RESIDENT}/resident`);
 
-        residents = Array.isArray(result)
-            ? result
-            : result.data || result.residents || [];
+    const data = getResponseData(result);
 
-        totalResidentFromBackEnd = result.totalResident
-        document.getElementById("newResidents").textContent =
-            result.newResidents ?? 0;
+    residents = Array.isArray(data) ? data : data?.residents || [];
 
-        document.getElementById("inactiveResidents").textContent =
-            result.residentLeaves ?? 0;
+    totalResidentFromBackEnd =
+      result.totalResident ?? data?.totalResident ?? residents.length;
 
-        renderResidents();
+    const newResidents = document.getElementById("newResidents");
+    const inactiveResidents = document.getElementById("inactiveResidents");
 
-    } catch (error) {
-        console.error("Lỗi lấy cư dân:", error);
-        alert(error.message);
+    if (newResidents) {
+      newResidents.textContent = result.newResidents ?? data?.newResidents ?? 0;
     }
+
+    if (inactiveResidents) {
+      inactiveResidents.textContent =
+        result.residentLeaves ?? data?.residentLeaves ?? 0;
+    }
+
+    renderResidents();
+  } catch (error) {
+    console.error("Lỗi lấy danh sách cư dân:", error);
+    alert(error.message);
+  }
 }
 
-// ===============================
-// 5. LẤY DỮ LIỆU MẶT BẰNG
-// ===============================
+// =====================================================
+// 6. LOAD APARTMENTS
+// =====================================================
 
 async function loadApartments() {
-    try {
-        const result = await fetchAPI("/api/admin/residents/apartment");
+  try {
+    const result = await apiRequest(`${API_RESIDENT}/apartment`);
 
-        apartment = Array.isArray(result)
-            ? result
-            : result.data || result.apartments || [];
+    const data = getResponseData(result);
 
-        residentApartment.innerHTML = `
+    apartment = Array.isArray(data) ? data : data?.apartments || [];
+
+    residentApartment.innerHTML = `
             <option value="">Chọn căn hộ</option>
 
-            ${apartment.map(item => `
+            ${apartment
+              .map(
+                (item) => `
                 <option value="${escapeHTML(item.MaMatBang)}">
                     ${escapeHTML(
-                        item.CanHo ?? item.MaSo ?? item.TenCanHo
+                      item.CanHo ??
+                        item.MaSo ??
+                        item.TenCanHo ??
+                        item.MaMatBang,
                     )}
-                    ${item.SoTang != null
-                        ? ` - Tầng ${escapeHTML(item.SoTang)}`
-                        : ""}
-                </option>
-            `).join("")}
-        `;
 
-    } catch (error) {
-        console.error("Lỗi lấy danh sách căn hộ:", error);
-        alert(error.message);
-    }
+                    ${
+                      item.SoTang != null
+                        ? ` - Tầng ${escapeHTML(item.SoTang)}`
+                        : ""
+                    }
+                </option>
+            `,
+              )
+              .join("")}
+        `;
+  } catch (error) {
+    console.error("Lỗi lấy danh sách mặt bằng:", error);
+    alert(error.message);
+  }
 }
 
-// ===============================
-// 6. HÀM HỖ TRỢ
-// ===============================
+// =====================================================
+// 7. HELPER FUNCTIONS
+// =====================================================
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+        "'": "&#39;",
+      })[char],
+  );
 }
 
 function getResidentId(resident) {
-    return resident.MaCuDan ?? resident.maCuDan;
+  return resident?.MaCuDan ?? resident?.maCuDan;
 }
 
 function getStatusText(status) {
-    const value = String(status ?? "").toUpperCase();
+  const value = String(status ?? "").toUpperCase();
 
-    if ([
-        "ACTIVE",
-        "HOAT_DONG",
-        "DANG_HOAT_DONG"
-    ].includes(value)) {
-        return "Đang hoạt động";
-    }
+  if (value === "HOAT_DONG") {
+    return "Đang hoạt động";
+  }
 
+  if (value === "TAM_KHOA") {
+    return "Tạm khóa";
+  }
+
+  if (value === "NGUNG") {
     return "Ngừng hoạt động";
+  }
+
+  return "Không xác định";
 }
 
 function getStatusClass(status) {
-    return getStatusText(status) === "Đang hoạt động"
-        ? "bg-green-50 text-green-700"
-        : "bg-red-50 text-red-700";
+  const value = String(status ?? "").toUpperCase();
+
+  if (value === "HOAT_DONG") {
+    return "bg-green-50 text-green-700";
+  }
+
+  if (value === "TAM_KHOA") {
+    return "bg-yellow-50 text-yellow-700";
+  }
+
+  return "bg-red-50 text-red-700";
 }
 
 function getStatusValue(status) {
-    return getStatusText(status) === "Đang hoạt động"
-        ? "active"
-        : "inactive";
+  const value = String(status ?? "").toUpperCase();
+
+  if (value === "HOAT_DONG") return "active";
+  if (value === "TAM_KHOA") return "locked";
+
+  return "inactive";
 }
 
-// ===============================
-// 7. LỌC DỮ LIỆU CƯ DÂN
-// ===============================
+function getStatusClass(status) {
+  return getStatusText(status) === "Đang hoạt động"
+    ? "bg-green-50 text-green-700"
+    : "bg-red-50 text-red-700";
+}
+
+function getStatusValue(status) {
+  return getStatusText(status) === "Đang hoạt động" ? "active" : "inactive";
+}
+
+function formatDateForInput(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getTodayString() {
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+// =====================================================
+// 8. GET RESIDENT FORM DATA
+// =====================================================
+
+function getResidentFormData() {
+  return {
+    HoTen: residentName.value.trim(),
+
+    NgaySinh: residentDob.value || null,
+
+    GioiTinh: residentGender.value || null,
+
+    CCCD: residentCCCD.value.trim() || null,
+
+    SDT: residentPhone.value.trim(),
+
+    Email: residentEmail.value.trim() || null,
+
+    MaMatBang: Number(residentApartment.value),
+
+    TrangThai: residentStatus.value === "active" ? "HOAT_DONG" : "TAM_KHOA",
+
+    VaiTro: residentRole.value,
+  };
+}
+
+// =====================================================
+// 9. FILTER RESIDENTS
+// =====================================================
 
 function filterResidents() {
-    const keyword = residentSearch.value.trim().toLowerCase();
+  const keyword = residentSearch.value.trim().toLowerCase();
 
-    const selectedFloor = floorFilter.value;
-    const selectedStatus = statusFilter.value;
+  const selectedFloor = floorFilter.value;
+  const selectedStatus = statusFilter.value;
 
-    return residents.filter(resident => {
-        const name = String(resident.HoTen ?? "").toLowerCase();
+  return residents.filter((resident) => {
+    const name = String(resident.HoTen ?? "").toLowerCase();
 
-        const id = String(
-            getResidentId(resident) ?? ""
-        ).toLowerCase();
+    const id = String(getResidentId(resident) ?? "").toLowerCase();
 
-        const apartmentName = String(
-            resident.CanHo ?? ""
-        ).toLowerCase();
+    const apartmentName = String(resident.CanHo ?? "").toLowerCase();
 
-        const matchesSearch =
-            name.includes(keyword) ||
-            id.includes(keyword) ||
-            apartmentName.includes(keyword);
+    const matchesSearch =
+      name.includes(keyword) ||
+      id.includes(keyword) ||
+      apartmentName.includes(keyword);
 
-        const matchesStatus =
-            !selectedStatus ||
-            getStatusValue(resident.TrangThai) === selectedStatus;
+    const matchesStatus =
+      !selectedStatus || getStatusValue(resident.TrangThai) === selectedStatus;
 
-        const floor = resident.SoTang ?? resident.Tang;
+    const floor = resident.SoTang ?? resident.Tang;
 
-        const matchesFloor =
-            selectedFloor === "all" ||
-            String(floor) === selectedFloor.replace("floor_", "");
+    const matchesFloor =
+      selectedFloor === "all" ||
+      String(floor) === selectedFloor.replace("floor_", "");
 
-        return matchesSearch && matchesStatus && matchesFloor;
-    });
+    return matchesSearch && matchesStatus && matchesFloor;
+  });
 }
 
-// ===============================
-// 8. HIỂN THỊ BẢNG CƯ DÂN
-// ===============================
+// =====================================================
+// 10. RENDER RESIDENTS
+// =====================================================
 
 function renderResidents() {
-    const filteredResidents = filterResidents();
+  const filteredResidents = filterResidents();
 
-    const totalResidents = totalResidentFromBackEnd;
+  const totalResidents = filteredResidents.length;
 
-    // Tính tổng số trang
-    const totalPages = Math.ceil(totalResidents / pageSize);
+  const totalPages = Math.ceil(totalResidents / pageSize);
 
-    // Đảm bảo trang hiện tại hợp lệ
-    currentPage = Math.min(
-        Math.max(currentPage, 1),
-        Math.max(totalPages, 1)
-    );
+  currentPage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
 
-    // Xác định vị trí dữ liệu
-    const startIndex = (currentPage - 1) * pageSize;
+  const startIndex = (currentPage - 1) * pageSize;
 
-    const endIndex = Math.min(
-        startIndex + pageSize,
-        totalResidents
-    );
+  const endIndex = Math.min(startIndex + pageSize, totalResidents);
 
-    // Lấy dữ liệu trang hiện tại
-    const paginatedResidents = filteredResidents.slice(
-        startIndex,
-        endIndex
-    );
+  const paginatedResidents = filteredResidents.slice(startIndex, endIndex);
 
-    // Hiển thị bảng
-    if (paginatedResidents.length === 0) {
-        tableBody.innerHTML = `
+  if (paginatedResidents.length === 0) {
+    tableBody.innerHTML = `
             <tr>
                 <td colspan="7"
                     class="px-5 py-10 text-center text-slate-400">
@@ -271,11 +372,12 @@ function renderResidents() {
                 </td>
             </tr>
         `;
-    } else {
-        tableBody.innerHTML = paginatedResidents.map(resident => {
-            const id = getResidentId(resident);
+  } else {
+    tableBody.innerHTML = paginatedResidents
+      .map((resident) => {
+        const id = getResidentId(resident);
 
-            return `
+        return `
                 <tr class="group transition-colors duration-150 hover:bg-blue-50/50">
 
                     <td class="px-5 py-4 font-medium text-slate-600">
@@ -308,15 +410,21 @@ function renderResidents() {
                     <td class="px-5 py-4">
                         <div class="flex justify-center gap-2">
 
-                            <button
-                                type="button"
-                                data-action="edit"
-                                data-id="${escapeHTML(id)}"
-                                class="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
-                                title="Cập nhật">
+                            ${
+                            String(resident.TrangThai).toUpperCase() !== "NGUNG"
+                                ? `
+                                    <button
+                                        type="button"
+                                        data-action="edit"
+                                        data-id="${escapeHTML(id)}"
+                                        class="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
+                                        title="Cập nhật">
 
-                                <i data-lucide="pencil" class="h-4 w-4"></i>
-                            </button>
+                                        <i data-lucide="pencil" class="h-4 w-4"></i>
+                                    </button>
+                                `
+                                : ""
+                            }
 
                             <button
                                 type="button"
@@ -333,39 +441,36 @@ function renderResidents() {
 
                 </tr>
             `;
-        }).join("");
-    }
+      })
+      .join("");
+  }
 
-    // Cập nhật thống kê
-    document.getElementById("totalResidents").textContent = totalResidentFromBackEnd;
+  document.getElementById("totalResidents").textContent =
+    totalResidentFromBackEnd;
 
-    document.getElementById("residentTotal").textContent =
-        totalResidents;
+  document.getElementById("residentTotal").textContent = totalResidents;
 
-    document.getElementById("residentStart").textContent =
-        totalResidents > 0 ? startIndex + 1 : 0;
+  document.getElementById("residentStart").textContent =
+    totalResidents > 0 ? startIndex + 1 : 0;
 
-    document.getElementById("residentEnd").textContent =
-        endIndex;
+  document.getElementById("residentEnd").textContent = endIndex;
 
-    // Hiển thị phân trang
-    renderPagination(totalPages);
+  renderPagination(totalPages);
 
-    // Render icon
-    lucide.createIcons();
+  lucide.createIcons();
 }
 
-// ===============================
-// 9. HIỂN THỊ NÚT PHÂN TRANG
-// ===============================
+// =====================================================
+// 11. RENDER PAGINATION
+// =====================================================
 
 function renderPagination(totalPages) {
-    if (totalPages <= 1) {
-        pagination.innerHTML = "";
-        return;
-    }
+  if (totalPages <= 1) {
+    pagination.innerHTML = "";
+    return;
+  }
 
-    let html = `
+  let html = `
         <button
             type="button"
             data-page="${currentPage - 1}"
@@ -378,23 +483,24 @@ function renderPagination(totalPages) {
         </button>
     `;
 
-    // Hiển thị số trang
-    for (let page = 1; page <= totalPages; page++) {
-        html += `
+  for (let page = 1; page <= totalPages; page++) {
+    html += `
             <button
                 type="button"
                 data-page="${page}"
                 class="px-3 py-2 rounded-lg text-sm
-                    ${page === currentPage
+                    ${
+                      page === currentPage
                         ? "bg-blue-600 text-white"
-                        : "border border-slate-200 hover:bg-slate-100"}">
+                        : "border border-slate-200 hover:bg-slate-100"
+                    }">
 
                 ${page}
             </button>
         `;
-    }
+  }
 
-    html += `
+  html += `
         <button
             type="button"
             data-page="${currentPage + 1}"
@@ -407,272 +513,514 @@ function renderPagination(totalPages) {
         </button>
     `;
 
-    pagination.innerHTML = html;
+  pagination.innerHTML = html;
 
-    lucide.createIcons();
+  lucide.createIcons();
 }
 
-// ===============================
-// 10. SỰ KIỆN PHÂN TRANG
-// ===============================
+// =====================================================
+// 12. PAGINATION EVENTS
+// =====================================================
 
-pagination.addEventListener("click", event => {
-    const button = event.target.closest("button[data-page]");
+pagination.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-page]");
 
-    if (!button || button.disabled) return;
+  if (!button || button.disabled) return;
 
-    const page = Number(button.dataset.page);
+  const page = Number(button.dataset.page);
 
-    const totalPages = Math.ceil(
-        filterResidents().length / pageSize
-    );
+  const totalPages = Math.ceil(filterResidents().length / pageSize);
 
-    if (page < 1 || page > totalPages) return;
+  if (page < 1 || page > totalPages) return;
 
-    currentPage = page;
+  currentPage = page;
 
-    renderResidents();
+  renderResidents();
 });
 
-// ===============================
-// 11. MỞ POPUP THÊM CƯ DÂN
-// ===============================
+// =====================================================
+// 13. OPEN ADD RESIDENT MODAL
+// =====================================================
 
 function openAddModal() {
-    form.reset();
+  form.reset();
 
-    residentId.value = "";
-     console.log("ID khi mở popup thêm:", residentId.value);
-    formTitle.textContent = "Thêm cư dân";
+  residentId.value = "";
 
-    residentStatus.value = "active";
+  formTitle.textContent = "Thêm cư dân";
 
-    residentRole.value = "CHU_HO";
+  residentStatus.value = "active";
+  residentRole.value = "CHU_HO";
 
-    formModal.classList.remove("hidden");
-    formModal.classList.add("flex");
+  pendingResidentData = null;
+  residentContractFlow = false;
+
+  formModal.classList.remove("resident-shift-left");
+  formModal.classList.remove("hidden");
+  formModal.classList.add("flex");
+
+  lucide.createIcons();
 }
 
-// ===============================
-// 12. MỞ POPUP CẬP NHẬT
-// ===============================
+// =====================================================
+// 14. OPEN EDIT RESIDENT MODAL
+// =====================================================
 
 function openEditModal(id) {
-    const resident = residents.find(
-        item => String(getResidentId(item)) === String(id)
-    );
+  const resident = residents.find(
+    (item) => String(getResidentId(item)) === String(id),
+  );
 
-    if (!resident) {
-        alert("Không tìm thấy cư dân");
-        return;
-    }
+  if (!resident) {
+    alert("Không tìm thấy cư dân.");
+    return;
+  }
 
-    residentId.value = resident.MaCuDan;
+  // Không cho chỉnh sửa cư dân đã ngừng hoạt động
+  if (String(resident.TrangThai).toUpperCase() === "NGUNG") {
+    alert("Cư dân đã ngừng hoạt động, không thể chỉnh sửa.");
+    return;
+  }
 
-    residentName.value = resident.HoTen ?? "";
+  pendingResidentData = null;
+  residentContractFlow = false;
 
-    residentDob.value = resident.NgaySinh
-        ? new Date(resident.NgaySinh).toISOString().slice(0, 10)
-        : "";
+  formModal.classList.remove("resident-shift-left");
 
-    residentGender.value = resident.GioiTinh ?? "";
+  residentId.value = getResidentId(resident);
 
-    residentCCCD.value = resident.CCCD ?? "";
+  residentName.value = resident.HoTen ?? "";
 
-    residentPhone.value = resident.SDT ?? "";
+  residentDob.value = formatDateForInput(resident.NgaySinh);
 
-    residentEmail.value = resident.Email ?? "";
+  residentGender.value = resident.GioiTinh ?? "";
 
-    residentApartment.value = resident.MaMatBang ?? "";
+  residentCCCD.value = resident.CCCD ?? "";
 
-    residentStatus.value = getStatusValue(resident.TrangThai);
+  residentPhone.value = resident.SDT ?? "";
 
-    residentRole.value = resident.VaiTro ?? "THANH_VIEN";
+  residentEmail.value = resident.Email ?? "";
 
-    formTitle.textContent = "Cập nhật cư dân";
+  residentApartment.value = resident.MaMatBang ?? "";
 
-    formModal.classList.remove("hidden");
-    formModal.classList.add("flex");
+  residentStatus.value = getStatusValue(resident.TrangThai);
+
+  residentRole.value = resident.VaiTro ?? "THANH_VIEN";
+
+  formTitle.textContent = "Cập nhật cư dân";
+
+  formModal.classList.remove("hidden");
+  formModal.classList.add("flex");
+
+  lucide.createIcons();
 }
 
-// ===============================
-// 13. ĐÓNG POPUP
-// ===============================
+// =====================================================
+// 15. CLOSE RESIDENT MODAL
+// =====================================================
 
 function closeFormModal() {
-    formModal.classList.add("hidden");
-    formModal.classList.remove("flex");
+  formModal.classList.add("hidden");
+  formModal.classList.remove("flex");
+  formModal.classList.remove("resident-shift-left");
+
+  contractModal.classList.add("hidden");
+  contractModal.classList.remove("flex");
+
+  pendingResidentData = null;
+  residentContractFlow = false;
 }
 
+// =====================================================
+// 16. OPEN CONTRACT MODAL
+// =====================================================
+
+function openResidentContractModal(spaceId, residentData) {
+  const selectedApartment = apartment.find(
+    (item) => String(item.MaMatBang) === String(spaceId),
+  );
+
+  if (!selectedApartment) {
+    throw new Error("Không tìm thấy thông tin căn hộ vừa chọn.");
+  }
+
+  contractForm.reset();
+
+  contractCustomerId.value = "";
+  contractSpaceId.value = spaceId;
+
+  contractCustomer.value = residentData.HoTen;
+
+  contractSpace.value =
+    selectedApartment.CanHo ??
+    selectedApartment.MaSo ??
+    selectedApartment.TenCanHo ??
+    selectedApartment.MaMatBang;
+
+  contractRent.value =
+    selectedApartment.GiaThue ?? selectedApartment.giaThue ?? "";
+
+  contractDeposit.value = 0;
+
+  contractStartDate.value = getTodayString();
+
+  contractEndDate.value = "";
+
+  contractStatus.value = "HIEU_LUC";
+
+  contractNote.value = "";
+
+  contractModal.classList.remove("hidden");
+  contractModal.classList.add("flex");
+
+  lucide.createIcons();
+}
+
+// =====================================================
+// 17. CLOSE CONTRACT MODAL
+// =====================================================
+
+function closeResidentContractModal() {
+  // Đóng popup hợp đồng
+  contractModal.classList.add("hidden");
+  contractModal.classList.remove("flex");
+
+  // Hủy dữ liệu cư dân đang chờ
+  pendingResidentData = null;
+
+  // Đóng popup cư dân vì chưa có dữ liệu nào được lưu
+  formModal.classList.add("hidden");
+  formModal.classList.remove("flex");
+
+  // Đưa popup về vị trí ban đầu
+  formModal.classList.remove("resident-shift-left");
+
+  residentContractFlow = false;
+}
+
+// =====================================================
+// 18. SUBMIT RESIDENT FORM
+// =====================================================
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const id = residentId.value;
+
+  const data = getResidentFormData();
+
+  try {
+    // =========================================
+    // UPDATE RESIDENT
+    // =========================================
+
+    if (id) {
+      await apiRequest(`${API_RESIDENT}/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      });
+
+      alert("Cập nhật cư dân thành công!");
+
+      closeFormModal();
+
+      currentPage = 1;
+
+      await loadResidents();
+
+      return;
+    }
+
+    // =========================================
+    // CREATE HOUSEHOLDER
+    // Chưa ghi database
+    // =========================================
+
+    if (data.VaiTro === "CHU_HO") {
+      pendingResidentData = data;
+
+      residentContractFlow = true;
+
+      // Chuyển popup cư dân sang trái
+      formModal.classList.add("resident-shift-left");
+
+      // Mở popup hợp đồng
+      openResidentContractModal(data.MaMatBang, data);
+
+      return;
+    }
+
+    // =========================================
+    // CREATE NORMAL RESIDENT
+    // =========================================
+
+    await apiRequest(`${API_RESIDENT}/`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
+    alert("Thêm cư dân thành công!");
+
+    closeFormModal();
+
+    currentPage = 1;
+
+    await loadResidents();
+  } catch (error) {
+    console.error("Lỗi thêm/cập nhật cư dân:", error);
+    alert(error.message);
+  }
+});
+
+// =====================================================
+// 19. SUBMIT CONTRACT FORM
+// =====================================================
+
+contractForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!pendingResidentData) {
+    alert("Không tìm thấy thông tin cư dân cần tạo.");
+    return;
+  }
+
+  const spaceId = contractSpaceId.value;
+
+  const rent = Number(contractRent.value);
+  const deposit = Number(contractDeposit.value || 0);
+
+  const startDate = contractStartDate.value;
+  const endDate = contractEndDate.value;
+
+  // =========================================
+  // VALIDATE
+  // =========================================
+
+  if (!spaceId) {
+    alert("Thiếu thông tin căn hộ.");
+    return;
+  }
+
+  if (!Number.isFinite(rent) || rent <= 0) {
+    alert("Giá thuê phải lớn hơn 0.");
+    return;
+  }
+
+  if (!Number.isFinite(deposit) || deposit < 0) {
+    alert("Tiền đặt cọc không hợp lệ.");
+    return;
+  }
+
+  if (!startDate || !endDate) {
+    alert("Vui lòng nhập đầy đủ thời hạn hợp đồng.");
+    return;
+  }
+
+  if (endDate <= startDate) {
+    alert("Ngày kết thúc phải sau ngày bắt đầu.");
+    return;
+  }
+
+  // =========================================
+  // CONTRACT DATA
+  // =========================================
+
+  const contractData = {
+    MaMatBang: Number(spaceId),
+
+    MaCongTy: null,
+
+    NgayKy: getTodayString(),
+
+    NgayBatDau: startDate,
+
+    NgayKetThuc: endDate,
+
+    GiaThue: rent,
+
+    TienCoc: deposit,
+
+    TrangThai: contractStatus.value,
+
+    GhiChu: contractNote.value.trim(),
+  };
+
+  // =========================================
+  // CREATE RESIDENT + CONTRACT
+  // SAME TRANSACTION ON BACKEND
+  // =========================================
+
+  try {
+    await apiRequest(`${API_RESIDENT}/resident-with-contract`, {
+      method: "POST",
+
+      body: JSON.stringify({
+        resident: pendingResidentData,
+        contract: contractData,
+      }),
+    });
+
+    alert("Thêm cư dân và tạo hợp đồng thành công!");
+
+    pendingResidentData = null;
+
+    closeFormModal();
+
+    currentPage = 1;
+
+    await Promise.all([loadResidents(), loadApartments()]);
+  } catch (error) {
+    console.error("Lỗi tạo cư dân và hợp đồng:", error);
+    alert(error.message);
+  }
+});
+
+// =====================================================
+// 20. DELETE RESIDENT
+// =====================================================
+
+async function deleteResident(id) {
+  const resident = residents.find(
+    (item) => String(getResidentId(item)) === String(id),
+  );
+
+  if (!resident) return;
+
+  const confirmed = confirm(
+    `Bạn có chắc chắn muốn xóa cư dân "${resident.HoTen}" không?`,
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await apiRequest(`${API_RESIDENT}/${id}`, {
+      method: "DELETE",
+    });
+
+    alert("Xóa cư dân thành công!");
+
+    await loadResidents();
+  } catch (error) {
+    console.error("Lỗi xóa cư dân:", error);
+    alert(error.message);
+  }
+}
+
+// =====================================================
+// 21. TABLE ACTION EVENTS
+// =====================================================
+
+tableBody.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  if (action === "edit") {
+    openEditModal(id);
+  }
+
+  if (action === "delete") {
+    deleteResident(id);
+  }
+});
+
+// =====================================================
+// 22. SEARCH & FILTER EVENTS
+// =====================================================
+
+residentSearch.addEventListener("input", () => {
+  currentPage = 1;
+  renderResidents();
+});
+
+floorFilter.addEventListener("change", () => {
+  currentPage = 1;
+  renderResidents();
+});
+
+statusFilter.addEventListener("change", () => {
+  currentPage = 1;
+  renderResidents();
+});
+
+// =====================================================
+// 23. EXPORT EXCEL
+// =====================================================
+
+function exportExcel(data) {
+  if (!window.XLSX) {
+    alert("Không tìm thấy thư viện xuất Excel.");
+    return;
+  }
+
+  const exportData = data.map((item) => ({
+    "Mã cư dân": getResidentId(item),
+    "Họ và tên": item.HoTen,
+    "Ngày sinh": item.NgaySinh,
+    "Giới tính": item.GioiTinh,
+    CCCD: item.CCCD,
+    "Số điện thoại": item.SDT,
+    Email: item.Email,
+    "Căn hộ": item.CanHo,
+    "Trạng thái": getStatusText(item.TrangThai),
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(workbook, worksheet, "DanhSachCuDan");
+
+  XLSX.writeFile(workbook, "DanhSachCuDan.xlsx");
+}
+
+exportBtn.addEventListener("click", () => {
+  exportExcel(residents);
+});
+
+// =====================================================
+// 24. MODAL EVENTS
+// =====================================================
+
+// Popup cư dân
 addBtn.addEventListener("click", openAddModal);
 
 closeFormBtn.addEventListener("click", closeFormModal);
 
 cancelFormBtn.addEventListener("click", closeFormModal);
 
-// ===============================
-// 14. THÊM / CẬP NHẬT CƯ DÂN
-// ===============================
+// Popup hợp đồng
+closeContractBtn.addEventListener("click", closeResidentContractModal);
 
-form.addEventListener("submit", async event => {
-    event.preventDefault();
+cancelContractBtn.addEventListener("click", closeResidentContractModal);
 
-    const id = residentId.value;
-    
-    const data = {
-        HoTen: residentName.value.trim(),
-
-        NgaySinh: residentDob.value || null,
-
-        GioiTinh: residentGender.value || null,
-
-        CCCD: residentCCCD.value.trim() || null,
-
-        SDT: residentPhone.value.trim(),
-
-        Email: residentEmail.value.trim() || null,
-
-        MaMatBang: Number(residentApartment.value),
-
-        TrangThai: residentStatus.value === "active"
-            ? "HOAT_DONG"
-            : "NGUNG",
-
-        VaiTro: residentRole.value
-    };
-
-    try {
-        if (id) {
-            await fetchAPI(`/api/admin/residents/${id}`, {
-                method: "PUT",
-                body: JSON.stringify(data)
-            });
-
-            alert("Cập nhật cư dân thành công!");
-        } else {
-            await fetchAPI("/api/admin/residents/", {
-                method: "POST",
-                body: JSON.stringify(data)
-            });
-
-            alert("Thêm cư dân thành công!");
-        }
-
-        closeFormModal();
-
-        currentPage = 1;
-
-        await loadResidents();
-
-    } catch (error) {
-        alert(error.message);
-        console.error(error);
-    }
+// Click nền popup cư dân
+formModal.addEventListener("click", (event) => {
+  if (event.target === formModal && !residentContractFlow) {
+    closeFormModal();
+  }
 });
 
-// ===============================
-// 15. XÓA CƯ DÂN
-// ===============================
-
-async function deleteResident(id) {
-    const resident = residents.find(
-        item => String(getResidentId(item)) === String(id)
-    );
-
-    if (!resident) return;
-
-    const confirmed = confirm(
-        `Bạn có chắc chắn muốn xóa cư dân "${resident.HoTen}" không?`
-    );
-
-    if (!confirmed) return;
-
-    try {
-        await fetchAPI(`/api/admin/residents/${id}`, {
-            method: "DELETE"
-        });
-
-        alert("Xóa cư dân thành công!");
-
-        await loadResidents();
-
-    } catch (error) {
-        alert(error.message);
-        console.error(error);
-    }
-}
-
-// ===============================
-// 16. XỬ LÝ NÚT THAO TÁC TRONG BẢNG
-// ===============================
-
-tableBody.addEventListener("click", event => {
-    const button = event.target.closest("button[data-action]");
-
-    if (!button) return;
-
-    const id = button.dataset.id;
-    const action = button.dataset.action;
-
-    if (action === "edit") {
-        openEditModal(id);
-    }
-
-    if (action === "delete") {
-        deleteResident(id);
-    }
+// Click nền popup hợp đồng
+contractModal.addEventListener("click", (event) => {
+  if (event.target === contractModal) {
+    closeResidentContractModal();
+  }
 });
 
-// ===============================
-// 17. TÌM KIẾM VÀ LỌC
-// ===============================
-
-residentSearch.addEventListener("input", () => {
-    currentPage = 1;
-    renderResidents();
-});
-
-floorFilter.addEventListener("change", () => {
-    currentPage = 1;
-    renderResidents();
-});
-
-statusFilter.addEventListener("change", () => {
-    currentPage = 1;
-    renderResidents();
-});
-
-// ===============================
-// 18. XUẤT EXCEL
-// ===============================
-
-function exportExcel(data) {
-    const worksheet = XLSX.utils.json_to_sheet(data);
-
-    const workbook = XLSX.utils.book_new();
-
-    XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "DanhSachCuDan"
-    );
-
-    XLSX.writeFile(workbook, "DanhSachCuDan.xlsx");
-}
-
-document.getElementById("exportResidentBtn").addEventListener("click", () => {
-    exportExcel(residents);
-});
-
-// ===============================
-// 19. KHỞI TẠO
-// ===============================
+// =====================================================
+// 25. INIT
+// =====================================================
 
 async function initResidentPage() {
-    await Promise.all([
-        loadResidents(),
-        loadApartments()
-    ]);
+  statusFilter.value = "active";
+
+  await Promise.all([loadResidents(), loadApartments()]);
+
+  lucide.createIcons();
 }
 
 initResidentPage();

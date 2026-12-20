@@ -76,6 +76,83 @@
                 transform: translateX(0);
             }
         }
+
+        /* =====================================================
+   RESIDENT MODAL - SLIDE LEFT
+===================================================== */
+
+#residentFormModal .resident-modal-panel {
+    width: min(672px, calc(100vw - 32px));
+    transition:
+        transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 500ms ease,
+        opacity 500ms ease;
+}
+
+#residentFormModal.resident-shift-left .resident-modal-panel {
+    width: min(560px, calc(50vw - 40px));
+    transform: translateX(-25vw) scale(0.96);
+}
+
+/* =====================================================
+   CONTRACT MODAL - SLIDE RIGHT
+===================================================== */
+
+#residentContractModal {
+    background: transparent;
+    pointer-events: none;
+}
+
+#residentContractModal .contract-modal-panel {
+    width: min(560px, calc(50vw - 40px));
+    max-height: 90vh;
+    overflow-y: auto;
+    pointer-events: auto;
+    transform: translateX(25vw);
+    animation: contractSlideIn 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes contractSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(32vw);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(25vw);
+    }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 767px) {
+    #residentFormModal.resident-shift-left .resident-modal-panel {
+        transform: translateX(-10vw) scale(0.85);
+        opacity: 0.45;
+    }
+
+    #residentContractModal .contract-modal-panel {
+        width: calc(100vw - 32px);
+        max-height: 90vh;
+        transform: none;
+        animation: contractSlideMobile 400ms ease;
+    }
+
+    @keyframes contractSlideMobile {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
     </style>
 </head>
 
@@ -90,9 +167,8 @@
         <aside id="sidebar"
             class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
 
-            <!-- Logo -->
+            <!-- LOGO -->
             <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
-
                 <div
                     class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
                     <i data-lucide="building-2"></i>
@@ -102,88 +178,120 @@
                     <div class="font-bold text-lg tracking-wide">QLTN</div>
                     <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
                 </div>
-
             </div>
 
-            <!-- Navigation -->
+            <!-- MENU -->
+
+            <!-- MENU -->
             <nav class="p-3 space-y-1 text-sm flex-1">
 
                 <a href="../pages/home.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Tổng quan</span>
                 </a>
 
                 <a href="../pages/resident.html"
-                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
-                    <i data-lucide="users" class="w-5 h-5"></i>
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Cư dân</span>
                 </a>
 
                 <a href="../pages/company.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <i data-lucide="briefcase-business" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Doanh nghiệp</span>
                 </a>
 
                 <a href="../pages/floorPlan.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="house" class="w-5 h-5"></i>
+                    <i data-lucide="house" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Mặt bằng</span>
                 </a>
 
                 <a href="../pages/contract.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Hợp đồng</span>
                 </a>
 
                 <a href="../pages/service.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Dịch vụ</span>
                 </a>
 
                 <a href="../pages/finance.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Tài chính</span>
                 </a>
 
                 <a href="../pages/staff.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="contact-round" class="w-5 h-5"></i>
+                    <i data-lucide="contact-round" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Nhân viên</span>
                 </a>
 
-                <a href="../pages/report.html"
-                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="chart-column" class="w-5 h-5"></i>
-                    <span class="sidebar-label">Báo cáo</span>
-                </a>
+                <!-- TIẾP NHẬN YÊU CẦU -->
+                <div id="requestMenu" class="relative group">
+
+                    <button type="button"
+                        class="w-full flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10 transition-colors">
+                        <i data-lucide="headset" class="w-5 h-5 shrink-0"></i>
+
+                        <span class="sidebar-label flex-1 text-left">
+                            Tiếp nhận yêu cầu
+                        </span>
+
+                        <i data-lucide="chevron-down"
+                            class="sidebar-label w-4 h-4 transition-transform duration-200 group-hover:rotate-180">
+                        </i>
+                    </button>
+
+                    <!-- MENU CON -->
+                    <div id="requestSubmenu" class="ml-5 mt-1 pl-4 border-l border-white/20 space-y-1
+                   hidden group-hover:block">
+
+                        <a href="../pages/vehicle.html" class="flex items-center gap-3 rounded-lg px-3 py-2.5
+                       text-blue-100/80 hover:text-white hover:bg-white/10 transition-colors">
+                            <i data-lucide="car-front" class="w-4 h-4 shrink-0"></i>
+                            <span class="sidebar-label">Quản lý phương tiện</span>
+                        </a>
+
+                        <a href="../pages/apartmentDebt.html" class="flex items-center gap-3 rounded-lg px-3 py-2.5
+                       text-blue-100/80 hover:text-white hover:bg-white/10 transition-colors">
+                            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+                            <span class="sidebar-label">Tra cứu công nợ căn hộ</span>
+                        </a>
+
+                    </div>
+                </div>
 
                 <a href="../pages/setting.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Cài đặt</span>
                 </a>
 
             </nav>
 
-            <!-- Building Information -->
+
+            <!-- BUILDING IMAGE -->
             <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
 
-                <div class="building-image-container h-28 overflow-hidden">
-                    <img src="../../assets/Images/building.webp" alt="Tòa nhà" class="w-full h-full object-cover">
+                <div class="h-28 overflow-hidden">
+                    <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà" class="w-full h-full object-cover">
                 </div>
 
             </div>
 
-            <!-- Collapse Sidebar -->
-            <button id="collapseBtn" type="button"
+            <!-- COLLAPSE -->
+            <button id="collapseBtn"
                 class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
 
                 <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+
                 <span class="sidebar-label">Thu gọn</span>
 
             </button>
@@ -525,7 +633,7 @@
 
                                     <option value="">Tất cả trạng thái</option>
                                     <option value="active">Đang hoạt động</option>
-                                    <option value="inactive">Ngừng hoạt động</option>
+                                    <option value="inactive">Tạm Khóa</option>
 
                                 </select>
 
@@ -631,7 +739,7 @@
 
     <div id="residentDetailModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
 
-        <div class="modal-content w-full max-w-2xl rounded-2xl bg-white shadow-xl">
+        <div class="modal-content resident-modal-panel w-full max-w-2xl rounded-2xl bg-white shadow-xl">
 
             <!-- Modal Header -->
             <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
@@ -673,8 +781,7 @@
 
     <div id="residentFormModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
 
-        <div class="modal-content w-full max-w-2xl rounded-2xl bg-white shadow-xl">
-
+    <div class="modal-content resident-modal-panel w-full max-w-2xl rounded-2xl bg-white shadow-xl">
             <!-- Modal Header -->
             <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
 
@@ -879,18 +986,181 @@
     </div>
 
 
+
+    <!-- ================================================= -->
+    <!-- RESIDENT CONTRACT MODAL -->
+    <!-- Chỉ sử dụng trên trang cư dân -->
+    <!-- ================================================= -->
+
+    <div id="residentContractModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+
+        <div class="contract-modal-panel rounded-2xl bg-white shadow-2xl">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">
+                        Tạo hợp đồng thuê căn hộ
+                    </h3>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                        Thông tin hợp đồng cho chủ hộ vừa được thêm
+                    </p>
+                </div>
+
+                <button id="closeResidentContractBtn" type="button"
+                    class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+
+                    <i data-lucide="x" class="h-5 w-5"></i>
+
+                </button>
+
+            </div>
+
+            <!-- Form -->
+            <form id="residentContractForm" class="p-5">
+
+                <input type="hidden" id="residentContractCustomerId">
+                <input type="hidden" id="residentContractSpaceId">
+
+                <div class="space-y-4">
+
+                    <!-- Resident -->
+                    <div>
+                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                            Chủ hộ
+                        </label>
+
+                        <input id="residentContractCustomer" type="text" readonly
+                            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
+                    </div>
+
+                    <!-- Apartment -->
+                    <div>
+                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                            Căn hộ
+                        </label>
+
+                        <input id="residentContractSpace" type="text" readonly
+                            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
+                    </div>
+
+                    <!-- Rent -->
+                    <div>
+                        <label for="residentContractRent" class="mb-2 block text-sm font-medium text-slate-700">
+                            Giá thuê (VNĐ/tháng)
+                            <span class="text-red-500">*</span>
+                        </label>
+
+                        <input id="residentContractRent" type="number" min="1" required
+                            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    </div>
+
+                    <!-- Deposit -->
+                    <div>
+                        <label for="residentContractDeposit" class="mb-2 block text-sm font-medium text-slate-700">
+                            Tiền đặt cọc (VNĐ)
+                        </label>
+
+                        <input id="residentContractDeposit" type="number" min="0" value="0"
+                            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                        <div>
+                            <label for="residentContractStartDate"
+                                class="mb-2 block text-sm font-medium text-slate-700">
+                                Ngày bắt đầu
+                                <span class="text-red-500">*</span>
+                            </label>
+
+                            <input id="residentContractStartDate" type="date" required
+                                class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                        </div>
+
+                        <div>
+                            <label for="residentContractEndDate" class="mb-2 block text-sm font-medium text-slate-700">
+                                Ngày kết thúc
+                                <span class="text-red-500">*</span>
+                            </label>
+
+                            <input id="residentContractEndDate" type="date" required
+                                class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                        </div>
+
+                    </div>
+
+                    <!-- Status -->
+                    <div>
+                        <label for="residentContractStatus" class="mb-2 block text-sm font-medium text-slate-700">
+                            Trạng thái
+                        </label>
+
+                        <select id="residentContractStatus"
+                            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+
+                            <option value="HIEU_LUC">Hiệu lực</option>
+                            <option value="CHO_HIEU_LUC">Chờ hiệu lực</option>
+
+                        </select>
+                    </div>
+
+                    <!-- Note -->
+                    <div>
+                        <label for="residentContractNote" class="mb-2 block text-sm font-medium text-slate-700">
+                            Ghi chú
+                        </label>
+
+                        <textarea id="residentContractNote" rows="3" placeholder="Nhập ghi chú nếu có..."
+                            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-5">
+
+                    <button id="cancelResidentContractBtn" type="button"
+                        class="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+
+                        Hủy bỏ
+
+                    </button>
+
+                    <button type="submit"
+                        class="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+
+                        <i data-lucide="save" class="h-4 w-4"></i>
+                        Lưu hợp đồng
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
     <!-- ================================================= -->
     <!-- SCRIPTS -->
     <!-- ================================================= -->
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
+    <script src="/shared/api.js"></script>
     <script src="../js/resident.js"></script>
     <script src="../js/sidebar_header.js"></script>
-<script src="/socket.io/socket.io.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
 
-<!-- Admin Socket -->
-<script src="/admin/js/adminSocket.js"></script>
+    <!-- Admin Socket -->
+    <script src="/admin/js/adminSocket.js"></script>
     <script src="../js/hightlight.js"></script>
 
     <!-- Initialize Lucide -->

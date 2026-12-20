@@ -31,9 +31,11 @@ export const verifyToken = (req, res, next) => {
         next();
 
     } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Access token không hợp lệ hoặc đã hết hạn"
-        });
-    }
+    console.error("JWT VERIFY ERROR:", error.name, error.message);
+
+    return res.status(401).json({
+        success: false,
+        message: "Access token không hợp lệ hoặc đã hết hạn"
+    });
+}
 };
