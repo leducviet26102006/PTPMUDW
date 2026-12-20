@@ -73,6 +73,165 @@
             backdrop-filter: blur(12px);
         }
 
+        /* THÔNG BÁO CƯ DÂN */
+        .notification-menu {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .notification-trigger {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--rt-muted, #64748b);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .notification-trigger:hover {
+            background: var(--rt-accent-soft, #f5f3ff);
+            color: var(--rt-accent, #6d28d9);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--rt-topbar, var(--rt-surface, #fff));
+            border-radius: 999px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            line-height: 1;
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 360px;
+            max-width: calc(100vw - 24px);
+            overflow: hidden;
+            border: 1px solid var(--rt-border, #e2e8f0);
+            border-radius: 16px;
+            background: var(--rt-surface, #fff);
+            color: var(--rt-text, #17233b);
+            box-shadow: 0 15px 40px rgba(0,0,0,.16);
+            z-index: 120;
+        }
+
+        .notification-dropdown.hidden {
+            display: none !important;
+        }
+
+        .notification-header {
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--rt-border, #e2e8f0);
+        }
+
+        .notification-heading {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .notification-summary {
+            margin-top: 4px;
+            color: var(--rt-muted, #64748b);
+            font-size: 11px;
+        }
+
+        .notification-mark-all {
+            padding: 5px 0;
+            border: 0;
+            background: transparent;
+            color: var(--rt-accent, #6d28d9);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .notification-mark-all:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+
+        .notification-list {
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: block;
+            width: 100%;
+            padding: 13px 16px;
+            border: 0;
+            border-bottom: 1px solid var(--rt-border, #e2e8f0);
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .notification-item:hover {
+            background: var(--rt-surface-2, #f8fafc);
+        }
+
+        .notification-item.unread {
+            background: var(--rt-accent-soft, #f5f3ff);
+        }
+
+        .notification-item-title {
+            display: block;
+            font-size: 12px;
+            line-height: 1.45;
+            font-weight: 800;
+        }
+
+        .notification-item-message {
+            display: block;
+            margin-top: 5px;
+            color: var(--rt-muted, #64748b);
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-item-time {
+            display: block;
+            margin-top: 7px;
+            color: var(--rt-muted, #64748b);
+            font-size: 10px;
+        }
+
+        .notification-empty {
+            padding: 30px 16px;
+            text-align: center;
+            color: var(--rt-muted, #64748b);
+            font-size: 12px;
+        }
+
         /* CONTENT */
         .panel {
             background: var(--rt-surface);
@@ -285,6 +444,12 @@
             transform: translateY(-1px);
         }
 
+        .payment-btn:disabled {
+            opacity: .6;
+            cursor: wait;
+            transform: none;
+        }
+
         /* PAYMENT MODAL */
         .payment-modal {
             position: fixed;
@@ -468,12 +633,41 @@
             </div>
 
             <div class="flex items-center gap-5">
-                <button type="button"
-                        class="relative text-slate-400 hover:text-white"
-                        aria-label="Thông báo">
-                    <i data-lucide="bell" size="22"></i>
-                    <span class="absolute -top-2 -right-2 w-3 h-3 rounded-full bg-red-500"></span>
-                </button>
+                <div class="notification-menu">
+                    <button type="button"
+                            id="notificationButton"
+                            class="notification-trigger"
+                            aria-label="Thông báo"
+                            aria-expanded="false"
+                            aria-controls="notificationDropdown">
+                        <i data-lucide="bell" size="22"></i>
+                        <span id="notificationBadge" class="notification-badge"></span>
+                    </button>
+
+                    <section id="notificationDropdown"
+                             class="notification-dropdown hidden"
+                             aria-label="Danh sách thông báo">
+                        <div class="notification-header">
+                            <div>
+                                <p class="notification-heading">Thông báo</p>
+                                <p id="notificationSummary" class="notification-summary">
+                                    Bạn chưa có thông báo mới
+                                </p>
+                            </div>
+                            <button id="markAllNotificationsRead"
+                                    type="button"
+                                    class="notification-mark-all">
+                                Đánh dấu đã đọc
+                            </button>
+                        </div>
+
+                        <div id="notificationList" class="notification-list">
+                            <div class="notification-empty">
+                                Chưa có thông báo
+                            </div>
+                        </div>
+                    </section>
+                </div>
 
                 <div class="account-menu">
                     <button type="button"
@@ -728,7 +922,7 @@
                     <h2 id="paymentModalTitle" class="font-bold text-lg">
                         Thanh toán hóa đơn
                     </h2>
-                    <p class="text-xs muted">Thanh toán mô phỏng</p>
+                    <p class="text-xs muted">Xác nhận thông tin thanh toán</p>
                 </div>
             </div>
 
@@ -779,8 +973,293 @@
     </div>
 </div>
 
+<script src="/socket.io/socket.io.js"></script>
 <script>
     lucide.createIcons();
+
+    // ==============================
+    // THÔNG BÁO REALTIME CỦA CƯ DÂN
+    // ==============================
+
+    const RESIDENT_NOTIFICATION_KEY = "qltn_resident_notifications";
+    const MAX_RESIDENT_NOTIFICATIONS = 50;
+
+    let residentNotifications = loadSavedResidentNotifications();
+
+    function loadSavedResidentNotifications() {
+        try {
+            const saved = sessionStorage.getItem(RESIDENT_NOTIFICATION_KEY);
+            const parsed = saved ? JSON.parse(saved) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+            console.warn("Không đọc được thông báo đã lưu:", error);
+            return [];
+        }
+    }
+
+    function saveResidentNotifications() {
+        try {
+            sessionStorage.setItem(
+                RESIDENT_NOTIFICATION_KEY,
+                JSON.stringify(residentNotifications)
+            );
+        } catch (error) {
+            console.warn("Không lưu được thông báo:", error);
+        }
+    }
+
+    function getUnreadNotificationCount() {
+        return residentNotifications.filter(item => !item.daDoc).length;
+    }
+
+    function updateNotificationBadge() {
+        const badge = document.getElementById("notificationBadge");
+        if (!badge) return;
+
+        const unreadCount = getUnreadNotificationCount();
+
+        if (unreadCount <= 0) {
+            badge.textContent = "";
+            badge.style.display = "none";
+            return;
+        }
+
+        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        badge.style.display = "flex";
+    }
+
+    function formatNotificationTime(value) {
+        if (!value) return "Vừa nhận";
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "Vừa nhận";
+
+        return date.toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function renderResidentNotifications() {
+        const list = document.getElementById("notificationList");
+        const summary = document.getElementById("notificationSummary");
+        const markAllButton = document.getElementById("markAllNotificationsRead");
+
+        if (!list) return;
+
+        const unreadCount = getUnreadNotificationCount();
+
+        if (summary) {
+            summary.textContent = unreadCount > 0
+                ? `Bạn có ${unreadCount} thông báo chưa đọc`
+                : "Bạn đã đọc hết thông báo";
+        }
+
+        if (markAllButton) {
+            markAllButton.disabled = unreadCount === 0;
+        }
+
+        if (residentNotifications.length === 0) {
+            list.innerHTML = `
+                <div class="notification-empty">
+                    <i data-lucide="bell-ring" class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
+                    <p>Chưa có thông báo</p>
+                </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            return;
+        }
+
+        list.replaceChildren();
+
+        residentNotifications.forEach(item => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = `notification-item${item.daDoc ? "" : " unread"}`;
+            button.setAttribute(
+                "aria-label",
+                item.daDoc ? "Thông báo đã đọc" : "Thông báo chưa đọc"
+            );
+
+            const title = document.createElement("span");
+            title.className = "notification-item-title";
+            title.textContent = item.tieuDe || "Thông báo mới";
+
+            const message = document.createElement("span");
+            message.className = "notification-item-message";
+            message.textContent = item.noiDung || "Bạn có một thông báo mới.";
+
+            const time = document.createElement("span");
+            time.className = "notification-item-time";
+            time.textContent = formatNotificationTime(item.ngayTao);
+
+            button.append(title, message, time);
+            button.addEventListener("click", () => {
+                markResidentNotificationRead(item.id);
+            });
+
+            list.appendChild(button);
+        });
+
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function addResidentNotification(payload) {
+        const data = payload && typeof payload === "object" ? payload : {};
+
+        const notification = {
+            id: String(
+                data.MaThongBao ?? data.maThongBao ?? data.id ??
+                `${Date.now()}-${Math.random().toString(16).slice(2)}`
+            ),
+            tieuDe: String(
+                data.TieuDe ?? data.tieuDe ?? data.title ?? "Thông báo mới"
+            ),
+            noiDung: String(
+                data.NoiDung ?? data.noiDung ?? data.message ?? "Bạn có một thông báo mới."
+            ),
+            loaiThongBao: String(
+                data.LoaiThongBao ?? data.loaiThongBao ?? "THONG_BAO_CHUNG"
+            ),
+            maDoiTuong: data.MaDoiTuong ?? data.maDoiTuong ??
+                data.MaYeuCau ?? data.MaDangKy ?? null,
+            ngayTao: data.NgayTao ?? data.ngayTao ?? new Date().toISOString(),
+            daDoc: false
+        };
+
+        if (residentNotifications.some(item => String(item.id) === notification.id)) {
+            return;
+        }
+
+        residentNotifications.unshift(notification);
+        residentNotifications = residentNotifications.slice(0, MAX_RESIDENT_NOTIFICATIONS);
+
+        saveResidentNotifications();
+        updateNotificationBadge();
+        renderResidentNotifications();
+    }
+
+    function markResidentNotificationRead(notificationId) {
+        residentNotifications = residentNotifications.map(item =>
+            String(item.id) === String(notificationId)
+                ? { ...item, daDoc: true }
+                : item
+        );
+
+        saveResidentNotifications();
+        updateNotificationBadge();
+        renderResidentNotifications();
+    }
+
+    function markAllResidentNotificationsRead() {
+        residentNotifications = residentNotifications.map(item => ({
+            ...item,
+            daDoc: true
+        }));
+
+        saveResidentNotifications();
+        updateNotificationBadge();
+        renderResidentNotifications();
+    }
+
+    function setNotificationDropdown(open) {
+        const button = document.getElementById("notificationButton");
+        const dropdown = document.getElementById("notificationDropdown");
+
+        if (!button || !dropdown) return;
+
+        dropdown.classList.toggle("hidden", !open);
+        button.setAttribute("aria-expanded", String(open));
+
+        if (open) renderResidentNotifications();
+    }
+
+    const notificationButton = document.getElementById("notificationButton");
+    const notificationDropdown = document.getElementById("notificationDropdown");
+    const markAllNotificationsReadButton = document.getElementById("markAllNotificationsRead");
+
+    if (notificationButton) {
+        notificationButton.addEventListener("click", event => {
+            event.stopPropagation();
+            const isOpening = notificationDropdown?.classList.contains("hidden");
+            setNotificationDropdown(Boolean(isOpening));
+        });
+    }
+
+    if (markAllNotificationsReadButton) {
+        markAllNotificationsReadButton.addEventListener(
+            "click",
+            markAllResidentNotificationsRead
+        );
+    }
+
+    document.addEventListener("click", event => {
+        if (
+            notificationDropdown &&
+            notificationButton &&
+            !notificationDropdown.contains(event.target) &&
+            !notificationButton.contains(event.target)
+        ) {
+            setNotificationDropdown(false);
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") setNotificationDropdown(false);
+    });
+
+    window.addEventListener("resident:notification", event => {
+        addResidentNotification(event.detail);
+    });
+
+    function initResidentSocket() {
+        const token = window.Auth?.getToken?.() ||
+            sessionStorage.getItem("qltn_access_token");
+
+        if (!token) {
+            console.warn("Không tìm thấy JWT. Resident Socket.IO chưa kết nối.");
+            return;
+        }
+
+        if (typeof window.io !== "function") {
+            console.warn("Không tải được Socket.IO client.");
+            return;
+        }
+
+        if (window.residentSocket) return;
+
+        const socket = window.io({
+            auth: { token }
+        });
+
+        window.residentSocket = socket;
+
+        socket.on("connect", () => {
+            console.log("Cư dân đã kết nối Socket.IO:", socket.id);
+        });
+
+        socket.on("connect_error", error => {
+            console.error("Resident Socket.IO lỗi:", error.message);
+        });
+
+        socket.on("notification:new", notification => {
+            console.log("Cư dân nhận thông báo mới:", notification);
+            window.dispatchEvent(new CustomEvent("resident:notification", {
+                detail: notification || {}
+            }));
+        });
+
+        socket.on("disconnect", reason => {
+            console.log("Resident Socket.IO đã ngắt kết nối:", reason);
+        });
+    }
+
+    updateNotificationBadge();
+    renderResidentNotifications();
+    initResidentSocket();
 
     // ==============================
     // ELEMENTS
@@ -821,6 +1300,7 @@
 
         const headers = new Headers(options.headers || {});
         headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Accept", "application/json");
 
         const response = await fetch(url, {
             ...options,
@@ -952,9 +1432,9 @@
 
     function getStatus(status) {
         const statuses = {
-            CHUA_THAN_TOAN: "Chưa thanh toán",
+            CHUA_THANH_TOAN: "Chưa thanh toán",
             THANH_TOAN_MOT_PHAN: "Thanh toán một phần",
-            DA_THAN_TOAN: "Đã thanh toán",
+            DA_THANH_TOAN: "Đã thanh toán",
             QUA_HAN: "Quá hạn",
             DA_HUY: "Đã hủy"
         };
@@ -964,8 +1444,8 @@
 
     function getStatusClass(status) {
         const classes = {
-            DA_THAN_TOAN: "bg-emerald-500/15 text-emerald-400",
-            CHUA_THAN_TOAN: "bg-orange-500/15 text-orange-400",
+            DA_THANH_TOAN: "bg-emerald-500/15 text-emerald-400",
+            CHUA_THANH_TOAN: "bg-orange-500/15 text-orange-400",
             THANH_TOAN_MOT_PHAN: "bg-blue-500/15 text-blue-400",
             QUA_HAN: "bg-red-500/15 text-red-400",
             DA_HUY: "bg-slate-500/15 text-slate-400"
@@ -980,11 +1460,11 @@
 
     function updateStatistics() {
         const paid = invoices.filter(
-            item => item.TrangThai === "DA_THAN_TOAN"
+            item => item.TrangThai === "DA_THANH_TOAN"
         ).length;
 
         const unpaid = invoices.filter(item =>
-            ["CHUA_THAN_TOAN", "THANH_TOAN_MOT_PHAN", "QUA_HAN"].includes(item.TrangThai)
+            ["CHUA_THANH_TOAN", "THANH_TOAN_MOT_PHAN", "QUA_HAN"].includes(item.TrangThai)
         ).length;
 
         document.getElementById("totalInvoices").textContent = invoices.length;
@@ -993,7 +1473,7 @@
 
         document.getElementById("chartPaid").textContent = paid;
         document.getElementById("chartUnpaid").textContent = invoices.filter(
-            item => item.TrangThai === "CHUA_THAN_TOAN"
+            item => item.TrangThai === "CHUA_THANH_TOAN"
         ).length;
         document.getElementById("chartPartial").textContent = invoices.filter(
             item => item.TrangThai === "THANH_TOAN_MOT_PHAN"
@@ -1015,7 +1495,7 @@
     function updateChart() {
         const counts = [
             invoices.filter(item => item.TrangThai === "DA_THANH_TOAN").length,
-            invoices.filter(item => item.TrangThai === "CHUA_THAN_TOAN").length,
+            invoices.filter(item => item.TrangThai === "CHUA_THANH_TOAN").length,
             invoices.filter(item => item.TrangThai === "THANH_TOAN_MOT_PHAN").length,
             invoices.filter(item => item.TrangThai === "QUA_HAN").length,
             invoices.filter(item => item.TrangThai === "DA_HUY").length
@@ -1071,17 +1551,20 @@
     // ==============================
 
     function openPaymentModal(invoice) {
-        // Chỉ cho thanh toán hóa đơn chưa thanh toán hoặc quá hạn.
-        if (!["CHUA_THAN_TOAN", "QUA_HAN"].includes(invoice.TrangThai)) {
+        if (!["CHUA_THANH_TOAN", "QUA_HAN"].includes(invoice.TrangThai)) {
             return;
         }
 
         selectedInvoice = invoice;
 
-        document.getElementById("paymentInvoiceId").textContent = invoice.MaHoaDon ?? "—";
+        document.getElementById("paymentInvoiceId").textContent =
+            invoice.MaHoaDon ?? "—";
+
         document.getElementById("paymentInvoiceContent").textContent =
             invoice.ThangThanhToan || "Hóa đơn";
-        document.getElementById("paymentAmount").textContent = formatMoney(invoice.TongTien);
+
+        document.getElementById("paymentAmount").textContent =
+            formatMoney(invoice.TongTien);
 
         paymentError.textContent = "";
         paymentError.classList.add("hidden");
@@ -1106,10 +1589,10 @@
     paymentBackdrop.addEventListener("click", closePaymentModal);
 
     // ==============================
-    // SIMULATED PAYMENT
+    // CONFIRM PAYMENT - CALL BACKEND API
     // ==============================
 
-    async function confirmSimulatedPayment() {
+    async function confirmPayment() {
         if (!selectedInvoice || isPaying) return;
 
         const maHoaDon = selectedInvoice.MaHoaDon;
@@ -1121,43 +1604,70 @@
             cancelPaymentBtn.disabled = true;
             closePaymentModalBtn.disabled = true;
 
-            confirmPaymentBtn.textContent = "Đang xử lý...";
+            confirmPaymentBtn.innerHTML = `
+                <i data-lucide="loader-circle" class="w-4 h-4 inline-block mr-1 animate-spin"></i>
+                Đang xử lý...
+            `;
+
             paymentError.textContent = "";
             paymentError.classList.add("hidden");
 
-            // Backend sẽ kiểm tra quyền sở hữu và cập nhật trạng thái hóa đơn.
-            const response = await residentApiFetch(
-                `/api/resident/invoices/${encodeURIComponent(maHoaDon)}/pay`,
-                { method: "POST" }
-            );
+            /*
+             * Gọi API backend:
+             * POST /api/resident/invoices/:maHoaDon/pay
+             *
+             * Backend kiểm tra quyền sở hữu hóa đơn
+             * và cập nhật TrangThai thành DA_THANH_TOAN.
+             */
+            const apiUrl =
+                `/api/resident/invoices/${encodeURIComponent(maHoaDon)}/pay`;
+
+            const response = await residentApiFetch(apiUrl, {
+                method: "POST"
+            });
 
             const contentType = response.headers.get("content-type") || "";
 
+            // API không tồn tại hoặc chưa được đăng ký trong app.js
+            if (response.status === 404) {
+                throw new Error(
+                    "Không tìm thấy API thanh toán. Kiểm tra route POST /invoices/:maHoaDon/pay trong invoices.js và việc đăng ký router trong app.js."
+                );
+            }
+
             if (!contentType.includes("application/json")) {
-                throw new Error("Máy chủ không trả về dữ liệu JSON.");
+                throw new Error(
+                    `API thanh toán không trả về JSON (HTTP ${response.status}). Vui lòng kiểm tra backend.`
+                );
             }
 
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                throw new Error(result.message || "Thanh toán không thành công.");
+                throw new Error(
+                    result.message || "Thanh toán không thành công."
+                );
             }
 
+            // Đóng modal sau khi backend xác nhận thành công.
             paymentModal.classList.remove("show");
             paymentModal.setAttribute("aria-hidden", "true");
             selectedInvoice = null;
 
-            // Tải lại dữ liệu gốc từ Database để cập nhật bảng và biểu đồ.
+            // Lấy dữ liệu mới nhất từ database.
             await loadInvoices();
 
             showNotice(
-                "Thanh toán mô phỏng thành công",
-                result.message || `Hóa đơn ${maHoaDon} đã được cập nhật.`
+                "Thanh toán thành công",
+                result.message || `Hóa đơn ${maHoaDon} đã được cập nhật trạng thái.`
             );
 
         } catch (error) {
-            console.error("Lỗi thanh toán:", error);
-            paymentError.textContent = error.message;
+            console.error("Lỗi thanh toán hóa đơn:", error);
+
+            paymentError.textContent =
+                error.message || "Có lỗi xảy ra khi thanh toán.";
+
             paymentError.classList.remove("hidden");
 
         } finally {
@@ -1176,7 +1686,7 @@
         }
     }
 
-    confirmPaymentBtn.addEventListener("click", confirmSimulatedPayment);
+    confirmPaymentBtn.addEventListener("click", confirmPayment);
 
     // ==============================
     // RENDER INVOICES
@@ -1255,7 +1765,7 @@
             // Thao tác
             const actionCell = document.createElement("td");
 
-            if (["CHUA_THAN_TOAN", "QUA_HAN"].includes(invoice.TrangThai)) {
+            if (["CHUA_THANH_TOAN", "QUA_HAN"].includes(invoice.TrangThai)) {
                 const payButton = document.createElement("button");
                 payButton.type = "button";
                 payButton.className = "payment-btn";
@@ -1270,7 +1780,7 @@
 
                 actionCell.appendChild(payButton);
 
-            } else if (invoice.TrangThai === "DA_THAN_TOAN") {
+            } else if (invoice.TrangThai === "DA_THANH_TOAN") {
                 const completed = document.createElement("span");
                 completed.className = "text-emerald-500 text-xs font-semibold";
                 completed.innerHTML = `
@@ -1288,7 +1798,9 @@
             invoiceTableBody.appendChild(row);
         });
 
-        invoiceFooter.textContent = `Hiển thị ${filtered.length} / ${invoices.length} hóa đơn`;
+        invoiceFooter.textContent =
+            `Hiển thị ${filtered.length} / ${invoices.length} hóa đơn`;
+
         lucide.createIcons();
     }
 
@@ -1327,7 +1839,9 @@
             const result = await response.json();
 
             if (!response.ok || !result.success) {
-                throw new Error(result.message || "Không lấy được danh sách hóa đơn.");
+                throw new Error(
+                    result.message || "Không lấy được danh sách hóa đơn."
+                );
             }
 
             invoices = Array.isArray(result.data) ? result.data : [];
