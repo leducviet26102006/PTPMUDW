@@ -372,34 +372,31 @@ export const getFloorPlanDetailDAO = async (maMatBang) => {
    2. NHẮC NHỞ THANH TOÁN
    ===================================================== */
 
+
 export const remindPaymentDAO = async (maMatBang) => {
-
     const db = await connectDB();
-
     const transaction = new sql.Transaction(db);
 
-    await transaction.begin();
+    let transactionStarted = false;
 
     try {
+        // Bắt đầu transaction
+        await transaction.begin();
+        transactionStarted = true;
 
         const request = new sql.Request(transaction);
 
         request.input("MaMatBang", sql.Int, maMatBang);
 
         const data = await request.query(`
-
             SELECT DISTINCT
-
                 hd.MaHopDong,
                 hd.MaCuDan,
                 hd.MaCongTy,
-
                 tk.MaTaiKhoan,
-
                 h.MaHoaDon,
                 h.ThangThanhToan,
                 h.TongTien,
-
                 ISNULL(tt.DaThanhToan, 0) AS DaThanhToan
 
             FROM HopDong hd
@@ -408,35 +405,25 @@ export const remindPaymentDAO = async (maMatBang) => {
                 ON h.MaHopDong = hd.MaHopDong
 
             OUTER APPLY (
-
-                SELECT
-                    SUM(t.SoTien) AS DaThanhToan
-
+                SELECT SUM(t.SoTien) AS DaThanhToan
                 FROM ThanhToan t
-
                 WHERE t.MaHoaDon = h.MaHoaDon
                     AND t.TrangThai = 'THANH_CONG'
-
             ) tt
 
             LEFT JOIN TaiKhoan tk
-
                 ON (
                     hd.MaCuDan IS NOT NULL
                     AND tk.MaCuDan = hd.MaCuDan
                 )
-
                 OR (
                     hd.MaCongTy IS NOT NULL
                     AND tk.MaCongTy = hd.MaCongTy
                 )
 
             WHERE hd.MaMatBang = @MaMatBang
-
                 AND h.TrangThai <> 'DA_HUY'
-
                 AND ISNULL(tt.DaThanhToan, 0) < h.TongTien;
-
         `);
 
         const rows = data.recordset ?? [];
@@ -445,15 +432,14 @@ export const remindPaymentDAO = async (maMatBang) => {
             ...new Set(
                 rows
                     .map(x => x.MaTaiKhoan)
-                    .filter(Boolean)
+                    .filter(id => id !== null && id !== undefined)
             )
         ];
 
         // Không có hóa đơn chưa thanh toán
-
         if (rows.length === 0) {
-
             await transaction.rollback();
+            transactionStarted = false;
 
             return {
                 success: false,
@@ -463,10 +449,9 @@ export const remindPaymentDAO = async (maMatBang) => {
         }
 
         // Không tìm thấy tài khoản người nhận
-
         if (accountIds.length === 0) {
-
             await transaction.rollback();
+            transactionStarted = false;
 
             return {
                 success: false,
@@ -475,8 +460,7 @@ export const remindPaymentDAO = async (maMatBang) => {
             };
         }
 
-        // Lấy danh sách hóa đơn chưa thanh toán đủ
-
+        // Lấy danh sách hóa đơn
         const hoaDonIds = [
             ...new Set(rows.map(x => x.MaHoaDon))
         ];
@@ -503,76 +487,71 @@ export const remindPaymentDAO = async (maMatBang) => {
             `Kỳ hóa đơn: ${thang.join(", ")}.`;
 
         // Tạo thông báo
-
         const notice = await new sql.Request(transaction)
-
             .input("TieuDe", sql.NVarChar(200), title)
-
             .input("NoiDung", sql.NVarChar(sql.MAX), content)
-
             .query(`
-
                 INSERT INTO ThongBao (
                     MaTaiKhoanNguoiGui,
                     TieuDe,
                     NoiDung,
                     LoaiThongBao
                 )
-
                 OUTPUT INSERTED.MaThongBao
-
                 VALUES (
                     NULL,
                     @TieuDe,
                     @NoiDung,
                     'THANH_TOAN'
                 );
-
             `);
 
         const maThongBao = notice.recordset[0].MaThongBao;
 
         // Thêm người nhận thông báo
-
         for (const maTaiKhoan of accountIds) {
-
             await new sql.Request(transaction)
-
                 .input("MaThongBao", sql.Int, maThongBao)
-
                 .input("MaTaiKhoan", sql.Int, maTaiKhoan)
-
                 .query(`
-
                     INSERT INTO NguoiNhanThongBao (
                         MaThongBao,
                         MaTaiKhoan
                     )
-
                     VALUES (
                         @MaThongBao,
                         @MaTaiKhoan
                     );
-
                 `);
         }
 
+        // Hoàn tất transaction
         await transaction.commit();
+        transactionStarted = false;
 
         return {
-    success: true,
-    message: "Tạo thông báo thành công",
-    maThongBao,
-    accountIds,
-    title,
-    content,
-    soNguoiNhan: accountIds.length,
-    soHoaDon: unpaidInvoices.length
-};
+            success: true,
+            message: "Tạo thông báo thành công",
+            maThongBao,
+            accountIds,
+            title,
+            content,
+            soNguoiNhan: accountIds.length,
+            soHoaDon: hoaDonIds.length
+        };
+
     } catch (error) {
+        // Chỉ rollback nếu transaction vẫn đang hoạt động
+        if (transactionStarted) {
+            try {
+                await transaction.rollback();
+                transactionStarted = false;
+            } catch (rollbackError) {
+                console.error("Lỗi rollback:", rollbackError);
+            }
+        }
 
-        await transaction.rollback();
-
+        console.error("Lỗi remindPaymentDAO:", error);
         throw error;
     }
 };
