@@ -1,26 +1,68 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hợp đồng - QLTN</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@0.462.0"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hợp đồng - QLTN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.462.0"></script>
 </head>
 <body class="bg-slate-100 text-slate-800" data-active="contracts">
+
 <div id="page"></div>
+
+<!-- Kiểm tra đăng nhập: chỉ vai trò 2 (công ty) được vào -->
+<script src="/shared/auth.js"></script>
+<script>Auth.checkRole(2);</script>
+
+<!-- Thứ tự tải: kho dữ liệu, khung giao diện và hàm dùng chung (layout.js), gọi API -->
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/api.js"></script>
+
 <script>
-ready(() => listPage({
-  title: "Hợp đồng", sub: "Danh sách hợp đồng thuê văn phòng của công ty",
-  rows: () => DATA.contracts, status: { map: L.contract, key: "TrangThai" },
-  search: (r) => r.MaSo + " " + r.MaHopDong,
-  stats: [["Tổng hợp đồng", () => true], ["Có hiệu lực", (r) => r.TrangThai === "HIEU_LUC"], ["Chờ hiệu lực", (r) => r.TrangThai === "CHO_HIEU_LUC"], ["Hết hạn / đã hủy", (r) => ["HET_HAN", "DA_HUY"].includes(r.TrangThai)]],
-  cols: [["Mã", (r) => "#" + r.MaHopDong], ["Văn phòng", (r) => esc(r.MaSo)], ["Bắt đầu", (r) => date(r.NgayBatDau)], ["Kết thúc", (r) => date(r.NgayKetThuc)], ["Giá thuê", (r) => money(r.GiaThue)], ["Trạng thái", (r) => badge(L.contract, r.TrangThai)]],
-  detail: (r) => ["Hợp đồng #" + r.MaHopDong, dl([["Văn phòng", r.MaSo], ["Ngày ký", date(r.NgayKy)], ["Ngày bắt đầu", date(r.NgayBatDau)], ["Ngày kết thúc", date(r.NgayKetThuc)], ["Giá thuê / tháng", money(r.GiaThue)], ["Tiền cọc", money(r.TienCoc)], ["Trạng thái", { h: badge(L.contract, r.TrangThai) }], ["Ghi chú", r.GhiChu]])],
-  empty: "Công ty chưa có hợp đồng nào. Liên hệ ban quản lý để ký hợp đồng thuê.",
-}));
+onPageReady(async () => {
+  await loadData("contracts", "/contracts");
+
+  renderListPage({
+    title: "Hợp đồng",
+    subtitle: "Danh sách hợp đồng thuê văn phòng của công ty",
+    getRows: () => DATA.contracts,
+    statusFilter: { labels: STATUS_LABELS.contract, field: "TrangThai" },
+    getSearchText: (contract) => `${contract.MaSo} ${contract.MaHopDong}`,
+    emptyMessage: "Công ty chưa có hợp đồng nào. Liên hệ ban quản lý để ký hợp đồng thuê.",
+
+    stats: [
+      { label: "Tổng hợp đồng", match: () => true },
+      { label: "Có hiệu lực", match: (contract) => contract.TrangThai === "HIEU_LUC" },
+      { label: "Chờ hiệu lực", match: (contract) => contract.TrangThai === "CHO_HIEU_LUC" },
+      { label: "Hết hạn / đã hủy", match: (contract) => ["HET_HAN", "DA_HUY"].includes(contract.TrangThai) },
+    ],
+
+    columns: [
+      { header: "Mã", render: (contract) => "#" + contract.MaHopDong },
+      { header: "Văn phòng", render: (contract) => escapeHtml(contract.MaSo) },
+      { header: "Bắt đầu", render: (contract) => formatDate(contract.NgayBatDau) },
+      { header: "Kết thúc", render: (contract) => formatDate(contract.NgayKetThuc) },
+      { header: "Giá thuê", render: (contract) => formatMoney(contract.GiaThue) },
+      { header: "Trạng thái", render: (contract) => statusBadge(STATUS_LABELS.contract, contract.TrangThai) },
+    ],
+
+    showDetail: (contract) => ({
+      title: "Hợp đồng #" + contract.MaHopDong,
+      html: detailList([
+        ["Văn phòng", contract.MaSo],
+        ["Ngày ký", formatDate(contract.NgayKy)],
+        ["Ngày bắt đầu", formatDate(contract.NgayBatDau)],
+        ["Ngày kết thúc", formatDate(contract.NgayKetThuc)],
+        ["Giá thuê / tháng", formatMoney(contract.GiaThue)],
+        ["Tiền cọc", formatMoney(contract.TienCoc)],
+        ["Trạng thái", { html: statusBadge(STATUS_LABELS.contract, contract.TrangThai) }],
+        ["Ghi chú", contract.GhiChu],
+      ]),
+    }),
+  });
+});
 </script>
 </body>
 </html>

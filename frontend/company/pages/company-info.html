@@ -1,48 +1,159 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thông tin công ty - QLTN</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@0.462.0"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông tin công ty - QLTN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.462.0"></script>
 </head>
 <body class="bg-slate-100 text-slate-800" data-active="company">
+
 <div id="page"></div>
+
+<!-- Kiểm tra đăng nhập: chỉ vai trò 2 (công ty) được vào -->
 <script src="/shared/auth.js"></script>
-<script>
-  Auth.checkRole(2); // 2 = công ty
-</script>
+<script>Auth.checkRole(2);</script>
+
+<!-- Thứ tự tải: kho dữ liệu, khung giao diện và hàm dùng chung (layout.js), gọi API -->
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/api.js"></script>
+
 <script>
-ready(async () => {
+// Các ô trong form. column là tên cột trong bảng CongTy.
+// editable = true: công ty được sửa. false: do ban quản lý quản lý nên bị khóa.
+const FORM_FIELDS = [
+  { id: "fieldCode", label: "Mã công ty", column: "MaCongTy", editable: false },
+  { id: "fieldName", label: "Tên công ty", column: "TenCongTy", editable: false },
+  { id: "fieldTaxCode", label: "Mã số thuế", column: "MaSoThue", editable: false },
+  { id: "fieldRepresentative", label: "Người đại diện", column: "NguoiDaiDien", editable: true, maxLength: 100 },
+  { id: "fieldPhone", label: "Số điện thoại", column: "SDT", editable: true, maxLength: 15 },
+  { id: "fieldEmail", label: "Email", column: "Email", editable: true, maxLength: 100 },
+  { id: "fieldAddress", label: "Địa chỉ", column: "DiaChi", editable: true, maxLength: 255 },
+  { id: "fieldRegisteredDate", label: "Ngày đăng ký", column: "NgayDangKy", editable: false },
+  { id: "fieldStatus", label: "Trạng thái", column: "TrangThai", editable: false },
+];
+const EDITABLE_FIELDS = FORM_FIELDS.filter((field) => field.editable);
+
+// Giá trị hiển thị trong ô (ngày và trạng thái được đổi sang chữ dễ đọc)
+function getFieldDisplayValue(company, column) {
+  if (column === "NgayDangKy") return formatDate(company[column]);
+  if (column === "TrangThai") return company[column] === "HOAT_DONG" ? "Đang hoạt động" : "Ngừng hoạt động";
+  return company[column] ?? "";
+}
+
+function buildFieldHtml(company, field) {
+  const maxLength = field.maxLength ? `maxlength="${field.maxLength}"` : "";
+  const lockedStyle = field.editable ? "" : "text-slate-500";
+  return `
+    <label class="block text-sm">
+      <span class="mb-1 block font-medium">${field.label}</span>
+      <input id="${field.id}" value="${escapeHtml(getFieldDisplayValue(company, field.column))}" ${maxLength} readonly class="${INPUT_CLASS} ${lockedStyle}">
+    </label>`;
+}
+
+function renderCompanyForm(company) {
+  $("#page").innerHTML = `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold">Thông tin công ty</h2>
+      <p class="mt-1 text-slate-500">Xem hồ sơ doanh nghiệp và cập nhật thông tin liên hệ</p>
+    </div>
+    <form id="companyForm" class="rounded-2xl border border-slate-200 bg-white p-6" novalidate>
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-bold">Hồ sơ doanh nghiệp</h3>
+          <p class="text-sm text-slate-500">Chỉ sửa được thông tin liên hệ. Các mục còn lại do ban quản lý quản lý.</p>
+        </div>
+        <div>
+          <button type="button" id="editButton" class="${BUTTON_CLASS}">Chỉnh sửa</button>
+          <span id="editActions" class="hidden gap-3">
+            <button type="button" id="cancelButton" class="${OUTLINE_BUTTON_CLASS}">Hủy</button>
+            <button type="submit" class="${BUTTON_CLASS}">Lưu thay đổi</button>
+          </span>
+        </div>
+      </div>
+      <div class="grid gap-5 md:grid-cols-2">${FORM_FIELDS.map((field) => buildFieldHtml(company, field)).join("")}</div>
+      <p id="formError" class="mt-4 hidden text-sm text-red-600"></p>
+    </form>`;
+}
+
+// Chế độ xem (locked = true) hoặc chế độ sửa (locked = false)
+function setFormLocked(locked) {
+  EDITABLE_FIELDS.forEach((field) => {
+    const input = $("#" + field.id);
+    input.readOnly = locked;
+    input.classList.toggle("bg-slate-50", locked);
+    input.classList.toggle("bg-white", !locked);
+    input.classList.toggle("border-blue-400", !locked);
+  });
+  $("#editButton").classList.toggle("hidden", !locked);
+  $("#editActions").classList.toggle("hidden", locked);
+  $("#editActions").classList.toggle("inline-flex", !locked);
+  $("#formError").classList.add("hidden");
+}
+
+function showFormError(message, fieldId) {
+  $("#formError").textContent = message;
+  $("#formError").classList.remove("hidden");
+  $("#" + fieldId).focus();
+}
+
+// Kiểm tra dữ liệu nhập. Trả về { message, fieldId } nếu sai, hoặc null nếu đúng.
+function validateForm() {
+  const representative = $("#fieldRepresentative").value.trim();
+  const phone = $("#fieldPhone").value.trim();
+  const email = $("#fieldEmail").value.trim();
+
+  if (!representative) {
+    return { message: "Nhập tên người đại diện.", fieldId: "fieldRepresentative" };
+  }
+  if (phone && !/^[0-9+\s.-]{9,15}$/.test(phone)) {
+    return { message: "Số điện thoại không hợp lệ (9 đến 15 ký tự số).", fieldId: "fieldPhone" };
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { message: "Địa chỉ email không hợp lệ.", fieldId: "fieldEmail" };
+  }
+  return null;
+}
+
+async function saveForm(event) {
+  event.preventDefault();
+
+  const problem = validateForm();
+  if (problem) return showFormError(problem.message, problem.fieldId);
+
+  const body = {};
+  EDITABLE_FIELDS.forEach((field) => (body[field.column] = $("#" + field.id).value.trim()));
+
+  try {
+    Object.assign(DATA.company, await api("/me", { method: "PUT", body }));
+  } catch (error) {
+    return showFormError(error.message, "fieldRepresentative");
+  }
+
+  setFormLocked(true);
+  showToast("Đã cập nhật thông tin công ty");
+}
+
+// Bấm "Hủy": trả các ô về giá trị đang lưu
+function cancelEditing() {
+  EDITABLE_FIELDS.forEach((field) => {
+    $("#" + field.id).value = DATA.company[field.column] ?? "";
+  });
+  setFormLocked(true);
+}
+
+onPageReady(async () => {
   await loadData("company", "/me", {});
-  const C = DATA.company;
-  // [id, nhãn, cột SQL, cho sửa, maxlength]
-  const F = [["ma", "Mã công ty", "MaCongTy", 0], ["ten", "Tên công ty", "TenCongTy", 0], ["mst", "Mã số thuế", "MaSoThue", 0], ["dd", "Người đại diện", "NguoiDaiDien", 1, 100],
-    ["sdt", "Số điện thoại", "SDT", 1, 15], ["email", "Email", "Email", 1, 100], ["dc", "Địa chỉ", "DiaChi", 1, 255], ["ngay", "Ngày đăng ký", "NgayDangKy", 0], ["tt", "Trạng thái", "TrangThai", 0]];
-  const show = (k) => k === "NgayDangKy" ? date(C[k]) : k === "TrangThai" ? (C[k] === "HOAT_DONG" ? "Đang hoạt động" : "Ngừng hoạt động") : (C[k] ?? "");
-  $("#page").innerHTML = `<div class="mb-6"><h2 class="text-2xl font-bold">Thông tin công ty</h2><p class="mt-1 text-slate-500">Xem hồ sơ doanh nghiệp và cập nhật thông tin liên hệ</p></div>
-  <form id="fm" class="rounded-2xl border border-slate-200 bg-white p-6" novalidate>
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h3 class="text-lg font-bold">Hồ sơ doanh nghiệp</h3><p class="text-sm text-slate-500">Chỉ sửa được thông tin liên hệ. Các mục còn lại do ban quản lý quản lý.</p></div>
-      <div><button type="button" id="edit" class="${BTN}">Chỉnh sửa</button><span id="acts" class="hidden gap-3"><button type="button" id="cancel" class="rounded-xl border border-slate-200 px-5 py-2.5 font-medium hover:bg-slate-50">Hủy</button><button type="submit" class="${BTN}">Lưu thay đổi</button></span></div></div>
-    <div class="grid gap-5 md:grid-cols-2">${F.map(([id, l, k, e, m]) => `<label class="block text-sm"><span class="mb-1 block font-medium">${l}</span><input id="${id}" value="${esc(show(k))}" ${m ? `maxlength="${m}"` : ""} readonly class="${INP} ${e ? "" : "text-slate-500"}"></label>`).join("")}</div>
-    <p id="err" class="mt-4 hidden text-sm text-red-600"></p></form>`;
-  const ed = F.filter((f) => f[3]), lock = (on) => { ed.forEach(([id]) => { const i = $("#" + id); i.readOnly = on; i.classList.toggle("bg-white", !on); i.classList.toggle("border-blue-400", !on); i.classList.toggle("bg-slate-50", on); });
-    $("#edit").classList.toggle("hidden", !on); $("#acts").classList.toggle("hidden", on); $("#acts").classList.toggle("inline-flex", !on); $("#err").classList.add("hidden"); };
-  $("#edit").onclick = () => { lock(false); $("#dd").focus(); };
-  $("#cancel").onclick = () => { ed.forEach(([id, , k]) => ($("#" + id).value = C[k] ?? "")); lock(true); };
-  $("#fm").onsubmit = async (e) => { e.preventDefault();
-    const err = (m, id) => { $("#err").textContent = m; $("#err").classList.remove("hidden"); $("#" + id).focus(); };
-    const sdt = $("#sdt").value.trim(), em = $("#email").value.trim();
-    if (!$("#dd").value.trim()) return err("Nhập tên người đại diện.", "dd");
-    if (sdt && !/^[0-9+\s.-]{9,15}$/.test(sdt)) return err("Số điện thoại không hợp lệ (9 đến 15 ký tự số).", "sdt");
-    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err("Địa chỉ email không hợp lệ.", "email");
-    const body = {}; ed.forEach(([id, , k]) => (body[k] = $("#" + id).value.trim()));
-    try { Object.assign(C, await api("/me", { method: "PUT", body })); } catch (e2) { return err(e2.message, "dd"); }
-    lock(true); toast("Đã cập nhật thông tin công ty"); };
+  renderCompanyForm(DATA.company);
+
+  $("#editButton").onclick = () => {
+    setFormLocked(false);
+    $("#fieldRepresentative").focus();
+  };
+  $("#cancelButton").onclick = cancelEditing;
+  $("#companyForm").onsubmit = saveForm;
 });
 </script>
 </body>

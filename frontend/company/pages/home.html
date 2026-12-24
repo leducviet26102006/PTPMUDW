@@ -1,43 +1,174 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tổng quan - QLTN</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@0.462.0"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan - QLTN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.462.0"></script>
 </head>
 <body class="bg-slate-100 text-slate-800" data-active="home">
+
 <div id="page"></div>
+
+<!-- Kiểm tra đăng nhập: chỉ vai trò 2 (công ty) được vào -->
 <script src="/shared/auth.js"></script>
-<script>
-  Auth.checkRole(2); // 2 = công ty
-</script>
+<script>Auth.checkRole(2);</script>
+
+<!-- Thứ tự tải: kho dữ liệu, khung giao diện và hàm dùng chung (layout.js), gọi API -->
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/api.js"></script>
+
 <script>
-ready(async () => {
-  await Promise.all([loadData("company", "/me", {}), loadData("contracts", "/contracts"), loadData("invoices", "/invoices"), loadData("requests", "/requests"), loadData("registrations", "/registrations")]);
-  const D = DATA, c = D.company;
-  const unpaid = D.invoices.filter((i) => ["CHUA_THANH_TOAN", "THANH_TOAN_MOT_PHAN", "QUA_HAN"].includes(i.TrangThai));
-  const owe = unpaid.reduce((s, i) => s + i.TongTien - paidOf(i), 0);
-  const stats = [["Hợp đồng hoạt động", D.activeContracts().length, "Hợp đồng có hiệu lực", "file-text", "bg-blue-100 text-blue-600", "contracts.html"],
-    ["Hóa đơn chưa thanh toán", unpaid.length, "Còn nợ " + money(owe), "wallet", "bg-orange-100 text-orange-600", "invoices.html"],
-    ["Yêu cầu sửa chữa", D.requests.filter((r) => ["CHO_TIEP_NHAN", "DA_TIEP_NHAN", "DANG_XU_LY"].includes(r.TrangThai)).length, "Yêu cầu đang xử lý", "wrench", "bg-red-100 text-red-600", "maintenance.html"],
-    ["Dịch vụ sử dụng", D.registrations.filter((r) => ["DANG_SU_DUNG", "DA_DUYET"].includes(r.TrangThai)).length, "Dịch vụ đang đăng ký", "layers", "bg-green-100 text-green-600", "services.html"]];
-  const act = [];
-  unpaid.forEach((i) => act.push(["wallet", "bg-orange-100 text-orange-600", "Hóa đơn tháng " + month(i.ThangThanhToan), L.invoice[i.TrangThai].t + ", hạn " + date(i.HanThanhToan)]));
-  D.requests.filter((r) => r.TrangThai !== "HOAN_THANH").forEach((r) => act.push(["wrench", "bg-red-100 text-red-600", r.TieuDe, L.req[r.TrangThai].t + ", văn phòng " + r.MaSo]));
-  D.registrations.filter((r) => r.TrangThai === "CHO_DUYET").forEach((r) => act.push(["layers", "bg-green-100 text-green-600", "Đăng ký dịch vụ", "Đang chờ duyệt"]));
-  D.activeContracts().forEach((k) => act.push(["file-text", "bg-blue-100 text-blue-600", "Hợp đồng " + k.MaSo, "Có hiệu lực đến " + date(k.NgayKetThuc)]));
-  $("#page").innerHTML = `<div class="mb-6"><h2 class="text-2xl font-bold">Tổng quan</h2><p class="mt-1 text-slate-500">Tình hình hoạt động của công ty</p></div>
-  <section class="mb-6 rounded-2xl bg-gradient-to-r from-blue-700 to-blue-500 p-7 text-white"><h3 class="text-xl font-bold">Xin chào, ${esc(c.TenCongTy)}</h3><p class="mt-2 text-blue-100">Quản lý hợp đồng, hóa đơn, dịch vụ và yêu cầu sửa chữa tại tòa nhà.</p></section>
-  <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">${stats.map(([t, n, s, i, col, h]) => `<a href="${h}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-300"><div class="flex items-center justify-between"><p class="text-slate-500">${t}</p><div class="rounded-xl p-3 ${col}"><i data-lucide="${i}"></i></div></div><h3 class="mt-3 text-3xl font-bold">${String(n).padStart(2, "0")}</h3><p class="mt-2 text-sm text-slate-400">${esc(s)}</p></a>`).join("")}</section>
-  <section class="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
-    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="border-b p-5 text-lg font-bold">Thông tin công ty</div><div class="space-y-4 p-5">${[["Tên công ty", c.TenCongTy], ["Mã số thuế", c.MaSoThue], ["Địa chỉ", c.DiaChi], ["Trạng thái", c.TrangThai === "HOAT_DONG" ? "Đang hoạt động" : "Ngừng hoạt động"]].map(([k, v]) => `<div class="flex justify-between gap-4"><span class="text-slate-500">${k}</span><span class="text-right font-medium">${esc(v)}</span></div>`).join("")}<a href="company-info.html" class="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:underline">Xem thông tin chi tiết <i data-lucide="arrow-right" class="h-4 w-4"></i></a></div></div>
-    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="border-b p-5 text-lg font-bold">Cần chú ý</div><div class="space-y-5 p-5">${act.length ? act.map(([i, col, t, s]) => `<div class="flex gap-3"><div class="h-fit rounded-xl p-3 ${col}"><i data-lucide="${i}"></i></div><div><p class="font-medium">${esc(t)}</p><p class="mt-1 text-sm text-slate-500">${esc(s)}</p></div></div>`).join("") : '<p class="text-slate-500">Không có việc cần xử lý.</p>'}</div></div>
-  </section>`;
+// Các trạng thái được tính là "chưa xong"
+const UNPAID_INVOICE_STATUSES = ["CHUA_THANH_TOAN", "THANH_TOAN_MOT_PHAN", "QUA_HAN"];
+const OPEN_REQUEST_STATUSES = ["CHO_TIEP_NHAN", "DA_TIEP_NHAN", "DANG_XU_LY"];
+const ACTIVE_REGISTRATION_STATUSES = ["DANG_SU_DUNG", "DA_DUYET"];
+
+// Bốn thẻ thống kê ở đầu trang. color là class màu của ô icon.
+function buildStatCards() {
+  const unpaidInvoices = DATA.invoices.filter((invoice) => UNPAID_INVOICE_STATUSES.includes(invoice.TrangThai));
+  const totalOwed = unpaidInvoices.reduce((sum, invoice) => sum + getOwedAmount(invoice), 0);
+
+  return [
+    {
+      title: "Hợp đồng hoạt động", count: getActiveContracts().length, note: "Hợp đồng có hiệu lực",
+      icon: "file-text", color: "bg-blue-100 text-blue-600", href: "contracts.html",
+    },
+    {
+      title: "Hóa đơn chưa thanh toán", count: unpaidInvoices.length, note: "Còn nợ " + formatMoney(totalOwed),
+      icon: "wallet", color: "bg-orange-100 text-orange-600", href: "invoices.html",
+    },
+    {
+      title: "Yêu cầu sửa chữa", count: DATA.requests.filter((request) => OPEN_REQUEST_STATUSES.includes(request.TrangThai)).length,
+      note: "Yêu cầu đang xử lý", icon: "wrench", color: "bg-red-100 text-red-600", href: "maintenance.html",
+    },
+    {
+      title: "Dịch vụ sử dụng", count: DATA.registrations.filter((registration) => ACTIVE_REGISTRATION_STATUSES.includes(registration.TrangThai)).length,
+      note: "Dịch vụ đang đăng ký", icon: "layers", color: "bg-green-100 text-green-600", href: "services.html",
+    },
+  ];
+}
+
+// Danh sách "Cần chú ý": hóa đơn chưa trả, yêu cầu chưa xong, đăng ký chờ duyệt, hợp đồng đang hiệu lực
+function buildAttentionItems() {
+  const items = [];
+
+  DATA.invoices
+    .filter((invoice) => UNPAID_INVOICE_STATUSES.includes(invoice.TrangThai))
+    .forEach((invoice) => items.push({
+      icon: "wallet", color: "bg-orange-100 text-orange-600",
+      title: "Hóa đơn tháng " + formatMonth(invoice.ThangThanhToan),
+      detail: STATUS_LABELS.invoice[invoice.TrangThai].text + ", hạn " + formatDate(invoice.HanThanhToan),
+    }));
+
+  DATA.requests
+    .filter((request) => request.TrangThai !== "HOAN_THANH")
+    .forEach((request) => items.push({
+      icon: "wrench", color: "bg-red-100 text-red-600",
+      title: request.TieuDe,
+      detail: STATUS_LABELS.repairRequest[request.TrangThai].text + ", văn phòng " + request.MaSo,
+    }));
+
+  DATA.registrations
+    .filter((registration) => registration.TrangThai === "CHO_DUYET")
+    .forEach(() => items.push({
+      icon: "layers", color: "bg-green-100 text-green-600",
+      title: "Đăng ký dịch vụ", detail: "Đang chờ duyệt",
+    }));
+
+  getActiveContracts().forEach((contract) => items.push({
+    icon: "file-text", color: "bg-blue-100 text-blue-600",
+    title: "Hợp đồng " + contract.MaSo, detail: "Có hiệu lực đến " + formatDate(contract.NgayKetThuc),
+  }));
+
+  return items;
+}
+
+function buildStatCardsHtml() {
+  return buildStatCards().map((card) => `
+    <a href="${card.href}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-300">
+      <div class="flex items-center justify-between">
+        <p class="text-slate-500">${card.title}</p>
+        <div class="rounded-xl p-3 ${card.color}"><i data-lucide="${card.icon}"></i></div>
+      </div>
+      <h3 class="mt-3 text-3xl font-bold">${String(card.count).padStart(2, "0")}</h3>
+      <p class="mt-2 text-sm text-slate-400">${escapeHtml(card.note)}</p>
+    </a>`).join("");
+}
+
+function buildCompanyInfoHtml(company) {
+  const rows = [
+    ["Tên công ty", company.TenCongTy],
+    ["Mã số thuế", company.MaSoThue],
+    ["Địa chỉ", company.DiaChi],
+    ["Trạng thái", company.TrangThai === "HOAT_DONG" ? "Đang hoạt động" : "Ngừng hoạt động"],
+  ];
+  return rows.map(([label, value]) => `
+    <div class="flex justify-between gap-4">
+      <span class="text-slate-500">${label}</span>
+      <span class="text-right font-medium">${escapeHtml(value)}</span>
+    </div>`).join("");
+}
+
+function buildAttentionHtml() {
+  const items = buildAttentionItems();
+  if (items.length === 0) return `<p class="text-slate-500">Không có việc cần xử lý.</p>`;
+
+  return items.map((item) => `
+    <div class="flex gap-3">
+      <div class="h-fit rounded-xl p-3 ${item.color}"><i data-lucide="${item.icon}"></i></div>
+      <div>
+        <p class="font-medium">${escapeHtml(item.title)}</p>
+        <p class="mt-1 text-sm text-slate-500">${escapeHtml(item.detail)}</p>
+      </div>
+    </div>`).join("");
+}
+
+function renderHome() {
+  const company = DATA.company;
+
+  $("#page").innerHTML = `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold">Tổng quan</h2>
+      <p class="mt-1 text-slate-500">Tình hình hoạt động của công ty</p>
+    </div>
+
+    <section class="mb-6 rounded-2xl bg-gradient-to-r from-blue-700 to-blue-500 p-7 text-white">
+      <h3 class="text-xl font-bold">Xin chào, ${escapeHtml(company.TenCongTy)}</h3>
+      <p class="mt-2 text-blue-100">Quản lý hợp đồng, hóa đơn, dịch vụ và yêu cầu sửa chữa tại tòa nhà.</p>
+    </section>
+
+    <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">${buildStatCardsHtml()}</section>
+
+    <section class="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b p-5 text-lg font-bold">Thông tin công ty</div>
+        <div class="space-y-4 p-5">
+          ${buildCompanyInfoHtml(company)}
+          <a href="company-info.html" class="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:underline">
+            Xem thông tin chi tiết <i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </a>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b p-5 text-lg font-bold">Cần chú ý</div>
+        <div class="space-y-5 p-5">${buildAttentionHtml()}</div>
+      </div>
+    </section>`;
+}
+
+onPageReady(async () => {
+  // Tải 5 loại dữ liệu cùng lúc cho nhanh
+  await Promise.all([
+    loadData("company", "/me", {}),
+    loadData("contracts", "/contracts"),
+    loadData("invoices", "/invoices"),
+    loadData("requests", "/requests"),
+    loadData("registrations", "/registrations"),
+  ]);
+  renderHome();
 });
 </script>
 </body>
