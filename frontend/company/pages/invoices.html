@@ -1,30 +1,111 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hóa đơn - QLTN</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@0.462.0"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hóa đơn - QLTN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.462.0"></script>
 </head>
 <body class="bg-slate-100 text-slate-800" data-active="invoices">
+
 <div id="page"></div>
+
+<!-- Kiểm tra đăng nhập: chỉ vai trò 2 (công ty) được vào -->
+<script src="/shared/auth.js"></script>
+<script>Auth.checkRole(2);</script>
+
+<!-- Thứ tự tải: kho dữ liệu, khung giao diện và hàm dùng chung (layout.js), gọi API -->
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/api.js"></script>
+
 <script>
-ready(() => {
-  const paid = (r) => DATA.paidOf(r), owe = (r) => (r.TrangThai === "DA_HUY" ? 0 : DATA.invoiceTotal() - paid(r));
-  listPage({
-    title: "Hóa đơn", sub: "Theo dõi hóa đơn, công nợ và lịch sử thanh toán",
-    rows: () => DATA.invoices, status: { map: L.invoice, key: "TrangThai" },
-    search: (r) => "#" + r.MaHoaDon + " " + r.MaSo + " " + month(r.ThangThanhToan),
-    stats: [["Tổng hóa đơn", () => true], ["Đã thanh toán", (r) => r.TrangThai === "DA_THANH_TOAN"], ["Chưa thanh toán / một phần", (r) => ["CHUA_THANH_TOAN", "THANH_TOAN_MOT_PHAN"].includes(r.TrangThai)], ["Quá hạn", (r) => r.TrangThai === "QUA_HAN"]],
-    cols: [["Mã", (r) => "#" + r.MaHoaDon], ["Tháng", (r) => month(r.ThangThanhToan)], ["Hạn thanh toán", (r) => date(r.HanThanhToan)], ["Tổng tiền", () => money(DATA.invoiceTotal())], ["Còn nợ", (r) => money(owe(r))], ["Trạng thái", (r) => badge(L.invoice, r.TrangThai)]],
-    detail: (r) => ["Hóa đơn #" + r.MaHoaDon, dl([["Văn phòng", r.MaSo], ["Tháng", month(r.ThangThanhToan)], ["Ngày lập", date(r.NgayLap)], ["Hạn thanh toán", date(r.HanThanhToan)], ["Trạng thái", { h: badge(L.invoice, r.TrangThai) }]]) +
-      `<h4 class="mb-2 mt-5 font-semibold">Khoản thu</h4><table class="w-full text-sm">${DATA.invoiceLines.map((l) => `<tr class="border-b border-slate-100"><td class="py-2">${esc(l.TenKhoanThu)}</td><td class="py-2 text-right text-slate-500">${l.SoLuong} × ${money(l.DonGia)}</td><td class="py-2 text-right font-medium">${money(l.SoLuong * l.DonGia)}</td></tr>`).join("")}<tr><td class="pt-3 font-semibold" colspan="2">Tổng tiền</td><td class="pt-3 text-right font-bold">${money(DATA.invoiceTotal())}</td></tr></table>` +
-      `<h4 class="mb-2 mt-5 font-semibold">Lịch sử thanh toán</h4>` + (r.payments.length ? r.payments.map((p) => `<div class="flex justify-between border-b border-slate-100 py-2 text-sm"><span>${date(p.NgayThanhToan, 1)}, ${esc(L.method[p.PhuongThuc] || p.PhuongThuc)}<br><span class="text-slate-400">${esc(p.MaGiaoDich)}</span></span><strong>${money(p.SoTien)}</strong></div>`).join("") : `<p class="text-sm text-slate-500">Chưa có giao dịch thanh toán.</p>`) +
-      `<p class="mt-3 flex justify-between text-sm"><span class="text-slate-500">Còn nợ</span><strong>${money(owe(r))}</strong></p>`],
-    empty: "Chưa có hóa đơn nào.",
+// Phần "Khoản thu" trong hộp chi tiết
+function buildInvoiceLinesHtml(invoice) {
+  const rows = invoice.lines.map((line) => `
+    <tr class="border-b border-slate-100">
+      <td class="py-2">${escapeHtml(line.TenKhoanThu)}</td>
+      <td class="py-2 text-right text-slate-500">${line.SoLuong} × ${formatMoney(line.DonGia)}</td>
+      <td class="py-2 text-right font-medium">${formatMoney(line.ThanhTien)}</td>
+    </tr>`).join("");
+
+  return `
+    <h4 class="mb-2 mt-5 font-semibold">Khoản thu</h4>
+    <table class="w-full text-sm">
+      ${rows}
+      <tr>
+        <td class="pt-3 font-semibold" colspan="2">Tổng tiền</td>
+        <td class="pt-3 text-right font-bold">${formatMoney(invoice.TongTien)}</td>
+      </tr>
+    </table>`;
+}
+
+// Phần "Lịch sử thanh toán" trong hộp chi tiết
+function buildPaymentsHtml(invoice) {
+  if (invoice.payments.length === 0) {
+    return `<p class="text-sm text-slate-500">Chưa có giao dịch thanh toán.</p>`;
+  }
+
+  return invoice.payments.map((payment) => `
+    <div class="flex justify-between border-b border-slate-100 py-2 text-sm">
+      <span>
+        ${formatDate(payment.NgayThanhToan, true)}, ${escapeHtml(PAYMENT_METHOD_LABELS[payment.PhuongThuc] || payment.PhuongThuc)}<br>
+        <span class="text-slate-400">${escapeHtml(payment.MaGiaoDich)}</span>
+      </span>
+      <strong>${formatMoney(payment.SoTien)}</strong>
+    </div>`).join("");
+}
+
+function showInvoiceDetail(invoice) {
+  const summary = detailList([
+    ["Văn phòng", invoice.MaSo],
+    ["Tháng", formatMonth(invoice.ThangThanhToan)],
+    ["Ngày lập", formatDate(invoice.NgayLap)],
+    ["Hạn thanh toán", formatDate(invoice.HanThanhToan)],
+    ["Trạng thái", { html: statusBadge(STATUS_LABELS.invoice, invoice.TrangThai) }],
+  ]);
+
+  const owedRow = `
+    <p class="mt-3 flex justify-between text-sm">
+      <span class="text-slate-500">Còn nợ</span><strong>${formatMoney(getOwedAmount(invoice))}</strong>
+    </p>`;
+
+  return {
+    title: "Hóa đơn #" + invoice.MaHoaDon,
+    html: summary + buildInvoiceLinesHtml(invoice)
+      + `<h4 class="mb-2 mt-5 font-semibold">Lịch sử thanh toán</h4>` + buildPaymentsHtml(invoice) + owedRow,
+  };
+}
+
+onPageReady(async () => {
+  await loadData("invoices", "/invoices");
+
+  renderListPage({
+    title: "Hóa đơn",
+    subtitle: "Theo dõi hóa đơn, công nợ và lịch sử thanh toán",
+    getRows: () => DATA.invoices,
+    statusFilter: { labels: STATUS_LABELS.invoice, field: "TrangThai" },
+    getSearchText: (invoice) => `#${invoice.MaHoaDon} ${invoice.MaSo} ${formatMonth(invoice.ThangThanhToan)}`,
+    emptyMessage: "Chưa có hóa đơn nào.",
+
+    stats: [
+      { label: "Tổng hóa đơn", match: () => true },
+      { label: "Đã thanh toán", match: (invoice) => invoice.TrangThai === "DA_THANH_TOAN" },
+      { label: "Chưa thanh toán / một phần", match: (invoice) => ["CHUA_THANH_TOAN", "THANH_TOAN_MOT_PHAN"].includes(invoice.TrangThai) },
+      { label: "Quá hạn", match: (invoice) => invoice.TrangThai === "QUA_HAN" },
+    ],
+
+    columns: [
+      { header: "Mã", render: (invoice) => "#" + invoice.MaHoaDon },
+      { header: "Tháng", render: (invoice) => formatMonth(invoice.ThangThanhToan) },
+      { header: "Hạn thanh toán", render: (invoice) => formatDate(invoice.HanThanhToan) },
+      { header: "Tổng tiền", render: (invoice) => formatMoney(invoice.TongTien) },
+      { header: "Còn nợ", render: (invoice) => formatMoney(getOwedAmount(invoice)) },
+      { header: "Trạng thái", render: (invoice) => statusBadge(STATUS_LABELS.invoice, invoice.TrangThai) },
+    ],
+
+    showDetail: showInvoiceDetail,
   });
 });
 </script>

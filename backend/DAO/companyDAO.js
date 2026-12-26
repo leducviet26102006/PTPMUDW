@@ -1,105 +1,362 @@
 import { connectDB } from "../config/database.js";
 import sql from "mssql";
 
-// Mọi hàm đều nhận maCongTy lấy từ session và lọc theo nó, nên công ty chỉ thấy dữ liệu của mình.
+// =====================================================
+// DAO CỦA CỔNG CÔNG TY
+// - Mọi hàm đều lọc theo công ty (maCongTy lấy từ token), nên công ty chỉ thấy dữ liệu của mình.
+// - Giá trị luôn truyền qua tham số @TenThamSo, không nối chuỗi vào câu SQL (chống SQL injection).
+// =====================================================
 
-// ---------- Hồ sơ công ty ----------
+
+// =====================================================
+// 1. HỒ SƠ CÔNG TY
+// =====================================================
+
 export const getCompanyById = async (maCongTy) => {
     const db = await connectDB();
-    const r = await db.request().input("MaCongTy", sql.Int, maCongTy).query(`
-        SELECT MaCongTy, TenCongTy, MaSoThue, NguoiDaiDien, SDT, Email, DiaChi, NgayDangKy, TrangThai
-        FROM CongTy WHERE MaCongTy = @MaCongTy`);
-    return r.recordset[0];
+
+    const result = await db.request()
+        .input("MaCongTy", sql.Int, maCongTy)
+        .query(`
+            SELECT
+                MaCongTy, TenCongTy, MaSoThue, NguoiDaiDien,
+                SDT, Email, DiaChi, NgayDangKy, TrangThai
+            FROM CongTy
+            WHERE MaCongTy = @MaCongTy
+        `);
+
+    return result.recordset[0];
 };
 
-export const updateCompanyContact = async (maCongTy, c) => {
+// Công ty chỉ được sửa thông tin liên hệ, các trường còn lại do ban quản lý quản lý
+export const updateCompanyContact = async (maCongTy, contact) => {
     const db = await connectDB();
+
     await db.request()
         .input("MaCongTy", sql.Int, maCongTy)
-        .input("NguoiDaiDien", sql.NVarChar(100), c.NguoiDaiDien)
-        .input("SDT", sql.VarChar(15), c.SDT)
-        .input("Email", sql.VarChar(100), c.Email)
-        .input("DiaChi", sql.NVarChar(255), c.DiaChi)
-        .query(`UPDATE CongTy SET NguoiDaiDien=@NguoiDaiDien, SDT=@SDT, Email=@Email, DiaChi=@DiaChi WHERE MaCongTy=@MaCongTy`);
+        .input("NguoiDaiDien", sql.NVarChar(100), contact.NguoiDaiDien)
+        .input("SDT", sql.VarChar(15), contact.SDT)
+        .input("Email", sql.VarChar(100), contact.Email)
+        .input("DiaChi", sql.NVarChar(255), contact.DiaChi)
+        .query(`
+            UPDATE CongTy
+            SET NguoiDaiDien = @NguoiDaiDien,
+                SDT = @SDT,
+                Email = @Email,
+                DiaChi = @DiaChi
+            WHERE MaCongTy = @MaCongTy
+        `);
 };
 
-// ---------- Hóa đơn (đi qua HopDong.MaCongTy), gộp khoản thu và thanh toán vào từng hóa đơn ----------
+
+// =====================================================
+// 2. HÓA ĐƠN
+// Hóa đơn thuộc công ty khi hợp đồng của hóa đơn đó thuộc công ty.
+// Mỗi hóa đơn trả về kèm danh sách khoản thu (lines) và lịch sử thanh toán (payments).
+// =====================================================
+
+// Đoạn nối bảng dùng chung cho 3 truy vấn bên dưới (bảng chính phải đặt tên là hoaDon)
+const INVOICE_OWNED_BY_COMPANY = `
+    JOIN HopDong hopDong ON hopDong.MaHopDong = hoaDon.MaHopDong
+    WHERE hopDong.MaCongTy = @MaCongTy
+`;
+
 export const getInvoicesByCompany = async (maCongTy) => {
     const db = await connectDB();
-    const q = async (text) => (await db.request().input("MaCongTy", sql.Int, maCongTy).query(text)).recordset;
-    const from = `JOIN HopDong h ON h.MaHopDong = hd.MaHopDong WHERE h.MaCongTy = @MaCongTy`;
-    const invoices = await q(`
-        SELECT hd.MaHoaDon, hd.MaHopDong, mb.MaSo, hd.NgayLap, hd.ThangThanhToan, hd.HanThanhToan, hd.TongTien, hd.TrangThai, hd.GhiChu
-        FROM HoaDon hd JOIN HopDong h ON h.MaHopDong = hd.MaHopDong JOIN MatBang mb ON mb.MaMatBang = h.MaMatBang
-        WHERE h.MaCongTy = @MaCongTy ORDER BY hd.ThangThanhToan DESC, hd.MaHoaDon DESC`);
-    const lines = await q(`SELECT ct.MaHoaDon, ct.TenKhoanThu, ct.SoLuong, ct.DonGia, ct.ThanhTien
-        FROM ChiTietHoaDon ct JOIN HoaDon hd ON hd.MaHoaDon = ct.MaHoaDon ${from} ORDER BY ct.MaChiTiet`);
-    const pays = await q(`SELECT tt.MaHoaDon, tt.NgayThanhToan, tt.SoTien, tt.PhuongThuc, tt.TrangThai, tt.MaGiaoDich
-        FROM ThanhToan tt JOIN HoaDon hd ON hd.MaHoaDon = tt.MaHoaDon ${from} ORDER BY tt.NgayThanhToan`);
-    return invoices.map((i) => ({ ...i, lines: lines.filter((l) => l.MaHoaDon === i.MaHoaDon), payments: pays.filter((p) => p.MaHoaDon === i.MaHoaDon) }));
+
+    const runQuery = async (queryText) => {
+        const result = await db.request()
+            .input("MaCongTy", sql.Int, maCongTy)
+            .query(queryText);
+        return result.recordset;
+    };
+
+    const invoices = await runQuery(`
+        SELECT
+            hoaDon.MaHoaDon, hoaDon.MaHopDong, matBang.MaSo,
+            hoaDon.NgayLap, hoaDon.ThangThanhToan, hoaDon.HanThanhToan,
+            hoaDon.TongTien, hoaDon.TrangThai, hoaDon.GhiChu
+        FROM HoaDon hoaDon
+        JOIN HopDong hopDong ON hopDong.MaHopDong = hoaDon.MaHopDong
+        JOIN MatBang matBang ON matBang.MaMatBang = hopDong.MaMatBang
+        WHERE hopDong.MaCongTy = @MaCongTy
+        ORDER BY hoaDon.ThangThanhToan DESC, hoaDon.MaHoaDon DESC
+    `);
+
+    const invoiceLines = await runQuery(`
+        SELECT
+            chiTiet.MaHoaDon, chiTiet.TenKhoanThu,
+            chiTiet.SoLuong, chiTiet.DonGia, chiTiet.ThanhTien
+        FROM ChiTietHoaDon chiTiet
+        JOIN HoaDon hoaDon ON hoaDon.MaHoaDon = chiTiet.MaHoaDon
+        ${INVOICE_OWNED_BY_COMPANY}
+        ORDER BY chiTiet.MaChiTiet
+    `);
+
+    const payments = await runQuery(`
+        SELECT
+            thanhToan.MaHoaDon, thanhToan.NgayThanhToan, thanhToan.SoTien,
+            thanhToan.PhuongThuc, thanhToan.TrangThai, thanhToan.MaGiaoDich
+        FROM ThanhToan thanhToan
+        JOIN HoaDon hoaDon ON hoaDon.MaHoaDon = thanhToan.MaHoaDon
+        ${INVOICE_OWNED_BY_COMPANY}
+        ORDER BY thanhToan.NgayThanhToan
+    `);
+
+    // Gắn khoản thu và thanh toán vào đúng hóa đơn
+    return invoices.map((invoice) => ({
+        ...invoice,
+        lines: invoiceLines.filter((line) => line.MaHoaDon === invoice.MaHoaDon),
+        payments: payments.filter((payment) => payment.MaHoaDon === invoice.MaHoaDon),
+    }));
 };
 
-// ---------- Dịch vụ (danh mục và tra cứu dịch vụ dùng lại serviceDAO.js) ----------
-export const isActiveContractOfCompany = async (maHopDong, maCongTy) => {
+
+// =====================================================
+// 3. DỊCH VỤ
+// Đơn giá hiện hành lấy từ BangGiaDichVu (bảng giá theo từng thời kỳ).
+// Dịch vụ chưa có bảng giá thì dùng DichVu.DonGia.
+// Gửi xe được quản lý riêng ở bảng DangKyGuiXe nên không đưa vào danh mục đăng ký chung.
+// =====================================================
+
+const SERVICE_WITH_CURRENT_PRICE = `
+    SELECT
+        dichVu.MaDichVu, dichVu.TenDichVu, dichVu.MoTa,
+        COALESCE(bangGia.DonGia, dichVu.DonGia) AS DonGia,
+        COALESCE(bangGia.DonViTinh, dichVu.DonViTinh) AS DonViTinh,
+        dichVu.LoaiDichVu, dichVu.TrangThai
+    FROM DichVu dichVu
+    OUTER APPLY (
+        SELECT TOP 1 gia.DonGia, gia.DonViTinh
+        FROM BangGiaDichVu gia
+        WHERE gia.MaDichVu = dichVu.MaDichVu
+          AND gia.TrangThai = 'HOAT_DONG'
+          AND gia.NgayHieuLuc <= CAST(SYSDATETIME() AS DATE)
+          AND (gia.NgayHetHieuLuc IS NULL OR gia.NgayHetHieuLuc >= CAST(SYSDATETIME() AS DATE))
+        ORDER BY gia.NgayHieuLuc DESC
+    ) bangGia
+    WHERE ISNULL(dichVu.LoaiDichVu, '') <> 'GUI_XE'
+`;
+
+export const getServices = async () => {
     const db = await connectDB();
-    const r = await db.request().input("h", sql.Int, maHopDong).input("c", sql.Int, maCongTy)
-        .query(`SELECT 1 AS ok FROM HopDong WHERE MaHopDong = @h AND MaCongTy = @c AND TrangThai = 'HIEU_LUC'`);
-    return r.recordset.length > 0;
-};
-export const getRegistrationsByCompany = async (maCongTy) => {
-    const db = await connectDB();
-    return (await db.request().input("c", sql.Int, maCongTy).query(`
-        SELECT MaDangKy, MaDichVu, MaHopDong, NgayDangKy, NgayBatDau, NgayKetThuc, SoLuong, DonGia, TrangThai, GhiChu
-        FROM DangKyDichVu WHERE MaCongTy = @c ORDER BY MaDangKy DESC`)).recordset;
-};
-// DonGia lấy từ bảng DichVu ở server, không nhận từ trình duyệt
-export const createRegistration = async (maCongTy, d) => {
-    const db = await connectDB();
-    return (await db.request()
-        .input("c", sql.Int, maCongTy).input("dv", sql.Int, d.MaDichVu).input("hd", sql.Int, d.MaHopDong)
-        .input("bd", sql.Date, d.NgayBatDau).input("kt", sql.Date, d.NgayKetThuc).input("sl", sql.Int, d.SoLuong)
-        .input("gia", sql.Decimal(18, 2), d.DonGia).input("gc", sql.NVarChar(500), d.GhiChu)
-        .query(`INSERT INTO DangKyDichVu (MaDichVu, MaCongTy, MaHopDong, NgayBatDau, NgayKetThuc, SoLuong, DonGia, GhiChu)
-                OUTPUT INSERTED.MaDangKy, INSERTED.TrangThai
-                VALUES (@dv, @c, @hd, @bd, @kt, @sl, @gia, @gc)`)).recordset[0];
-};
-export const cancelRegistration = async (maCongTy, maDangKy) => {
-    const db = await connectDB();
-    const r = await db.request().input("c", sql.Int, maCongTy).input("id", sql.Int, maDangKy)
-        .query(`UPDATE DangKyDichVu SET TrangThai = 'DA_HUY' WHERE MaDangKy = @id AND MaCongTy = @c AND TrangThai = 'CHO_DUYET'`);
-    return r.rowsAffected[0];
+
+    const result = await db.request()
+        .query(`${SERVICE_WITH_CURRENT_PRICE} ORDER BY dichVu.MaDichVu`);
+
+    return result.recordset;
 };
 
-// ---------- Yêu cầu sửa chữa (tạo yêu cầu dùng lại insertMaintenanceRequest trong maintenanceDAO.js) ----------
-export const getRequestsByCompany = async (maCongTy) => {
+export const getServiceById = async (maDichVu) => {
     const db = await connectDB();
-    const rows = (await db.request().input("c", sql.Int, maCongTy).query(`
-        SELECT y.MaYeuCau, mb.MaSo, y.TieuDe, y.MoTa, y.LoaiSuCo, y.MucDoUuTien, y.NgayGui, y.TrangThai, y.NgayHoanThanh, y.KetQuaXuLy,
-               pc.HoTen, pc.GhiChu AS GhiChuPC, pc.TrangThai AS TrangThaiPC
-        FROM YeuCauSuaChua y JOIN MatBang mb ON mb.MaMatBang = y.MaMatBang
-        OUTER APPLY (SELECT TOP 1 kt.HoTen, p.GhiChu, p.TrangThai FROM PhanCongKyThuat p JOIN KyThuat kt ON kt.MaKyThuat = p.MaKyThuat
-                     WHERE p.MaYeuCau = y.MaYeuCau AND p.TrangThai <> 'HUY' ORDER BY p.NgayPhanCong DESC) pc
-        WHERE y.MaCongTy = @c ORDER BY y.MaYeuCau DESC`)).recordset;
-    return rows.map(({ HoTen, GhiChuPC, TrangThaiPC, ...r }) => ({ ...r, phanCong: HoTen ? { HoTen, GhiChu: GhiChuPC, TrangThai: TrangThaiPC } : null }));
+
+    const result = await db.request()
+        .input("MaDichVu", sql.Int, maDichVu)
+        .query(`${SERVICE_WITH_CURRENT_PRICE} AND dichVu.MaDichVu = @MaDichVu`);
+
+    return result.recordset[0];
 };
-// Chỉ nhận văn phòng thuộc hợp đồng đang hiệu lực của chính công ty
+
+
+// =====================================================
+// 4. VĂN PHÒNG CỦA CÔNG TY
+// =====================================================
+
+// Tìm văn phòng (theo mã số, ví dụ "B101") thuộc hợp đồng ĐANG HIỆU LỰC của công ty.
+// Trả về { MaMatBang, MaHopDong }, hoặc undefined nếu văn phòng không thuộc công ty.
 export const findOfficeOfCompany = async (maCongTy, maSo) => {
     const db = await connectDB();
-    const r = await db.request().input("c", sql.Int, maCongTy).input("s", sql.VarChar(10), maSo).query(`
-        SELECT TOP 1 mb.MaMatBang FROM HopDong h JOIN MatBang mb ON mb.MaMatBang = h.MaMatBang
-        WHERE h.MaCongTy = @c AND h.TrangThai = 'HIEU_LUC' AND mb.MaSo = @s`);
-    return r.recordset[0]?.MaMatBang;
+
+    const result = await db.request()
+        .input("MaCongTy", sql.Int, maCongTy)
+        .input("MaSo", sql.VarChar(20), maSo)
+        .query(`
+            SELECT TOP 1 matBang.MaMatBang, hopDong.MaHopDong
+            FROM HopDong hopDong
+            JOIN MatBang matBang ON matBang.MaMatBang = hopDong.MaMatBang
+            WHERE hopDong.MaCongTy = @MaCongTy
+              AND hopDong.TrangThai = 'HIEU_LUC'
+              AND matBang.MaSo = @MaSo
+        `);
+
+    return result.recordset[0];
 };
-// ---------- Thông báo (theo tài khoản đăng nhập) ----------
+
+
+// =====================================================
+// 5. ĐĂNG KÝ DỊCH VỤ
+// Một đăng ký thuộc công ty khi hợp đồng của nó thuộc công ty,
+// hoặc khi do tài khoản của công ty đăng ký.
+// =====================================================
+
+export const getRegistrationsByCompany = async (maCongTy) => {
+    const db = await connectDB();
+
+    const result = await db.request()
+        .input("MaCongTy", sql.Int, maCongTy)
+        .query(`
+            SELECT
+                dangKy.MaDangKy, dangKy.MaDichVu, matBang.MaSo, dangKy.MaHopDong,
+                dangKy.NgayDangKy, dangKy.NgayBatDau, dangKy.NgayKetThuc,
+                dangKy.SoLuong, dangKy.DonGia, dangKy.TrangThai, dangKy.GhiChu
+            FROM DangKyDichVu dangKy
+            JOIN MatBang matBang ON matBang.MaMatBang = dangKy.MaMatBang
+            LEFT JOIN HopDong hopDong ON hopDong.MaHopDong = dangKy.MaHopDong
+            WHERE hopDong.MaCongTy = @MaCongTy
+               OR dangKy.MaTaiKhoanNguoiDangKy IN (SELECT MaTaiKhoan FROM TaiKhoan WHERE MaCongTy = @MaCongTy)
+            ORDER BY dangKy.MaDangKy DESC
+        `);
+
+    return result.recordset;
+};
+
+// DonGia do server lấy từ bảng giá, không nhận từ trình duyệt
+export const createRegistration = async (registration) => {
+    const db = await connectDB();
+
+    const result = await db.request()
+        .input("MaMatBang", sql.Int, registration.MaMatBang)
+        .input("MaDichVu", sql.Int, registration.MaDichVu)
+        .input("MaTaiKhoan", sql.Int, registration.MaTaiKhoan)
+        .input("MaHopDong", sql.Int, registration.MaHopDong)
+        .input("NgayBatDau", sql.Date, registration.NgayBatDau)
+        .input("NgayKetThuc", sql.Date, registration.NgayKetThuc)
+        .input("SoLuong", sql.Int, registration.SoLuong)
+        .input("DonGia", sql.Decimal(18, 2), registration.DonGia)
+        .input("GhiChu", sql.NVarChar(500), registration.GhiChu)
+        .query(`
+            INSERT INTO DangKyDichVu
+                (MaMatBang, MaDichVu, MaTaiKhoanNguoiDangKy, MaHopDong,
+                 NgayBatDau, NgayKetThuc, SoLuong, DonGia, GhiChu)
+            OUTPUT INSERTED.MaDangKy, INSERTED.TrangThai
+            VALUES
+                (@MaMatBang, @MaDichVu, @MaTaiKhoan, @MaHopDong,
+                 @NgayBatDau, @NgayKetThuc, @SoLuong, @DonGia, @GhiChu)
+        `);
+
+    return result.recordset[0];
+};
+
+// Chỉ hủy được đăng ký của chính công ty và đang chờ duyệt.
+// Trả về số dòng đã hủy (0 nghĩa là không hủy được).
+export const cancelRegistration = async (maCongTy, maDangKy) => {
+    const db = await connectDB();
+
+    const result = await db.request()
+        .input("MaCongTy", sql.Int, maCongTy)
+        .input("MaDangKy", sql.Int, maDangKy)
+        .query(`
+            UPDATE DangKyDichVu
+            SET TrangThai = 'DA_HUY'
+            WHERE MaDangKy = @MaDangKy
+              AND TrangThai = 'CHO_DUYET'
+              AND (MaHopDong IN (SELECT MaHopDong FROM HopDong WHERE MaCongTy = @MaCongTy)
+                   OR MaTaiKhoanNguoiDangKy IN (SELECT MaTaiKhoan FROM TaiKhoan WHERE MaCongTy = @MaCongTy))
+        `);
+
+    return result.rowsAffected[0];
+};
+
+
+// =====================================================
+// 6. YÊU CẦU SỬA CHỮA
+// =====================================================
+
+// Mỗi yêu cầu kèm kỹ thuật viên phụ trách mới nhất (phanCong), hoặc null nếu chưa phân công
+export const getRequestsByCompany = async (maCongTy) => {
+    const db = await connectDB();
+
+    const result = await db.request()
+        .input("MaCongTy", sql.Int, maCongTy)
+        .query(`
+            SELECT
+                yeuCau.MaYeuCau, matBang.MaSo, yeuCau.TieuDe, yeuCau.MoTa,
+                yeuCau.LoaiSuCo, yeuCau.MucDoUuTien, yeuCau.DiemUuTienAI,
+                yeuCau.NgayGui, yeuCau.TrangThai, yeuCau.NgayHoanThanh,
+                yeuCau.KetQuaXuLy, yeuCau.LyDoTuChoi,
+                phanCong.HoTen, phanCong.GhiChu AS GhiChuPhanCong, phanCong.TrangThai AS TrangThaiPhanCong
+            FROM YeuCauSuaChua yeuCau
+            JOIN MatBang matBang ON matBang.MaMatBang = yeuCau.MaMatBang
+            OUTER APPLY (
+                SELECT TOP 1 kyThuat.HoTen, pc.GhiChu, pc.TrangThai
+                FROM PhanCongKyThuat pc
+                JOIN KyThuat kyThuat ON kyThuat.MaKyThuat = pc.MaKyThuat
+                WHERE pc.MaYeuCau = yeuCau.MaYeuCau AND pc.TrangThai <> 'HUY'
+                ORDER BY pc.NgayPhanCong DESC
+            ) phanCong
+            WHERE yeuCau.MaCongTy = @MaCongTy
+            ORDER BY yeuCau.MaYeuCau DESC
+        `);
+
+    return result.recordset.map((row) => {
+        const { HoTen, GhiChuPhanCong, TrangThaiPhanCong, ...request } = row;
+        const assignment = HoTen
+            ? { HoTen, GhiChu: GhiChuPhanCong, TrangThai: TrangThaiPhanCong }
+            : null;
+        return { ...request, phanCong: assignment };
+    });
+};
+
+// Loại sự cố, mức ưu tiên và điểm ưu tiên (0 đến 100) do AI quyết định
+export const createRequest = async (maCongTy, request) => {
+    const db = await connectDB();
+
+    const result = await db.request()
+        .input("MaMatBang", sql.Int, request.MaMatBang)
+        .input("MaCongTy", sql.Int, maCongTy)
+        .input("TieuDe", sql.NVarChar(200), request.TieuDe)
+        .input("MoTa", sql.NVarChar(1000), request.MoTa)
+        .input("LoaiSuCo", sql.NVarChar(100), request.LoaiSuCo)
+        .input("MucDoUuTien", sql.VarChar(20), request.MucDoUuTien)
+        .input("DiemUuTienAI", sql.Decimal(6, 2), request.DiemUuTienAI)
+        .query(`
+            INSERT INTO YeuCauSuaChua
+                (MaMatBang, MaCongTy, TieuDe, MoTa, LoaiSuCo, MucDoUuTien, DiemUuTienAI)
+            OUTPUT INSERTED.MaYeuCau, INSERTED.NgayGui, INSERTED.TrangThai
+            VALUES
+                (@MaMatBang, @MaCongTy, @TieuDe, @MoTa, @LoaiSuCo, @MucDoUuTien, @DiemUuTienAI)
+        `);
+
+    return result.recordset[0];
+};
+
+
+// =====================================================
+// 7. THÔNG BÁO
+// Thông báo gắn với tài khoản đăng nhập (bảng NguoiNhanThongBao).
+// =====================================================
+
 export const getNotifications = async (maTaiKhoan) => {
     const db = await connectDB();
-    return (await db.request().input("tk", sql.Int, maTaiKhoan).query(`
-        SELECT t.MaThongBao, t.TieuDe, t.NoiDung, t.LoaiThongBao, t.NgayDang, n.NgayDoc
-        FROM NguoiNhanThongBao n JOIN ThongBao t ON t.MaThongBao = n.MaThongBao
-        WHERE n.MaTaiKhoan = @tk AND t.TrangThai = 'HOAT_DONG' ORDER BY t.NgayDang DESC`)).recordset;
+
+    const result = await db.request()
+        .input("MaTaiKhoan", sql.Int, maTaiKhoan)
+        .query(`
+            SELECT
+                thongBao.MaThongBao, thongBao.TieuDe, thongBao.NoiDung,
+                thongBao.LoaiThongBao, thongBao.NgayDang, nguoiNhan.NgayDoc
+            FROM NguoiNhanThongBao nguoiNhan
+            JOIN ThongBao thongBao ON thongBao.MaThongBao = nguoiNhan.MaThongBao
+            WHERE nguoiNhan.MaTaiKhoan = @MaTaiKhoan
+              AND thongBao.TrangThai = 'HOAT_DONG'
+            ORDER BY thongBao.NgayDang DESC
+        `);
+
+    return result.recordset;
 };
+
+// Đánh dấu đã đọc (chỉ cập nhật nếu chưa đọc)
 export const markNotificationRead = async (maTaiKhoan, maThongBao) => {
     const db = await connectDB();
-    await db.request().input("tk", sql.Int, maTaiKhoan).input("id", sql.Int, maThongBao)
-        .query(`UPDATE NguoiNhanThongBao SET NgayDoc = GETDATE() WHERE MaThongBao = @id AND MaTaiKhoan = @tk AND NgayDoc IS NULL`);
+
+    await db.request()
+        .input("MaTaiKhoan", sql.Int, maTaiKhoan)
+        .input("MaThongBao", sql.Int, maThongBao)
+        .query(`
+            UPDATE NguoiNhanThongBao
+            SET NgayDoc = SYSDATETIME()
+            WHERE MaThongBao = @MaThongBao
+              AND MaTaiKhoan = @MaTaiKhoan
+              AND NgayDoc IS NULL
+        `);
 };

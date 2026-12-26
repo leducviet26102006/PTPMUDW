@@ -1,37 +1,139 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thông báo - QLTN</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@0.462.0"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo - QLTN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.462.0"></script>
 </head>
 <body class="bg-slate-100 text-slate-800" data-active="notifications">
-<div id="page"><div class="mb-6 flex flex-wrap items-end justify-between gap-4"><div><h2 class="text-2xl font-bold">Thông báo</h2><p id="sub" class="mt-1 text-slate-500"></p></div><button id="all" class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 font-medium hover:bg-slate-50">Đánh dấu tất cả đã đọc</button></div><div id="tabs" class="mb-4 flex gap-2"></div><div id="list" class="space-y-3"></div><p id="empty" class="hidden rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center text-slate-500"></p></div>
+
+<div id="page">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold">Thông báo</h2>
+      <p id="summaryText" class="mt-1 text-slate-500"></p>
+    </div>
+    <button id="markAllButton" class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 font-medium hover:bg-slate-50">Đánh dấu tất cả đã đọc</button>
+  </div>
+  <div id="tabs" class="mb-4 flex gap-2"></div>
+  <div id="notificationList" class="space-y-3"></div>
+  <p id="emptyMessage" class="hidden rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center text-slate-500"></p>
+</div>
+
+<!-- Kiểm tra đăng nhập: chỉ vai trò 2 (công ty) được vào -->
+<script src="/shared/auth.js"></script>
+<script>Auth.checkRole(2);</script>
+
+<!-- Thứ tự tải: kho dữ liệu, khung giao diện và hàm dùng chung (layout.js), gọi API -->
 <script src="../js/data.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/api.js"></script>
+
 <script>
-ready(() => {
-  let f = "ALL"; const N = DATA.notifications;
-  const read = (n) => { if (!n.NgayDoc) n.NgayDoc = new Date().toISOString(); }; // PATCH /api/notifications/:id/read
-  const draw = () => {
-    const un = N.filter((n) => !n.NgayDoc).length;
-    $("#sub").textContent = un ? `Bạn có ${un} thông báo chưa đọc` : "Bạn đã đọc hết thông báo";
-    $("#all").classList.toggle("hidden", !un); $("#bellDot")?.classList.toggle("hidden", !un);
-    $("#tabs").innerHTML = [["ALL", `Tất cả (${N.length})`], ["UN", `Chưa đọc (${un})`]].map(([k, l]) => `<button data-k="${k}" class="rounded-full px-4 py-2 text-sm font-medium ${k === f ? "bg-[#102344] text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}">${l}</button>`).join("");
-    const rows = N.filter((n) => f === "ALL" || !n.NgayDoc).sort((a, b) => new Date(b.NgayDang) - new Date(a.NgayDang));
-    $("#empty").classList.toggle("hidden", rows.length > 0);
-    $("#empty").textContent = f === "UN" ? "Không còn thông báo nào chưa đọc." : "Chưa có thông báo nào từ ban quản lý.";
-    $("#list").innerHTML = rows.map((n) => { const t = L.noti[n.LoaiThongBao] || L.noti.CHUNG;
-      return `<article data-id="${n.MaThongBao}" class="flex cursor-pointer gap-4 rounded-2xl border bg-white p-5 hover:border-blue-300 ${n.NgayDoc ? "border-slate-200" : "border-blue-200"}"><div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600"><i data-lucide="${t.i}"></i></div><div class="min-w-0 flex-1"><div class="flex justify-between gap-3"><h3 class="${n.NgayDoc ? "font-medium" : "font-bold"}">${esc(n.TieuDe)}</h3>${n.NgayDoc ? "" : '<span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" title="Chưa đọc"></span>'}</div><p class="mt-1 text-sm text-slate-600">${esc(n.NoiDung)}</p><p class="mt-2 text-xs text-slate-400">${t.t}, ${date(n.NgayDang, 1)}</p></div></article>`; }).join("");
-    window.lucide && lucide.createIcons();
+let currentFilter = "ALL"; // "ALL" hoặc "UNREAD"
+
+function getUnreadCount() {
+  return DATA.notifications.filter((notification) => !notification.NgayDoc).length;
+}
+
+// Đánh dấu đã đọc: cập nhật ngay trên giao diện, đồng thời báo cho server
+function markAsRead(notification) {
+  if (notification.NgayDoc) return;
+
+  notification.NgayDoc = new Date().toISOString();
+  api("/notifications/" + notification.MaThongBao + "/read", { method: "PATCH" })
+    .catch((error) => showToast(error.message));
+}
+
+function buildFilterTabsHtml(unreadCount) {
+  const tabs = [
+    { key: "ALL", label: `Tất cả (${DATA.notifications.length})` },
+    { key: "UNREAD", label: `Chưa đọc (${unreadCount})` },
+  ];
+  return tabs.map((tab) => {
+    const style = tab.key === currentFilter
+      ? "bg-[#102344] text-white"
+      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
+    return `<button data-filter="${tab.key}" class="rounded-full px-4 py-2 text-sm font-medium ${style}">${tab.label}</button>`;
+  }).join("");
+}
+
+function buildNotificationHtml(notification) {
+  const type = NOTIFICATION_TYPES[notification.LoaiThongBao] || NOTIFICATION_TYPES.CHUNG;
+  const isRead = Boolean(notification.NgayDoc);
+  const unreadDot = isRead ? "" : `<span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" title="Chưa đọc"></span>`;
+
+  return `
+    <article data-id="${notification.MaThongBao}" class="flex cursor-pointer gap-4 rounded-2xl border bg-white p-5 hover:border-blue-300 ${isRead ? "border-slate-200" : "border-blue-200"}">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600"><i data-lucide="${type.icon}"></i></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex justify-between gap-3">
+          <h3 class="${isRead ? "font-medium" : "font-bold"}">${escapeHtml(notification.TieuDe)}</h3>
+          ${unreadDot}
+        </div>
+        <p class="mt-1 text-sm text-slate-600">${escapeHtml(notification.NoiDung)}</p>
+        <p class="mt-2 text-xs text-slate-400">${type.text}, ${formatDate(notification.NgayDang, true)}</p>
+      </div>
+    </article>`;
+}
+
+function renderNotifications() {
+  const unreadCount = getUnreadCount();
+
+  $("#summaryText").textContent = unreadCount ? `Bạn có ${unreadCount} thông báo chưa đọc` : "Bạn đã đọc hết thông báo";
+  $("#markAllButton").classList.toggle("hidden", unreadCount === 0);
+  $("#bellDot")?.classList.toggle("hidden", unreadCount === 0);
+  $("#tabs").innerHTML = buildFilterTabsHtml(unreadCount);
+
+  // Thông báo mới nhất lên đầu
+  const visible = DATA.notifications
+    .filter((notification) => currentFilter === "ALL" || !notification.NgayDoc)
+    .sort((a, b) => new Date(b.NgayDang) - new Date(a.NgayDang));
+
+  $("#emptyMessage").classList.toggle("hidden", visible.length > 0);
+  $("#emptyMessage").textContent = currentFilter === "UNREAD"
+    ? "Không còn thông báo nào chưa đọc."
+    : "Chưa có thông báo nào từ ban quản lý.";
+  $("#notificationList").innerHTML = visible.map(buildNotificationHtml).join("");
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function openNotification(notificationId) {
+  const notification = DATA.notifications.find((item) => item.MaThongBao === notificationId);
+  const type = NOTIFICATION_TYPES[notification.LoaiThongBao] || NOTIFICATION_TYPES.CHUNG;
+
+  markAsRead(notification);
+  openModal(
+    notification.TieuDe,
+    detailList([["Loại", type.text], ["Thời gian", formatDate(notification.NgayDang, true)]])
+      + `<p class="mt-4 text-sm">${escapeHtml(notification.NoiDung)}</p>`
+  );
+  renderNotifications();
+}
+
+onPageReady(async () => {
+  await loadData("notifications", "/notifications");
+
+  $("#notificationList").onclick = (event) => {
+    const article = event.target.closest("article");
+    if (article) openNotification(Number(article.dataset.id));
   };
-  $("#list").onclick = (e) => { const a = e.target.closest("article"); if (!a) return; const n = N.find((x) => x.MaThongBao === +a.dataset.id); read(n);
-    openModal(n.TieuDe, dl([["Loại", (L.noti[n.LoaiThongBao] || L.noti.CHUNG).t], ["Thời gian", date(n.NgayDang, 1)]]) + `<p class="mt-4 text-sm">${esc(n.NoiDung)}</p>`); draw(); };
-  $("#tabs").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { f = b.dataset.k; draw(); } };
-  $("#all").onclick = () => { N.forEach(read); draw(); toast("Đã đánh dấu tất cả là đã đọc"); };
-  draw();
+  $("#tabs").onclick = (event) => {
+    const button = event.target.closest("[data-filter]");
+    if (!button) return;
+    currentFilter = button.dataset.filter;
+    renderNotifications();
+  };
+  $("#markAllButton").onclick = () => {
+    DATA.notifications.forEach(markAsRead);
+    renderNotifications();
+    showToast("Đã đánh dấu tất cả là đã đọc");
+  };
+
+  renderNotifications();
 });
 </script>
 </body>
