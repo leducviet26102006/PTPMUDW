@@ -1,44 +1,16 @@
+import { Router } from "express";
+import { vehicleController } from "../../controllers/vehicle.controller.js";
 
-import express from "express";
+const router = Router();
 
-import {
-    getVehicleDashboard,
-    getVehicleRequests,
-    getVehicleRequestDetail,
-    getVehicles,
-    getVehicleParkingMap,
-    getAvailableSlots,
-    getActiveVehicles,
-    getParkingAreas,
-    approveVehicle,
-    rejectVehicle,
-    revokeVehicle
-} from "../../controllers/vehicleController.js";
-
-const router = express.Router();
-
-// Thống kê
-router.get("/summary", getVehicleDashboard);
-
-// Đăng ký gửi xe
-router.get("/requests", getVehicleRequests);
-router.get("/requests/:id", getVehicleRequestDetail);
-router.post("/requests/:id/approve", approveVehicle);
-router.post("/requests/:id/reject", rejectVehicle);
-
-// Phương tiện
-router.get("/vehicles", getVehicles);
-
-// Bãi xe
-router.get("/parking", getVehicleParkingMap);
-router.get("/parking-map", getVehicleParkingMap);
-router.get("/parking/available", getAvailableSlots);
-router.get("/available-slots", getAvailableSlots);
-router.get("/active", getActiveVehicles);
-router.get("/areas", getParkingAreas);
-
-// Thu hồi
-router.post("/active/:id/revoke", revokeVehicle);
-router.patch("/:id/revoke", revokeVehicle);
+router.get("/summary", vehicleController.summary);
+router.get("/requests", vehicleController.listRequests);
+router.get("/requests/:id", vehicleController.getRequest);
+router.get("/parking-map", vehicleController.parkingMap);
+router.get("/available-slots", vehicleController.availableSlots);
+router.get("/active", vehicleController.active);
+router.patch("/requests/:id/approve", vehicleController.approve);
+router.patch("/requests/:id/reject", vehicleController.reject);
+router.patch("/:id/revoke", vehicleController.revoke);
 
 export default router;

@@ -2,10 +2,8 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 
-
 let io = null;
 
-// Khởi tạo Socket.IO
 export const initSocket = (server) => {
     io = new Server(server, {
         cors: {
@@ -52,7 +50,7 @@ export const initSocket = (server) => {
         const { id, username, role } = socket.user;
 
         console.log(
-            `Tài khoản ${username} (role ${role}) đã kết nối Socket.IO`
+            `[SOCKET] Tài khoản ${username} (role ${role}) đã kết nối Socket.IO`
         );
 
         // Phân phòng theo vai trò
@@ -69,7 +67,7 @@ export const initSocket = (server) => {
                 break;
 
             case 3:
-                socket.join("kythuat");
+                socket.join(`technician:${id}`);
                 break;
 
             case 4:
@@ -80,7 +78,7 @@ export const initSocket = (server) => {
         // Ngắt kết nối
         socket.on("disconnect", (reason) => {
             console.log(
-                `Tài khoản ${username} đã ngắt kết nối: ${reason}`
+                `[SOCKET] Tài khoản ${username} đã ngắt kết nối: ${reason}`
             );
         });
     });
@@ -118,7 +116,7 @@ export const emitToUser = ({ roles, event, data }) => {
     }
 
     if (!Array.isArray(roles) || !event) {
-        console.error("Thiếu roles hoặc event");
+        console.error("[SOCKET] Thiếu roles hoặc event");
         return false;
     }
 
@@ -134,7 +132,7 @@ export const emitToUser = ({ roles, event, data }) => {
         .filter(Boolean);
 
     if (rooms.length === 0) {
-        console.error("Không tìm thấy phòng Socket.IO phù hợp");
+        console.error("[SOCKET] Không tìm thấy phòng Socket.IO phù hợp");
         return false;
     }
 
@@ -148,14 +146,14 @@ export const emitToUser = ({ roles, event, data }) => {
 // GỬI THÔNG BÁO ĐẾN CƯ DÂN CỤ THỂ
 // ================================================
 
-export const emitToResident = ({ accountIds, event, data }) => {
+export const emitToAccounts = ({ accountIds, event, data }) => {
     if (!io) {
         console.error("Socket.IO chưa được khởi tạo");
         return false;
     }
 
     if (!Array.isArray(accountIds) || !event) {
-        console.error("Thiếu accountIds hoặc event");
+        console.error(" [SOCKET] Thiếu accountIds hoặc event");
         return false;
     }
 
@@ -163,12 +161,12 @@ export const emitToResident = ({ accountIds, event, data }) => {
         ...new Set(
             accountIds
                 .filter(id => id !== null && id !== undefined)
-                .map(id => `resident:${id}`)
+                .map(id => `account:${id}`)
         )
     ];
 
     if (rooms.length === 0) {
-        console.error("Không tìm thấy tài khoản cư dân nhận thông báo");
+        console.error("[SOCKET] Không tìm thấy tài khoản nhận thông báo");
         return false;
     }
 
@@ -176,7 +174,6 @@ export const emitToResident = ({ accountIds, event, data }) => {
 
     return true;
 };
-
 
 // ================================================
 // LẤY INSTANCE SOCKET.IO
@@ -188,4 +185,24 @@ export const getIO = () => {
     }
 
     return io;
+};
+
+// ================================================
+// GỬI THÔNG BÁO ĐẾN KỸ THUẬT VIÊN CỤ THỂ
+// ================================================
+
+export const emitToTechnician = ({ technicianId, event, data }) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    if (!technicianId || !event) {
+        console.error("[SOCKET] Thiếu technicianId hoặc event");
+        return false;
+    }
+
+    io.to(`technician:${technicianId}`).emit(event, data);
+
+    return true;
 };

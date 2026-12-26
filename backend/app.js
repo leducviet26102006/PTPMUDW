@@ -21,15 +21,14 @@ import logout from "./routes/logout.js";
 // Admin routers
 import homeRouter from "./routes/admin/homeRouter.js";
 import floorPlanRouter from "./routes/admin/floorPlanRouter.js";
-import aiGeminiRouter from "./routes/admin/aiGeminiRouter.js";
 import residentRouter from "./routes/admin/residentRouter.js";
 import companiesRouter from "./routes/admin/companiesRouter.js";
-import reportRouter from "./routes/admin/reportRouter.js";
 import financeRouter from "./routes/admin/financeRouter.js";
 import contractRouter from "./routes/admin/contractRouter.js";
 import serviceRouter from "./routes/admin/serviceRouter.js"
 import staffRouter from "./routes/admin/staffRouter.js";
 import vehicleRouter from "./routes/admin/vehicleRouter.js"
+import repairRouter from "./routes/admin/repairRouter.js";
 
 // Resident routers
 import residentDashboard from "./routes/resident/dashboard.js";
@@ -199,12 +198,6 @@ app.use(
 );
 
 app.use(
-    "/api/admin/ai",
-    ...adminAuth,
-    aiGeminiRouter
-);
-
-app.use(
     "/api/admin/residents",
     ...adminAuth,
     residentRouter
@@ -214,12 +207,6 @@ app.use(
     "/api/admin/companies",
     ...adminAuth,
     companiesRouter
-);
-
-app.use(
-    "/api/admin/report",
-    ...adminAuth,
-    reportRouter
 );
 
 app.use(
@@ -245,10 +232,17 @@ app.use(
     ...adminAuth,
     staffRouter
 );
+
 app.use(
     "/api/admin/vehicles",
     ...adminAuth,
     vehicleRouter
+);
+
+app.use(
+    "/api/admin/repair-requests",
+    ...adminAuth,
+    repairRouter
 );
 // ========================================
 // 9. 404 API HANDLER

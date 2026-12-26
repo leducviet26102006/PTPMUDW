@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pendingRequestList:
             $("pendingRequestList") || $("vehicleRequestList"),
 
-        pendingRequestCount: $("pendingRequestCount"),
+        pendingRequestCount: $("pendingRequestCount") || $("pendingBadge"),
         requestSearch: $("requestSearch"),
         requestFilter: $("requestFilter"),
 
@@ -83,18 +83,16 @@ document.addEventListener("DOMContentLoaded", () => {
         vehiclePagination: $("vehiclePagination"),
         refreshVehiclesBtn: $("refreshVehiclesBtn"),
 
-        // Request modal
-        requestModal: $("requestModal"),
-        requestModalTitle: $("requestModalTitle"),
-        requestDetail: $("requestDetail"),
-        requestVehicle: $("requestVehicle"),
-        requestOwner: $("requestOwner"),
-        requestCurrentProposal: $("requestCurrentProposal"),
-        requestSlotSelect: $("requestSlotSelect"),
-        requestNote: $("requestNote"),
+        // Inline request detail (IDs from the supplied HTML)
+        vehicleRequestDetail: $("vehicleRequestDetail"),
+        requestDetailContent: $("requestDetailContent"),
+        closeRequestDetailBtn: $("closeRequestDetailBtn"),
         approveRequestBtn: $("approveRequestBtn"),
+        changeSlotBtn: $("changeSlotBtn"),
         rejectRequestBtn: $("rejectRequestBtn"),
-        closeRequestModalBtn: $("closeRequestModalBtn"),
+        requestAlternateSlotWrap: $("requestAlternateSlotWrap"),
+        requestAlternateSlot: $("requestAlternateSlot"),
+        approveAlternateSlotBtn: $("approveAlternateSlotBtn"),
 
         // Toast
         toast: $("toast"),
@@ -572,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             if (dom.pendingRequestCount) {
-                dom.pendingRequestCount.textContent = totalPending;
+                dom.pendingRequestCount.textContent = `${totalPending} chờ duyệt`;
             }
 
             renderRequests();
@@ -767,6 +765,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const isSelected =
             String(getSlotId(selectedSlot ?? {})) === String(id);
+        const isProposed = selectedRequest &&
+            String(getProposedSlotId(selectedRequest)) === String(id);
 
         return `
             <button
@@ -776,7 +776,8 @@ document.addEventListener("DOMContentLoaded", () => {
                        hover:shadow-md hover:-translate-y-1
                        cursor-pointer
                        ${style.className}
-                       ${isSelected ? "ring-2 ring-brand-600" : ""}"
+                       ${isSelected ? "ring-2 ring-brand-600" : ""}
+                       ${isProposed ? "proposed-highlight" : ""}"
                 data-slot-id="${escapeHTML(id)}"
                 data-slot-code="${escapeHTML(code)}"
                 data-action="view-slot"
@@ -801,7 +802,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     function renderBikeZone(zone, slots) {
-        const capacity = ZONE_CAPACITY[zone];
+        const capacity = slots.length;
 
         const occupied = slots.filter(
             slot => getSlotStatus(slot) === "occupied"
@@ -1530,79 +1531,76 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================================
-    // 16. REQUEST DETAIL MODAL
+    // 16. INLINE REQUEST DETAIL - dung dung HTML hien tai
     // =====================================================
 
     async function openRequestModal(id) {
         try {
-            selectedRequest = requestData.find((item) =>
-                String(getRequestId(item)) === String(id)
-            );
-
+            selectedRequest = requestData.find(item => String(getRequestId(item)) === String(id));
             if (!selectedRequest) {
-                const result = await apiRequest(
-                    `${API}/requests/${encodeURIComponent(id)}`
-                );
-
+                const result = await apiRequest(`${API}/requests/${encodeURIComponent(id)}`);
                 selectedRequest = getData(result);
             }
-
             const item = selectedRequest;
-
-            if (!item) {
-                showToast("Không tìm thấy yêu cầu.", "error");
-                return;
-            }
+            if (!item) throw new Error("Không tìm thấy yêu cầu.");
 
             const plate = getVehiclePlate(item);
+            const type = getVehicleType(item);
             const owner = getOwnerName(item);
             const apartment = getApartment(item);
+            const proposedCode = item.MaSoChoDeXuat || item.MaChoDoDeXuat || "Chưa chọn";
+            const proposedZone = item.TenKhuVucDeXuat || item.ViTriKhuVucDeXuat || "--";
+            const isMotorcycle = String(type).toUpperCase() === "XE_MAY";
 
-            const proposal =
-                item.MaSoChoDeXuat ??
-                item.MaSoCho ??
-                item.MaChoDoDeXuat ??
-                "--";
+            dom.requestDetailContent.innerHTML = `
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-lg bg-white border border-slate-200 p-3">
+                        <p class="text-xs text-slate-500">Biển số</p>
+                        <p class="font-bold mt-1">${escapeHTML(plate)}</p>
+                    </div>
+                    <div class="rounded-lg bg-white border border-slate-200 p-3">
+                        <p class="text-xs text-slate-500">Loại xe</p>
+                        <p class="font-bold mt-1">${escapeHTML(type)}</p>
+                    </div>
+                    <div class="rounded-lg bg-white border border-slate-200 p-3 col-span-2">
+                        <p class="text-xs text-slate-500">Chủ phương tiện</p>
+                        <p class="font-semibold mt-1">${escapeHTML(owner)} · ${escapeHTML(apartment)}</p>
+                    </div>
+                    <div class="rounded-lg bg-blue-50 border border-blue-200 p-3 col-span-2">
+                        <p class="text-xs text-blue-700">Vị trí cư dân đề xuất</p>
+                        <p class="font-bold text-blue-800 mt-1">${escapeHTML(proposedCode)}</p>
+                        <p class="text-xs text-blue-700 mt-1">${escapeHTML(proposedZone)}</p>
+                    </div>
+                    <div class="col-span-2">
+                        <p class="text-xs text-slate-500">Ghi chú</p>
+                        <p class="text-sm mt-1">${escapeHTML(item.GhiChu || "Không có ghi chú.")}</p>
+                    </div>
+                </div>`;
 
-            const type = getVehicleType(item);
+            dom.vehicleRequestDetail?.classList.remove("hidden");
+            dom.requestAlternateSlotWrap?.classList.add("hidden");
+            if (dom.changeSlotBtn) dom.changeSlotBtn.classList.toggle("hidden", isMotorcycle);
+            if (dom.approveRequestBtn) dom.approveRequestBtn.textContent = "Chấp nhận vị trí đề xuất";
+            if (dom.rejectRequestBtn) dom.rejectRequestBtn.disabled = false;
 
-            if (dom.requestModalTitle) {
-                dom.requestModalTitle.textContent =
-                    `Xét duyệt yêu cầu ${plate}`;
+            // Chuyen map toi dung tang va danh dau slot cu dan de xuat.
+            currentZone = isMotorcycle ? "B1" : "B2";
+            document.querySelectorAll(".zone-tab[data-zone]").forEach(tab => {
+                tab.classList.toggle("active", tab.dataset.zone === currentZone);
+            });
+            await loadParking();
+            const proposalId = getProposedSlotId(item);
+            if (proposalId && isMotorcycle) {
+                const numericCode = Number(String(proposedCode).match(/(\d+)$/)?.[1] || 0);
+                const bikeZone = numericCode > 50 ? "B" : "A";
+                renderBikeZoneSlots(bikeZone);
             }
-
-            if (dom.requestVehicle) {
-                dom.requestVehicle.textContent =
-                    `${plate} · ${type}`;
+            if (proposalId) {
+                const target = dom.parkingGrid?.querySelector(`[data-slot-id="${CSS.escape(String(proposalId))}"]`);
+                target?.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
             }
-
-            if (dom.requestOwner) {
-                dom.requestOwner.textContent =
-                    `${owner} · ${apartment}`;
-            }
-
-            if (dom.requestCurrentProposal) {
-                dom.requestCurrentProposal.textContent = proposal;
-            }
-
-            if (dom.requestDetail) {
-                dom.requestDetail.textContent =
-                    item.GhiChu ??
-                    item.Note ??
-                    "Không có ghi chú.";
-            }
-
-            if (dom.requestNote) {
-                dom.requestNote.value = "";
-            }
-
-            selectedBikeZone = null;
-
-            dom.requestModal?.classList.remove("hidden");
-            dom.requestModal?.classList.add("flex");
-
-            await loadAvailableSlots(item);
-
+            dom.vehicleRequestDetail?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            if (window.lucide) window.lucide.createIcons();
         } catch (error) {
             console.error("Lỗi mở chi tiết yêu cầu:", error);
             showToast(getErrorMessage(error), "error");
@@ -1610,343 +1608,75 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function closeRequestModal() {
-        dom.requestModal?.classList.add("hidden");
-        dom.requestModal?.classList.remove("flex");
-
+        dom.vehicleRequestDetail?.classList.add("hidden");
+        dom.requestAlternateSlotWrap?.classList.add("hidden");
         selectedRequest = null;
-        selectedBikeZone = null;
         availableSlotData = [];
+        dom.parkingGrid?.querySelectorAll(".proposed-highlight").forEach(el => el.classList.remove("proposed-highlight"));
     }
-
-    // =====================================================
-    // 17. AVAILABLE SLOTS
-    // =====================================================
 
     async function loadAvailableSlots(item) {
-        if (!dom.requestSlotSelect) return;
-
-        dom.requestSlotSelect.innerHTML = `
-            <option value="">Đang tải vị trí trống...</option>
-        `;
-
         const type = getVehicleType(item);
-        const car = isCar(type);
-
-        try {
-            const result = await apiRequest(
-                `${API}/available-slots?type=${encodeURIComponent(type)}`
-            );
-
-            const data = getData(result);
-
-            availableSlotData = getRows(data);
-
-            if (!availableSlotData.length) {
-                dom.requestSlotSelect.innerHTML = `
-                    <option value="">
-                        Không còn vị trí phù hợp
-                    </option>
-                `;
-                return;
-            }
-
-            const proposedSlotId = getProposedSlotId(item);
-
-            // -------------------------------------------------
-            // Ô TÔ: chỉ chọn vị trí B2
-            // -------------------------------------------------
-
-            if (car) {
-                const carSlots = availableSlotData.filter((slot) => {
-                    const code = getSlotCode(slot);
-
-                    const area = String(
-                        slot.MaKhuVuc ??
-                        slot.MaBaiXe ??
-                        slot.Zone ??
-                        ""
-                    ).toUpperCase();
-
-                    return (
-                        area.includes("B2") ||
-                        code.startsWith("B2")
-                    );
-                });
-
-                const slots = carSlots.length
-                    ? carSlots
-                    : availableSlotData;
-
-                dom.requestSlotSelect.innerHTML = `
-                    <option value="">
-                        Chọn vị trí ô tô
-                    </option>
-
-                    ${slots.map((slot) => {
-                        const id = getSlotId(slot);
-                        const code = getSlotCode(slot);
-
-                        const selected =
-                            String(id) === String(proposedSlotId)
-                                ? "selected"
-                                : "";
-
-                        return `
-                            <option
-                                value="${escapeHTML(id)}"
-                                ${selected}>
-                                ${escapeHTML(code)}
-                            </option>
-                        `;
-                    }).join("")}
-                `;
-
-                return;
-            }
-
-            // -------------------------------------------------
-            // XE MÁY: chọn Zone A hoặc Zone B
-            // -------------------------------------------------
-
-            const zoneA = [];
-            const zoneB = [];
-
-            availableSlotData.forEach((slot) => {
-                const zone = getSlotZone(slot);
-
-                if (zone === "A") {
-                    zoneA.push(slot);
-                }
-
-                if (zone === "B") {
-                    zoneB.push(slot);
-                }
-            });
-
-            const buildZoneOption = (zone, slots) => {
-                if (!slots.length) return "";
-
-                return `
-                    <option
-                        value="${zone}"
-                        data-zone="${zone}">
-                        Zone ${zone} · Còn ${slots.length} vị trí
-                    </option>
-                `;
-            };
-
-            dom.requestSlotSelect.innerHTML = `
-                <option value="">
-                    Chọn khu vực gửi xe
-                </option>
-
-                ${buildZoneOption("A", zoneA)}
-                ${buildZoneOption("B", zoneB)}
-            `;
-
-            if (proposedSlotId) {
-                const proposed = availableSlotData.find(
-                    slot =>
-                        String(getSlotId(slot)) ===
-                        String(proposedSlotId)
-                );
-
-                if (
-                    proposed &&
-                    getSlotStatus(proposed) === "available"
-                ) {
-                    const zone = getSlotZone(proposed);
-
-                    const option = [
-                        ...dom.requestSlotSelect.options
-                    ].find(item => item.dataset.zone === zone);
-
-                    if (option) {
-                        option.selected = true;
-                        selectedBikeZone = zone;
-                    }
-                }
-            }
-
-        } catch (error) {
-            console.error("Lỗi tải vị trí trống:", error);
-
-            dom.requestSlotSelect.innerHTML = `
-                <option value="">
-                    Không thể tải vị trí trống
-                </option>
-            `;
-        }
+        const result = await apiRequest(`${API}/available-slots?type=${encodeURIComponent(type)}`);
+        availableSlotData = getRows(getData(result));
+        const select = dom.requestAlternateSlot;
+        if (!select) return;
+        select.innerHTML = `<option value="">Chọn vị trí ô tô còn trống</option>` + availableSlotData.map(slot =>
+            `<option value="${escapeHTML(getSlotId(slot))}">${escapeHTML(getSlotCode(slot))} · ${escapeHTML(slot.TenKhuVuc || "")}</option>`
+        ).join("");
     }
 
-    // =====================================================
-    // 18. SLOT SELECTION FOR REQUEST
-    // =====================================================
-
-    dom.requestSlotSelect?.addEventListener("change", () => {
-        const option =
-            dom.requestSlotSelect.selectedOptions[0];
-
-        if (!option) {
-            selectedBikeZone = null;
-            return;
-        }
-
-        selectedBikeZone = option.dataset.zone ?? null;
-    });
-
-    function getSelectedSlotId() {
-        const option =
-            dom.requestSlotSelect?.selectedOptions[0];
-
-        if (!option || !option.value) {
-            return null;
-        }
-
-        // Xe máy: value là A/B.
-        // Tìm một vị trí trống thực tế trong zone.
-
-        if (option.dataset.zone) {
-            const zone = option.dataset.zone;
-
-            const slot = availableSlotData.find((item) => {
-                return (
-                    getSlotZone(item) === zone &&
-                    getSlotStatus(item) === "available"
-                );
-            });
-
-            return slot ? getSlotId(slot) : null;
-        }
-
-        // Ô tô: value là ID vị trí B2.
-        return option.value;
-    }
-
-    // =====================================================
-    // 19. APPROVE REQUEST
-    // =====================================================
-
-    async function approveRequest() {
+    async function approveRequest(slotId = null) {
         if (!selectedRequest || isApproving) return;
-
         const id = getRequestId(selectedRequest);
-        const slotId = getSelectedSlotId();
-
-        if (!slotId) {
-            showToast(
-                "Vui lòng chọn khu vực hoặc vị trí đỗ xe hợp lệ.",
-                "warning"
-            );
-            return;
+        const isMotorcycle = String(getVehicleType(selectedRequest)).toUpperCase() === "XE_MAY";
+        const chosenSlot = slotId || getProposedSlotId(selectedRequest);
+        if (!chosenSlot) return showToast("Yêu cầu chưa có vị trí đề xuất hợp lệ.", "warning");
+        if (isMotorcycle && String(chosenSlot) !== String(getProposedSlotId(selectedRequest))) {
+            return showToast("Xe máy chỉ được duyệt vị trí cư dân đề xuất.", "warning");
         }
-
-        const confirmed = confirm(
-            "Bạn có chắc chắn muốn chấp nhận vị trí gửi xe đã chọn?"
-        );
-
-        if (!confirmed) return;
-
-        const button = dom.approveRequestBtn;
-
+        if (!confirm("Xác nhận duyệt yêu cầu tại vị trí đã chọn?")) return;
+        const button = slotId ? dom.approveAlternateSlotBtn : dom.approveRequestBtn;
         try {
             isApproving = true;
-
             setButtonLoading(button, true);
-
-            const parsedSlotId = Number(slotId);
-
-            await apiRequest(
-                `${API}/requests/${encodeURIComponent(id)}/approve`,
-                {
-                    method: "PATCH",
-                    body: JSON.stringify({
-                        maChoDo: Number.isFinite(parsedSlotId)
-                            ? parsedSlotId
-                            : slotId
-                    })
-                }
-            );
-
+            await apiRequest(`${API}/requests/${encodeURIComponent(id)}/approve`, {
+                method: "PATCH", body: JSON.stringify({ maChoDo: Number(chosenSlot) })
+            });
             showToast("Đã duyệt yêu cầu gửi xe.");
-
             closeRequestModal();
-
-            await Promise.all([
-                loadSummary(),
-                loadRequests(),
-                loadParking(),
-                loadVehicles()
-            ]);
-
+            await Promise.all([loadSummary(), loadRequests(), loadParking(), loadVehicles()]);
         } catch (error) {
             console.error("Lỗi duyệt yêu cầu:", error);
             showToast(getErrorMessage(error), "error");
-
         } finally {
             isApproving = false;
             setButtonLoading(button, false);
         }
     }
 
-    // =====================================================
-    // 20. REJECT REQUEST
-    // =====================================================
-
     async function rejectRequest() {
         if (!selectedRequest || isRejecting) return;
-
         const id = getRequestId(selectedRequest);
-        const reason = dom.requestNote?.value.trim() || "";
-
-        if (!reason) {
-            showToast(
-                "Vui lòng nhập lý do từ chối.",
-                "warning"
-            );
-
-            dom.requestNote?.focus();
-            return;
-        }
-
-        const confirmed = confirm(
-            "Bạn có chắc chắn muốn từ chối đề xuất gửi xe này?"
-        );
-
-        if (!confirmed) return;
-
-        const button = dom.rejectRequestBtn;
-
+        const reason = prompt("Nhập lý do từ chối yêu cầu:");
+        if (reason === null) return;
+        if (!reason.trim()) return showToast("Vui lòng nhập lý do từ chối.", "warning");
+        if (!confirm("Bạn chắc chắn muốn từ chối yêu cầu này?")) return;
         try {
             isRejecting = true;
-
-            setButtonLoading(button, true);
-
-            await apiRequest(
-                `${API}/requests/${encodeURIComponent(id)}/reject`,
-                {
-                    method: "PATCH",
-                    body: JSON.stringify({ reason })
-                }
-            );
-
+            setButtonLoading(dom.rejectRequestBtn, true);
+            await apiRequest(`${API}/requests/${encodeURIComponent(id)}/reject`, {
+                method: "PATCH", body: JSON.stringify({ reason: reason.trim() })
+            });
             showToast("Đã từ chối yêu cầu.");
-
             closeRequestModal();
-
-            await Promise.all([
-                loadSummary(),
-                loadRequests(),
-                loadParking()
-            ]);
-
+            await Promise.all([loadSummary(), loadRequests(), loadParking()]);
         } catch (error) {
             console.error("Lỗi từ chối yêu cầu:", error);
             showToast(getErrorMessage(error), "error");
-
         } finally {
             isRejecting = false;
-            setButtonLoading(button, false);
+            setButtonLoading(dom.rejectRequestBtn, false);
         }
     }
 
@@ -2130,29 +1860,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =====================================================
-    // 25. EVENTS - REQUEST MODAL
+    // 25. EVENTS - INLINE REQUEST DETAIL
     // =====================================================
 
-    dom.closeRequestModalBtn?.addEventListener(
-        "click",
-        closeRequestModal
-    );
-
-    dom.requestModal?.addEventListener("click", (event) => {
-        if (event.target === dom.requestModal) {
-            closeRequestModal();
-        }
+    dom.closeRequestDetailBtn?.addEventListener("click", closeRequestModal);
+    dom.approveRequestBtn?.addEventListener("click", () => approveRequest());
+    dom.rejectRequestBtn?.addEventListener("click", rejectRequest);
+    dom.changeSlotBtn?.addEventListener("click", async () => {
+        if (!selectedRequest || String(getVehicleType(selectedRequest)).toUpperCase() !== "O_TO") return;
+        try {
+            await loadAvailableSlots(selectedRequest);
+            if (!availableSlotData.length) return showToast("Không còn vị trí ô tô trống.", "warning");
+            dom.requestAlternateSlotWrap?.classList.remove("hidden");
+            dom.requestAlternateSlot?.focus();
+        } catch (error) { showToast(getErrorMessage(error), "error"); }
     });
-
-    dom.approveRequestBtn?.addEventListener(
-        "click",
-        approveRequest
-    );
-
-    dom.rejectRequestBtn?.addEventListener(
-        "click",
-        rejectRequest
-    );
+    dom.approveAlternateSlotBtn?.addEventListener("click", () => {
+        const slotId = dom.requestAlternateSlot?.value;
+        if (!slotId) return showToast("Hãy chọn vị trí ô tô thay thế.", "warning");
+        approveRequest(slotId);
+    });
 
     // =====================================================
     // 26. EVENTS - REVOKE VEHICLE
@@ -2241,6 +1968,21 @@ document.addEventListener("DOMContentLoaded", () => {
             closeSlotDetail();
         }
     });
+
+    // Nhận yêu cầu mới từ Socket.IO (adminSocket.js đã khởi tạo window.adminSocket).
+    if (window.adminSocket) {
+        window.adminSocket.off("vehicle:request:new");
+        window.adminSocket.on("vehicle:request:new", payload => {
+            requestPage = 1;
+            loadRequests();
+            loadSummary();
+            showToast(`Có yêu cầu gửi xe mới${payload?.vehiclePlate ? `: ${payload.vehiclePlate}` : ""}.`, "warning");
+            window.dispatchEvent(new CustomEvent("qltn:vehicle-request-new", { detail: payload }));
+        });
+        window.adminSocket.on("vehicle:request:updated", () => {
+            loadRequests(); loadSummary(); loadParking(); loadVehicles();
+        });
+    }
 
     // =====================================================
     // 32. LOAD ALL

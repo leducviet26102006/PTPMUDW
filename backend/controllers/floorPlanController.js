@@ -11,7 +11,7 @@ import {
     remindPaymentDAO
 } from "../DAO/floorPlanDAO.js";
 
-import { emitToResident } from "../socket/socket.js";
+import { emitToAccounts } from "../socket/socket.js";
 /* =====================================================
    1. LẤY SƠ ĐỒ MẶT BẰNG THEO TẦNG
    GET /api/admin/floorPlans/floor/:floor
@@ -169,17 +169,17 @@ export const remindPayment = async (req, res) => {
         }
 
         // Gửi thông báo realtime qua Socket.IO
-        emitToResident({
-            accountIds: result.accountIds,
-            event: "notification:new",
-            data: {
-                MaThongBao: result.maThongBao,
-                TieuDe: result.title,
-                NoiDung: result.content,
-                LoaiThongBao: "THANH_TOAN",
-                NgayDang: new Date()
-            }
-        });
+        emitToAccounts({
+    accountIds: result.accountIds,
+    event: "notification:new",
+    data: {
+        MaThongBao: result.maThongBao,
+        TieuDe: result.title,
+        NoiDung: result.content,
+        LoaiThongBao: "THANH_TOAN",
+        NgayDang: new Date()
+    }
+});
 
         return res.status(200).json({
             success: true,

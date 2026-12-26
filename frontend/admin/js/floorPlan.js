@@ -1,17 +1,3 @@
-/* =========================================================
-   QLTN - QUẢN LÝ MẶT BẰNG / SƠ ĐỒ TẦNG
-
-   Phụ thuộc:
-   - api.js: apiRequest()
-   - theme.css / theme.js
-   - lucide (không bắt buộc)
-
-   API:
-   GET  /api/admin/floorPlans/floor/:soTang
-   GET  /api/admin/floorPlans/detail/:maMatBang
-   POST /api/admin/floorPlans/remind-payment
-========================================================= */
-
 "use strict";
 
 document.addEventListener("DOMContentLoaded", initFloorPlan);
@@ -296,35 +282,6 @@ function statusBadge(status) {
     `;
 }
 
-
-// =========================================================
-// 5. GỌI API
-// =========================================================
-
-async function requestJSON(url, options = {}) {
-    // Ưu tiên apiRequest của dự án để giữ cơ chế xác thực.
-    if (typeof window.apiRequest === "function") {
-        return await window.apiRequest(url, options);
-    }
-
-    const response = await fetch(url, {
-        credentials: "same-origin",
-        ...options,
-        headers: {
-            ...(options.headers || {})
-        }
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(
-            data.message || `Lỗi HTTP ${response.status}`
-        );
-    }
-
-    return data;
-}
 
 
 function createIcons() {
@@ -694,7 +651,7 @@ async function loadFloorData(floor) {
     const requestId = ++floorRequestId;
 
     try {
-        const result = await requestJSON(
+        const result = await apiRequest(
             `${FLOOR_API}/${floor}`
         );
 
@@ -1836,7 +1793,7 @@ async function loadRoomDetail(room) {
     openModal();
 
     try {
-        const result = await requestJSON(
+        const result = await apiRequest(
             DETAIL_API(maMatBang)
         );
 
@@ -1938,7 +1895,7 @@ async function remindPayment() {
     button.textContent = "Đang gửi...";
 
     try {
-        const result = await requestJSON(
+        const result = await apiRequest(
             REMIND_API,
             {
                 method: "POST",
