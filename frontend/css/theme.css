@@ -822,3 +822,16 @@ html[data-theme="dark"] body:has(#systemSettings)
 .text-slate-400 {
     color: #8b949e !important;
 }
+
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}

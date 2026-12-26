@@ -1,7 +1,16 @@
-
 import { Router } from "express";
 import { connectDB } from "../config/database.js";
-import jwt from "jsonwebtoken";
+import sql from "mssql";
+import bcrypt from "bcrypt";
+
+import {
+    createAccessToken,
+    createRefreshToken,
+    hashRefreshToken,
+    getRefreshCookieOptions,
+    REFRESH_TOKEN_DAYS,
+    REFRESH_TOKEN_COOKIE
+} from "../utils/tokenUtils.js";
 
 const router = Router();
 
@@ -19,14 +28,20 @@ router.post("/api/login", async (req, res) => {
         const pool = await connectDB();
 
         const result = await pool.request()
-            .input("username", username)
-            .input("password", password)
+            .input("username", sql.NVarChar, username.trim())
             .query(`
-                SELECT *
+                SELECT
+                    MaTaiKhoan,
+                    TenDangNhap,
+                    MatKhau,
+                    MaVaiTro,
+                    MaCuDan,
+                    MaCongTy,
+                    MaKyThuat,
+                    TrangThai
                 FROM TaiKhoan
                 WHERE TenDangNhap = @username
-                AND MatKhau = @password
-                AND TrangThai = 1
+                  AND TrangThai = 1
             `);
 
         if (result.recordset.length === 0) {
@@ -38,6 +53,18 @@ router.post("/api/login", async (req, res) => {
 
         const account = result.recordset[0];
 
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            account.MatKhau
+        );
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Tên đăng nhập hoặc mật khẩu không chính xác"
+            });
+        }
+
         const roleRedirect = {
             1: "/Resident/Dashboard.html",
             2: "/company/pages/home.html",
@@ -45,19 +72,36 @@ router.post("/api/login", async (req, res) => {
             4: "/admin/pages/home.html"
         };
 
-        const accessToken = jwt.sign(
-            {
-                id: account.MaTaiKhoan,
-                username: account.TenDangNhap,
-                role: account.MaVaiTro,
-                maCuDan: account.MaCuDan,
-                maCongTy: account.MaCongTy,
-                maKyThuat: account.MaKyThuat
-            },
-            process.env.JWT_ACCESS_SECRET,
-            {
-                expiresIn: process.env.JWT_ACCESS_EXPIRES || "15m"
-            }
+        const accessToken = createAccessToken(account);
+
+        const refreshToken = createRefreshToken();
+        const refreshTokenHash = hashRefreshToken(refreshToken);
+
+        const expiresAt = new Date(
+            Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
+        );
+
+        await pool.request()
+            .input("MaTaiKhoan", sql.Int, account.MaTaiKhoan)
+            .input("TokenHash", sql.Char(64), refreshTokenHash)
+            .input("NgayHetHan", sql.DateTime2, expiresAt)
+            .query(`
+                INSERT INTO RefreshTokens (
+                    MaTaiKhoan,
+                    TokenHash,
+                    NgayHetHan
+                )
+                VALUES (
+                    @MaTaiKhoan,
+                    @TokenHash,
+                    @NgayHetHan
+                )
+            `);
+
+        res.cookie(
+            REFRESH_TOKEN_COOKIE,
+            refreshToken,
+            getRefreshCookieOptions()
         );
 
         return res.status(200).json({
@@ -73,7 +117,7 @@ router.post("/api/login", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Lỗi đăng nhập:", error.message);
+        console.error("Lỗi đăng nhập:", error);
 
         return res.status(500).json({
             success: false,
@@ -81,5 +125,7 @@ router.post("/api/login", async (req, res) => {
         });
     }
 });
+
+
 
 export default router;

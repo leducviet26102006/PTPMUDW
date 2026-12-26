@@ -169,78 +169,6 @@ function refreshIcons() {
 }
 
 // =====================================
-// 5. GỌI API
-// =====================================
-
-// =====================================
-// 5. GỌI API BẰNG JWT ACCESS TOKEN
-// =====================================
-
-async function apiRequest(url, options = {}) {
-    const token = sessionStorage.getItem("qltn_access_token");
-
-    // Kiểm tra Access Token
-    if (!token) {
-        sessionStorage.removeItem("qltn_user");
-        window.location.href = "/login.html";
-        throw new Error("Bạn chưa đăng nhập hoặc Access Token không tồn tại!");
-    }
-
-    const headers = {
-        ...options.headers,
-        Authorization: `Bearer ${token}`,
-    };
-
-    // Chỉ thêm Content-Type khi gửi JSON
-    if (options.body && !(options.body instanceof FormData)) {
-        headers["Content-Type"] = "application/json";
-    }
-
-    const response = await fetch(url, {
-        ...options,
-        headers,
-        credentials: "omit",
-    });
-
-    // Đọc dữ liệu trả về
-    const contentType = response.headers.get("content-type") || "";
-
-    let result = null;
-
-    if (contentType.includes("application/json")) {
-        result = await response.json();
-    } else {
-        result = await response.text();
-    }
-
-    // Xử lý Access Token hết hạn hoặc không hợp lệ
-    if (response.status === 401) {
-        sessionStorage.removeItem("qltn_access_token");
-        sessionStorage.removeItem("qltn_user");
-
-        window.location.href = "/login.html";
-
-        throw new Error(
-            result?.message || "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!"
-        );
-    }
-
-    // Xử lý lỗi API
-    if (!response.ok) {
-        const message =
-            result?.message ||
-            result?.error ||
-            result?.detail ||
-            (typeof result === "string" ? result : null) ||
-            `Lỗi HTTP ${response.status}`;
-
-        throw new Error(message);
-    }
-
-    return result;
-}
-
-// =====================================
 // 6. CHUẨN HÓA DỮ LIỆU
 // =====================================
 
@@ -288,7 +216,7 @@ function normalizeCompany(item) {
 
     note: item.GhiChu ?? item.ghiChu ?? item.note ?? "",
 
-    status: item.TrangThai ?? item.trangThai ?? item.status ?? "",
+    
   };
 }
 

@@ -7,7 +7,8 @@ const router = Router();
 // API lấy hồ sơ cư dân đang đăng nhập
 router.get("/profile", async (req, res) => {
     try {
-        const maCuDan = req.session.user?.maCuDan;
+        // Lấy mã cư dân từ thông tin JWT đã được giải mã
+        const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
             return res.status(401).json({
@@ -91,7 +92,8 @@ router.get("/profile", async (req, res) => {
 // API cập nhật hồ sơ cư dân
 router.put("/profile", async (req, res) => {
     try {
-        const maCuDan = req.session.user?.maCuDan;
+        // Lấy mã cư dân từ thông tin JWT đã được giải mã
+        const maCuDan = req.user?.maCuDan;
 
         if (!maCuDan) {
             return res.status(401).json({
@@ -176,4 +178,3 @@ router.put("/profile", async (req, res) => {
 });
 
 export default router;
-

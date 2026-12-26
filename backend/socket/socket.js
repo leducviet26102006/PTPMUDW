@@ -1,43 +1,191 @@
 
 import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
 
-let io;
 
-export function initSocket(server, sessionMiddleware) {
-    io = new Server(server);
+let io = null;
 
-    // Sử dụng chung session với Express
-    io.engine.use(sessionMiddleware);
-
-    // Kiểm tra quyền truy cập Socket
-    io.use((socket, next) => {
-        const session = socket.request.session;
-
-        if (!session || session.role !== "ADMIN") {
-            return next(new Error("Không có quyền truy cập"));
+// Khởi tạo Socket.IO
+export const initSocket = (server) => {
+    io = new Server(server, {
+        cors: {
+            origin: true,
+            credentials: true
         }
-
-        next();
     });
 
-    io.on("connection", socket => {
-        console.log("Admin đã kết nối Socket:", socket.id);
+    // Xác thực JWT trước khi cho phép kết nối
+    io.use((socket, next) => {
+        try {
+            const token = socket.handshake.auth?.token;
 
-        // Đưa Admin vào phòng riêng
-        socket.join("ADMIN");
+            if (!token) {
+                return next(new Error("UNAUTHORIZED"));
+            }
 
-        socket.on("disconnect", () => {
-            console.log("Admin đã ngắt kết nối:", socket.id);
+            const decoded = jwt.verify(
+                token,
+                process.env.JWT_ACCESS_SECRET
+            );
+
+            const role = Number(decoded.role);
+
+            if (![1, 2, 3, 4].includes(role)) {
+                return next(new Error("FORBIDDEN"));
+            }
+
+            socket.user = {
+                id: decoded.id,
+                username: decoded.username,
+                role
+            };
+
+            next();
+
+        } catch (error) {
+            return next(new Error("UNAUTHORIZED"));
+        }
+    });
+
+    // Xử lý khi người dùng kết nối thành công
+    io.on("connection", (socket) => {
+        const { id, username, role } = socket.user;
+
+        console.log(
+            `Tài khoản ${username} (role ${role}) đã kết nối Socket.IO`
+        );
+
+        // Phân phòng theo vai trò
+        switch (role) {
+            case 1:
+                socket.join("cudan");
+
+                // Phòng riêng của từng tài khoản cư dân
+                socket.join(`resident:${id}`);
+                break;
+
+            case 2:
+                socket.join("congty");
+                break;
+
+            case 3:
+                socket.join("kythuat");
+                break;
+
+            case 4:
+                socket.join("admins");
+                break;
+        }
+
+        // Ngắt kết nối
+        socket.on("disconnect", (reason) => {
+            console.log(
+                `Tài khoản ${username} đã ngắt kết nối: ${reason}`
+            );
         });
     });
 
-    return io;
-}
+    console.log("Socket.IO đã khởi tạo thành công");
 
-export function getIO() {
+    return io;
+};
+
+
+// ================================================
+// GỬI THÔNG BÁO ĐẾN TẤT CẢ ADMIN
+// ================================================
+
+export const emitToAdmins = (event, data) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    io.to("admins").emit(event, data);
+
+    return true;
+};
+
+
+// ================================================
+// GỬI THÔNG BÁO THEO VAI TRÒ
+// ================================================
+
+export const emitToUser = ({ roles, event, data }) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    if (!Array.isArray(roles) || !event) {
+        console.error("Thiếu roles hoặc event");
+        return false;
+    }
+
+    const roleRooms = {
+        CUDAN: "cudan",
+        CONGTY: "congty",
+        KYTHUAT: "kythuat",
+        ADMIN: "admins"
+    };
+
+    const rooms = roles
+        .map(role => roleRooms[String(role).toUpperCase()])
+        .filter(Boolean);
+
+    if (rooms.length === 0) {
+        console.error("Không tìm thấy phòng Socket.IO phù hợp");
+        return false;
+    }
+
+    io.to(rooms).emit(event, data);
+
+    return true;
+};
+
+
+// ================================================
+// GỬI THÔNG BÁO ĐẾN CƯ DÂN CỤ THỂ
+// ================================================
+
+export const emitToResident = ({ accountIds, event, data }) => {
+    if (!io) {
+        console.error("Socket.IO chưa được khởi tạo");
+        return false;
+    }
+
+    if (!Array.isArray(accountIds) || !event) {
+        console.error("Thiếu accountIds hoặc event");
+        return false;
+    }
+
+    const rooms = [
+        ...new Set(
+            accountIds
+                .filter(id => id !== null && id !== undefined)
+                .map(id => `resident:${id}`)
+        )
+    ];
+
+    if (rooms.length === 0) {
+        console.error("Không tìm thấy tài khoản cư dân nhận thông báo");
+        return false;
+    }
+
+    io.to(rooms).emit(event, data);
+
+    return true;
+};
+
+
+// ================================================
+// LẤY INSTANCE SOCKET.IO
+// ================================================
+
+export const getIO = () => {
     if (!io) {
         throw new Error("Socket.IO chưa được khởi tạo");
     }
 
     return io;
-}
+};

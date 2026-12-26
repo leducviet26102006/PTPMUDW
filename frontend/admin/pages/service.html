@@ -1,19 +1,27 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102344">
+    <meta name="description" content="Quản lý dịch vụ và đăng ký sử dụng dịch vụ trong tòa nhà">
     <title>QLTN | Quản lý dịch vụ</title>
 
+    <!-- LIBRARIES -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/css/theme.css">
     <script src="/admin/js/theme.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/shared/auth.js"></script>
+
     <script>
         Auth.checkRole(4);
     </script>
+
+    <!-- TAILWIND CONFIG -->
     <script>
         tailwind.config = {
             theme: {
@@ -33,10 +41,27 @@
     </script>
 
     <style>
-        body {
-            background: #f1f5ff;
+        :root {
+            --service-radius: 16px;
+            --service-gap: 16px;
+            --table-height: 480px;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        /* SIDEBAR */
         .sidebar-collapsed {
             width: 76px !important;
         }
@@ -49,60 +74,7 @@
             justify-content: center;
         }
 
-        .filter-input {
-            width: 100%;
-            padding: 10px 13px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: white;
-            outline: none;
-            font-size: 13px;
-        }
-
-        .filter-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .1);
-        }
-
-        .action-btn {
-            transition: all .2s ease;
-        }
-
-        .action-btn:active {
-            transform: scale(.97);
-        }
-
-        .table-row:hover {
-            background: #f8fafc;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .status-active {
-            color: #047857;
-            background: #d1fae5;
-        }
-
-        .status-paused {
-            color: #b45309;
-            background: #fef3c7;
-        }
-
-        .status-pending {
-            color: #1d4ed8;
-            background: #dbeafe;
-        }
-
-        @media(max-width:767px) {
+        @media (max-width: 767px) {
             #sidebar {
                 position: fixed;
                 top: 0;
@@ -111,16 +83,796 @@
                 height: 100dvh;
                 z-index: 40;
                 transform: translateX(-100%);
+                transition: transform .25s ease;
             }
 
             #sidebar.mobile-open {
                 transform: translateX(0);
             }
         }
+
+        /* COMMON */
+        .page-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--service-gap);
+            align-items: stretch;
+        }
+
+        .service-card {
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--service-radius);
+            box-shadow: 0 2px 8px var(--shadow-color);
+            overflow: hidden;
+        }
+
+        .card-header {
+            min-height: 78px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 750;
+            color: var(--text-primary);
+        }
+
+        .card-description {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all .2s ease;
+            white-space: nowrap;
+        }
+
+        .action-btn:active {
+            transform: scale(.97);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* OVERVIEW */
+        .overview-content {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 15px 18px 17px;
+            gap: 14px;
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 9px 12px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 750;
+            line-height: 1.3;
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        /* CHARTS */
+        .chart-section {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding-top: 13px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chart-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .chart-heading h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-heading span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* BIỂU ĐỒ TRÒN */
+        .overview-card .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overview-card .chart-wrapper canvas {
+            width: 227px !important;
+            height: 227px !important;
+            max-width: 227px;
+            max-height: 227px;
+        }
+
+        /* REVENUE */
+        .revenue-content {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 17px 18px 14px;
+        }
+
+        .revenue-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-shrink: 0;
+        }
+
+        .revenue-summary p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .revenue-summary strong {
+            display: block;
+            margin-top: 7px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .revenue-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: var(--primary-light);
+            color: var(--primary-color);
+            font-size: 11px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        /* BIỂU ĐỒ DOANH THU */
+        .revenue-content .chart-wrapper {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            min-height: 250px;
+        }
+
+        .revenue-content .chart-wrapper canvas {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .revenue-note {
+            flex-shrink: 0;
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* TABLE MANAGEMENT */
+        .management-card {
+            height: var(--table-height);
+            min-height: var(--table-height);
+            max-height: var(--table-height);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .management-card .card-header {
+            flex-shrink: 0;
+        }
+
+        .card-toolbar {
+            flex-shrink: 0;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .filter-input {
+            width: 100%;
+            height: 39px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            outline: none;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 12px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .filter-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .filter-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .table-scroll {
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            overflow: auto;
+            background: var(--bg-card);
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .data-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg-secondary);
+        }
+
+        .data-table th {
+            padding: 12px 13px;
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: .35px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 13px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr {
+            transition: background .15s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pagination-area {
+            flex-shrink: 0;
+            min-height: 54px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .pagination-area p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .pagination-area>div {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-area button {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .pagination-area button:hover {
+            background: var(--bg-hover);
+        }
+
+        .pagination-area button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        /* =====================================================
+           SERVICE MODAL - POPUP THÊM / SỬA DỊCH VỤ
+        ===================================================== */
+
+        .service-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(10, 18, 35, .58);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            animation: serviceBackdropIn .2s ease-out;
+        }
+
+        .service-modal-backdrop.hidden {
+            display: none !important;
+        }
+
+        .service-modal-panel {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            max-height: calc(100vh - 40px);
+            max-height: calc(100dvh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow:
+                0 24px 70px rgba(0, 0, 0, .22),
+                0 4px 14px rgba(0, 0, 0, .08);
+            animation: serviceModalIn .25s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .service-modal-heading {
+            flex-shrink: 0;
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        .service-modal-heading h3 {
+            color: var(--text-primary);
+        }
+
+        .service-modal-heading p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .service-modal-heading button {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            transition: all .2s ease;
+        }
+
+        .service-modal-heading button:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .service-modal-body {
+            min-height: 0;
+            overflow-y: auto;
+            padding: 24px;
+            overscroll-behavior: contain;
+        }
+
+        .service-modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .service-modal-field label {
+            font-size: 13px;
+            font-weight: 650;
+            color: var(--text-primary);
+        }
+
+        .service-modal-field label span {
+            color: #ef4444;
+        }
+
+        .service-modal-field input,
+        .service-modal-field select,
+        .service-modal-field textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            outline: none;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            transition:
+                border-color .2s ease,
+                box-shadow .2s ease,
+                background .2s ease;
+        }
+
+        .service-modal-field textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .service-modal-field input::placeholder,
+        .service-modal-field textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .service-modal-field input:focus,
+        .service-modal-field select:focus,
+        .service-modal-field textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .service-modal-field input:disabled,
+        .service-modal-field select:disabled,
+        .service-modal-field textarea:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .service-modal-field .field-hint {
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .service-modal-footer {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 17px 24px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .service-modal-footer button {
+            min-height: 42px;
+            padding: 0 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: all .2s ease;
+        }
+
+        .service-modal-footer button:active {
+            transform: scale(.97);
+        }
+
+        .service-modal-footer .modal-cancel-btn {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .service-modal-footer .modal-cancel-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .service-modal-footer .modal-save-btn {
+            background: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 2px 7px var(--shadow-color);
+        }
+
+        .service-modal-footer .modal-save-btn:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .service-modal-footer button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @keyframes serviceBackdropIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes serviceModalIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .service-modal-backdrop,
+            .service-modal-panel {
+                animation: none;
+            }
+        }
+
+        /* TOAST */
+        #toast {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+            .page-grid {
+                gap: 12px;
+            }
+
+            .card-header {
+                padding: 14px;
+            }
+
+            .overview-content,
+            .revenue-content {
+                padding-left: 13px;
+                padding-right: 13px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .page-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .management-card {
+                height: 500px;
+                min-height: 500px;
+                max-height: 500px;
+            }
+
+            .filter-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .overview-card .chart-wrapper {
+                height: 250px;
+                min-height: 250px;
+            }
+
+            .overview-card .chart-wrapper canvas {
+                width: 227px !important;
+                height: 227px !important;
+            }
+
+            .revenue-content .chart-wrapper {
+                flex: none;
+                height: 280px;
+                min-height: 280px;
+            }
+
+            .card-title {
+                font-size: 14px;
+            }
+
+            .card-description {
+                font-size: 11px;
+            }
+
+            .service-modal-backdrop {
+                padding: 12px;
+                align-items: center;
+            }
+
+            .service-modal-panel {
+                max-height: calc(100dvh - 24px);
+                border-radius: 16px;
+            }
+
+            .service-modal-heading {
+                padding: 17px 18px;
+            }
+
+            .service-modal-body {
+                padding: 19px 18px;
+            }
+
+            .service-modal-footer {
+                padding: 14px 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .service-modal-backdrop {
+                padding: 8px;
+            }
+
+            .service-modal-panel {
+                max-height: calc(100dvh - 16px);
+                border-radius: 14px;
+            }
+
+            .service-modal-heading {
+                padding: 15px;
+            }
+
+            .service-modal-body {
+                padding: 16px 15px;
+            }
+
+            .service-modal-footer {
+                padding: 12px 15px;
+                flex-direction: column-reverse;
+            }
+
+            .service-modal-footer button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .stat-item {
+                padding: 8px 10px;
+            }
+
+            .stat-icon {
+                width: 31px;
+                height: 31px;
+            }
+
+            .stat-label {
+                font-size: 11px;
+            }
+
+            .stat-value {
+                font-size: 15px;
+            }
+
+            .pagination-area {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 
-<body class="min-h-screen bg-slate-100 text-slate-800">
+<body class="min-h-screen">
 
     <div class="h-screen flex overflow-hidden">
 
@@ -144,76 +896,109 @@
 
                 <a href="../pages/home.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Tổng quan</span>
                 </a>
 
                 <a href="../pages/resident.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Cư dân</span>
                 </a>
 
                 <a href="../pages/company.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="briefcase-business" class="w-5 h-5"></i>
+                    <i data-lucide="briefcase-business" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Doanh nghiệp</span>
                 </a>
 
                 <a href="../pages/floorPlan.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="house" class="w-5 h-5"></i>
+                    <i data-lucide="house" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Mặt bằng</span>
                 </a>
 
                 <a href="../pages/contract.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Hợp đồng</span>
                 </a>
 
                 <a href="../pages/service.html"
-                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
-                    <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Dịch vụ</span>
                 </a>
 
                 <a href="../pages/finance.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Tài chính</span>
                 </a>
 
                 <a href="../pages/staff.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="contact-round" class="w-5 h-5"></i>
+                    <i data-lucide="contact-round" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Nhân viên</span>
                 </a>
 
-                <a href="../pages/report.html"
-                    class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="chart-column" class="w-5 h-5"></i>
-                    <span class="sidebar-label">Báo cáo</span>
-                </a>
+                <!-- REQUEST MENU -->
+                <div id="requestMenu" class="relative group">
+
+                    <button type="button"
+                        class="w-full flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10 transition-colors">
+
+                        <i data-lucide="headset" class="w-5 h-5 shrink-0"></i>
+
+                        <span class="sidebar-label flex-1 text-left">
+                            Tiếp nhận yêu cầu
+                        </span>
+
+                        <i data-lucide="chevron-down"
+                            class="sidebar-label w-4 h-4 transition-transform duration-200 group-hover:rotate-180"></i>
+                    </button>
+
+                    <div id="requestSubmenu"
+                        class="ml-5 mt-1 pl-4 border-l border-white/20 space-y-1 hidden group-hover:block">
+
+                        <a href="../pages/vehicle.html"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-blue-100/80 hover:text-white hover:bg-white/10 transition-colors">
+                            <i data-lucide="car-front" class="w-4 h-4 shrink-0"></i>
+                            <span class="sidebar-label">Quản lý phương tiện</span>
+                        </a>
+
+                        <a href="../pages/apartmentDebt.html"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-blue-100/80 hover:text-white hover:bg-white/10 transition-colors">
+                            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+                            <span class="sidebar-label">Tra cứu công nợ căn hộ</span>
+                        </a>
+
+                    </div>
+                </div>
 
                 <a href="../pages/setting.html"
                     class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
-                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
                     <span class="sidebar-label">Cài đặt</span>
                 </a>
 
             </nav>
 
+            <!-- BUILDING IMAGE -->
             <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
                 <div class="h-28 overflow-hidden">
-                    <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà" class="w-full h-full object-cover">
+                    <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà"
+                        class="w-full h-full object-cover">
                 </div>
             </div>
 
+            <!-- COLLAPSE -->
             <button id="collapseBtn"
                 class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+
                 <i data-lucide="chevrons-left" class="w-4 h-4"></i>
                 <span class="sidebar-label">Thu gọn</span>
+
             </button>
 
         </aside>
@@ -223,7 +1008,8 @@
 
             <!-- HEADER -->
             <header
-                class="sticky top-0 z-20 h-[72px] bg-white/90 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+                class="sticky top-0 z-20 h-[72px] backdrop-blur border-b flex items-center justify-between px-4 md:px-7"
+                style="background:var(--bg-card);border-color:var(--border-color)">
 
                 <div class="flex items-center gap-3 min-w-0">
 
@@ -231,374 +1017,494 @@
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
 
-                    <div
-                        class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
-                        <i data-lucide="search" class="w-4 h-4"></i>
-                        <input class="bg-transparent outline-none text-sm w-full text-slate-700"
-                            placeholder="Tìm kiếm thông tin...">
-                    </div>
+                    <div class="hidden sm:flex items-center gap-2 rounded-full px-4 py-2 w-64 lg:w-80"
+                        style="background:var(--bg-secondary);color:var(--text-muted)">
 
+                        <i data-lucide="search" class="w-4 h-4"></i>
+
+                        <input class="bg-transparent outline-none text-sm w-full"
+                            style="color:var(--text-primary)" placeholder="Tìm kiếm thông tin...">
+
+                    </div>
                 </div>
 
                 <div class="flex items-center gap-4">
 
-                    <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100"
-                        aria-label="Thông báo">
+                    <a href="../pages/notifications.html"
+                        class="relative p-2 rounded-lg hover:bg-slate-100" aria-label="Thông báo">
+
                         <i data-lucide="bell" class="w-5 h-5"></i>
+
                         <span data-bind="notificationCount"
                             class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
+
                     </a>
 
+                    <!-- ADMIN DROPDOWN -->
                     <div class="relative" id="adminDropdownWrapper">
 
                         <button id="adminMenuBtn" type="button"
                             class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer text-left">
 
-                            <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                            <div class="w-9 h-9 rounded-full grid place-items-center"
+                                style="background:var(--primary-light);color:var(--primary-color)">
                                 <i data-lucide="user-round" class="w-5 h-5"></i>
                             </div>
 
                             <div class="hidden sm:block">
-                                <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
-                                <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
+                                <div data-bind="adminName" class="text-sm font-semibold">
+                                    Admin
+                                </div>
+
+                                <div data-bind="adminRole" class="text-xs"
+                                    style="color:var(--text-secondary)">
+                                    Quản trị viên
+                                </div>
                             </div>
 
                             <i id="adminChevron" data-lucide="chevron-down"
-                                class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+                                class="w-4 h-4 transition-transform duration-200"
+                                style="color:var(--text-muted)"></i>
 
                         </button>
 
                         <div id="adminDropdownMenu"
-                            class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+                            class="hidden absolute right-0 mt-2 w-64 rounded-xl shadow-lg border py-2 z-50"
+                            style="background:var(--bg-card);border-color:var(--border-color)">
 
-                            <div class="px-4 py-3 border-b border-slate-100">
+                            <div class="px-4 py-3 border-b"
+                                style="border-color:var(--border-color)">
 
                                 <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+
+                                    <div class="w-10 h-10 rounded-full grid place-items-center"
+                                        style="background:var(--primary-light);color:var(--primary-color)">
                                         <i data-lucide="user-round" class="w-5 h-5"></i>
                                     </div>
 
                                     <div class="min-w-0">
-                                        <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">
-                                            Admin</p>
-                                        <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">
-                                            admin@example.com</p>
+                                        <p data-bind="adminName"
+                                            class="text-sm font-semibold truncate">
+                                            Admin
+                                        </p>
+
+                                        <p data-bind="adminEmail"
+                                            class="text-xs truncate"
+                                            style="color:var(--text-secondary)">
+                                            admin@example.com
+                                        </p>
                                     </div>
+
                                 </div>
 
                                 <span data-bind="adminRole"
-                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
+                                    class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium rounded-full"
+                                    style="background:var(--primary-light);color:var(--primary-color)">
                                     Quản trị viên
                                 </span>
 
                             </div>
 
                             <div class="py-1">
-
                                 <a href="../pages/settingAcount.html"
-                                    class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                                    <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                                    class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-slate-50">
+                                    <i data-lucide="settings" class="w-4 h-4"></i>
                                     Cài đặt tài khoản
                                 </a>
                             </div>
 
-                            <div class="border-t border-slate-100 pt-1">
+                            <div class="border-t pt-1"
+                                style="border-color:var(--border-color)">
+
                                 <button id="logoutBtn" type="button"
                                     class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                     <i data-lucide="log-out" class="w-4 h-4"></i>
                                     <span class="font-medium">Đăng xuất</span>
                                 </button>
+
                             </div>
 
                         </div>
-
                     </div>
-
                 </div>
-
             </header>
 
             <!-- PAGE CONTENT -->
-            <div class="p-4 md:p-7 max-w-[1500px] mx-auto">
+            <div class="p-4 md:p-6 max-w-[1700px] mx-auto">
 
                 <!-- TITLE -->
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
 
                     <div>
-                        <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                        <div class="flex items-center gap-2 text-xs mb-2"
+                            style="color:var(--text-muted)">
+
                             <span>Quản trị</span>
                             <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                            <span class="text-blue-600 font-medium">Dịch vụ</span>
+
+                            <span style="color:var(--primary-color)" class="font-semibold">
+                                Dịch vụ
+                            </span>
                         </div>
 
-                        <h1 class="text-2xl font-bold text-slate-800">Quản lý dịch vụ</h1>
+                        <h1 class="text-2xl font-bold">
+                            Quản lý dịch vụ
+                        </h1>
 
-                        <p class="text-sm text-slate-500 mt-1">
+                        <p class="text-sm mt-1" style="color:var(--text-secondary)">
                             Quản lý các dịch vụ tiện ích và đăng ký sử dụng trong tòa nhà
                         </p>
                     </div>
 
                     <button id="addServiceBtn" type="button"
-                        class="action-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold shadow-md shadow-blue-200 hover:bg-blue-700">
+                        class="action-btn btn-primary">
+
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         Thêm dịch vụ
+
                     </button>
-
                 </div>
 
-                <!-- STATISTICS -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+                <!-- TOP ROW -->
+                <div class="page-grid mb-4">
 
-                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
-                                <i data-lucide="layers" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-xs text-slate-400">Tổng quan</span>
-                        </div>
-                        <p class="text-sm text-slate-500 mt-4">Tổng số dịch vụ</p>
-                        <h3 id="totalServices" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
-                    </div>
+                    <!-- OVERVIEW -->
+                    <section class="service-card overview-card">
 
-                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 grid place-items-center">
-                                <i data-lucide="check-circle" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-xs text-emerald-600 font-medium">Đang cung cấp</span>
-                        </div>
-                        <p class="text-sm text-slate-500 mt-4">Dịch vụ hoạt động</p>
-                        <h3 id="activeServices" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
-                    </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 grid place-items-center">
-                                <i data-lucide="pause-circle" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-xs text-amber-600 font-medium">Tạm dừng</span>
-                        </div>
-                        <p class="text-sm text-slate-500 mt-4">Dịch vụ ngừng hoạt động</p>
-                        <h3 id="pausedServices" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
-                    </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 grid place-items-center">
-                                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-                            </div>
-                            <span class="text-xs text-purple-600 font-medium">Đăng ký</span>
-                        </div>
-                        <p class="text-sm text-slate-500 mt-4">Lượt đăng ký dịch vụ</p>
-                        <h3 id="totalRegistrations" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
-                    </div>
-
-                </div>
-
-                <!-- SERVICE MANAGEMENT -->
-                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
-
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-
-                        <div>
-                            <h2 class="font-bold text-slate-800">Danh sách dịch vụ</h2>
-                            <p class="text-xs text-slate-400 mt-1">Thông tin các dịch vụ đang được quản lý</p>
-                        </div>
-
-                        <button id="refreshServicesBtn" type="button"
-                            class="action-btn flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50">
-                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                            Làm mới
-                        </button>
-
-                    </div>
-
-                    <!-- FILTERS -->
-                    <div class="p-5 border-b border-slate-100">
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-
-                            <div class="relative">
-                                <i data-lucide="search" class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
-                                <input id="searchService" type="text" class="filter-input pl-9"
-                                    placeholder="Tìm theo tên dịch vụ...">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Tổng quan dịch vụ</h2>
+                                <p class="card-description">
+                                    Thống kê tình hình cung cấp dịch vụ
+                                </p>
                             </div>
 
-                            <select id="filterServiceType" class="filter-input">
-                                <option value="">Tất cả loại dịch vụ</option>
-                                <option value="Sinh hoạt">Sinh hoạt</option>
-                                <option value="Tiện ích">Tiện ích</option>
-                                <option value="Gửi xe">Gửi xe</option>
-                                <option value="Khác">Khác</option>
-                            </select>
-
-                            <select id="filterServiceStatus" class="filter-input">
-                                <option value="">Tất cả trạng thái</option>
-                                <option value="Đang hoạt động">Đang hoạt động</option>
-                                <option value="Tạm ngừng">Tạm ngừng</option>
-                            </select>
-
+                            <div class="stat-icon">
+                                <i data-lucide="chart-pie" class="w-5 h-5"></i>
+                            </div>
                         </div>
 
-                    </div>
+                        <div class="overview-content">
 
-                    <!-- TABLE -->
-                    <div class="overflow-x-auto">
+                            <div class="stats-grid">
 
-                        <table class="w-full text-sm text-left whitespace-nowrap">
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i data-lucide="layers" class="w-4 h-4"></i>
+                                    </div>
 
-                            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-                                <tr>
-                                    <th class="px-5 py-4 font-semibold">Dịch vụ</th>
-                                    <th class="px-5 py-4 font-semibold">Loại dịch vụ</th>
-                                    <th class="px-5 py-4 font-semibold">Đơn giá</th>
-                                    <th class="px-5 py-4 font-semibold">Đơn vị tính</th>
-                                    <th class="px-5 py-4 font-semibold">Số đăng ký</th>
-                                    <th class="px-5 py-4 font-semibold">Trạng thái</th>
-                                    <th class="px-5 py-4 font-semibold text-center">Thao tác</th>
-                                </tr>
-                            </thead>
+                                    <p class="stat-label">Tổng số dịch vụ</p>
+                                    <h3 id="totalServices" class="stat-value">--</h3>
+                                </div>
 
-                            <tbody id="serviceTableBody" class="divide-y divide-slate-100">
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                    </div>
 
-                                <!-- JS ĐỔ DỮ LIỆU VÀO ĐÂY -->
+                                    <p class="stat-label">Dịch vụ hoạt động</p>
+                                    <h3 id="activeServices" class="stat-value">--</h3>
+                                </div>
 
-                                <tr>
-                                    <td colspan="7" class="px-5 py-12 text-center text-slate-400">
-                                        <i data-lucide="database" class="w-8 h-8 mx-auto mb-3 opacity-50"></i>
-                                        <p class="text-sm">Chưa có dữ liệu dịch vụ</p>
-                                    </td>
-                                </tr>
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i data-lucide="pause-circle" class="w-4 h-4"></i>
+                                    </div>
 
-                            </tbody>
+                                    <p class="stat-label">Dịch vụ ngừng hoạt động</p>
+                                    <h3 id="pausedServices" class="stat-value">--</h3>
+                                </div>
 
-                        </table>
+                                <div class="stat-item">
+                                    <div class="stat-icon">
+                                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                                    </div>
 
-                    </div>
+                                    <p class="stat-label">Lượt đăng ký dịch vụ</p>
+                                    <h3 id="totalRegistrations" class="stat-value">--</h3>
+                                </div>
+                            </div>
 
-                    <!-- PAGINATION -->
-                    <div class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <!-- USAGE CHART -->
+                            <div class="chart-section">
+                                <div class="chart-heading">
+                                    <h3>Tình hình sử dụng dịch vụ</h3>
+                                    <span>Theo đăng ký hiện tại</span>
+                                </div>
 
-                        <p id="servicePaginationInfo" class="text-xs text-slate-400">
-                            Hiển thị 0 dịch vụ
-                        </p>
+                                <div class="chart-wrapper">
+                                    <canvas id="serviceUsageChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
-                        <div id="servicePagination" class="flex items-center gap-2">
-                            <!-- JS PHÂN TRANG -->
+                    <!-- REVENUE -->
+                    <section class="service-card revenue-card">
+
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Doanh thu dịch vụ</h2>
+                                <p class="card-description">
+                                    Theo dõi doanh thu thực tế đã thu
+                                </p>
+                            </div>
+
+                            <div class="stat-icon">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
+                            </div>
                         </div>
 
-                    </div>
+                        <div class="revenue-content">
 
-                </section>
+                            <div class="revenue-summary">
+                                <div>
+                                    <p>Tổng doanh thu đã thu</p>
+                                    <strong id="serviceRevenueTotal">--</strong>
+                                </div>
 
-                <!-- REGISTRATION MANAGEMENT -->
-                <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+                                <span class="revenue-badge">
+                                    <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                                    Doanh thu
+                                </span>
+                            </div>
 
-                    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="chart-heading">
+                                <h3>Biến động doanh thu</h3>
+                                <span>Theo tháng</span>
+                            </div>
 
-                        <div>
-                            <h2 class="font-bold text-slate-800">Đăng ký sử dụng dịch vụ</h2>
-                            <p class="text-xs text-slate-400 mt-1">
-                                Theo dõi các yêu cầu đăng ký dịch vụ từ cư dân và doanh nghiệp
+                            <div class="chart-wrapper">
+                                <canvas id="serviceRevenueChart"></canvas>
+                            </div>
+
+                            <p class="revenue-note">
+                                * Chỉ tính các khoản thanh toán đã được xác nhận.
                             </p>
                         </div>
-
-                        <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold">
-                            <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline-block mr-1"></i>
-                            Danh sách đăng ký
-                        </span>
-
-                    </div>
-
-                    <div class="p-5 border-b border-slate-100">
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-
-                            <div class="relative">
-                                <i data-lucide="search" class="absolute left-3 top-3 w-4 h-4 text-slate-400"></i>
-                                <input id="searchRegistration" type="text" class="filter-input pl-9"
-                                    placeholder="Tìm theo người đăng ký hoặc dịch vụ...">
-                            </div>
-
-                            <select id="filterRegistrationStatus" class="filter-input">
-                                <option value="">Tất cả trạng thái đăng ký</option>
-                                <option value="Chờ xác nhận">Chờ xác nhận</option>
-                                <option value="Đã xác nhận">Đã xác nhận</option>
-                                <option value="Đã từ chối">Đã từ chối</option>
-                            </select>
-
-                        </div>
-
-                    </div>
-
-                    <div class="overflow-x-auto">
-
-                        <table class="w-full text-sm text-left whitespace-nowrap">
-
-                            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-                                <tr>
-                                    <th class="px-5 py-4 font-semibold">Người đăng ký</th>
-                                    <th class="px-5 py-4 font-semibold">Dịch vụ</th>
-                                    <th class="px-5 py-4 font-semibold">Đối tượng</th>
-                                    <th class="px-5 py-4 font-semibold">Ngày đăng ký</th>
-                                    <th class="px-5 py-4 font-semibold">Trạng thái</th>
-                                    <th class="px-5 py-4 font-semibold text-center">Thao tác</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="registrationTableBody" class="divide-y divide-slate-100">
-
-                                <!-- JS ĐỔ DỮ LIỆU VÀO ĐÂY -->
-
-                                <tr>
-                                    <td colspan="6" class="px-5 py-12 text-center text-slate-400">
-                                        <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-3 opacity-50"></i>
-                                        <p>Chưa có đăng ký dịch vụ</p>
-                                    </td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                    <div class="px-5 py-4 border-t border-slate-100">
-                        <p id="registrationPaginationInfo" class="text-xs text-slate-400">
-                            Hiển thị 0 đăng ký
-                        </p>
-                    </div>
-
-                </section>
-
-                <!-- BOTTOM NOTE -->
-                <div class="flex items-center gap-2 pb-5 text-xs text-slate-400">
-                    <i data-lucide="info" class="w-4 h-4"></i>
-                    Dữ liệu dịch vụ và đăng ký được quản lý tập trung trong hệ thống.
+                    </section>
                 </div>
 
+                <!-- BOTTOM ROW -->
+                <div class="page-grid mb-4">
+
+                    <!-- SERVICE MANAGEMENT -->
+                    <section class="service-card management-card">
+
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Danh sách dịch vụ</h2>
+                                <p class="card-description">
+                                    Thông tin các dịch vụ đang được quản lý
+                                </p>
+                            </div>
+
+                            <button id="refreshServicesBtn" type="button"
+                                class="action-btn btn-outline">
+
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                Làm mới
+
+                            </button>
+                        </div>
+
+                        <!-- FILTERS -->
+                        <div class="card-toolbar">
+                            <div class="filter-grid">
+
+                                <div class="relative">
+                                    <i data-lucide="search"
+                                        class="absolute left-3 top-3 w-4 h-4"
+                                        style="color:var(--text-muted)"></i>
+
+                                    <input id="searchService" type="text"
+                                        class="filter-input pl-9"
+                                        placeholder="Tìm theo tên dịch vụ...">
+                                </div>
+
+                                <select id="filterServiceType" class="filter-input">
+                                    <option value="">Tất cả loại dịch vụ</option>
+                                    <option value="SINH_HOAT">Sinh hoạt</option>
+                                    <option value="TIEN_ICH">Tiện ích</option>
+                                    <option value="GUI_XE">Gửi xe</option>
+                                    <option value="VE_SINH">Vệ sinh</option>
+                                    <option value="SUA_CHUA">Sửa chữa</option>
+                                    <option value="KHAC">Khác</option>
+                                </select>
+
+                                <select id="filterServiceStatus" class="filter-input">
+                                    <option value="">Tất cả trạng thái</option>
+                                    <option value="HOAT_DONG">Đang hoạt động</option>
+                                    <option value="NGUNG">Tạm ngừng</option>
+                                </select>
+
+                            </div>
+                        </div>
+
+                        <!-- TABLE -->
+                        <div class="table-scroll">
+                            <table class="data-table whitespace-nowrap">
+
+                                <thead>
+                                    <tr>
+                                        <th>Dịch vụ</th>
+                                        <th>Loại dịch vụ</th>
+                                        <th>Đơn giá</th>
+                                        <th>Đơn vị tính</th>
+                                        <th>Số đăng ký</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="serviceTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-10"
+                                            style="color:var(--text-muted)">
+
+                                            <i data-lucide="database"
+                                                class="w-8 h-8 mx-auto mb-3 opacity-50"></i>
+
+                                            <p>Chưa có dữ liệu dịch vụ</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                        <!-- PAGINATION -->
+                        <div class="pagination-area">
+                            <p id="servicePaginationInfo">
+                                Hiển thị 0 dịch vụ
+                            </p>
+
+                            <div id="servicePagination"></div>
+                        </div>
+                    </section>
+
+                    <!-- REGISTRATION MANAGEMENT -->
+                    <section class="service-card management-card">
+
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">
+                                    Đăng ký sử dụng dịch vụ
+                                </h2>
+
+                                <p class="card-description">
+                                    Theo dõi yêu cầu từ cư dân và doanh nghiệp
+                                </p>
+                            </div>
+
+                            <span class="revenue-badge">
+                                <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                                Đăng ký
+                            </span>
+                        </div>
+
+                        <!-- FILTERS -->
+                        <div class="card-toolbar">
+                            <div class="filter-grid">
+
+                                <div class="relative">
+                                    <i data-lucide="search"
+                                        class="absolute left-3 top-3 w-4 h-4"
+                                        style="color:var(--text-muted)"></i>
+
+                                    <input id="searchRegistration" type="text"
+                                        class="filter-input pl-9"
+                                        placeholder="Tìm người đăng ký hoặc dịch vụ...">
+                                </div>
+
+                                <select id="filterRegistrationStatus" class="filter-input">
+                                    <option value="">Tất cả trạng thái đăng ký</option>
+                                    <option value="CHO_DUYET">Chờ xác nhận</option>
+                                    <option value="DA_DUYET">Đã xác nhận</option>
+                                    <option value="TU_CHOI">Đã từ chối</option>
+                                    <option value="DANG_SU_DUNG">Đang sử dụng</option>
+                                    <option value="HOAN_THANH">Hoàn thành</option>
+                                    <option value="DA_HUY">Đã hủy</option>
+                                </select>
+
+                            </div>
+                        </div>
+
+                        <!-- TABLE -->
+                        <div class="table-scroll">
+                            <table class="data-table whitespace-nowrap"
+                                style="min-width:570px">
+
+                                <thead>
+                                    <tr>
+                                        <th>Người đăng ký</th>
+                                        <th>Dịch vụ</th>
+                                        <th>Đối tượng</th>
+                                        <th>Ngày đăng ký</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="registrationTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-10"
+                                            style="color:var(--text-muted)">
+
+                                            <i data-lucide="inbox"
+                                                class="w-8 h-8 mx-auto mb-3 opacity-50"></i>
+
+                                            <p>Chưa có đăng ký dịch vụ</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                        <!-- PAGINATION -->
+                        <div class="pagination-area">
+                            <p id="registrationPaginationInfo">
+                                Hiển thị 0 đăng ký
+                            </p>
+
+                            <div id="registrationPagination"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- NOTE -->
+                <div class="flex items-center gap-2 pb-5 text-xs"
+                    style="color:var(--text-muted)">
+
+                    <i data-lucide="info" class="w-4 h-4"></i>
+
+                    Dữ liệu dịch vụ và đăng ký được quản lý tập trung trong hệ thống.
+                </div>
             </div>
-
         </main>
-
     </div>
 
     <!-- TOAST -->
     <div id="toast"
-        class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        class="hidden fixed bottom-5 right-5 z-[110] rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
+
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i>
         <span id="toastMessage">Thông báo</span>
     </div>
 
     <!-- SCRIPTS -->
     <script src="../js/sidebar_header.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/shared/api.js"></script>
+    <script src="/admin/js/adminSocket.js"></script>
     <script src="../js/service.js"></script>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide) {
+            lucide.createIcons();
+        }
     </script>
 
 </body>
-
 </html>

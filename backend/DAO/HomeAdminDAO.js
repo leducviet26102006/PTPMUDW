@@ -2,18 +2,19 @@
 import { sql, connectDB } from "../config/database.js";
 
 // =========================================================
-// 1. HÀM ĐỊNH DẠNG THỜI GIAN
+// 1. ĐỊNH DẠNG THỜI GIAN
 // =========================================================
 
 function formatRelativeTime(date) {
     if (!date) return "";
 
-    const now = new Date();
     const time = new Date(date);
 
     if (Number.isNaN(time.getTime())) return "";
 
-    const diff = Math.max(0, now - time);
+    const now = new Date();
+    const diff = Math.max(0, now.getTime() - time.getTime());
+
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
@@ -28,7 +29,7 @@ function formatRelativeTime(date) {
 
 
 // =========================================================
-// 2. KIỂM TRA THAM SỐ PHÂN TRANG
+// 2. CHUẨN HÓA PHÂN TRANG
 // =========================================================
 
 function normalizePagination(limit, offset) {
@@ -42,7 +43,10 @@ function normalizePagination(limit, offset) {
         Number.parseInt(offset, 10) || 0
     );
 
-    return { safeLimit, safeOffset };
+    return {
+        safeLimit,
+        safeOffset
+    };
 }
 
 
@@ -69,8 +73,9 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                 [count],
                 createdAt
             FROM (
+
                 -- =====================================
-                -- YÊU CẦU SỬA CHỮA CHƯA HOÀN THÀNH
+                -- 1. YÊU CẦU SỬA CHỮA CHƯA HOÀN THÀNH
                 -- =====================================
 
                 SELECT
@@ -108,7 +113,7 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
 
                 FROM YeuCauSuaChua yc
 
-                JOIN MatBang mb
+                INNER JOIN MatBang mb
                     ON yc.MaMatBang = mb.MaMatBang
 
                 LEFT JOIN CuDan cd
@@ -123,10 +128,12 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                     'DANG_XU_LY'
                 )
 
+
                 UNION ALL
 
+
                 -- =====================================
-                -- ĐĂNG KÝ DỊCH VỤ CHỜ DUYỆT
+                -- 2. ĐĂNG KÝ DỊCH VỤ CHỜ DUYỆT
                 -- =====================================
 
                 SELECT
@@ -150,7 +157,7 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
 
                 FROM DangKyDichVu dk
 
-                JOIN DichVu dv
+                INNER JOIN DichVu dv
                     ON dk.MaDichVu = dv.MaDichVu
 
                 LEFT JOIN CuDan cd
@@ -161,10 +168,12 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
 
                 WHERE dk.TrangThai = 'CHO_DUYET'
 
+
                 UNION ALL
 
+
                 -- =====================================
-                -- HÓA ĐƠN CHƯA THANH TOÁN
+                -- 3. HÓA ĐƠN CHƯA THANH TOÁN
                 -- =====================================
 
                 SELECT
@@ -221,12 +230,25 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                         ELSE 3
                     END AS priority
 
-                FROM HoaDon hd
+                FROM (
+                    SELECT
+                        *,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY
+                                MaHopDong,
+                                NgayLap,
+                                TongTien,
+                                HanThanhToan,
+                                TrangThai
+                            ORDER BY MaHoaDon ASC
+                        ) AS rn
+                    FROM HoaDon
+                ) hd
 
-                JOIN HopDong h
+                INNER JOIN HopDong h
                     ON hd.MaHopDong = h.MaHopDong
 
-                JOIN MatBang mb
+                INNER JOIN MatBang mb
                     ON h.MaMatBang = mb.MaMatBang
 
                 LEFT JOIN CuDan cd
@@ -235,11 +257,12 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                 LEFT JOIN CongTy ct
                     ON h.MaCongTy = ct.MaCongTy
 
-                WHERE hd.TrangThai IN (
-                    'CHUA_THANH_TOAN',
-                    'THANH_TOAN_MOT_PHAN',
-                    'QUA_HAN'
-                )
+                WHERE hd.rn = 1
+                  AND hd.TrangThai IN (
+                      'CHUA_THANH_TOAN',
+                      'THANH_TOAN_MOT_PHAN',
+                      'QUA_HAN'
+                  )
 
             ) AS tasks
 
@@ -286,7 +309,7 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
             FROM (
 
                 -- =====================================
-                -- YÊU CẦU SỬA CHỮA
+                -- 1. YÊU CẦU SỬA CHỮA
                 -- =====================================
 
                 SELECT
@@ -308,7 +331,7 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 FROM YeuCauSuaChua yc
 
-                JOIN MatBang mb
+                INNER JOIN MatBang mb
                     ON yc.MaMatBang = mb.MaMatBang
 
                 LEFT JOIN CuDan cd
@@ -317,10 +340,12 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
                 LEFT JOIN CongTy ct
                     ON yc.MaCongTy = ct.MaCongTy
 
+
                 UNION ALL
 
+
                 -- =====================================
-                -- ĐĂNG KÝ DỊCH VỤ
+                -- 2. ĐĂNG KÝ DỊCH VỤ
                 -- =====================================
 
                 SELECT
@@ -342,7 +367,7 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 FROM DangKyDichVu dk
 
-                JOIN DichVu dv
+                INNER JOIN DichVu dv
                     ON dk.MaDichVu = dv.MaDichVu
 
                 LEFT JOIN CuDan cd
@@ -351,10 +376,12 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
                 LEFT JOIN CongTy ct
                     ON dk.MaCongTy = ct.MaCongTy
 
+
                 UNION ALL
 
+
                 -- =====================================
-                -- THANH TOÁN HÓA ĐƠN
+                -- 3. THANH TOÁN HÓA ĐƠN
                 -- =====================================
 
                 SELECT
@@ -378,10 +405,10 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 FROM ThanhToan tt
 
-                JOIN HoaDon hd
+                INNER JOIN HoaDon hd
                     ON tt.MaHoaDon = hd.MaHoaDon
 
-                JOIN HopDong h
+                INNER JOIN HopDong h
                     ON hd.MaHopDong = h.MaHopDong
 
                 LEFT JOIN CuDan cd
@@ -392,10 +419,12 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 WHERE tt.TrangThai = 'THANH_CONG'
 
+
                 UNION ALL
 
+
                 -- =====================================
-                -- KÝ HỢP ĐỒNG
+                -- 4. KÝ HỢP ĐỒNG
                 -- =====================================
 
                 SELECT
@@ -415,7 +444,7 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 FROM HopDong h
 
-                JOIN MatBang mb
+                INNER JOIN MatBang mb
                     ON h.MaMatBang = mb.MaMatBang
 
                 LEFT JOIN CuDan cd
@@ -426,10 +455,12 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 WHERE h.NgayKy IS NOT NULL
 
+
                 UNION ALL
 
+
                 -- =====================================
-                -- ĐĂNG THÔNG BÁO
+                -- 5. ĐĂNG THÔNG BÁO
                 -- =====================================
 
                 SELECT

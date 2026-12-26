@@ -1,0 +1,2281 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>QLTN | Quản lý phương tiện</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            950: "#0b1730",
+                            900: "#102344",
+                            800: "#17345f",
+                            700: "#24539a",
+                            600: "#2d73d2"
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Áp dụng theme trước khi render -->
+    <script>
+        (() => {
+            try {
+                const settings = JSON.parse(
+                    localStorage.getItem("qltn_admin_settings") || "{}"
+                );
+
+                const theme = settings.theme || "light";
+                document.documentElement.dataset.theme = theme;
+
+                if (theme === "dark") {
+                    document.documentElement.classList.add("dark");
+                } else {
+                    document.documentElement.classList.remove("dark");
+                }
+            } catch (error) {
+                document.documentElement.dataset.theme = "light";
+            }
+        })();
+    </script>
+
+    <!-- Global theme -->
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="/admin/js/theme.js"></script>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/shared/auth.js"></script>
+    <script>Auth.checkRole(4);</script>
+
+    <style>
+        /* =====================================================
+           1. GLOBAL
+        ===================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #sidebar {
+            width: 240px;
+            min-width: 240px;
+            height: 100vh;
+            flex-shrink: 0;
+            overflow-y: auto;
+            transition: width .2s ease, transform .2s ease;
+        }
+
+        #mainContent {
+            flex: 1;
+            min-width: 0;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .sidebar-collapsed {
+            width: 76px !important;
+            min-width: 76px !important;
+        }
+
+        .sidebar-collapsed .sidebar-label {
+            display: none !important;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+        }
+
+        .sidebar-collapsed #buildingInfo {
+            display: none;
+        }
+
+        .page-container {
+            max-width: 1700px;
+            margin: auto;
+        }
+
+        .action-btn {
+            transition: .2s;
+        }
+
+        .action-btn:active {
+            transform: scale(.97);
+        }
+
+        /* =====================================================
+           2. THEME SURFACES
+        ===================================================== */
+
+        .surface-card,
+        .stat-card {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            transition: background-color .2s, border-color .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+
+        .section-divider {
+            border-color: var(--border-color);
+        }
+
+        /* =====================================================
+           3. PARKING HERO
+        ===================================================== */
+
+        .parking-hero {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(
+                    circle at 85% 15%,
+                    rgba(59,130,246,.3),
+                    transparent 30%
+                ),
+                linear-gradient(
+                    120deg,
+                    #0b1730,
+                    #102d55 55%,
+                    #174783
+                );
+        }
+
+        .hero-pattern {
+            background-image:
+                radial-gradient(
+                    rgba(255,255,255,.13) 1px,
+                    transparent 1px
+                );
+            background-size: 19px 19px;
+        }
+
+        /* =====================================================
+           4. DASHBOARD
+        ===================================================== */
+
+        .parking-dashboard {
+            display: grid;
+            grid-template-columns:
+                minmax(0, 1.55fr)
+                minmax(310px, .85fr);
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* =====================================================
+           5. PARKING MAP
+        ===================================================== */
+
+        .parking-map-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding: 8px 3px 12px;
+        }
+
+        .parking-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .zone-tab {
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            transition: .2s;
+        }
+
+        .zone-tab:hover {
+            background: var(--bg-hover);
+        }
+
+        .zone-tab.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        /* =====================================================
+           6. MOTORCYCLE PARKING - B1
+        ===================================================== */
+
+        .motorcycle-parking-layout {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 0;
+        }
+
+        .motorcycle-zone {
+            --zone-color: #1f883d;
+            --zone-bg: #f0fdf4;
+            --zone-border: #bbf7d0;
+
+            position: relative;
+            width: 100%;
+            min-height: 165px;
+            padding: 22px 26px;
+            border: 1px solid var(--zone-border);
+            border-radius: 16px;
+            background: var(--zone-bg);
+            color: var(--text-primary);
+            overflow: hidden;
+            transition: background .3s, border-color .3s;
+        }
+
+        .motorcycle-zone::before {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            right: -55px;
+            top: -85px;
+            border-radius: 50%;
+            background: var(--zone-color);
+            opacity: .055;
+            pointer-events: none;
+        }
+
+        .motorcycle-zone-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .motorcycle-zone-title {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .motorcycle-zone-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 12px;
+            color: var(--zone-color);
+            background: var(--bg-card);
+            border: 1px solid var(--zone-border);
+        }
+
+        .motorcycle-zone-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: .5px;
+        }
+
+        .motorcycle-zone-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .motorcycle-zone-percent {
+            color: var(--zone-color);
+            font-size: 12px;
+            font-weight: 750;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--zone-border);
+            white-space: nowrap;
+        }
+
+        .motorcycle-zone-content {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns:
+                minmax(0, 1fr)
+                minmax(180px, .85fr);
+            align-items: end;
+            gap: 24px;
+        }
+
+        .motorcycle-zone-count {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+        }
+
+        .motorcycle-zone-count strong {
+            color: var(--zone-color);
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .motorcycle-zone-count span,
+        .motorcycle-zone-empty {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .motorcycle-zone-empty {
+            margin-top: 8px;
+        }
+
+        .motorcycle-zone-empty strong {
+            color: var(--text-primary);
+        }
+
+        .motorcycle-zone-progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .motorcycle-zone-progress-track {
+            width: 100%;
+            height: 9px;
+            overflow: hidden;
+            background: var(--bg-hover);
+            border-radius: 20px;
+        }
+
+        .motorcycle-zone-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--zone-color);
+            border-radius: 20px;
+            transition: width .4s ease;
+        }
+
+        .motorcycle-zone.fill-low {
+            --zone-color: #1f883d;
+            --zone-bg: #f0fdf4;
+            --zone-border: #bbf7d0;
+        }
+
+        .motorcycle-zone.fill-medium {
+            --zone-color: #0969da;
+            --zone-bg: #eff6ff;
+            --zone-border: #bfdbfe;
+        }
+
+        .motorcycle-zone.fill-high {
+            --zone-color: #bc4c00;
+            --zone-bg: #fff7ed;
+            --zone-border: #fed7aa;
+        }
+
+        .motorcycle-zone.fill-full {
+            --zone-color: #cf222e;
+            --zone-bg: #fef2f2;
+            --zone-border: #fecaca;
+        }
+
+        html[data-theme="dark"] .motorcycle-zone.fill-low {
+            --zone-color: #3fb950;
+            --zone-bg: #122a1c;
+            --zone-border: #245b36;
+        }
+
+        html[data-theme="dark"] .motorcycle-zone.fill-medium {
+            --zone-color: #79c0ff;
+            --zone-bg: #13283a;
+            --zone-border: #1f3b5d;
+        }
+
+        html[data-theme="dark"] .motorcycle-zone.fill-high {
+            --zone-color: #e3b341;
+            --zone-bg: #332b17;
+            --zone-border: #70401f;
+        }
+
+        html[data-theme="dark"] .motorcycle-zone.fill-full {
+            --zone-color: #ff7b72;
+            --zone-bg: #351b1e;
+            --zone-border: #78343e;
+        }
+
+        /* =====================================================
+           7. CENTRAL LANE
+        ===================================================== */
+
+        .motorcycle-drive-lane {
+            position: relative;
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .motorcycle-drive-lane::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            border-left: 2px dashed var(--border-color);
+        }
+
+        .motorcycle-drive-lane-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 9px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .7px;
+        }
+
+        /* =====================================================
+           8. CAR PARKING - B2
+        ===================================================== */
+
+        .parking-grid[data-zone="B2"] {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(76px, 1fr));
+            grid-template-rows: 112px 64px 112px;
+            gap: 10px 8px;
+            min-width: 900px;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .parking-grid[data-zone="B2"]::before {
+            content: "LÀN ĐƯỜNG CHÍNH     →     →     →";
+            grid-column: 1 / -1;
+            grid-row: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--primary-light);
+            border: 1px dashed var(--primary-border);
+            color: var(--primary-color);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .parking-grid[data-zone="B2"] .parking-slot {
+            grid-row: 1;
+            min-height: 112px;
+            border-radius: 10px;
+        }
+
+        .parking-grid[data-zone="B2"] .parking-slot:nth-child(n+11) {
+            grid-row: 3;
+        }
+
+        .parking-slot {
+            min-height: 82px;
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: .2s;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .parking-slot:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px var(--shadow-color);
+        }
+
+        .parking-slot.occupied {
+            color: #0969da;
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .parking-slot.empty {
+            color: #1f883d;
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+        }
+
+        .parking-slot.maintenance {
+            color: #bc4c00;
+            background: #fff7ed;
+            border-color: #fdba74;
+            cursor: not-allowed;
+        }
+
+        .parking-slot.selected {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        html[data-theme="dark"] .parking-slot.occupied {
+            background: #13283a;
+            border-color: #1f3b5d;
+            color: #79c0ff;
+        }
+
+        html[data-theme="dark"] .parking-slot.empty {
+            background: #122a1c;
+            border-color: #245b36;
+            color: #56d364;
+        }
+
+        html[data-theme="dark"] .parking-slot.maintenance {
+            background: #332b17;
+            border-color: #70401f;
+            color: #e3b341;
+        }
+
+        /* =====================================================
+           9. REQUEST QUEUE - SCROLL + CLICKABLE CARDS
+        ===================================================== */
+
+        #vehicleRequestList {
+            max-height: 490px;
+            min-height: 280px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 transparent;
+            padding: 12px;
+        }
+
+        #vehicleRequestList::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #vehicleRequestList::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #vehicleRequestList::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 20px;
+        }
+
+        #vehicleRequestList::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        .request-item {
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            padding: 14px;
+            cursor: pointer;
+            transition: background .2s, border-color .2s, transform .2s, box-shadow .2s;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            margin-bottom: 9px;
+        }
+
+        .request-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .request-item:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px var(--shadow-color);
+        }
+
+        .request-item.active {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .request-item:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .request-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* =====================================================
+           10. STATUS
+        ===================================================== */
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #dafbe1;
+            color: #1a7f37;
+        }
+
+        .status-pending {
+            background: #fff1e5;
+            color: #953800;
+        }
+
+        .status-ended {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .status-rejected {
+            background: #ffebe9;
+            color: #cf222e;
+        }
+
+        html[data-theme="dark"] .status-active {
+            background: #122a1c;
+            color: #56d364;
+        }
+
+        html[data-theme="dark"] .status-pending {
+            background: #332b17;
+            color: #e3b341;
+        }
+
+        html[data-theme="dark"] .status-ended {
+            background: #21262d;
+            color: #b1bac4;
+        }
+
+        html[data-theme="dark"] .status-rejected {
+            background: #351b1e;
+            color: #ff7b72;
+        }
+
+        /* =====================================================
+           11. INPUTS
+        ===================================================== */
+
+        .filter-input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 13px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .filter-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .filter-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .filter-input:disabled {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .filter-input option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        /* =====================================================
+           12. TABLE
+        ===================================================== */
+
+        .table-row {
+            transition: background .15s;
+        }
+
+        .table-row:hover {
+            background: var(--bg-hover);
+        }
+
+        /* =====================================================
+           13. MODAL
+        ===================================================== */
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, .58);
+            backdrop-filter: blur(4px);
+        }
+
+        #vehicleModal > div {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+        }
+
+        /* =====================================================
+           14. DARK MODE - TEXT AND SURFACES
+        ===================================================== */
+
+        html[data-theme="dark"] #mainContent {
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] .surface-card,
+        html[data-theme="dark"] .stat-card,
+        html[data-theme="dark"] .parking-dashboard > div,
+        html[data-theme="dark"] section.bg-white,
+        html[data-theme="dark"] #vehicleModal > div {
+            background: var(--bg-card);
+            color: #f1f5f9;
+            border-color: var(--border-color);
+        }
+
+        /* Chữ mặc định trong các khu vực nội dung */
+        html[data-theme="dark"] #mainContent h1,
+        html[data-theme="dark"] #mainContent h2,
+        html[data-theme="dark"] #mainContent h3,
+        html[data-theme="dark"] #mainContent h4,
+        html[data-theme="dark"] #mainContent .font-bold,
+        html[data-theme="dark"] #mainContent .font-semibold {
+            color: #f8fafc;
+        }
+
+        /* Các dòng mô tả và chữ phụ */
+        html[data-theme="dark"] #mainContent .text-slate-400,
+        html[data-theme="dark"] #mainContent .text-slate-500,
+        html[data-theme="dark"] #mainContent .text-slate-600 {
+            color: #cbd5e1;
+        }
+
+        /* Các chữ nội dung trong bảng */
+        html[data-theme="dark"] #vehicleTableBody,
+        html[data-theme="dark"] #vehicleTableBody td,
+        html[data-theme="dark"] #vehicleTableBody th {
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] #vehicleTableBody .text-slate-400,
+        html[data-theme="dark"] #vehicleTableBody .text-slate-500,
+        html[data-theme="dark"] #vehicleTableBody .text-slate-600 {
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] table thead {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        html[data-theme="dark"] table thead th {
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #vehicleTableBody tr {
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] .table-row:hover {
+            background: #263449;
+        }
+
+        /* Các đường viền */
+        html[data-theme="dark"] .border-slate-100,
+        html[data-theme="dark"] .border-slate-200,
+        html[data-theme="dark"] .border-slate-300 {
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #334155;
+        }
+
+        /* Nền phụ */
+        html[data-theme="dark"] .bg-slate-50 {
+            background: #1e293b;
+        }
+
+        html[data-theme="dark"] .bg-slate-100 {
+            background: #273449;
+        }
+
+        html[data-theme="dark"] .bg-white {
+            background: var(--bg-card);
+        }
+
+        /* Chữ trong các thành phần phụ */
+        html[data-theme="dark"] .text-slate-700,
+        html[data-theme="dark"] .text-slate-800,
+        html[data-theme="dark"] .text-slate-900 {
+            color: #f1f5f9;
+        }
+
+        /* Header */
+        html[data-theme="dark"] header {
+            background: #111c2e;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] header .text-slate-800,
+        html[data-theme="dark"] header .text-slate-700 {
+            color: #f8fafc;
+        }
+
+        html[data-theme="dark"] header .hover\\:bg-slate-100:hover {
+            background: #273449;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu {
+            background: #172337;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu a {
+            color: #e2e8f0;
+        }
+
+        html[data-theme="dark"] #adminDropdownMenu a:hover {
+            background: #273449;
+        }
+
+        /* Các ô tìm kiếm */
+        html[data-theme="dark"] .filter-input {
+            background: #172337;
+            color: #f8fafc;
+            border-color: #475569;
+        }
+
+        html[data-theme="dark"] .filter-input::placeholder {
+            color: #94a3b8;
+        }
+
+        html[data-theme="dark"] .filter-input option {
+            background: #172337;
+            color: #f8fafc;
+        }
+
+        /* Thẻ yêu cầu */
+        html[data-theme="dark"] .request-item {
+            background: #172337;
+            color: #f1f5f9;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] .request-item:hover,
+        html[data-theme="dark"] .request-item.active {
+            background: #203653;
+            border-color: #60a5fa;
+        }
+
+        html[data-theme="dark"] .request-item p,
+        html[data-theme="dark"] .request-item span {
+            color: #e2e8f0;
+        }
+
+        /* Khu vực chi tiết yêu cầu */
+        html[data-theme="dark"] #vehicleRequestDetail {
+            background: #172337;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] #requestDetailContent {
+            color: #e2e8f0;
+        }
+
+        html[data-theme="dark"] #requestDetailContent p,
+        html[data-theme="dark"] #requestDetailContent span,
+        html[data-theme="dark"] #requestDetailContent strong {
+            color: #e2e8f0;
+        }
+
+        /* B2 */
+        html[data-theme="dark"] #carParkingGuide {
+            background: #172337;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #carParkingGuide .bg-white {
+            background: #203047;
+            border-color: #475569;
+        }
+
+        html[data-theme="dark"] #carParkingGuide .text-slate-600,
+        html[data-theme="dark"] #carParkingGuide .text-slate-500 {
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] .parking-grid[data-zone="B2"]::before {
+            background: #203653;
+            border-color: #41658f;
+            color: #93c5fd;
+        }
+
+        /* Chi tiết vị trí */
+        html[data-theme="dark"] #parkingSlotDetail {
+            background: #172d49;
+            border-color: #31547e;
+        }
+
+        html[data-theme="dark"] #parkingSlotDetail p,
+        html[data-theme="dark"] #selectedSlotInfo {
+            color: #e2e8f0;
+        }
+
+        /* Modal */
+        html[data-theme="dark"] #vehicleModal > div {
+            background: #172337;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #vehicleModal label {
+            color: #f1f5f9;
+        }
+
+        html[data-theme="dark"] #vehicleModal .border-slate-100 {
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] #vehicleModal button:not(#saveVehicleBtn) {
+            color: #e2e8f0;
+        }
+
+        /* Thẻ thống kê */
+        html[data-theme="dark"] .stat-card {
+            background: #172337;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] .stat-card .text-slate-500 {
+            color: #cbd5e1;
+        }
+
+        /* Các thẻ màu nhạt */
+        html[data-theme="dark"] .bg-blue-50 {
+            background: #172f4d;
+        }
+
+        html[data-theme="dark"] .bg-indigo-50 {
+            background: #252747;
+        }
+
+        html[data-theme="dark"] .bg-amber-50 {
+            background: #382e1b;
+        }
+
+        html[data-theme="dark"] .bg-emerald-50 {
+            background: #17372b;
+        }
+
+        html[data-theme="dark"] .bg-blue-100 {
+            background: #24466c;
+        }
+
+        html[data-theme="dark"] .bg-amber-100 {
+            background: #49391d;
+        }
+
+        html[data-theme="dark"] .bg-red-50 {
+            background: #451f29;
+        }
+
+        /* Màu chữ trạng thái */
+        html[data-theme="dark"] .text-blue-600,
+        html[data-theme="dark"] .text-blue-700 {
+            color: #93c5fd;
+        }
+
+        html[data-theme="dark"] .text-amber-600,
+        html[data-theme="dark"] .text-amber-700 {
+            color: #fcd34d;
+        }
+
+        html[data-theme="dark"] .text-emerald-600 {
+            color: #6ee7b7;
+        }
+
+        html[data-theme="dark"] .text-red-600 {
+            color: #fca5a5;
+        }
+
+        html[data-theme="dark"] .text-indigo-600 {
+            color: #a5b4fc;
+        }
+
+        /* Không làm thay đổi chữ trắng của các nút màu */
+        html[data-theme="dark"] button.bg-blue-600,
+        html[data-theme="dark"] button.bg-emerald-600,
+        html[data-theme="dark"] button.bg-red-600,
+        html[data-theme="dark"] button.bg-amber-600 {
+            color: #fff;
+        }
+
+        /* =====================================================
+           15. RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 1100px) {
+            .parking-dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            #vehicleRequestList {
+                max-height: 420px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .app-layout {
+                position: relative;
+            }
+
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 50;
+                width: 240px;
+                min-width: 240px;
+                transform: translateX(-100%);
+            }
+
+            #sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            #mainContent {
+                width: 100%;
+                height: 100vh;
+            }
+
+            #sidebar.sidebar-collapsed {
+                width: 240px !important;
+                min-width: 240px !important;
+            }
+
+            #sidebar.sidebar-collapsed .sidebar-label {
+                display: inline !important;
+            }
+
+            #sidebar.sidebar-collapsed .nav-item {
+                justify-content: flex-start;
+            }
+
+            .motorcycle-zone {
+                padding: 18px;
+            }
+
+            .motorcycle-zone-content {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .parking-grid[data-zone="B2"] {
+                min-width: 900px;
+            }
+
+            #vehicleRequestList {
+                max-height: 380px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .motorcycle-zone-header {
+                align-items: flex-start;
+            }
+
+            .motorcycle-zone-percent {
+                font-size: 10px;
+                padding: 6px 9px;
+            }
+
+            .motorcycle-zone-count strong {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+        class="w-60 h-screen shrink-0 sticky top-0 self-start overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white flex flex-col transition-all duration-200">
+
+        <div class="px-5 py-6 border-b border-white/10 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                <i data-lucide="building-2"></i>
+            </div>
+
+            <div class="sidebar-label">
+                <div class="font-bold text-lg tracking-wide">QLTN</div>
+                <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+            </div>
+        </div>
+
+        <nav class="p-3 space-y-1 text-sm flex-1">
+
+            <a href="../pages/home.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Tổng quan</span>
+            </a>
+
+            <a href="../pages/resident.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Cư dân</span>
+            </a>
+
+            <a href="../pages/company.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="briefcase-business" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Doanh nghiệp</span>
+            </a>
+
+            <a href="../pages/floorPlan.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="house" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Mặt bằng</span>
+            </a>
+
+            <a href="../pages/contract.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Hợp đồng</span>
+            </a>
+
+            <a href="../pages/service.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="heart-handshake" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Dịch vụ</span>
+            </a>
+
+            <a href="../pages/finance.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/10">
+                <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Tài chính</span>
+            </a>
+
+            <a href="../pages/staff.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="contact-round" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Nhân viên</span>
+            </a>
+
+            <div id="requestMenu" class="relative group">
+                <button type="button" class="w-full flex items-center gap-3 rounded-xl px-3 py-3 bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="headset" class="w-5 h-5 shrink-0"></i>
+                    <span class="sidebar-label flex-1 text-left">Tiếp nhận yêu cầu</span>
+                    <i data-lucide="chevron-down" class="sidebar-label w-4 h-4"></i>
+                </button>
+
+                <div id="requestSubmenu" class="ml-5 mt-1 pl-4 border-l border-white/20 space-y-1 hidden group-hover:block">
+                    <a href="../pages/vehicle.html" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-white bg-white/10">
+                        <i data-lucide="car-front" class="w-4 h-4 shrink-0"></i>
+                        <span class="sidebar-label">Quản lý phương tiện</span>
+                    </a>
+
+                    <a href="../pages/apartmentDebt.html" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-blue-100/80 hover:text-white hover:bg-white/10">
+                        <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+                        <span class="sidebar-label">Tra cứu công nợ căn hộ</span>
+                    </a>
+                </div>
+            </div>
+
+            <a href="../pages/setting.html" class="nav-item flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-white/10">
+                <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+                <span class="sidebar-label">Cài đặt</span>
+            </a>
+        </nav>
+
+        <div id="buildingInfo" class="mx-3 mb-3 rounded-xl overflow-hidden border border-white/10 bg-white/5">
+            <div class="h-28 overflow-hidden">
+                <img src="../../assets/Images/building.webp" alt="Ảnh tòa nhà" class="w-full h-full object-cover">
+            </div>
+        </div>
+
+        <button id="collapseBtn" class="m-3 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+            <span class="sidebar-label">Thu gọn</span>
+        </button>
+    </aside>
+
+    <!-- MAIN -->
+    <main id="mainContent">
+
+        <!-- HEADER -->
+        <header class="sticky top-0 z-30 h-[72px] bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-7">
+
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="mobileMenu" type="button" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Mở menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+
+                <div class="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 w-64 lg:w-80 text-slate-400">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <input class="bg-transparent outline-none text-sm w-full text-slate-700" placeholder="Tìm kiếm thông tin...">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+
+                <a href="../pages/notifications.html" class="relative p-2 rounded-lg hover:bg-slate-100" aria-label="Thông báo">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span data-bind="notificationCount" class="absolute -top-0.5 -right-0.5 min-w-4 h-4 rounded-full bg-red-500 text-white text-[10px] grid place-items-center px-1"></span>
+                </a>
+
+                <div class="relative" id="adminDropdownWrapper">
+
+                    <button id="adminMenuBtn" type="button" class="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 text-left">
+                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 grid place-items-center shrink-0">
+                            <i data-lucide="user-round" class="w-5 h-5"></i>
+                        </div>
+
+                        <div class="hidden sm:block">
+                            <div data-bind="adminName" class="text-sm font-semibold text-slate-800">Admin</div>
+                            <div data-bind="adminRole" class="text-xs text-slate-500">Quản trị viên</div>
+                        </div>
+
+                        <i id="adminChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                    </button>
+
+                    <div id="adminDropdownMenu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+
+                        <div class="px-4 py-3 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center">
+                                    <i data-lucide="user-round"></i>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <p data-bind="adminName" class="text-sm font-semibold text-slate-800 truncate">Admin</p>
+                                    <p data-bind="adminEmail" class="text-xs text-slate-500 truncate">admin@example.com</p>
+                                </div>
+                            </div>
+
+                            <span data-bind="adminRole" class="inline-block mt-2.5 px-2.5 py-0.5 text-[11px] font-medium bg-blue-50 text-blue-700 rounded-full">
+                                Quản trị viên
+                            </span>
+                        </div>
+
+                        <a href="../pages/settingAcount.html" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+                            Cài đặt tài khoản
+                        </a>
+
+                        <div class="border-t border-slate-100 pt-1">
+                            <button id="logoutBtn" type="button" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                                <span class="font-medium">Đăng xuất</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="p-4 md:p-7 page-container">
+
+            <!-- PAGE TITLE -->
+            <section class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                        <span>Quản trị</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                        <span>Tiếp nhận yêu cầu</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                        <span class="text-blue-600 font-medium">Phương tiện</span>
+                    </div>
+
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+                        Quản lý bãi đỗ xe
+                    </h1>
+
+                    <p class="text-sm text-slate-500 mt-1">
+                        Theo dõi sức chứa, sơ đồ bãi xe và xét duyệt đăng ký gửi xe.
+                    </p>
+                </div>
+
+                <button id="refreshVehiclesBtn" type="button" class="action-btn flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-medium hover:bg-slate-50">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    Làm mới
+                </button>
+            </section>
+
+            <!-- OVERVIEW -->
+            <section class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-5">
+
+                <div class="xl:col-span-2 parking-hero relative overflow-hidden rounded-3xl p-6 md:p-7 text-white shadow-lg">
+                    <div class="hero-pattern absolute inset-0 opacity-30 pointer-events-none"></div>
+                    <div class="absolute -right-16 -top-20 w-72 h-72 rounded-full border-[35px] border-white/5"></div>
+
+                    <div class="relative z-10 flex flex-wrap justify-between gap-5">
+                        <div>
+                            <div class="flex items-center gap-2 text-blue-100 text-sm">
+                                <i data-lucide="parking-square" class="w-4 h-4"></i>
+                                Tổng sức chứa bãi xe
+                            </div>
+
+                            <div class="flex items-baseline gap-2 mt-3">
+                                <span id="totalSlots" class="text-5xl md:text-6xl font-extrabold">--</span>
+                                <span class="text-blue-100 text-sm">vị trí</span>
+                            </div>
+
+                            <p class="text-sm text-blue-100/70 mt-2">
+                                Tổng số vị trí đỗ xe trong toàn bộ khu vực.
+                            </p>
+                        </div>
+
+                        <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center">
+                            <i data-lucide="car-front" class="w-8 h-8 text-blue-100"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 mt-7">
+                        <div class="flex justify-between text-xs text-blue-100 mb-2">
+                            <span>Tỷ lệ sử dụng</span>
+                            <span id="usedPercent">--%</span>
+                        </div>
+
+                        <div class="h-2.5 bg-white/15 rounded-full overflow-hidden">
+                            <div id="capacityProgress" class="h-full bg-gradient-to-r from-cyan-300 to-blue-400 rounded-full transition-all" style="width:0%"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6 mt-5">
+                            <div class="border-l-2 border-blue-300 pl-3">
+                                <p class="text-xs text-blue-100/70">Đang sử dụng</p>
+                                <p id="usedSlots" class="text-2xl font-bold mt-1">--</p>
+                            </div>
+
+                            <div class="border-l-2 border-emerald-300 pl-3">
+                                <p class="text-xs text-blue-100/70">Còn trống</p>
+                                <p id="emptySlots" class="text-2xl font-bold mt-1">--</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 xl:grid-cols-1 gap-4">
+
+                    <div class="stat-card rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 grid place-items-center">
+                                <i data-lucide="clipboard-list"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">
+                                Cần xử lý
+                            </span>
+                        </div>
+
+                        <p id="pendingRequestCount" class="text-3xl font-bold mt-3">--</p>
+                        <p class="text-xs text-slate-500 mt-1">Yêu cầu chờ duyệt</p>
+                    </div>
+
+                    <div class="stat-card rounded-2xl p-5">
+                        <div class="flex items-center justify-between">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
+                                <i data-lucide="car-front"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">
+                                Hoạt động
+                            </span>
+                        </div>
+
+                        <p id="activeCount" class="text-3xl font-bold mt-3">--</p>
+                        <p class="text-xs text-slate-500 mt-1">Phương tiện đang gửi</p>
+                    </div>
+
+                    <div class="stat-card col-span-2 xl:col-span-1 rounded-2xl p-4 flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 grid place-items-center shrink-0">
+                            <i data-lucide="check-circle-2"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-500">Khả năng tiếp nhận</p>
+                            <p id="emptyPercent" class="text-xl font-bold mt-1">--%</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PARKING MAP + REQUESTS -->
+            <section class="parking-dashboard mb-6">
+
+                <!-- PARKING MAP -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="p-5 border-b border-slate-100">
+                        <div class="flex flex-wrap justify-between items-center gap-3">
+
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 grid place-items-center">
+                                    <i data-lucide="map"></i>
+                                </div>
+
+                                <div>
+                                    <h2 class="font-bold text-slate-800">Sơ đồ bãi xe</h2>
+                                    <p class="text-xs text-slate-500 mt-1">B1: xe máy · B2: ô tô</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                                <button type="button" class="zone-tab active" data-zone="B1">
+                                    B1 · Xe máy
+                                </button>
+
+                                <button type="button" class="zone-tab" data-zone="B2">
+                                    B2 · Ô tô
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
+                            <div>
+                                <p id="zoneSlotBadge" class="text-sm font-semibold text-slate-700">
+                                    B1 · Khu vực xe máy · Zone A và Zone B
+                                </p>
+
+                                <p id="zoneDescription" class="text-xs text-slate-500 mt-1">
+                                    Hai khu vực gửi xe máy được bố trí hai bên lối đi.
+                                </p>
+                            </div>
+
+                            <div id="parkingLegend" class="flex flex-wrap gap-3 text-[11px] text-slate-500">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>
+                                    Đang sử dụng
+                                </span>
+
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>
+                                    Còn trống
+                                </span>
+
+                                <span class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
+                                    Bảo trì
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5">
+
+                        <!-- B1 -->
+                        <div id="motorcycleZoneGuide" class="motorcycle-parking-layout mb-4">
+
+                            <!-- ZONE A -->
+                            <div class="motorcycle-zone fill-low" data-motorcycle-zone="A">
+
+                                <div class="motorcycle-zone-header">
+                                    <div class="motorcycle-zone-title">
+                                        <div class="motorcycle-zone-icon">
+                                            <i data-lucide="bike" class="w-6 h-6"></i>
+                                        </div>
+
+                                        <div>
+                                            <div class="motorcycle-zone-name">ZONE A</div>
+                                            <div class="motorcycle-zone-subtitle">
+                                                Khu vực gửi xe máy A · Sức chứa 50 xe
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <span id="zoneAPercent" class="motorcycle-zone-percent">
+                                        --% lấp đầy
+                                    </span>
+                                </div>
+
+                                <div class="motorcycle-zone-content">
+                                    <div>
+                                        <div class="motorcycle-zone-count">
+                                            <strong id="zoneAUsed">--</strong>
+                                            <span>/ 50 xe</span>
+                                        </div>
+
+                                        <div class="motorcycle-zone-empty">
+                                            Còn trống: <strong id="zoneAEmpty">--</strong> chỗ
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="motorcycle-zone-progress-label">
+                                            <span>Tỷ lệ sử dụng</span>
+                                            <span id="zoneAProgressText">--%</span>
+                                        </div>
+
+                                        <div class="motorcycle-zone-progress-track">
+                                            <div id="zoneAProgress" class="motorcycle-zone-progress" style="width:0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CENTRAL LANE -->
+                            <div class="motorcycle-drive-lane">
+                                <div class="motorcycle-drive-lane-content">
+                                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                    LỐI ĐI XE MÁY
+                                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+
+                            <!-- ZONE B -->
+                            <div class="motorcycle-zone fill-low" data-motorcycle-zone="B">
+
+                                <div class="motorcycle-zone-header">
+                                    <div class="motorcycle-zone-title">
+                                        <div class="motorcycle-zone-icon">
+                                            <i data-lucide="bike" class="w-6 h-6"></i>
+                                        </div>
+
+                                        <div>
+                                            <div class="motorcycle-zone-name">ZONE B</div>
+                                            <div class="motorcycle-zone-subtitle">
+                                                Khu vực gửi xe máy B · Sức chứa 50 xe
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <span id="zoneBPercent" class="motorcycle-zone-percent">
+                                        --% lấp đầy
+                                    </span>
+                                </div>
+
+                                <div class="motorcycle-zone-content">
+                                    <div>
+                                        <div class="motorcycle-zone-count">
+                                            <strong id="zoneBUsed">--</strong>
+                                            <span>/ 50 xe</span>
+                                        </div>
+
+                                        <div class="motorcycle-zone-empty">
+                                            Còn trống: <strong id="zoneBEmpty">--</strong> chỗ
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="motorcycle-zone-progress-label">
+                                            <span>Tỷ lệ sử dụng</span>
+                                            <span id="zoneBProgressText">--%</span>
+                                        </div>
+
+                                        <div class="motorcycle-zone-progress-track">
+                                            <div id="zoneBProgress" class="motorcycle-zone-progress" style="width:0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B2 GUIDE -->
+                        <div id="carParkingGuide" class="hidden mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-bold text-slate-800 text-sm">Khu vực ô tô B2</p>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        20 vị trí · Hai dãy đối diện · Đỗ vuông góc với làn đường
+                                    </p>
+                                </div>
+
+                                <span class="px-3 py-1.5 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold">
+                                    10 + 10 vị trí
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 mt-4">
+
+                                <div class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200">
+                                    <i data-lucide="log-in" class="w-4 h-4 text-emerald-600"></i>
+                                    <span class="text-xs font-semibold text-slate-600">Lối vào</span>
+                                </div>
+
+                                <div class="flex items-center gap-2 p-2.5 rounded-lg bg-blue-50 border border-blue-200">
+                                    <i data-lucide="arrow-right" class="w-4 h-4 text-blue-600"></i>
+                                    <span class="text-xs font-semibold text-blue-700">Làn chính</span>
+                                </div>
+
+                                <div class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200">
+                                    <i data-lucide="log-out" class="w-4 h-4 text-red-500"></i>
+                                    <span class="text-xs font-semibold text-slate-600">Lối ra</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PARKING GRID -->
+                        <div id="parkingGridWrapper" class="hidden">
+                            <div class="parking-map-scroll">
+                                <div id="parkingGrid" class="parking-grid" data-zone="B1">
+                                    <div class="col-span-full py-12 text-center text-slate-400">
+                                        <i data-lucide="loader-circle" class="w-6 h-6 mx-auto mb-2 animate-spin"></i>
+                                        <p class="text-sm">Đang tải sơ đồ bãi xe...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SLOT DETAIL -->
+                        <div id="parkingSlotDetail" class="hidden mt-5 p-4 rounded-xl bg-blue-50 border border-blue-100">
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-[10px] font-bold text-blue-600 tracking-wider">
+                                        VỊ TRÍ ĐANG CHỌN
+                                    </p>
+
+                                    <p id="selectedSlotName" class="font-bold text-lg text-slate-800 mt-1">
+                                        --
+                                    </p>
+                                </div>
+
+                                <button id="closeSlotDetailBtn" type="button" class="p-2 rounded-lg hover:bg-blue-100">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div id="selectedSlotInfo" class="text-sm text-slate-600 mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REQUEST QUEUE -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
+
+                    <div class="p-5 border-b border-slate-100 shrink-0">
+                        <div class="flex items-center justify-between gap-3">
+
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 grid place-items-center">
+                                    <i data-lucide="inbox"></i>
+                                </div>
+
+                                <div>
+                                    <h2 class="font-bold text-slate-800">Yêu cầu gửi xe</h2>
+                                    <p class="text-xs text-slate-500 mt-1">Chọn một yêu cầu để xem và xử lý</p>
+                                </div>
+                            </div>
+
+                            <span id="pendingBadge" class="text-xs font-bold bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full whitespace-nowrap">
+                                0 chờ duyệt
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách yêu cầu có thể cuộn -->
+                    <div id="vehicleRequestList" class="p-3 space-y-2 flex-1 min-h-[280px]">
+                        <div class="py-12 text-center text-slate-400">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 mx-auto grid place-items-center mb-3">
+                                <i data-lucide="inbox" class="w-6 h-6"></i>
+                            </div>
+
+                            <p class="text-sm font-medium">Chưa có yêu cầu nào</p>
+                            <p class="text-xs mt-1">Yêu cầu mới sẽ xuất hiện tại đây.</p>
+                        </div>
+                    </div>
+
+                    <!-- Chi tiết yêu cầu -->
+                    <div id="vehicleRequestDetail" class="hidden border-t border-slate-100 p-4 bg-slate-50 shrink-0">
+
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">Chi tiết yêu cầu</h3>
+                                <p class="text-xs text-slate-500 mt-1">Kiểm tra thông tin và vị trí đề xuất</p>
+                            </div>
+
+                            <button id="closeRequestDetailBtn" type="button" class="p-1.5 hover:bg-slate-200 rounded-lg">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div id="requestDetailContent" class="text-sm text-slate-700 space-y-2"></div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-4">
+
+                            <button id="approveRequestBtn" type="button"
+                                class="col-span-2 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg py-3 text-sm font-semibold transition">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                Chấp nhận vị trí đề xuất
+                            </button>
+
+                            <button id="changeSlotBtn" type="button"
+                                class="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 text-xs font-semibold transition">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                Đổi vị trí
+                            </button>
+
+                            <button id="rejectRequestBtn" type="button"
+                                class="flex items-center justify-center gap-1.5 border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg py-2.5 text-xs font-semibold transition">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                Từ chối yêu cầu
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                            Khi chấp nhận, hệ thống sẽ xử lý yêu cầu theo vị trí được đề xuất.
+                            Hãy kiểm tra tình trạng chỗ trống trước khi duyệt.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VEHICLE TABLE -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+
+                <div class="p-5 border-b border-slate-100">
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 grid place-items-center">
+                                <i data-lucide="car-front"></i>
+                            </div>
+
+                            <div>
+                                <h2 class="font-bold text-slate-800">Phương tiện đang gửi</h2>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Theo dõi các lượt gửi xe đã được duyệt
+                                </p>
+                            </div>
+                        </div>
+
+                        <span class="flex items-center gap-2 text-xs text-emerald-600 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Danh sách hoạt động
+                        </span>
+                    </div>
+
+                    <!-- FILTERS -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mt-5">
+
+                        <div class="relative">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                            <input id="searchVehicle" type="text" class="filter-input pl-9" placeholder="Tìm biển số, chủ xe...">
+                        </div>
+
+                        <select id="filterApartment" class="filter-input">
+                            <option value="">Tất cả căn hộ</option>
+                        </select>
+
+                        <select id="filterVehicleType" class="filter-input">
+                            <option value="">Tất cả loại xe</option>
+                            <option value="XE_MAY">Xe máy</option>
+                            <option value="O_TO">Ô tô</option>
+                            <option value="XE_DAP_DIEN">Xe đạp điện</option>
+                            <option value="XE_DAP">Xe đạp</option>
+                        </select>
+
+                        <select id="filterVehicleStatus" class="filter-input">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="DANG_GUI">Đang gửi</option>
+                            <option value="DA_KET_THUC">Đã kết thúc</option>
+                            <option value="TU_CHOI">Từ chối</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- TABLE -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                            <tr>
+                                <th class="px-5 py-4 font-semibold">STT</th>
+                                <th class="px-5 py-4 font-semibold">Vị trí đỗ</th>
+                                <th class="px-5 py-4 font-semibold">Biển số</th>
+                                <th class="px-5 py-4 font-semibold">Chủ sở hữu</th>
+                                <th class="px-5 py-4 font-semibold">Căn hộ</th>
+                                <th class="px-5 py-4 font-semibold">Ngày đăng ký</th>
+                                <th class="px-5 py-4 font-semibold">Trạng thái</th>
+                                <th class="px-5 py-4 font-semibold text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="vehicleTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="8" class="px-5 py-12 text-center text-slate-400">
+                                    <i data-lucide="loader-circle" class="w-6 h-6 mx-auto mb-2 animate-spin"></i>
+                                    <p>Đang tải dữ liệu phương tiện...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINATION -->
+                <div class="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <p id="vehiclePaginationInfo" class="text-xs text-slate-500">
+                        Hiển thị dữ liệu phương tiện
+                    </p>
+
+                    <div id="vehiclePagination" class="flex items-center gap-2"></div>
+                </div>
+            </section>
+
+            <div class="flex items-center gap-2 pb-5 text-xs text-slate-500">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                Thông tin vị trí và phương tiện được tổng hợp từ đăng ký gửi xe.
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MOBILE OVERLAY -->
+<div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/40 z-40 md:hidden"></div>
+
+<!-- VEHICLE MODAL -->
+<div id="vehicleModal" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden">
+
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h2 id="vehicleModalTitle" class="font-bold text-lg text-slate-800">
+                    Chi tiết phương tiện
+                </h2>
+
+                <p class="text-xs text-slate-500 mt-1">
+                    Thông tin lượt đăng ký gửi xe
+                </p>
+            </div>
+
+            <button id="closeVehicleModalBtn" type="button" class="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="vehicleForm" class="p-5 space-y-4">
+
+            <input type="hidden" id="vehicleId">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div>
+                    <label class="text-sm font-semibold block mb-1.5">Vị trí đỗ</label>
+                    <select id="vehicleSlot" class="filter-input"></select>
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold block mb-1.5">Biển số xe</label>
+                    <input id="vehiclePlate" type="text" class="filter-input">
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold block mb-1.5">Loại phương tiện</label>
+                    <select id="vehicleType" class="filter-input">
+                        <option value="XE_MAY">Xe máy</option>
+                        <option value="O_TO">Ô tô</option>
+                        <option value="XE_DAP_DIEN">Xe đạp điện</option>
+                        <option value="XE_DAP">Xe đạp</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold block mb-1.5">Chủ sở hữu</label>
+                    <input id="vehicleOwner" type="text" class="filter-input">
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold block mb-1.5">Căn hộ / Văn phòng</label>
+                    <input id="vehicleApartment" type="text" class="filter-input">
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold block mb-1.5">Ngày đăng ký</label>
+                    <input id="vehicleDate" type="date" class="filter-input">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="text-sm font-semibold block mb-1.5">Trạng thái</label>
+                    <select id="vehicleStatus" class="filter-input">
+                        <option value="DANG_GUI">Đang gửi</option>
+                        <option value="DA_KET_THUC">Đã kết thúc</option>
+                        <option value="TU_CHOI">Từ chối</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" id="cancelVehicleBtn" class="px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-medium hover:bg-slate-50">
+                    Đóng
+                </button>
+
+                <button type="submit" id="saveVehicleBtn" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">
+                    Lưu thay đổi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="hidden fixed bottom-5 right-5 z-[200] bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl text-sm items-center gap-2">
+    <i data-lucide="info" class="w-4 h-4 text-blue-300"></i>
+    <span id="toastMessage">Thông báo</span>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../js/sidebar_header.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/api.js"></script>
+<script src="/admin/js/adminSocket.js"></script>
+<script src="../js/vehicle.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    // =====================================================
+    // 1. ICONS
+    // =====================================================
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    // =====================================================
+    // 2. MOBILE SIDEBAR
+    // =====================================================
+
+    const sidebar = document.getElementById("sidebar");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    const openMobileSidebar = () => {
+        if (window.innerWidth >= 768) return;
+
+        sidebar?.classList.add("mobile-open");
+        sidebarOverlay?.classList.remove("hidden");
+    };
+
+    const closeMobileSidebar = () => {
+        sidebar?.classList.remove("mobile-open");
+        sidebarOverlay?.classList.add("hidden");
+    };
+
+    mobileMenu?.addEventListener("click", openMobileSidebar);
+    sidebarOverlay?.addEventListener("click", closeMobileSidebar);
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) {
+            closeMobileSidebar();
+        }
+    });
+
+    // =====================================================
+    // 3. ADMIN DROPDOWN
+    // =====================================================
+
+    const adminMenuBtn = document.getElementById("adminMenuBtn");
+    const adminDropdownMenu = document.getElementById("adminDropdownMenu");
+    const adminChevron = document.getElementById("adminChevron");
+    const adminDropdownWrapper = document.getElementById("adminDropdownWrapper");
+
+    const closeAdminDropdown = () => {
+        adminDropdownMenu?.classList.add("hidden");
+        adminChevron?.classList.remove("rotate-180");
+    };
+
+    adminMenuBtn?.addEventListener("click", event => {
+        event.stopPropagation();
+
+        const isHidden = adminDropdownMenu?.classList.toggle("hidden");
+
+        adminChevron?.classList.toggle("rotate-180", !isHidden);
+    });
+
+    document.addEventListener("click", event => {
+        if (
+            adminDropdownWrapper &&
+            !adminDropdownWrapper.contains(event.target)
+        ) {
+            closeAdminDropdown();
+        }
+    });
+
+    // =====================================================
+    // 4. CLOSE DETAIL PANELS
+    // =====================================================
+
+    document.getElementById("closeSlotDetailBtn")?.addEventListener("click", () => {
+        document.getElementById("parkingSlotDetail")?.classList.add("hidden");
+    });
+
+    document.getElementById("closeRequestDetailBtn")?.addEventListener("click", () => {
+        document.getElementById("vehicleRequestDetail")?.classList.add("hidden");
+    });
+
+    // =====================================================
+    // 5. PARKING ZONE SWITCH
+    // =====================================================
+
+    const zoneTabs = document.querySelectorAll(".zone-tab");
+
+    const parkingGrid = document.getElementById("parkingGrid");
+    const parkingGridWrapper = document.getElementById("parkingGridWrapper");
+
+    const motorcycleZoneGuide = document.getElementById("motorcycleZoneGuide");
+    const carParkingGuide = document.getElementById("carParkingGuide");
+
+    const zoneSlotBadge = document.getElementById("zoneSlotBadge");
+    const zoneDescription = document.getElementById("zoneDescription");
+    const parkingLegend = document.getElementById("parkingLegend");
+
+    const updateParkingZoneUI = zone => {
+
+        if (!["B1", "B2"].includes(zone)) return;
+
+        const isB1 = zone === "B1";
+
+        if (parkingGrid) {
+            parkingGrid.dataset.zone = zone;
+        }
+
+        motorcycleZoneGuide?.classList.toggle("hidden", !isB1);
+        carParkingGuide?.classList.toggle("hidden", isB1);
+
+        parkingGridWrapper?.classList.toggle("hidden", isB1);
+        parkingLegend?.classList.toggle("hidden", isB1);
+
+        if (zoneSlotBadge) {
+            zoneSlotBadge.textContent = isB1
+                ? "B1 · Khu vực xe máy · Zone A và Zone B"
+                : "B2 · Khu vực ô tô · 20 vị trí";
+        }
+
+        if (zoneDescription) {
+            zoneDescription.textContent = isB1
+                ? "Hai khu vực gửi xe máy được bố trí hai bên lối đi."
+                : "Hai hàng vị trí đỗ ô tô được bố trí hai bên làn đường chính.";
+        }
+
+        document.getElementById("parkingSlotDetail")?.classList.add("hidden");
+
+        zoneTabs.forEach(tab => {
+            const isActive = tab.dataset.zone === zone;
+
+            tab.classList.toggle("active", isActive);
+            tab.setAttribute("aria-pressed", String(isActive));
+        });
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    };
+
+    zoneTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            updateParkingZoneUI(tab.dataset.zone);
+        });
+    });
+
+    updateParkingZoneUI("B1");
+
+    // =====================================================
+    // 6. MOTORCYCLE ZONE CAPACITY
+    // =====================================================
+
+    function updateMotorcycleZoneColor(zone, used, capacity = 50) {
+
+        const card = document.querySelector(
+            `[data-motorcycle-zone="${zone}"]`
+        );
+
+        if (!card) return;
+
+        const safeCapacity = Math.max(0, Number(capacity) || 0);
+
+        const safeUsed = Math.max(
+            0,
+            Math.min(Number(used) || 0, safeCapacity)
+        );
+
+        const ratio = safeCapacity > 0
+            ? safeUsed / safeCapacity
+            : 0;
+
+        const percent = Math.round(ratio * 100);
+
+        card.classList.remove(
+            "fill-low",
+            "fill-medium",
+            "fill-high",
+            "fill-full"
+        );
+
+        if (ratio >= 0.95) {
+            card.classList.add("fill-full");
+        } else if (ratio >= 0.8) {
+            card.classList.add("fill-high");
+        } else if (ratio >= 0.5) {
+            card.classList.add("fill-medium");
+        } else {
+            card.classList.add("fill-low");
+        }
+
+        const percentElement = document.getElementById(
+            `zone${zone}Percent`
+        );
+
+        const progressText = document.getElementById(
+            `zone${zone}ProgressText`
+        );
+
+        const progressBar = document.getElementById(
+            `zone${zone}Progress`
+        );
+
+        const emptyElement = document.getElementById(
+            `zone${zone}Empty`
+        );
+
+        if (percentElement) {
+            percentElement.textContent = `${percent}% lấp đầy`;
+        }
+
+        if (progressText) {
+            progressText.textContent = `${percent}%`;
+        }
+
+        if (progressBar) {
+            progressBar.style.width = `${percent}%`;
+        }
+
+        if (emptyElement) {
+            emptyElement.textContent = safeCapacity - safeUsed;
+        }
+    }
+
+    // =====================================================
+    // 7. OBSERVE MOTORCYCLE COUNTS
+    // =====================================================
+
+    const zones = [
+        { zone: "A", usedId: "zoneAUsed" },
+        { zone: "B", usedId: "zoneBUsed" }
+    ];
+
+    zones.forEach(({ zone, usedId }) => {
+
+        const usedElement = document.getElementById(usedId);
+
+        if (!usedElement) return;
+
+        const refresh = () => {
+            const rawValue = usedElement.textContent || "";
+
+            const used = Number(
+                rawValue.replace(/[^\d.-]/g, "")
+            ) || 0;
+
+            updateMotorcycleZoneColor(zone, used, 50);
+        };
+
+        const observer = new MutationObserver(refresh);
+
+        observer.observe(usedElement, {
+            childList: true,
+            characterData: true,
+            subtree: true
+        });
+
+        refresh();
+    });
+
+    // =====================================================
+    // 8. MODAL INTERACTIONS
+    // =====================================================
+
+    const vehicleModal = document.getElementById("vehicleModal");
+
+    const closeVehicleModal = () => {
+        vehicleModal?.classList.add("hidden");
+    };
+
+    document.getElementById("closeVehicleModalBtn")
+        ?.addEventListener("click", closeVehicleModal);
+
+    document.getElementById("cancelVehicleBtn")
+        ?.addEventListener("click", closeVehicleModal);
+
+    vehicleModal?.addEventListener("click", event => {
+        if (event.target === vehicleModal) {
+            closeVehicleModal();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMobileSidebar();
+            closeAdminDropdown();
+
+            if (vehicleModal && !vehicleModal.classList.contains("hidden")) {
+                closeVehicleModal();
+            }
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

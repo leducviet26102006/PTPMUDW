@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -15,7 +14,13 @@
 
     <link rel="stylesheet" href="./resident-theme.css" />
 
-    <!-- Font Awesome dùng cho các biểu tượng trong phần cài đặt -->
+    <!-- XÁC THỰC JWT VÀ KIỂM TRA QUYỀN CƯ DÂN -->
+    <script src="/shared/auth.js"></script>
+    <script>
+        Auth.checkRole(1);
+    </script>
+
+    <!-- FONT AWESOME -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
     <style>
@@ -39,18 +44,14 @@
             color: var(--main-text);
         }
 
-        /* =================================
-           MAIN LAYOUT - GIỐNG DASHBOARD
-        ================================= */
+        /* MAIN LAYOUT */
 
         .app-main {
             margin-left: 16rem;
             min-height: 100vh;
         }
 
-        /* =================================
-           TOPBAR - GIỐNG DASHBOARD
-        ================================= */
+        /* TOPBAR */
 
         .topbar {
             height: 80px;
@@ -71,9 +72,7 @@
             color: var(--rt-muted);
         }
 
-        /* =================================
-           ACCOUNT MENU - GIỐNG DASHBOARD
-        ================================= */
+        /* ACCOUNT MENU */
 
         .account-menu {
             position: relative;
@@ -178,9 +177,7 @@
             cursor: wait;
         }
 
-        /* =================================
-           SETTINGS CONTENT
-        ================================= */
+        /* SETTINGS CONTENT */
 
         .content {
             max-width: 1160px;
@@ -687,7 +684,7 @@
                     Bảo trì &amp; sửa chữa
                 </a>
 
-                <a href="./Settings.html"
+                <a href="./Setting.html"
                    class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm"
                    aria-current="page">
                     <i data-lucide="settings" class="w-5 h-5"></i>
@@ -723,7 +720,7 @@
     <!-- MAIN -->
     <main class="app-main">
 
-        <!-- TOPBAR: GIỐNG DASHBOARD -->
+        <!-- TOPBAR -->
         <header class="topbar" data-resident-topbar>
 
             <div>
@@ -799,7 +796,7 @@
                         </div>
 
                         <!-- CÀI ĐẶT TÀI KHOẢN -->
-                        <a href="./Settings.html" class="account-menu-item">
+                        <a href="./Setting.html" class="account-menu-item">
                             <i data-lucide="settings" size="25" class="muted"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
@@ -819,7 +816,7 @@
         </header>
 
         <!-- SETTINGS CONTENT -->
-        <main class="content" data-resident-content>
+        <div class="content" data-resident-content>
 
             <div class="eyebrow">Tùy chỉnh trải nghiệm</div>
 
@@ -1121,7 +1118,7 @@
                 Resident Portal © 2026
             </footer>
 
-        </main>
+        </div>
     </main>
 </div>
 
@@ -1130,6 +1127,35 @@
 
 <script>
     lucide.createIcons();
+
+    // =================================
+    // GỬI API BẰNG JWT TOKEN
+    // =================================
+
+    async function residentApiFetch(url, options = {}) {
+        const token = Auth.getToken();
+
+        if (!token) {
+            Auth.logout();
+            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+        }
+
+        const headers = new Headers(options.headers || {});
+        headers.set("Authorization", `Bearer ${token}`);
+
+        const response = await fetch(url, {
+            ...options,
+            headers,
+            credentials: "omit"
+        });
+
+        if (response.status === 401) {
+            Auth.logout();
+            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+        }
+
+        return response;
+    }
 
     // =================================
     // ACCOUNT MENU
@@ -1190,9 +1216,8 @@
 
     async function loadResidentAccount() {
         try {
-            const response = await fetch("/api/resident/profile", {
-                method: "GET",
-                credentials: "include"
+            const response = await residentApiFetch("/api/resident/profile", {
+                method: "GET"
             });
 
             const contentType =
@@ -1236,10 +1261,10 @@
     }
 
     // =================================
-    // LOGOUT
+    // LOGOUT BẰNG JWT
     // =================================
 
-    async function logoutResident() {
+    function logoutResident() {
         const confirmed = confirm(
             "Bạn có chắc chắn muốn đăng xuất không?"
         );
@@ -1248,54 +1273,8 @@
             return;
         }
 
-        logoutBtn.disabled = true;
-
-        logoutBtn.innerHTML = `
-            <i data-lucide="loader-circle" size="25"></i>
-            <span>Đang đăng xuất...</span>
-        `;
-
-        lucide.createIcons();
-
-        try {
-            const response = await fetch("/api/logout", {
-                method: "POST",
-                credentials: "include"
-            });
-
-            const contentType =
-                response.headers.get("content-type") || "";
-
-            let result = {};
-
-            if (contentType.includes("application/json")) {
-                result = await response.json();
-            }
-
-            if (!response.ok || result.success === false) {
-                throw new Error(
-                    result.message || "Đăng xuất không thành công."
-                );
-            }
-
-            window.location.replace("/");
-
-        } catch (error) {
-            console.error("Lỗi đăng xuất:", error);
-
-            alert(
-                error.message || "Không thể đăng xuất. Vui lòng thử lại."
-            );
-
-            logoutBtn.disabled = false;
-
-            logoutBtn.innerHTML = `
-                <i data-lucide="log-out" size="25"></i>
-                <span>Đăng xuất</span>
-            `;
-
-            lucide.createIcons();
-        }
+        // Xóa qltn_access_token và qltn_user.
+        Auth.logout();
     }
 
     logoutBtn.addEventListener("click", logoutResident);
