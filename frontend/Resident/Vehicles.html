@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
 
-    <!-- XÁC THỰC JWT VÀ KIỂM TRA QUYỀN CƯ DÂN -->
+    <!-- XÁC THỰC JWT -->
     <script src="/shared/auth.js"></script>
     <script>
         Auth.checkRole(1);
@@ -50,13 +50,13 @@
             color: var(--rt-accent) !important;
         }
 
-        /* MAIN LAYOUT - GIỐNG DASHBOARD */
+        /* MAIN */
         .app-main {
             margin-left: 16rem;
             min-height: 100vh;
         }
 
-        /* TOPBAR - GIỐNG DASHBOARD */
+        /* TOPBAR */
         .topbar {
             height: 80px;
             padding: 0 32px;
@@ -72,10 +72,7 @@
             backdrop-filter: blur(12px);
         }
 
-        /* ==============================
-           THÔNG BÁO CƯ DÂN
-        ============================== */
-
+        /* NOTIFICATION */
         .notification-menu {
             position: relative;
             display: inline-flex;
@@ -119,7 +116,6 @@
             background: #ef4444;
             color: #fff;
             font-size: 10px;
-            line-height: 1;
             font-weight: 800;
             z-index: 2;
         }
@@ -194,7 +190,6 @@
             color: inherit;
             text-align: left;
             cursor: pointer;
-            transition: background .15s;
         }
 
         .notification-item:hover {
@@ -235,7 +230,7 @@
             font-size: 12px;
         }
 
-        /* ACCOUNT MENU - GIỐNG DASHBOARD */
+        /* ACCOUNT MENU */
         .account-menu {
             position: relative;
         }
@@ -332,11 +327,6 @@
 
         .account-menu-item.logout:hover {
             background: rgba(239,68,68,.09);
-        }
-
-        .account-menu-item.logout:disabled {
-            opacity: .6;
-            cursor: wait;
         }
 
         /* VEHICLE PAGE */
@@ -437,6 +427,83 @@
             padding: 20px;
         }
 
+        .choice-card {
+            border: 1px solid var(--rt-border);
+            border-radius: 13px;
+            padding: 14px;
+            background: var(--rt-surface);
+            transition: .2s;
+        }
+
+        .choice-card.selected {
+            border-color: var(--rt-accent);
+            background: var(--rt-accent-soft);
+        }
+
+        .choice-card:has(input:disabled) {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .choice-card input {
+            accent-color: var(--rt-accent);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-ended {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-unknown {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .form-message {
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-message.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .form-message.success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+        }
+
         @media(max-width: 1100px) {
             .app-main {
                 margin-left: 235px;
@@ -501,11 +568,10 @@
 <body>
 <div class="app-layout">
 
-    <!-- SIDEBAR: GIỐNG DASHBOARD -->
+    <!-- SIDEBAR -->
     <aside class="w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 flex flex-col"
            data-resident-sidebar>
 
-        <!-- LOGO -->
         <div class="p-6 border-b border-slate-100">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
@@ -519,7 +585,6 @@
             </div>
         </div>
 
-        <!-- MENU CHÍNH -->
         <div class="px-4 py-5 flex-1">
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-3">
                 Menu chính
@@ -579,9 +644,7 @@
                     <p id="sidebarName" class="text-sm font-semibold truncate">
                         Cư dân
                     </p>
-                    <p class="text-xs text-slate-400">
-                        Tài khoản
-                    </p>
+                    <p class="text-xs text-slate-400">Tài khoản</p>
                 </div>
 
             </div>
@@ -591,7 +654,7 @@
     <!-- MAIN -->
     <main class="app-main">
 
-        <!-- TOPBAR: GIỐNG DASHBOARD -->
+        <!-- TOPBAR -->
         <header class="topbar" data-resident-topbar>
 
             <div>
@@ -601,14 +664,16 @@
 
             <div class="flex items-center gap-5">
 
-                <!-- THÔNG BÁO CƯ DÂN -->
+                <!-- THÔNG BÁO -->
                 <div class="notification-menu">
+
                     <button type="button"
                             id="notificationButton"
                             class="notification-trigger"
                             aria-label="Thông báo"
                             aria-expanded="false"
                             aria-controls="notificationDropdown">
+
                         <i data-lucide="bell" size="22"></i>
                         <span id="notificationBadge" class="notification-badge"></span>
                     </button>
@@ -654,12 +719,8 @@
                         </div>
 
                         <div class="account-trigger-copy">
-                            <p id="headerName" class="font-bold text-base">
-                                Cư dân
-                            </p>
-                            <p class="text-sm muted">
-                                Cư dân
-                            </p>
+                            <p id="headerName" class="font-bold text-base">Cư dân</p>
+                            <p class="text-sm muted">Cư dân</p>
                         </div>
 
                         <i data-lucide="chevron-down"
@@ -667,22 +728,18 @@
                            size="20"></i>
                     </button>
 
-                    <!-- DROPDOWN -->
                     <div id="accountDropdown" class="account-dropdown hidden">
 
                         <div class="account-info">
-
                             <div class="flex items-center gap-4">
 
-                                <div class="account-avatar" style="width:80px;height:80px">
+                                <div class="account-avatar"
+                                     style="width:80px;height:80px">
                                     <i data-lucide="user-round" size="40"></i>
                                 </div>
 
                                 <div class="min-w-0">
-                                    <p id="accountName" class="text-xl font-bold">
-                                        Cư dân
-                                    </p>
-
+                                    <p id="accountName" class="text-xl font-bold">Cư dân</p>
                                     <p id="accountEmail"
                                        class="text-sm muted mt-1 break-all">
                                         Tài khoản cư dân
@@ -691,53 +748,47 @@
 
                             </div>
 
-                            <span class="account-role">
-                                Cư dân
-                            </span>
+                            <span class="account-role">Cư dân</span>
                         </div>
 
-                        <!-- CÀI ĐẶT -->
-                        <a href="./Setting.html" class="account-menu-item">
+                        <a href="./Profile.html" class="account-menu-item">
                             <i data-lucide="settings" size="25" class="muted"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
 
-                        <!-- ĐĂNG XUẤT -->
                         <button id="logoutBtn"
                                 type="button"
                                 class="account-menu-item logout">
-
                             <i data-lucide="log-out" size="25"></i>
                             <span>Đăng xuất</span>
                         </button>
 
                     </div>
                 </div>
+
             </div>
         </header>
 
         <!-- PAGE CONTENT -->
         <div class="page-content p-7 space-y-6" data-resident-content>
 
-            <!-- TIÊU ĐỀ VÀ NÚT ĐĂNG KÝ -->
+            <!-- TIÊU ĐỀ -->
             <section class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
 
                 <div>
-                    <h1 class="text-2xl font-bold">
-                        Quản lý phương tiện
-                    </h1>
-
+                    <h1 class="text-2xl font-bold">Quản lý phương tiện</h1>
                     <p class="text-sm muted mt-1">
-                        Danh sách phương tiện đã đăng ký.
+                        Quản lý xe và đăng ký vị trí gửi xe tại tòa nhà.
                     </p>
                 </div>
 
                 <button type="button"
-                        onclick="openModal()"
+                        id="openVehicleModalBtn"
                         class="vehicle-primary-button flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium">
 
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     Đăng ký phương tiện
+
                 </button>
 
             </section>
@@ -745,69 +796,132 @@
             <!-- THỐNG KÊ -->
             <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-                <!-- TỔNG PHƯƠNG TIỆN -->
                 <div class="vehicle-panel p-5">
                     <div class="flex justify-between items-center">
-                        <p class="text-sm muted">
-                            Tổng phương tiện
-                        </p>
-
+                        <p class="text-sm muted">Tổng phương tiện</p>
                         <div class="p-2 bg-blue-500/15 text-blue-400 rounded-lg">
                             <i data-lucide="car-front"></i>
                         </div>
                     </div>
 
-                    <h2 id="totalVehicles" class="text-2xl font-bold mt-4">
-                        0
-                    </h2>
-
-                    <p class="text-xs muted mt-2">
-                        Tổng lượt đăng ký gửi xe
-                    </p>
+                    <h2 id="totalVehicles" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs muted mt-2">Tổng số xe đã khai báo</p>
                 </div>
 
-                <!-- Ô TÔ -->
                 <div class="vehicle-panel p-5">
                     <div class="flex justify-between items-center">
-                        <p class="text-sm muted">
-                            Ô tô
-                        </p>
-
+                        <p class="text-sm muted">Ô tô</p>
                         <div class="p-2 bg-purple-500/15 text-purple-400 rounded-lg">
                             <i data-lucide="car"></i>
                         </div>
                     </div>
 
-                    <h2 id="totalCars" class="text-2xl font-bold mt-4">
-                        0
-                    </h2>
-
-                    <p class="text-xs muted mt-2">
-                        Lượt đăng ký ô tô
-                    </p>
+                    <h2 id="totalCars" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs muted mt-2">Số lượng ô tô</p>
                 </div>
 
-                <!-- XE MÁY -->
                 <div class="vehicle-panel p-5">
                     <div class="flex justify-between items-center">
-                        <p class="text-sm muted">
-                            Xe máy
-                        </p>
-
+                        <p class="text-sm muted">Xe máy</p>
                         <div class="p-2 bg-orange-500/15 text-orange-400 rounded-lg">
                             <i data-lucide="bike"></i>
                         </div>
                     </div>
 
-                    <h2 id="totalMotorbikes" class="text-2xl font-bold mt-4">
-                        0
-                    </h2>
-
-                    <p class="text-xs muted mt-2">
-                        Lượt đăng ký xe máy
-                    </p>
+                    <h2 id="totalMotorbikes" class="text-2xl font-bold mt-4">0</h2>
+                    <p class="text-xs muted mt-2">Số lượng xe máy</p>
                 </div>
 
+            </section>
+
+            <!-- SƠ ĐỒ / TÌNH TRẠNG CHỖ GỬI -->
+            <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+                <!-- Ô TÔ -->
+                <div class="vehicle-panel p-5">
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                            <i data-lucide="car-front" class="w-6 h-6"></i>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold">Khu vực gửi ô tô</h3>
+                            <p class="text-xs muted mt-1">
+                                Cư dân tự chọn slot còn trống.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center p-3 rounded-xl"
+                         style="background:var(--rt-surface-2, #f8fafc)">
+
+                        <div>
+                            <p class="text-xs muted">Slot hiện có thể đề xuất</p>
+                            <p id="availableCarSlots" class="text-xl font-bold mt-1">—</p>
+                        </div>
+
+                        <button id="refreshParkingOptions"
+                                type="button"
+                                class="text-sm font-semibold vehicle-accent-text">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 inline-block mr-1"></i>
+                            Làm mới
+                        </button>
+
+                    </div>
+
+                    <p class="text-xs muted mt-3 leading-5">
+                        Chọn một vị trí còn trống trong danh sách khi đăng ký.
+                        Vị trí chỉ được xác nhận sau khi Ban quản lý duyệt.
+                    </p>
+
+                </div>
+
+                <!-- XE MÁY -->
+                <div class="vehicle-panel p-5">
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-11 h-11 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center">
+                            <i data-lucide="bike" class="w-6 h-6"></i>
+                        </div>
+
+                        <div>
+                            <h3 class="font-bold">Khu vực gửi xe máy</h3>
+                            <p class="text-xs muted mt-1">
+                                Chọn một trong hai Zone A hoặc Zone B.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="motorcycleZoneOverview"
+                         class="grid grid-cols-2 gap-3">
+
+                        <div class="rounded-xl p-3 text-center"
+                             style="background:var(--rt-surface-2, #f8fafc)">
+                            <p class="text-xs muted">Zone A</p>
+                            <p class="font-bold mt-1">—</p>
+                        </div>
+
+                        <div class="rounded-xl p-3 text-center"
+                             style="background:var(--rt-surface-2, #f8fafc)">
+                            <p class="text-xs muted">Zone B</p>
+                            <p class="font-bold mt-1">—</p>
+                        </div>
+
+                    </div>
+
+                    <p class="text-xs muted mt-3 leading-5">
+                        Sau khi chọn Zone, hệ thống sẽ tìm slot xe máy còn trống
+                        trong khu vực đó để đề xuất.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- THÔNG BÁO -->
+            <section id="vehicleNotice"
+                     class="hidden vehicle-panel p-4 text-sm">
             </section>
 
             <!-- DANH SÁCH PHƯƠNG TIỆN -->
@@ -816,38 +930,49 @@
                 <div class="p-5 border-b"
                      style="border-color:var(--rt-border)">
 
-                    <h3 class="font-bold text-base">
-                        Danh sách phương tiện
-                    </h3>
+                    <h3 class="font-bold text-base">Danh sách phương tiện</h3>
 
                     <p class="text-xs muted mt-1">
-                        Thông tin phương tiện đã đăng ký
+                        Thông tin xe, vị trí đề xuất và trạng thái xét duyệt.
                     </p>
+
                 </div>
 
                 <div class="overflow-x-auto">
+
                     <table class="vehicle-table">
 
                         <thead>
                             <tr>
                                 <th>Phương tiện</th>
                                 <th>Biển số</th>
-                                <th>Loại</th>
+                                <th>Loại xe</th>
+                                <th>Khu vực / Slot</th>
                                 <th>Ngày đăng ký</th>
                                 <th>Trạng thái</th>
                             </tr>
                         </thead>
 
                         <tbody id="vehicleTableBody">
+
                             <tr>
-                                <td colspan="5" class="text-center muted py-12">
+                                <td colspan="6" class="text-center muted py-12">
                                     Đang tải dữ liệu...
                                 </td>
                             </tr>
+
                         </tbody>
 
                     </table>
+
                 </div>
+
+                <div id="vehicleFooter"
+                     class="p-4 border-t text-xs muted"
+                     style="border-color:var(--rt-border)">
+                    Đang tải danh sách phương tiện...
+                </div>
+
             </section>
 
             <!-- LƯU Ý -->
@@ -859,13 +984,15 @@
 
                 <div>
                     <h3 class="font-semibold text-blue-700">
-                        Lưu ý đăng ký phương tiện
+                        Quy định đăng ký gửi xe
                     </h3>
 
-                    <p class="text-sm text-blue-600 mt-1">
-                        Cư dân cần cung cấp đầy đủ thông tin phương tiện.
-                        Đăng ký mới sẽ được gửi đến ban quản lý để xét duyệt.
-                    </p>
+                    <div class="text-sm text-blue-600 mt-2 space-y-1">
+                        <p>• Ô tô: Cư dân tự chọn slot còn trống để đề xuất.</p>
+                        <p>• Xe máy: Cư dân chọn Zone A hoặc Zone B.</p>
+                        <p>• Đăng ký mới sẽ ở trạng thái chờ duyệt.</p>
+                        <p>• Vị trí gửi xe chính thức được xác nhận sau khi Ban quản lý phê duyệt.</p>
+                    </div>
                 </div>
 
             </section>
@@ -878,26 +1005,40 @@
     </main>
 </div>
 
-<!-- REGISTER MODAL -->
+<!-- =====================================================
+     MODAL ĐĂNG KÝ PHƯƠNG TIỆN
+===================================================== -->
+
 <div id="vehicleModal"
      class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
 
-    <div class="vehicle-modal-content rounded-2xl w-full max-w-lg p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+    <div class="vehicle-modal-content rounded-2xl w-full max-w-xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
 
         <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-bold">
-                Đăng ký phương tiện
-            </h2>
+
+            <div>
+                <h2 class="text-xl font-bold">
+                    Đăng ký phương tiện
+                </h2>
+
+                <p class="text-xs muted mt-1">
+                    Khai báo xe và lựa chọn vị trí gửi xe.
+                </p>
+            </div>
 
             <button type="button"
-                    onclick="closeModal()"
+                    id="closeVehicleModal"
                     class="text-slate-400 hover:text-slate-700">
+
                 <i data-lucide="x"></i>
+
             </button>
+
         </div>
 
         <form id="vehicleForm" class="space-y-4">
 
+            <!-- TÊN PHƯƠNG TIỆN -->
             <div>
                 <label class="block text-sm font-medium mb-2"
                        for="tenPhuongTien">
@@ -908,10 +1049,11 @@
                        id="tenPhuongTien"
                        required
                        maxlength="100"
-                       placeholder="VD: Honda Vision"
+                       placeholder="VD: Toyota Vios, Honda Vision"
                        class="vehicle-input">
             </div>
 
+            <!-- LOẠI PHƯƠNG TIỆN -->
             <div>
                 <label class="block text-sm font-medium mb-2"
                        for="loaiPhuongTien">
@@ -929,6 +1071,7 @@
                 </select>
             </div>
 
+            <!-- BIỂN SỐ -->
             <div>
                 <label class="block text-sm font-medium mb-2"
                        for="bienSo">
@@ -943,6 +1086,7 @@
                        class="vehicle-input">
             </div>
 
+            <!-- HÃNG XE -->
             <div>
                 <label class="block text-sm font-medium mb-2"
                        for="hangXe">
@@ -953,424 +1097,212 @@
                        id="hangXe"
                        required
                        maxlength="100"
-                       placeholder="Nhập hãng xe"
+                       placeholder="VD: Toyota, Honda, Yamaha"
                        class="vehicle-input">
             </div>
 
-            <p id="formMessage" class="text-sm hidden"></p>
+            <!-- =================================================
+                 LỰA CHỌN SLOT Ô TÔ
+            ================================================== -->
 
+            <div id="carSlotSection" class="hidden">
+
+                <div class="border-t pt-4"
+                     style="border-color:var(--rt-border)">
+
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="car-front"
+                           class="w-5 h-5 vehicle-accent-text"></i>
+
+                        <h3 class="font-semibold text-sm">
+                            Chọn slot ô tô muốn đề xuất
+                        </h3>
+                    </div>
+
+                    <p class="text-xs muted mb-3">
+                        Bạn được tự chọn một vị trí còn trống.
+                        Slot chỉ được xác nhận sau khi Admin duyệt.
+                    </p>
+
+                    <label for="maChoDo"
+                           class="block text-sm font-medium mb-2">
+                        Vị trí gửi xe
+                    </label>
+
+                    <select id="maChoDo"
+                            class="vehicle-input">
+
+                        <option value="">
+                            Đang tải danh sách slot...
+                        </option>
+
+                    </select>
+
+                    <p id="carSlotInfo"
+                       class="text-xs muted mt-2">
+                        Chưa chọn vị trí.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- =================================================
+                 LỰA CHỌN ZONE XE MÁY
+            ================================================== -->
+
+            <div id="motorcycleZoneSection" class="hidden">
+
+                <div class="border-t pt-4"
+                     style="border-color:var(--rt-border)">
+
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="bike"
+                           class="w-5 h-5 text-orange-500"></i>
+
+                        <h3 class="font-semibold text-sm">
+                            Chọn Zone gửi xe máy
+                        </h3>
+                    </div>
+
+                    <p class="text-xs muted mb-3">
+                        Chọn Zone A hoặc Zone B. Hệ thống sẽ tự đề xuất
+                        một slot xe máy còn trống trong Zone đã chọn.
+                    </p>
+
+                    <div id="motorcycleZoneChoices"
+                         class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                        <p class="text-sm muted">
+                            Đang tải danh sách Zone...
+                        </p>
+
+                    </div>
+
+                    <p id="motorcycleZoneInfo"
+                       class="text-xs muted mt-3">
+                        Chưa chọn Zone.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- THÔNG TIN CHỜ DUYỆT -->
+            <div id="approvalInfo"
+                 class="hidden rounded-xl p-3 bg-blue-50 border border-blue-100">
+
+                <div class="flex gap-2">
+                    <i data-lucide="info"
+                       class="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5"></i>
+
+                    <p class="text-xs text-blue-700 leading-5">
+                        Đăng ký của bạn sẽ được gửi đến Ban quản lý.
+                        Vị trí gửi xe chỉ chính thức sau khi được phê duyệt.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- MESSAGE -->
+            <div id="formMessage"
+                 class="hidden form-message"
+                 role="alert">
+            </div>
+
+            <!-- BUTTONS -->
             <div class="flex gap-3 pt-2">
 
                 <button type="button"
-                        onclick="closeModal()"
+                        id="cancelVehicleBtn"
                         class="flex-1 border border-slate-200 rounded-xl p-3 font-medium hover:bg-slate-50">
+
                     Hủy
+
                 </button>
 
                 <button type="submit"
                         id="submitVehicleBtn"
                         class="vehicle-primary-button flex-1 rounded-xl p-3 font-medium">
+
                     Gửi đăng ký
+
                 </button>
 
             </div>
+
         </form>
     </div>
 </div>
 
-<!-- SOCKET.IO CLIENT -->
+<!-- SOCKET.IO VÀ THÔNG BÁO DÙNG CHUNG -->
 <script src="/socket.io/socket.io.js"></script>
+<script src="./residentNotifications.js"></script>
+<script src="./residentSocket.js"></script>
 
 <script>
+    // =====================================================
+    // 1. KHỞI TẠO
+    // =====================================================
+
     lucide.createIcons();
 
-    // ==============================
-    // THÔNG BÁO REALTIME CỦA CƯ DÂN
-    // Đồng bộ với Dashboard, Profile, Invoices, Maintenance.
-    // ==============================
+    const modal =
+        document.getElementById("vehicleModal");
 
-    const RESIDENT_NOTIFICATION_KEY = "qltn_resident_notifications";
-    const MAX_RESIDENT_NOTIFICATIONS = 50;
+    const vehicleForm =
+        document.getElementById("vehicleForm");
 
-    let residentNotifications = loadSavedResidentNotifications();
+    const vehicleTableBody =
+        document.getElementById("vehicleTableBody");
 
-    function loadSavedResidentNotifications() {
-        try {
-            const saved = sessionStorage.getItem(RESIDENT_NOTIFICATION_KEY);
-            const parsed = saved ? JSON.parse(saved) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            console.warn("Không đọc được thông báo đã lưu:", error);
-            return [];
-        }
-    }
+    const vehicleFooter =
+        document.getElementById("vehicleFooter");
 
-    function saveResidentNotifications() {
-        try {
-            sessionStorage.setItem(
-                RESIDENT_NOTIFICATION_KEY,
-                JSON.stringify(residentNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
+    const submitVehicleBtn =
+        document.getElementById("submitVehicleBtn");
 
-    function getUnreadNotificationCount() {
-        return residentNotifications.filter(item => !item.daDoc).length;
-    }
+    const formMessage =
+        document.getElementById("formMessage");
 
-    function updateNotificationBadge() {
-        const badge = document.getElementById("notificationBadge");
-        if (!badge) return;
+    const typeSelect =
+        document.getElementById("loaiPhuongTien");
 
-        const unreadCount = getUnreadNotificationCount();
+    const carSlotSection =
+        document.getElementById("carSlotSection");
 
-        if (unreadCount <= 0) {
-            badge.textContent = "";
-            badge.style.display = "none";
-            return;
-        }
+    const motorcycleZoneSection =
+        document.getElementById("motorcycleZoneSection");
 
-        badge.textContent = unreadCount > 99
-            ? "99+"
-            : String(unreadCount);
+    const carSlotSelect =
+        document.getElementById("maChoDo");
 
-        badge.style.display = "flex";
-    }
+    const motorcycleZoneChoices =
+        document.getElementById("motorcycleZoneChoices");
 
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
+    const accountMenuButton =
+        document.getElementById("accountMenuButton");
 
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Vừa nhận";
-        }
-
-        return date.toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderResidentNotifications() {
-        const list = document.getElementById("notificationList");
-        const summary = document.getElementById("notificationSummary");
-        const markAllButton =
-            document.getElementById("markAllNotificationsRead");
-
-        if (!list) return;
-
-        const unreadCount = getUnreadNotificationCount();
-
-        if (summary) {
-            summary.textContent = unreadCount > 0
-                ? `Bạn có ${unreadCount} thông báo chưa đọc`
-                : "Bạn đã đọc hết thông báo";
-        }
-
-        if (markAllButton) {
-            markAllButton.disabled = unreadCount === 0;
-        }
-
-        if (residentNotifications.length === 0) {
-            list.innerHTML = `
-                <div class="notification-empty">
-                    <i data-lucide="bell-ring" class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
-                    <p>Chưa có thông báo</p>
-                </div>
-            `;
-
-            if (window.lucide) lucide.createIcons();
-            return;
-        }
-
-        list.replaceChildren();
-
-        residentNotifications.forEach(item => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className =
-                `notification-item${item.daDoc ? "" : " unread"}`;
-
-            button.setAttribute(
-                "aria-label",
-                item.daDoc ? "Thông báo đã đọc" : "Thông báo chưa đọc"
-            );
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent =
-                item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-
-            button.addEventListener("click", () => {
-                markResidentNotificationRead(item.id);
-            });
-
-            list.appendChild(button);
-        });
-
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function addResidentNotification(payload) {
-        const data = payload && typeof payload === "object"
-            ? payload
-            : {};
-
-        const notification = {
-            id: String(
-                data.MaThongBao ??
-                data.maThongBao ??
-                data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
-
-            tieuDe: String(
-                data.TieuDe ??
-                data.tieuDe ??
-                data.title ??
-                "Thông báo mới"
-            ),
-
-            noiDung: String(
-                data.NoiDung ??
-                data.noiDung ??
-                data.message ??
-                "Bạn có một thông báo mới."
-            ),
-
-            loaiThongBao: String(
-                data.LoaiThongBao ??
-                data.loaiThongBao ??
-                "THONG_BAO_CHUNG"
-            ),
-
-            maDoiTuong:
-                data.MaDoiTuong ??
-                data.maDoiTuong ??
-                data.MaYeuCau ??
-                data.MaDangKy ??
-                null,
-
-            ngayTao:
-                data.NgayTao ??
-                data.ngayTao ??
-                new Date().toISOString(),
-
-            daDoc: false
-        };
-
-        // Không thêm lại thông báo có cùng mã.
-        if (
-            residentNotifications.some(
-                item => String(item.id) === notification.id
-            )
-        ) {
-            return;
-        }
-
-        residentNotifications.unshift(notification);
-
-        residentNotifications =
-            residentNotifications.slice(0, MAX_RESIDENT_NOTIFICATIONS);
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markResidentNotificationRead(notificationId) {
-        residentNotifications = residentNotifications.map(item =>
-            String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item
-        );
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markAllResidentNotificationsRead() {
-        residentNotifications = residentNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function setNotificationDropdown(open) {
-        const button = document.getElementById("notificationButton");
-        const dropdown = document.getElementById("notificationDropdown");
-
-        if (!button || !dropdown) return;
-
-        dropdown.classList.toggle("hidden", !open);
-        button.setAttribute("aria-expanded", String(open));
-
-        if (open) {
-            renderResidentNotifications();
-        }
-    }
-
-    // ==============================
-    // SỰ KIỆN GIAO DIỆN THÔNG BÁO
-    // ==============================
-
-    const notificationButton =
-        document.getElementById("notificationButton");
-
-    const notificationDropdown =
-        document.getElementById("notificationDropdown");
-
-    const markAllNotificationsReadButton =
-        document.getElementById("markAllNotificationsRead");
-
-    notificationButton?.addEventListener("click", event => {
-        event.stopPropagation();
-
-        const isOpening =
-            notificationDropdown.classList.contains("hidden");
-
-        setNotificationDropdown(isOpening);
-    });
-
-    markAllNotificationsReadButton?.addEventListener(
-        "click",
-        markAllResidentNotificationsRead
-    );
-
-    // Bấm ra ngoài thì đóng danh sách thông báo.
-    document.addEventListener("click", event => {
-        if (
-            notificationDropdown &&
-            notificationButton &&
-            !notificationDropdown.contains(event.target) &&
-            !notificationButton.contains(event.target)
-        ) {
-            setNotificationDropdown(false);
-        }
-    });
-
-    // Nhận thông báo được phát từ Resident Socket.
-    window.addEventListener("resident:notification", event => {
-        addResidentNotification(event.detail);
-    });
-
-    // ==============================
-    // KẾT NỐI RESIDENT SOCKET.IO
-    // ==============================
-
-    function initResidentSocket() {
-        const token = window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
-
-        if (!token) {
-            console.warn(
-                "Không tìm thấy JWT. Resident Socket.IO chưa kết nối."
-            );
-            return;
-        }
-
-        if (typeof window.io !== "function") {
-            console.warn("Không tải được Socket.IO client.");
-            return;
-        }
-
-        // Tránh tạo nhiều kết nối trên cùng trang.
-        if (window.residentSocket) return;
-
-        const socket = window.io({
-            auth: {
-                token: token
-            }
-        });
-
-        window.residentSocket = socket;
-
-        socket.on("connect", () => {
-            console.log(
-                "Cư dân đã kết nối Socket.IO:",
-                socket.id
-            );
-        });
-
-        socket.on("connect_error", error => {
-            console.error(
-                "Resident Socket.IO lỗi:",
-                error.message
-            );
-        });
-
-        socket.on("notification:new", notification => {
-            console.log(
-                "Cư dân nhận thông báo mới:",
-                notification
-            );
-
-            window.dispatchEvent(
-                new CustomEvent("resident:notification", {
-                    detail: notification || {}
-                })
-            );
-        });
-
-        socket.on("disconnect", reason => {
-            console.log(
-                "Resident Socket.IO đã ngắt kết nối:",
-                reason
-            );
-        });
-    }
-
-    // Tải trạng thái thông báo đã lưu từ các trang Resident.
-    updateNotificationBadge();
-    renderResidentNotifications();
-    initResidentSocket();
-
-    // ==============================
-    // ELEMENTS
-    // ==============================
-
-    const modal = document.getElementById("vehicleModal");
-    const vehicleForm = document.getElementById("vehicleForm");
-    const vehicleTableBody = document.getElementById("vehicleTableBody");
-    const submitVehicleBtn = document.getElementById("submitVehicleBtn");
-    const formMessage = document.getElementById("formMessage");
-
-    const accountMenuButton = document.getElementById("accountMenuButton");
-    const accountDropdown = document.getElementById("accountDropdown");
-    const logoutBtn = document.getElementById("logoutBtn");
+    const accountDropdown =
+        document.getElementById("accountDropdown");
 
     let vehicleList = [];
 
-    // ==============================
-    // GỬI API BẰNG JWT TOKEN
-    // ==============================
+    let carSlots = [];
+    let motorcycleZones = [];
+
+    let parkingOptionsLoaded = false;
+    let loadingParkingOptions = false;
+    let isSubmitting = false;
+
+    // =====================================================
+    // 2. GỌI API BẰNG JWT
+    // =====================================================
 
     async function residentApiFetch(url, options = {}) {
         const token = Auth.getToken();
 
         if (!token) {
             Auth.logout();
+
             throw new Error(
                 "Không tìm thấy access token. Vui lòng đăng nhập lại."
             );
@@ -1379,6 +1311,14 @@
         const headers = new Headers(options.headers || {});
 
         headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Accept", "application/json");
+
+        if (
+            options.body &&
+            !headers.has("Content-Type")
+        ) {
+            headers.set("Content-Type", "application/json");
+        }
 
         const response = await fetch(url, {
             ...options,
@@ -1388,6 +1328,7 @@
 
         if (response.status === 401) {
             Auth.logout();
+
             throw new Error(
                 "Access token không hợp lệ hoặc đã hết hạn."
             );
@@ -1396,35 +1337,47 @@
         return response;
     }
 
-    // ==============================
-    // ACCOUNT MENU
-    // ==============================
+    async function readApiResponse(response) {
+        const contentType =
+            response.headers.get("content-type") || "";
 
-    function openAccountMenu() {
-        accountDropdown.classList.remove("hidden");
-        accountMenuButton.setAttribute("aria-expanded", "true");
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "Máy chủ không trả về dữ liệu JSON."
+            );
+        }
+
+        return response.json();
     }
+
+    // =====================================================
+    // 3. ACCOUNT MENU
+    // =====================================================
 
     function closeAccountMenu() {
         accountDropdown.classList.add("hidden");
-        accountMenuButton.setAttribute("aria-expanded", "false");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
     }
 
-    accountMenuButton.addEventListener("click", function (event) {
+    accountMenuButton.addEventListener("click", function(event) {
         event.stopPropagation();
 
         const isOpening =
             accountDropdown.classList.contains("hidden");
 
-        if (isOpening) {
-            openAccountMenu();
-        } else {
-            closeAccountMenu();
-        }
+        accountDropdown.classList.toggle("hidden");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            String(isOpening)
+        );
     });
 
-    // Bấm ra ngoài menu thì đóng.
-    document.addEventListener("click", function (event) {
+    document.addEventListener("click", function(event) {
         if (
             !accountMenuButton.contains(event.target) &&
             !accountDropdown.contains(event.target)
@@ -1433,18 +1386,9 @@
         }
     });
 
-    // Nhấn Escape thì đóng menu.
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeAccountMenu();
-            setNotificationDropdown(false);
-            closeModal();
-        }
-    });
-
-    // ==============================
-    // LOAD RESIDENT INFORMATION
-    // ==============================
+    // =====================================================
+    // 4. TẢI THÔNG TIN CƯ DÂN
+    // =====================================================
 
     async function loadResidentAccount() {
         try {
@@ -1455,34 +1399,22 @@
                 }
             );
 
-            const contentType =
-                response.headers.get("content-type") || "";
-
-            if (!contentType.includes("application/json")) {
-                throw new Error(
-                    "Máy chủ không trả về JSON."
-                );
-            }
-
-            const result = await response.json();
+            const result = await readApiResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không lấy được thông tin cư dân."
+                    result.message ||
+                    "Không lấy được thông tin cư dân."
                 );
             }
 
             const resident = result.data?.resident || {};
 
             const residentName =
-                resident.HoTen ||
-                resident.hoTen ||
-                "Cư dân";
+                resident.HoTen || "Cư dân";
 
             const residentEmail =
-                resident.Email ||
-                resident.email ||
-                "Tài khoản cư dân";
+                resident.Email || "Tài khoản cư dân";
 
             document.getElementById("headerName").textContent =
                 residentName;
@@ -1497,270 +1429,94 @@
                 residentName;
 
         } catch (error) {
-            console.error(
-                "Lỗi tải thông tin cư dân:",
-                error
-            );
+            console.error("Lỗi tải thông tin cư dân:", error);
         }
     }
 
-    // ==============================
-    // LOGOUT BẰNG JWT
-    // ==============================
+    // =====================================================
+    // 5. ĐĂNG XUẤT
+    // =====================================================
 
-    function logoutResident() {
-        const confirmed = confirm(
-            "Bạn có chắc chắn muốn đăng xuất không?"
-        );
+    document.getElementById("logoutBtn")
+        .addEventListener("click", function(event) {
+            event.preventDefault();
 
-        if (!confirmed) {
-            return;
-        }
+            if (!confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
+                return;
+            }
 
-        // Xóa qltn_access_token và qltn_user.
-        Auth.logout();
-    }
+            Auth.logout();
+        });
 
-    logoutBtn.addEventListener("click", logoutResident);
-
-    // ==============================
-    // VEHICLE MODAL
-    // ==============================
-
-    function openModal() {
-        formMessage.classList.add("hidden");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-    }
-
-    function closeModal() {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-    }
-
-    // Bấm ra ngoài modal để đóng.
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
-
-    // ==============================
-    // FORMAT DATA
-    // ==============================
+    // =====================================================
+    // 6. ĐỊNH DẠNG NGÀY
+    // =====================================================
 
     function formatDate(value) {
         if (!value) return "—";
 
         const date = new Date(value);
 
-        if (isNaN(date.getTime())) {
+        if (Number.isNaN(date.getTime())) {
             return "—";
         }
 
         return date.toLocaleDateString("vi-VN");
     }
 
-    // ==============================
-    // GET VEHICLE INFORMATION
-    // ==============================
+    // =====================================================
+    // 7. HIỂN THỊ THÔNG BÁO
+    // =====================================================
 
-    function getVehicleInfo(ghiChu) {
-        const content = ghiChu || "";
+    function showVehicleNotice(message, type = "info") {
+        const notice =
+            document.getElementById("vehicleNotice");
 
-        const getValue = label => {
-            const regex = new RegExp(
-                label + ":\\s*([^;\\n]+)",
-                "i"
-            );
+        notice.classList.remove("hidden");
 
-            const match = content.match(regex);
+        notice.className =
+            "vehicle-panel p-4 text-sm";
 
-            return match ? match[1].trim() : "—";
-        };
-
-        return {
-            tenPhuongTien: getValue("Tên phương tiện"),
-            hangXe: getValue("Hãng xe"),
-            bienSo: getValue("Biển số")
-        };
-    }
-
-    // ==============================
-    // VEHICLE STATUS
-    // ==============================
-
-    function getStatus(status) {
-        const statuses = {
-            CHO_DUYET: {
-                text: "Chờ duyệt",
-                class: "bg-yellow-500/15 text-yellow-500"
-            },
-
-            DA_DUYET: {
-                text: "Đã duyệt",
-                class: "bg-green-500/15 text-green-500"
-            },
-
-            TU_CHOI: {
-                text: "Từ chối",
-                class: "bg-red-500/15 text-red-500"
-            },
-
-            DANG_SU_DUNG: {
-                text: "Đang sử dụng",
-                class: "bg-blue-500/15 text-blue-500"
-            },
-
-            DA_HUY: {
-                text: "Đã hủy",
-                class: "bg-slate-500/15 text-slate-400"
-            },
-
-            HOAN_THANH: {
-                text: "Hoàn thành",
-                class: "bg-purple-500/15 text-purple-400"
-            }
-        };
-
-        return statuses[status] || {
-            text: status || "Không xác định",
-            class: "bg-slate-500/15 text-slate-400"
-        };
-    }
-
-    // ==============================
-    // RENDER VEHICLES
-    // ==============================
-
-    function renderVehicles(data) {
-        vehicleTableBody.innerHTML = "";
-
-        if (!data.length) {
-            vehicleTableBody.innerHTML = `
-                <tr>
-                    <td colspan="5" class="py-12 text-center muted">
-                        <div class="flex flex-col items-center gap-3">
-                            <i data-lucide="car-front" class="w-10 h-10"></i>
-
-                            <p class="font-medium">
-                                Chưa có đăng ký phương tiện
-                            </p>
-
-                            <p class="text-xs">
-                                Hãy đăng ký phương tiện để sử dụng dịch vụ gửi xe.
-                            </p>
-                        </div>
-                    </td>
-                </tr>
-            `;
-
-            lucide.createIcons();
-            return;
+        if (type === "success") {
+            notice.classList.add("border-emerald-200");
+            notice.style.background = "#ecfdf5";
+            notice.style.color = "#047857";
+        } else if (type === "error") {
+            notice.style.background = "#fef2f2";
+            notice.style.color = "#b91c1c";
+        } else {
+            notice.style.background =
+                "var(--rt-surface)";
+            notice.style.color =
+                "var(--rt-text)";
         }
 
-        data.forEach(vehicle => {
-            const info = getVehicleInfo(vehicle.GhiChu);
-
-            const isCar =
-                vehicle.TenDichVu === "Gửi ô tô";
-
-            const status = getStatus(vehicle.TrangThai);
-
-            const row = document.createElement("tr");
-
-            row.innerHTML = `
-                <td>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl vehicle-accent-soft flex items-center justify-center">
-                            <i data-lucide="${isCar ? "car" : "bike"}"></i>
-                        </div>
-
-                        <div>
-                            <p class="font-medium vehicle-name"></p>
-                            <p class="text-xs muted vehicle-brand"></p>
-                        </div>
-                    </div>
-                </td>
-
-                <td class="font-medium vehicle-plate"></td>
-
-                <td>${isCar ? "Ô tô" : "Xe máy"}</td>
-
-                <td>${formatDate(vehicle.NgayDangKy)}</td>
-
-                <td>
-                    <span class="px-3 py-1 rounded-full text-xs font-medium status-label"></span>
-                </td>
-            `;
-
-            // Gán dữ liệu bằng textContent.
-            row.querySelector(".vehicle-name").textContent =
-                info.tenPhuongTien;
-
-            row.querySelector(".vehicle-brand").textContent =
-                info.hangXe;
-
-            row.querySelector(".vehicle-plate").textContent =
-                info.bienSo;
-
-            const statusLabel =
-                row.querySelector(".status-label");
-
-            statusLabel.textContent = status.text;
-            statusLabel.classList.add(...status.class.split(" "));
-
-            vehicleTableBody.appendChild(row);
-        });
-
-        lucide.createIcons();
+        notice.textContent = message;
     }
 
-    // ==============================
-    // UPDATE STATISTICS
-    // ==============================
+    function showFormMessage(message, type = "error") {
+        formMessage.textContent = message;
 
-    function updateStatistics(data) {
-        document.getElementById("totalVehicles").textContent =
-            data.length;
+        formMessage.className =
+            `form-message ${type}`;
 
-        document.getElementById("totalCars").textContent =
-            data.filter(
-                item => item.TenDichVu === "Gửi ô tô"
-            ).length;
-
-        document.getElementById("totalMotorbikes").textContent =
-            data.filter(
-                item => item.TenDichVu === "Gửi xe máy"
-            ).length;
+        formMessage.classList.remove("hidden");
     }
 
-    // ==============================
-    // READ JSON RESPONSE
-    // ==============================
-
-    async function readJsonResponse(response) {
-        const contentType =
-            response.headers.get("content-type") || "";
-
-        if (!contentType.includes("application/json")) {
-            throw new Error(
-                "Máy chủ không trả về JSON. Hãy đăng nhập lại hoặc kiểm tra API phương tiện."
-            );
-        }
-
-        return await response.json();
+    function hideFormMessage() {
+        formMessage.textContent = "";
+        formMessage.classList.add("hidden");
     }
 
-    // ==============================
-    // LOAD VEHICLES FROM API
-    // ==============================
+    // =====================================================
+    // 8. LẤY DANH SÁCH PHƯƠNG TIỆN
+    // =====================================================
 
     async function loadVehicles() {
         try {
             vehicleTableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-center muted py-12">
+                    <td colspan="6" class="text-center muted py-12">
                         Đang tải dữ liệu...
                     </td>
                 </tr>
@@ -1773,144 +1529,927 @@
                 }
             );
 
-            const result = await readJsonResponse(response);
+            const result = await readApiResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không thể lấy danh sách phương tiện."
+                    result.message ||
+                    "Không thể lấy danh sách phương tiện."
                 );
             }
 
-            vehicleList = Array.isArray(result.data)
-                ? result.data
-                : [];
+            if (Array.isArray(result.data)) {
+                vehicleList = result.data;
+            } else {
+                vehicleList = result.data?.vehicles || [];
+            }
 
-            updateStatistics(vehicleList);
-            renderVehicles(vehicleList);
+            if (!Array.isArray(vehicleList)) {
+                vehicleList = [];
+            }
+
+            updateStatistics();
+            renderVehicles();
+
+            vehicleFooter.textContent =
+                `Tổng cộng ${vehicleList.length} phương tiện.`;
+
+            return true;
 
         } catch (error) {
-            console.error(
-                "Lỗi tải phương tiện:",
-                error
-            );
+            console.error("Lỗi tải phương tiện:", error);
 
-            vehicleTableBody.innerHTML = "";
+            vehicleTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center text-red-500 py-12">
+                        ${escapeHTML(error.message)}
+                    </td>
+                </tr>
+            `;
 
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
+            vehicleFooter.textContent = "Không tải được dữ liệu.";
 
-            cell.colSpan = 5;
-            cell.className = "text-center text-red-500 py-12";
-            cell.textContent = error.message;
-
-            row.appendChild(cell);
-            vehicleTableBody.appendChild(row);
+            return false;
         }
     }
 
-    // ==============================
-    // FORM MESSAGE
-    // ==============================
+    // =====================================================
+    // 9. LẤY DANH SÁCH SLOT VÀ ZONE
+    // =====================================================
 
-    function showFormMessage(message, success) {
-        formMessage.textContent = message;
+    async function loadParkingOptions(forceRefresh = false) {
+        if (loadingParkingOptions) {
+            return false;
+        }
 
-        formMessage.className = success
-            ? "text-sm text-green-600"
-            : "text-sm text-red-600";
+        if (parkingOptionsLoaded && !forceRefresh) {
+            return true;
+        }
 
-        formMessage.classList.remove("hidden");
+        try {
+            loadingParkingOptions = true;
+
+            document.getElementById("availableCarSlots").textContent =
+                "Đang tải...";
+
+            const response = await residentApiFetch(
+                "/api/resident/vehicles/parking-options",
+                {
+                    method: "GET"
+                }
+            );
+
+            const result = await readApiResponse(response);
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message ||
+                    "Không lấy được danh sách chỗ đỗ."
+                );
+            }
+
+            carSlots =
+                Array.isArray(result.data?.otoSlots)
+                    ? result.data.otoSlots
+                    : [];
+
+            motorcycleZones =
+                Array.isArray(result.data?.motorcycleZones)
+                    ? result.data.motorcycleZones
+                    : [];
+
+            parkingOptionsLoaded = true;
+
+            renderCarSlotOptions();
+            renderMotorcycleZoneOptions();
+            renderParkingOverview();
+
+            return true;
+
+        } catch (error) {
+            console.error(
+                "Lỗi tải thông tin chỗ gửi xe:",
+                error
+            );
+
+            parkingOptionsLoaded = false;
+
+            document.getElementById("availableCarSlots").textContent =
+                "Lỗi";
+
+            carSlotSelect.innerHTML = `
+                <option value="">Không tải được danh sách slot</option>
+            `;
+
+            motorcycleZoneChoices.innerHTML = `
+                <p class="text-sm text-red-500">
+                    ${escapeHTML(error.message)}
+                </p>
+            `;
+
+            return false;
+
+        } finally {
+            loadingParkingOptions = false;
+        }
     }
 
-    // ==============================
-    // REGISTER VEHICLE
-    // ==============================
+    // =====================================================
+    // 10. DANH SÁCH SLOT Ô TÔ
+    // =====================================================
 
-    vehicleForm.addEventListener("submit", async event => {
-        event.preventDefault();
+    function renderCarSlotOptions() {
+        carSlotSelect.replaceChildren();
 
-        const vehicleData = {
-            tenPhuongTien:
-                document.getElementById("tenPhuongTien").value.trim(),
+        if (carSlots.length === 0) {
+            const option = document.createElement("option");
 
-            loaiPhuongTien:
-                document.getElementById("loaiPhuongTien").value,
+            option.value = "";
+            option.textContent =
+                "Hiện không có slot ô tô trống";
 
-            bienSo:
-                document.getElementById("bienSo").value.trim(),
+            carSlotSelect.appendChild(option);
+            carSlotSelect.disabled = true;
 
-            hangXe:
-                document.getElementById("hangXe").value.trim()
-        };
-
-        if (
-            !vehicleData.tenPhuongTien ||
-            !vehicleData.loaiPhuongTien ||
-            !vehicleData.bienSo ||
-            !vehicleData.hangXe
-        ) {
-            showFormMessage(
-                "Vui lòng nhập đầy đủ thông tin.",
-                false
-            );
+            document.getElementById("carSlotInfo").textContent =
+                "Không còn vị trí ô tô có thể đề xuất.";
 
             return;
         }
 
+        carSlotSelect.disabled = false;
+
+        const defaultOption = document.createElement("option");
+
+        defaultOption.value = "";
+        defaultOption.textContent = "Chọn slot ô tô";
+        carSlotSelect.appendChild(defaultOption);
+
+        carSlots.forEach(slot => {
+            const option = document.createElement("option");
+
+            option.value = slot.MaChoDo;
+
+            const zoneName =
+                slot.TenKhuVuc
+                    ? ` - ${slot.TenKhuVuc}`
+                    : "";
+
+            option.textContent =
+                `${slot.MaSoCho}${zoneName}`;
+
+            option.dataset.zone = slot.TenKhuVuc || "";
+
+            carSlotSelect.appendChild(option);
+        });
+
+        document.getElementById("carSlotInfo").textContent =
+            `${carSlots.length} slot đang có thể lựa chọn.`;
+    }
+
+    // =====================================================
+    // 11. DANH SÁCH ZONE XE MÁY
+    // =====================================================
+
+    function renderMotorcycleZoneOptions() {
+        motorcycleZoneChoices.replaceChildren();
+
+        if (motorcycleZones.length === 0) {
+            const empty = document.createElement("p");
+
+            empty.className = "text-sm text-red-500";
+            empty.textContent =
+                "Không tìm thấy khu vực gửi xe máy.";
+
+            motorcycleZoneChoices.appendChild(empty);
+            return;
+        }
+
+        motorcycleZones.forEach((zone, index) => {
+            const available = Number(zone.SoChoTrong) || 0;
+
+            const label = document.createElement("label");
+
+            label.className =
+                "choice-card flex items-start gap-3 cursor-pointer";
+
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+            radio.name = "maKhuVuc";
+            radio.value = zone.MaKhuVuc;
+            radio.disabled = available <= 0;
+
+            radio.className = "mt-1";
+
+            const info = document.createElement("div");
+
+            info.className = "flex-1 min-w-0";
+
+            const title = document.createElement("p");
+
+            title.className = "font-bold text-sm";
+
+            title.textContent =
+                zone.TenKhuVuc ||
+                (index === 0 ? "Zone A" : "Zone B");
+
+            const description = document.createElement("p");
+
+            description.className = "text-xs muted mt-1";
+
+            description.textContent =
+                available > 0
+                    ? `Còn ${available} slot xe máy`
+                    : "Đã hết chỗ trống";
+
+            info.append(title, description);
+
+            label.append(radio, info);
+
+            if (available <= 0) {
+                label.style.cursor = "not-allowed";
+            }
+
+            radio.addEventListener("change", () => {
+                document
+                    .querySelectorAll("#motorcycleZoneChoices .choice-card")
+                    .forEach(card => {
+                        card.classList.remove("selected");
+                    });
+
+                if (radio.checked) {
+                    label.classList.add("selected");
+
+                    document.getElementById("motorcycleZoneInfo")
+                        .textContent =
+                        `Bạn đã chọn ${zone.TenKhuVuc}. Hệ thống sẽ đề xuất một slot còn trống tại khu vực này.`;
+                }
+            });
+
+            motorcycleZoneChoices.appendChild(label);
+        });
+    }
+
+    // =====================================================
+    // 12. THỐNG KÊ SLOT
+    // =====================================================
+
+    function renderParkingOverview() {
+        document.getElementById("availableCarSlots").textContent =
+            carSlots.length;
+
+        const overview =
+            document.getElementById("motorcycleZoneOverview");
+
+        overview.replaceChildren();
+
+        motorcycleZones.forEach((zone, index) => {
+            const available = Number(zone.SoChoTrong) || 0;
+
+            const card = document.createElement("div");
+
+            card.className =
+                "rounded-xl p-3 text-center";
+
+            card.style.background =
+                "var(--rt-surface-2, #f8fafc)";
+
+            const title = document.createElement("p");
+
+            title.className = "text-xs muted";
+
+            title.textContent =
+                zone.TenKhuVuc ||
+                (index === 0 ? "Zone A" : "Zone B");
+
+            const count = document.createElement("p");
+
+            count.className = "font-bold mt-1 text-lg";
+
+            count.textContent = available;
+
+            const label = document.createElement("p");
+
+            label.className = "text-xs muted mt-1";
+
+            label.textContent = "Slot còn trống";
+
+            card.append(title, count, label);
+
+            overview.appendChild(card);
+        });
+
+        if (motorcycleZones.length === 0) {
+            overview.textContent =
+                "Chưa có dữ liệu Zone.";
+        }
+    }
+
+    // =====================================================
+    // 13. MỞ / ĐÓNG MODAL
+    // =====================================================
+
+    async function openModal() {
+        vehicleForm.reset();
+
+        hideFormMessage();
+
+        carSlotSection.classList.add("hidden");
+        motorcycleZoneSection.classList.add("hidden");
+
+        document.getElementById("approvalInfo").classList.add("hidden");
+
+        document.getElementById("carSlotInfo").textContent =
+            "Chưa chọn vị trí.";
+
+        document.getElementById("motorcycleZoneInfo").textContent =
+            "Chưa chọn Zone.";
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        lucide.createIcons();
+
+        await loadParkingOptions(true);
+    }
+
+    function closeModal() {
+        if (isSubmitting) return;
+
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+
+        vehicleForm.reset();
+        hideFormMessage();
+
+        carSlotSection.classList.add("hidden");
+        motorcycleZoneSection.classList.add("hidden");
+    }
+
+    document.getElementById("openVehicleModalBtn")
+        .addEventListener("click", openModal);
+
+    document.getElementById("closeVehicleModal")
+        .addEventListener("click", closeModal);
+
+    document.getElementById("cancelVehicleBtn")
+        .addEventListener("click", closeModal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    // =====================================================
+    // 14. THAY ĐỔI LOẠI XE
+    // =====================================================
+
+    typeSelect.addEventListener("change", function() {
+        const type = this.value;
+
+        carSlotSection.classList.add("hidden");
+        motorcycleZoneSection.classList.add("hidden");
+
+        document.getElementById("approvalInfo")
+            .classList.remove("hidden");
+
+        document.getElementById("carSlotInfo").textContent =
+            "Chưa chọn vị trí.";
+
+        document.getElementById("motorcycleZoneInfo").textContent =
+            "Chưa chọn Zone.";
+
+        // Xóa lựa chọn trước
+        carSlotSelect.value = "";
+
+        document
+            .querySelectorAll('input[name="maKhuVuc"]')
+            .forEach(radio => {
+                radio.checked = false;
+
+                radio.closest(".choice-card")
+                    ?.classList.remove("selected");
+            });
+
+        hideFormMessage();
+
+        if (type === "O_TO") {
+            carSlotSection.classList.remove("hidden");
+
+        } else if (type === "XE_MAY") {
+            motorcycleZoneSection.classList.remove("hidden");
+        }
+    });
+
+    carSlotSelect.addEventListener("change", function() {
+        const slot = carSlots.find(
+            item => String(item.MaChoDo) === String(this.value)
+        );
+
+        if (!slot) {
+            document.getElementById("carSlotInfo").textContent =
+                "Chưa chọn vị trí.";
+            return;
+        }
+
+        document.getElementById("carSlotInfo").textContent =
+            `Vị trí đề xuất: ${slot.MaSoCho}` +
+            (slot.TenKhuVuc ? ` - ${slot.TenKhuVuc}` : "");
+    });
+
+    // =====================================================
+    // 15. TRẠNG THÁI ĐĂNG KÝ
+    // =====================================================
+
+    function getStatusInfo(status) {
+        const statuses = {
+            CHO_DUYET: {
+                label: "Chờ duyệt",
+                className: "status-pending"
+            },
+
+            DANG_GUI: {
+                label: "Đang gửi",
+                className: "status-active"
+            },
+
+            DA_KET_THUC: {
+                label: "Đã kết thúc",
+                className: "status-ended"
+            },
+
+            TU_CHOI: {
+                label: "Từ chối",
+                className: "status-rejected"
+            }
+        };
+
+        return statuses[String(status || "").toUpperCase()] || {
+            label: status || "Chưa đăng ký gửi",
+            className: "status-unknown"
+        };
+    }
+
+    // =====================================================
+    // 16. LẤY THÔNG TIN TÊN XE TỪ MÔ TẢ
+    // =====================================================
+
+    function getDescriptionValue(description, label) {
+        const source = String(description || "");
+
+        const escapedLabel = label.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        const regex = new RegExp(
+            escapedLabel + ":\\s*([^;\\n]+)",
+            "i"
+        );
+
+        const match = source.match(regex);
+
+        return match ? match[1].trim() : "";
+    }
+
+    function getVehicleName(vehicle) {
+        return (
+            getDescriptionValue(vehicle.MoTa, "Tên phương tiện") ||
+            vehicle.NhanHieu ||
+            vehicle.LoaiPhuongTien ||
+            "Phương tiện"
+        );
+    }
+
+    // =====================================================
+    // 17. XÁC ĐỊNH LOẠI XE
+    // =====================================================
+
+    function isCar(vehicle) {
+        return String(vehicle.LoaiPhuongTien || "")
+            .toUpperCase() === "O_TO";
+    }
+
+    // =====================================================
+    // 18. RENDER DANH SÁCH PHƯƠNG TIỆN
+    // =====================================================
+
+    function renderVehicles() {
+        vehicleTableBody.replaceChildren();
+
+        if (vehicleList.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.className = "py-12 text-center muted";
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className =
+                "flex flex-col items-center gap-3";
+
+            const icon = document.createElement("i");
+
+            icon.setAttribute("data-lucide", "car-front");
+            icon.className = "w-10 h-10";
+
+            const title = document.createElement("p");
+
+            title.className = "font-medium";
+            title.textContent = "Chưa có phương tiện";
+
+            const description = document.createElement("p");
+
+            description.className = "text-xs";
+            description.textContent =
+                "Hãy đăng ký phương tiện để sử dụng dịch vụ gửi xe.";
+
+            wrapper.append(icon, title, description);
+
+            cell.appendChild(wrapper);
+            row.appendChild(cell);
+            vehicleTableBody.appendChild(row);
+
+            lucide.createIcons();
+            return;
+        }
+
+        vehicleList.forEach(vehicle => {
+            const row = document.createElement("tr");
+
+            const car = isCar(vehicle);
+
+            const name = getVehicleName(vehicle);
+
+            const typeLabel = car ? "Ô tô" : "Xe máy";
+
+            const status = getStatusInfo(vehicle.TrangThai);
+
+            // 1. PHƯƠNG TIỆN
+            const vehicleCell = document.createElement("td");
+
+            const vehicleWrapper = document.createElement("div");
+
+            vehicleWrapper.className =
+                "flex items-center gap-3";
+
+            const vehicleIconBox = document.createElement("div");
+
+            vehicleIconBox.className =
+                "w-10 h-10 rounded-xl vehicle-accent-soft flex items-center justify-center";
+
+            const icon = document.createElement("i");
+
+            icon.setAttribute(
+                "data-lucide",
+                car ? "car-front" : "bike"
+            );
+
+            vehicleIconBox.appendChild(icon);
+
+            const textWrapper = document.createElement("div");
+
+            const vehicleName = document.createElement("p");
+
+            vehicleName.className = "font-semibold";
+
+            vehicleName.textContent = name;
+
+            const brand = document.createElement("p");
+
+            brand.className = "text-xs muted";
+
+            brand.textContent =
+                vehicle.NhanHieu || "Chưa cập nhật hãng xe";
+
+            textWrapper.append(vehicleName, brand);
+
+            vehicleWrapper.append(vehicleIconBox, textWrapper);
+
+            vehicleCell.appendChild(vehicleWrapper);
+
+            // 2. BIỂN SỐ
+            const plateCell = document.createElement("td");
+
+            plateCell.className = "font-semibold";
+
+            plateCell.textContent =
+                vehicle.BienSo || "—";
+
+            // 3. LOẠI XE
+            const typeCell = document.createElement("td");
+
+            typeCell.textContent = typeLabel;
+
+            // 4. VỊ TRÍ / ZONE
+            const parkingCell = document.createElement("td");
+
+            if (vehicle.MaChoDo) {
+                parkingCell.textContent =
+                    `Đã duyệt: ${vehicle.MaSoCho || "Đã phân chỗ"}`;
+
+            } else if (vehicle.MaChoDoDeXuat) {
+                parkingCell.textContent =
+                    `Đề xuất: ${vehicle.MaSoCho || "Đang chờ duyệt"}`;
+
+            } else {
+                parkingCell.textContent =
+                    "Chưa có vị trí";
+            }
+
+            const zone = document.createElement("p");
+
+            zone.className = "text-xs muted mt-1";
+
+            zone.textContent =
+                vehicle.TenKhuVuc || "";
+
+            parkingCell.appendChild(zone);
+
+            // 5. NGÀY ĐĂNG KÝ
+            const dateCell = document.createElement("td");
+
+            dateCell.textContent =
+                formatDate(vehicle.NgayDangKy);
+
+            // 6. TRẠNG THÁI
+            const statusCell = document.createElement("td");
+
+            const badge = document.createElement("span");
+
+            badge.className =
+                `status-badge ${status.className}`;
+
+            badge.textContent =
+                status.label;
+
+            statusCell.appendChild(badge);
+
+            row.append(
+                vehicleCell,
+                plateCell,
+                typeCell,
+                parkingCell,
+                dateCell,
+                statusCell
+            );
+
+            vehicleTableBody.appendChild(row);
+        });
+
+        lucide.createIcons();
+    }
+
+    // =====================================================
+    // 19. CẬP NHẬT THỐNG KÊ
+    // =====================================================
+
+    function updateStatistics() {
+        const totalCars = vehicleList.filter(
+            item => isCar(item)
+        ).length;
+
+        const totalMotorbikes =
+            vehicleList.length - totalCars;
+
+        document.getElementById("totalVehicles").textContent =
+            vehicleList.length;
+
+        document.getElementById("totalCars").textContent =
+            totalCars;
+
+        document.getElementById("totalMotorbikes").textContent =
+            totalMotorbikes;
+    }
+
+    // =====================================================
+    // 20. LÀM MỚI DANH SÁCH SLOT
+    // =====================================================
+
+    document.getElementById("refreshParkingOptions")
+        .addEventListener("click", async function() {
+            this.disabled = true;
+
+            const success = await loadParkingOptions(true);
+
+            this.disabled = false;
+
+            if (success) {
+                showVehicleNotice(
+                    "Đã cập nhật danh sách vị trí gửi xe.",
+                    "success"
+                );
+            } else {
+                showVehicleNotice(
+                    "Không thể tải danh sách vị trí gửi xe.",
+                    "error"
+                );
+            }
+        });
+
+    // =====================================================
+    // 21. ĐĂNG KÝ PHƯƠNG TIỆN
+    // =====================================================
+
+    vehicleForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        if (isSubmitting) return;
+
+        const tenPhuongTien =
+            document.getElementById("tenPhuongTien").value.trim();
+
+        const loaiPhuongTien =
+            typeSelect.value;
+
+        const bienSo =
+            document.getElementById("bienSo").value.trim();
+
+        const hangXe =
+            document.getElementById("hangXe").value.trim();
+
+        if (
+            !tenPhuongTien ||
+            !loaiPhuongTien ||
+            !bienSo ||
+            !hangXe
+        ) {
+            showFormMessage(
+                "Vui lòng nhập đầy đủ thông tin phương tiện.",
+                "error"
+            );
+            return;
+        }
+
+        const payload = {
+            tenPhuongTien,
+            loaiPhuongTien,
+            bienSo,
+            hangXe
+        };
+
+        // Ô tô: bắt buộc chọn một slot cụ thể.
+        if (loaiPhuongTien === "O_TO") {
+            const selectedSlot = carSlotSelect.value;
+
+            if (!selectedSlot) {
+                showFormMessage(
+                    "Bạn cần tự chọn một slot ô tô còn trống.",
+                    "error"
+                );
+                return;
+            }
+
+            const stillAvailable = carSlots.some(
+                slot =>
+                    String(slot.MaChoDo) === String(selectedSlot)
+            );
+
+            if (!stillAvailable) {
+                showFormMessage(
+                    "Slot bạn chọn không còn trong danh sách. Hãy tải lại danh sách slot.",
+                    "error"
+                );
+                return;
+            }
+
+            payload.maChoDo = Number(selectedSlot);
+        }
+
+        // Xe máy: bắt buộc chọn Zone.
+        if (loaiPhuongTien === "XE_MAY") {
+            const selectedZone =
+                document.querySelector('input[name="maKhuVuc"]:checked');
+
+            if (!selectedZone) {
+                showFormMessage(
+                    "Bạn cần chọn Zone A hoặc Zone B.",
+                    "error"
+                );
+                return;
+            }
+
+            const zoneInfo = motorcycleZones.find(
+                zone =>
+                    String(zone.MaKhuVuc) === String(selectedZone.value)
+            );
+
+            if (!zoneInfo || Number(zoneInfo.SoChoTrong) <= 0) {
+                showFormMessage(
+                    "Zone này hiện không còn slot xe máy trống.",
+                    "error"
+                );
+                return;
+            }
+
+            payload.maKhuVuc = Number(selectedZone.value);
+        }
+
         try {
+            isSubmitting = true;
+
             submitVehicleBtn.disabled = true;
-            submitVehicleBtn.textContent = "Đang gửi...";
+            submitVehicleBtn.textContent = "Đang gửi đăng ký...";
 
             const response = await residentApiFetch(
                 "/api/resident/vehicles",
                 {
                     method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify(vehicleData)
+                    body: JSON.stringify(payload)
                 }
             );
 
-            const result = await readJsonResponse(response);
+            const result = await readApiResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Đăng ký phương tiện thất bại."
+                    result.message ||
+                    "Đăng ký phương tiện thất bại."
                 );
             }
 
-            alert(
-                result.message || "Đăng ký phương tiện thành công!"
+            const resultData = result.data || {};
+
+            const message =
+                result.message ||
+                "Đăng ký phương tiện thành công.";
+
+            closeModal();
+
+            showVehicleNotice(
+                `${message} Vị trí đề xuất: ${resultData.MaSoCho || "Đã ghi nhận"}.`,
+                "success"
             );
 
             vehicleForm.reset();
-            closeModal();
 
-            await loadVehicles();
+            // Tải lại danh sách xe và chỗ trống.
+            await Promise.all([
+                loadVehicles(),
+                loadParkingOptions(true)
+            ]);
 
         } catch (error) {
-            console.error(
-                "Lỗi đăng ký phương tiện:",
-                error
+            console.error("Lỗi đăng ký phương tiện:", error);
+
+            showFormMessage(
+                error.message ||
+                "Có lỗi xảy ra khi đăng ký phương tiện.",
+                "error"
             );
 
-            showFormMessage(error.message, false);
-
         } finally {
+            isSubmitting = false;
+
             submitVehicleBtn.disabled = false;
             submitVehicleBtn.textContent = "Gửi đăng ký";
         }
     });
 
-    // ==============================
-    // INITIALIZE
-    // ==============================
+    // =====================================================
+    // 22. HÀM ESCAPE HTML
+    // =====================================================
 
-    loadResidentAccount();
-    loadVehicles();
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // =====================================================
+    // 23. KHỞI TẠO TRANG
+    // =====================================================
+
+    async function initializeVehiclePage() {
+        await Promise.all([
+            loadResidentAccount(),
+            loadVehicles(),
+            loadParkingOptions()
+        ]);
+
+        lucide.createIcons();
+    }
+
+    initializeVehiclePage();
+
+    // =====================================================
+    // 24. ĐÓNG MENU KHI NHẤN ESCAPE
+    // =====================================================
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeAccountMenu();
+            closeModal();
+        }
+    });
+
 </script>
 
 </body>

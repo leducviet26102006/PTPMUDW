@@ -12,26 +12,29 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Giao diện dùng chung -->
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
 
-    <!-- Xác thực JWT và kiểm tra quyền Cư dân -->
     <script src="/shared/auth.js"></script>
     <script>
         Auth.checkRole(1);
     </script>
 
     <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
         :root {
             --rt-accent-border: color-mix(in srgb, var(--rt-accent) 34%, transparent);
         }
 
         body {
             font-family: 'Inter', sans-serif;
+            background: var(--rt-bg, #f8fafc);
+            color: var(--rt-text, #1e293b);
         }
 
-        /* Màu chủ đạo dùng chung */
         .profile-accent-soft {
             background: var(--rt-accent-soft) !important;
             color: var(--rt-accent) !important;
@@ -57,21 +60,20 @@
             cursor: not-allowed;
         }
 
-        /* Viền input khi được chọn */
         input:focus,
         select:focus {
             border-color: var(--rt-accent) !important;
             outline: none;
+            box-shadow: 0 0 0 2px var(--rt-accent-soft);
         }
 
-        /* Hiệu ứng focus bàn phím */
         button:focus-visible,
         a:focus-visible {
             outline: 2px solid var(--rt-accent);
             outline-offset: 2px;
         }
 
-        /* MENU TÀI KHOẢN GÓC PHẢI */
+        /* ACCOUNT MENU */
         .account-menu {
             position: relative;
         }
@@ -170,15 +172,7 @@
             background: rgba(239,68,68,.09);
         }
 
-        .account-menu-item.logout:disabled {
-            opacity: .6;
-            cursor: wait;
-        }
-
-        /* ==============================
-           THÔNG BÁO CƯ DÂN
-        ============================== */
-
+        /* NOTIFICATION */
         .notification-menu {
             position: relative;
             display: inline-flex;
@@ -338,7 +332,187 @@
             font-size: 12px;
         }
 
+        /* PROFILE */
+        .profile-card {
+            background: var(--rt-surface, #fff);
+            border: 1px solid var(--rt-border, #e2e8f0);
+            border-radius: 16px;
+        }
+
+        .profile-divider {
+            border-color: var(--rt-border, #e2e8f0);
+        }
+
+        .profile-muted {
+            color: var(--rt-muted, #64748b);
+        }
+
+        .profile-value {
+            color: var(--rt-text, #1e293b);
+            overflow-wrap: anywhere;
+        }
+
+        .profile-input {
+            width: 100%;
+            border: 1px solid var(--rt-border, #e2e8f0);
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: var(--rt-surface, #fff);
+            color: var(--rt-text, #1e293b);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .profile-input::placeholder {
+            color: var(--rt-muted, #94a3b8);
+        }
+
+        .profile-notice-success {
+            border: 1px solid #a7f3d0;
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .profile-notice-error {
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* APARTMENT */
+        .apartment-card {
+            border: 1px solid var(--rt-border, #e2e8f0);
+            border-radius: 14px;
+            padding: 20px;
+            background: var(--rt-surface, #fff);
+            min-width: 0;
+        }
+
+        .apartment-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .apartment-role.head {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .apartment-role.member {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .household-section {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--rt-border, #e2e8f0);
+        }
+
+        .household-head {
+            padding: 12px;
+            border-radius: 11px;
+            background: var(--rt-accent-soft, #f5f3ff);
+            margin-top: 10px;
+        }
+
+        .household-member {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--rt-border, #e2e8f0);
+        }
+
+        .household-member:last-child {
+            border-bottom: 0;
+        }
+
+        .household-avatar {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--rt-accent-soft);
+            color: var(--rt-accent);
+        }
+
+        /* SECURITY */
+        .security-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 13px;
+            background: var(--rt-accent-soft);
+            color: var(--rt-accent);
+        }
+
+        .security-message {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .security-message.show {
+            display: block;
+        }
+
+        .security-message.success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+        }
+
+        .security-message.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        @media(max-width: 1100px) {
+            main[data-resident-content] {
+                margin-left: 235px;
+            }
+        }
+
+        @media(max-width: 780px) {
+            main[data-resident-content] {
+                margin-left: 76px;
+            }
+
+            header[data-resident-topbar] {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .profile-page-content {
+                padding: 20px 16px !important;
+            }
+        }
+
         @media(max-width: 560px) {
+            main[data-resident-content] {
+                margin-left: 0;
+            }
+
+            header[data-resident-topbar] {
+                height: 64px;
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
             .account-trigger {
                 padding: 6px;
                 border-radius: 50%;
@@ -366,7 +540,7 @@
     </style>
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-['Inter']">
+<body>
 
 <div class="min-h-screen">
 
@@ -376,7 +550,6 @@
 
         <div class="p-6 border-b border-slate-100">
             <div class="flex items-center gap-3">
-
                 <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
                     <i data-lucide="building-2" class="w-6 h-6 profile-accent-text"></i>
                 </div>
@@ -385,86 +558,80 @@
                     <h1 class="font-bold text-slate-900 text-sm">BUILDING</h1>
                     <p class="text-xs profile-accent-text">Resident Portal</p>
                 </div>
-
             </div>
         </div>
 
         <div class="px-4 py-5 flex-1">
-
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-3">
                 Menu chính
             </p>
 
             <nav class="space-y-1">
-
-                <a href="Dashboard.html"
+                <a href="./Dashboard.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     Tổng quan
                 </a>
 
-                <a href="Profile.html"
+                <a href="./Profile.html"
                    class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm"
                    aria-current="page">
                     <i data-lucide="user-round" class="w-5 h-5"></i>
                     Hồ sơ cá nhân
                 </a>
 
-                <a href="Invoices.html"
+                <a href="./Invoices.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="receipt" class="w-5 h-5"></i>
                     Hóa đơn
                 </a>
 
-                <a href="Vehicles.html"
+                <a href="./Vehicles.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="car-front" class="w-5 h-5"></i>
                     Phương tiện
                 </a>
 
-                <a href="Maintenance.html"
+                <a href="./Maintenance.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="wrench" class="w-5 h-5"></i>
                     Bảo trì &amp; sửa chữa
                 </a>
 
-                <a href="Setting.html"
+                <a href="./Setting.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     Cài đặt
                 </a>
-
             </nav>
         </div>
 
-        <!-- ACCOUNT -->
         <div class="p-4 border-t border-slate-100">
             <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
-
                 <div class="w-10 h-10 rounded-full profile-accent-soft flex items-center justify-center">
                     <i data-lucide="user-round" class="w-5 h-5 profile-accent-text"></i>
                 </div>
 
-                <div>
-                    <p id="sidebarName" class="text-sm font-semibold">Cư dân</p>
+                <div class="min-w-0">
+                    <p id="sidebarName" class="text-sm font-semibold truncate">
+                        Cư dân
+                    </p>
                     <p class="text-xs text-slate-400">Tài khoản</p>
                 </div>
-
             </div>
         </div>
-
     </aside>
 
-    <!-- MAIN -->
-    <main class="ml-64" data-resident-content>
+    <!-- MAIN CONTENT -->
+    <main class="ml-64 min-h-screen" data-resident-content>
 
         <!-- HEADER -->
-        <header class="bg-white border-b border-slate-200 h-20 px-8 flex items-center justify-between sticky top-0 z-10"
+        <header class="bg-white border-b border-slate-200 h-20 px-8 flex items-center justify-between sticky top-0 z-30"
                 data-resident-topbar>
 
             <div>
                 <p class="text-xs text-slate-400">Resident Portal</p>
-                <h2 class="text-lg font-bold">Hồ sơ cá nhân</h2>
+                <h2 class="text-lg font-bold mt-1">Hồ sơ cá nhân</h2>
             </div>
 
             <div class="flex items-center gap-4">
@@ -477,6 +644,7 @@
                             aria-label="Thông báo"
                             aria-expanded="false"
                             aria-controls="notificationDropdown">
+
                         <i data-lucide="bell" class="w-5 h-5"></i>
                         <span id="notificationBadge" class="notification-badge"></span>
                     </button>
@@ -501,17 +669,13 @@
                         </div>
 
                         <div id="notificationList" class="notification-list">
-                            <div class="notification-empty">
-                                Chưa có thông báo
-                            </div>
+                            <div class="notification-empty">Chưa có thông báo</div>
                         </div>
                     </section>
                 </div>
 
                 <!-- MENU TÀI KHOẢN -->
                 <div class="account-menu">
-
-                    <!-- AVATAR + TÊN CƯ DÂN -->
                     <button type="button"
                             id="accountMenuButton"
                             class="account-trigger"
@@ -523,31 +687,19 @@
                         </div>
 
                         <div class="account-trigger-copy">
-                            <p id="headerName" class="font-bold text-base">
-                                Cư dân
-                            </p>
-
-                            <p class="text-sm text-slate-400">
-                                Tài khoản
-                            </p>
+                            <p id="headerName" class="font-bold text-base">Cư dân</p>
+                            <p class="text-sm text-slate-400">Tài khoản</p>
                         </div>
 
                         <i data-lucide="chevron-down"
                            class="account-chevron"
                            size="20"></i>
-
                     </button>
 
-                    <!-- DROPDOWN TÀI KHOẢN -->
                     <div id="accountDropdown" class="account-dropdown hidden">
-
-                        <!-- THÔNG TIN TÀI KHOẢN -->
                         <div class="account-info">
-
                             <div class="flex items-center gap-4">
-
-                                <div class="account-avatar"
-                                     style="width:80px;height:80px">
+                                <div class="account-avatar" style="width:80px;height:80px">
                                     <i data-lucide="user-round" size="40"></i>
                                 </div>
 
@@ -561,41 +713,31 @@
                                         Tài khoản cư dân
                                     </p>
                                 </div>
-
                             </div>
 
-                            <span class="account-role">
-                                Cư dân
-                            </span>
-
+                            <span class="account-role">Cư dân</span>
                         </div>
 
-                        <!-- CÀI ĐẶT -->
-                        <a href="./Setting.html" class="account-menu-item">
-                            <i data-lucide="settings" size="25"></i>
+                        <a href="./Profile.html#security" class="account-menu-item">
+                            <i data-lucide="shield-check" size="25"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
 
-                        <!-- ĐĂNG XUẤT -->
                         <button id="logoutBtn"
                                 type="button"
                                 class="account-menu-item logout">
-
                             <i data-lucide="log-out" size="25"></i>
                             <span>Đăng xuất</span>
-
                         </button>
-
                     </div>
                 </div>
-
             </div>
         </header>
 
-        <!-- CONTENT -->
-        <div class="p-8">
+        <!-- PROFILE CONTENT -->
+        <div class="profile-page-content p-8 space-y-6">
 
-            <div class="mb-8">
+            <div class="mb-2">
                 <h1 class="text-2xl font-bold text-slate-900 mb-2">
                     Hồ sơ cư dân
                 </h1>
@@ -605,34 +747,30 @@
                 </p>
             </div>
 
-            <!-- NOTICE -->
             <div id="profileNotice"
-                 class="hidden mb-6 rounded-xl border p-4 text-sm"></div>
+                 class="hidden mb-6 rounded-xl border p-4 text-sm">
+            </div>
 
-            <!-- PROFILE CARD -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
-
+            <!-- THẺ HỒ SƠ -->
+            <div class="profile-card p-6">
                 <div class="flex flex-col md:flex-row md:items-center gap-6">
 
-                    <div class="w-24 h-24 rounded-full profile-accent-soft border-4 border-white shadow flex items-center justify-center">
+                    <div class="w-24 h-24 rounded-full profile-accent-soft border-4 border-white shadow flex items-center justify-center flex-shrink-0">
                         <i data-lucide="user-round"
                            class="w-12 h-12 profile-accent-text"></i>
                     </div>
 
-                    <div class="flex-1">
-
-                        <h2 id="profileName"
-                            class="text-xl font-bold text-slate-900">
+                    <div class="flex-1 min-w-0">
+                        <h2 id="profileName" class="text-xl font-bold profile-value">
                             Đang tải...
                         </h2>
 
-                        <p class="text-sm text-slate-500 mt-2">
+                        <p class="text-sm profile-muted mt-2">
                             Mã cư dân:
-                            <span id="profileId">—</span>
+                            <span id="profileId" class="font-semibold">—</span>
                         </p>
 
                         <div class="flex gap-2 mt-3 flex-wrap">
-
                             <span class="px-3 py-1 profile-accent-soft rounded-full text-xs font-semibold">
                                 Cư dân
                             </span>
@@ -641,162 +779,234 @@
                                   class="px-3 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-semibold">
                                 —
                             </span>
-
                         </div>
                     </div>
 
                     <button id="editProfileBtn"
                             type="button"
-                            class="profile-primary-button px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2">
-
+                            class="profile-primary-button px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
                         <i data-lucide="pencil" class="w-4 h-4"></i>
                         Chỉnh sửa hồ sơ
-
                     </button>
-
                 </div>
             </div>
 
-            <!-- PERSONAL INFORMATION -->
-            <div class="bg-white border border-slate-200 rounded-2xl mb-6">
-
-                <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">
-                        Thông tin cá nhân
-                    </h3>
-
-                    <p class="text-xs text-slate-400 mt-1">
+            <!-- THÔNG TIN CÁ NHÂN -->
+            <div class="profile-card">
+                <div class="p-6 border-b profile-divider">
+                    <h3 class="font-bold profile-value">Thông tin cá nhân</h3>
+                    <p class="text-xs profile-muted mt-1">
                         Thông tin định danh của cư dân
                     </p>
                 </div>
 
                 <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-
                     <div>
-                        <p class="text-xs text-slate-400 mb-2">Họ và tên</p>
-                        <p id="fullName" class="font-semibold">—</p>
+                        <p class="text-xs profile-muted mb-2">Họ và tên</p>
+                        <p id="fullName" class="font-semibold profile-value">—</p>
                     </div>
 
                     <div>
-                        <p class="text-xs text-slate-400 mb-2">Ngày sinh</p>
-                        <p id="birthDate" class="font-semibold">—</p>
+                        <p class="text-xs profile-muted mb-2">Ngày sinh</p>
+                        <p id="birthDate" class="font-semibold profile-value">—</p>
                     </div>
 
                     <div>
-                        <p class="text-xs text-slate-400 mb-2">Giới tính</p>
-                        <p id="gender" class="font-semibold">—</p>
+                        <p class="text-xs profile-muted mb-2">Giới tính</p>
+                        <p id="gender" class="font-semibold profile-value">—</p>
                     </div>
 
                     <div>
-                        <p class="text-xs text-slate-400 mb-2">CCCD</p>
-                        <p id="cccd" class="font-semibold">—</p>
+                        <p class="text-xs profile-muted mb-2">CCCD</p>
+                        <p id="cccd" class="font-semibold profile-value">—</p>
                     </div>
-
                 </div>
             </div>
 
-            <!-- CONTACT -->
-            <div class="bg-white border border-slate-200 rounded-2xl mb-6">
-
-                <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">
-                        Thông tin liên hệ
-                    </h3>
-
-                    <p class="text-xs text-slate-400 mt-1">
+            <!-- THÔNG TIN LIÊN HỆ -->
+            <div class="profile-card">
+                <div class="p-6 border-b profile-divider">
+                    <h3 class="font-bold profile-value">Thông tin liên hệ</h3>
+                    <p class="text-xs profile-muted mt-1">
                         Thông tin liên hệ của cư dân
                     </p>
                 </div>
 
                 <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-
                     <div>
-                        <p class="text-xs text-slate-400 mb-2">Số điện thoại</p>
+                        <p class="text-xs profile-muted mb-2">Số điện thoại</p>
 
                         <div class="flex items-center gap-2">
                             <i data-lucide="phone"
                                class="w-4 h-4 profile-accent-text"></i>
 
-                            <p id="phone" class="font-semibold">—</p>
+                            <p id="phone" class="font-semibold profile-value">—</p>
                         </div>
                     </div>
 
                     <div>
-                        <p class="text-xs text-slate-400 mb-2">Email</p>
+                        <p class="text-xs profile-muted mb-2">Email</p>
 
                         <div class="flex items-center gap-2">
                             <i data-lucide="mail"
                                class="w-4 h-4 profile-accent-text"></i>
 
-                            <p id="email" class="font-semibold">—</p>
+                            <p id="email" class="font-semibold profile-value">—</p>
                         </div>
                     </div>
-
                 </div>
             </div>
 
-            <!-- APARTMENT -->
-            <div class="bg-white border border-slate-200 rounded-2xl mb-6">
+            <!-- BẢO MẬT TÀI KHOẢN -->
+            <section id="security" class="profile-card scroll-mt-24">
+                <div class="p-6 border-b profile-divider">
+                    <div class="flex items-center gap-3">
+                        <div class="security-icon">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
 
-                <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">
-                        Thông tin căn hộ
+                        <div>
+                            <h3 class="font-bold profile-value">
+                                Bảo mật tài khoản
+                            </h3>
+
+                            <p class="text-xs profile-muted mt-1">
+                                Thay đổi mật khẩu đăng nhập của bạn.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="changePasswordForm" class="p-6 space-y-5">
+
+                    <div>
+                        <label for="currentPassword"
+                               class="block text-sm font-medium mb-2 profile-value">
+                            Mật khẩu hiện tại
+                        </label>
+
+                        <input
+                            id="currentPassword"
+                            name="matKhauHienTai"
+                            type="password"
+                            required
+                            autocomplete="current-password"
+                            class="profile-input"
+                            placeholder="Nhập mật khẩu hiện tại">
+                    </div>
+
+                    <div>
+                        <label for="newPassword"
+                               class="block text-sm font-medium mb-2 profile-value">
+                            Mật khẩu mới
+                        </label>
+
+                        <input
+                            id="newPassword"
+                            name="matKhauMoi"
+                            type="password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                            class="profile-input"
+                            placeholder="Nhập mật khẩu mới">
+
+                        <p class="text-xs profile-muted mt-2">
+                            Mật khẩu mới cần có ít nhất 8 ký tự.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="confirmPassword"
+                               class="block text-sm font-medium mb-2 profile-value">
+                            Xác nhận mật khẩu mới
+                        </label>
+
+                        <input
+                            id="confirmPassword"
+                            name="xacNhanMatKhau"
+                            type="password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                            class="profile-input"
+                            placeholder="Nhập lại mật khẩu mới">
+                    </div>
+
+                    <div id="passwordMessage"
+                         class="security-message"
+                         role="status"
+                         aria-live="polite">
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button
+                            id="changePasswordBtn"
+                            type="submit"
+                            class="profile-primary-button px-5 py-3 rounded-xl text-sm font-semibold flex items-center gap-2">
+
+                            <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
+                            Đổi mật khẩu
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- THÔNG TIN CĂN HỘ VÀ HỘ GIA ĐÌNH -->
+            <div class="profile-card">
+                <div class="p-6 border-b profile-divider">
+                    <h3 class="font-bold profile-value">
+                        Thông tin căn hộ và hộ gia đình
                     </h3>
 
-                    <p class="text-xs text-slate-400 mt-1">
-                        Thông tin nơi cư trú hiện tại
+                    <p class="text-xs profile-muted mt-1">
+                        Căn hộ, vai trò cư trú, chủ hộ và các thành viên đang sinh sống.
                     </p>
                 </div>
 
                 <div id="apartmentList"
                      class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
 
-                    <p class="text-sm text-slate-400">
+                    <p class="text-sm profile-muted">
                         Đang tải thông tin căn hộ...
                     </p>
-
                 </div>
             </div>
 
-            <!-- EMERGENCY CONTACT -->
-            <div class="bg-white border border-slate-200 rounded-2xl">
-
-                <div class="p-6 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-900">
-                        Liên hệ khẩn cấp
-                    </h3>
-
-                    <p class="text-xs text-slate-400 mt-1">
+            <!-- LIÊN HỆ KHẨN CẤP -->
+            <div class="profile-card">
+                <div class="p-6 border-b profile-divider">
+                    <h3 class="font-bold profile-value">Liên hệ khẩn cấp</h3>
+                    <p class="text-xs profile-muted mt-1">
                         Người liên hệ trong trường hợp cần thiết
                     </p>
                 </div>
 
                 <div class="p-6">
-                    <p class="text-sm text-slate-400">
+                    <p class="text-sm profile-muted">
                         Chức năng này hiện chưa được hỗ trợ bởi dữ liệu hồ sơ hiện tại.
                     </p>
                 </div>
-
             </div>
 
-            <footer class="text-center text-xs text-slate-400 py-8">
+            <footer class="text-center text-xs profile-muted py-5">
                 © 2026 Hệ thống quản lý tòa nhà
             </footer>
-
         </div>
     </main>
 </div>
 
-<!-- EDIT PROFILE MODAL -->
+<!-- MODAL CHỈNH SỬA HỒ SƠ -->
 <div id="editModal"
      class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
 
     <div class="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
 
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-
             <div>
-                <h2 class="text-lg font-bold">Chỉnh sửa hồ sơ</h2>
+                <h2 class="text-lg font-bold text-slate-900">
+                    Chỉnh sửa hồ sơ
+                </h2>
 
                 <p class="text-xs text-slate-400 mt-1">
                     Cập nhật thông tin cá nhân của bạn
@@ -806,17 +1016,15 @@
             <button id="closeModalBtn"
                     type="button"
                     class="p-2 rounded-lg hover:bg-slate-100">
-
                 <i data-lucide="x" class="w-5 h-5"></i>
-
             </button>
-
         </div>
 
         <form id="profileForm" class="p-6 space-y-5">
 
             <div>
-                <label class="block text-sm font-medium mb-2">
+                <label for="inputName"
+                       class="block text-sm font-medium mb-2 text-slate-700">
                     Họ và tên
                 </label>
 
@@ -824,55 +1032,59 @@
                        type="text"
                        required
                        maxlength="100"
-                       class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
+                       class="profile-input"
+                       placeholder="Nhập họ và tên">
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">
+                <label for="inputBirthDate"
+                       class="block text-sm font-medium mb-2 text-slate-700">
                     Ngày sinh
                 </label>
 
                 <input id="inputBirthDate"
                        type="date"
-                       class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
+                       class="profile-input">
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">
+                <label for="inputGender"
+                       class="block text-sm font-medium mb-2 text-slate-700">
                     Giới tính
                 </label>
 
-                <select id="inputGender"
-                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
-
+                <select id="inputGender" class="profile-input">
                     <option value="">Chưa cập nhật</option>
                     <option value="Nam">Nam</option>
                     <option value="Nữ">Nữ</option>
                     <option value="Khác">Khác</option>
-
                 </select>
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">
+                <label for="inputPhone"
+                       class="block text-sm font-medium mb-2 text-slate-700">
                     Số điện thoại
                 </label>
 
                 <input id="inputPhone"
                        type="tel"
                        maxlength="11"
-                       class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
+                       class="profile-input"
+                       placeholder="Nhập số điện thoại">
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-2">
+                <label for="inputEmail"
+                       class="block text-sm font-medium mb-2 text-slate-700">
                     Email
                 </label>
 
                 <input id="inputEmail"
                        type="email"
                        maxlength="100"
-                       class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-teal-600">
+                       class="profile-input"
+                       placeholder="Nhập email">
             </div>
 
             <div class="bg-slate-50 rounded-xl p-4 text-xs text-slate-500">
@@ -880,13 +1092,13 @@
             </div>
 
             <div id="formMessage"
-                 class="hidden text-sm rounded-lg p-3"></div>
+                 class="hidden text-sm rounded-lg p-3">
+            </div>
 
             <div class="flex justify-end gap-3 pt-2">
-
                 <button id="cancelBtn"
                         type="button"
-                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">
                     Hủy
                 </button>
 
@@ -895,354 +1107,75 @@
                         class="profile-primary-button px-5 py-2.5 rounded-xl text-sm font-semibold">
                     Lưu thay đổi
                 </button>
-
             </div>
-
         </form>
     </div>
 </div>
 
-<!-- SOCKET.IO CLIENT -->
+<!-- SOCKET.IO VÀ THÔNG BÁO -->
 <script src="/socket.io/socket.io.js"></script>
+<script src="./residentNotifications.js"></script>
+<script src="./residentSocket.js"></script>
 
 <script>
+    // =====================================================
+    // 1. KHỞI TẠO
+    // =====================================================
+
     lucide.createIcons();
 
-    // ==============================
-    // THÔNG BÁO REALTIME CỦA CƯ DÂN
-    // Dùng chung sessionStorage với Dashboard, Invoices, Maintenance.
-    // ==============================
+    const editModal = document.getElementById("editModal");
+    const profileForm = document.getElementById("profileForm");
+    const profileNotice = document.getElementById("profileNotice");
+    const formMessage = document.getElementById("formMessage");
 
-    const RESIDENT_NOTIFICATION_KEY = "qltn_resident_notifications";
-    const MAX_RESIDENT_NOTIFICATIONS = 50;
+    const accountMenuButton =
+        document.getElementById("accountMenuButton");
 
-    let residentNotifications = loadSavedResidentNotifications();
+    const accountDropdown =
+        document.getElementById("accountDropdown");
 
-    function loadSavedResidentNotifications() {
-        try {
-            const saved = sessionStorage.getItem(RESIDENT_NOTIFICATION_KEY);
-            const parsed = saved ? JSON.parse(saved) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            console.warn("Không đọc được thông báo đã lưu:", error);
-            return [];
-        }
-    }
+    const logoutBtn =
+        document.getElementById("logoutBtn");
 
-    function saveResidentNotifications() {
-        try {
-            sessionStorage.setItem(
-                RESIDENT_NOTIFICATION_KEY,
-                JSON.stringify(residentNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
+    const saveBtn =
+        document.getElementById("saveBtn");
 
-    function getUnreadNotificationCount() {
-        return residentNotifications.filter(item => !item.daDoc).length;
-    }
+    const changePasswordForm =
+        document.getElementById("changePasswordForm");
 
-    function updateNotificationBadge() {
-        const badge = document.getElementById("notificationBadge");
-        if (!badge) return;
+    const changePasswordBtn =
+        document.getElementById("changePasswordBtn");
 
-        const unreadCount = getUnreadNotificationCount();
+    const passwordMessage =
+        document.getElementById("passwordMessage");
 
-        if (unreadCount <= 0) {
-            badge.textContent = "";
-            badge.style.display = "none";
-            return;
-        }
+    let residentData = null;
 
-        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-        badge.style.display = "flex";
-    }
 
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Vừa nhận";
-        }
-
-        return date.toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderResidentNotifications() {
-        const list = document.getElementById("notificationList");
-        const summary = document.getElementById("notificationSummary");
-        const markAllButton = document.getElementById("markAllNotificationsRead");
-
-        if (!list) return;
-
-        const unreadCount = getUnreadNotificationCount();
-
-        if (summary) {
-            summary.textContent = unreadCount > 0
-                ? `Bạn có ${unreadCount} thông báo chưa đọc`
-                : "Bạn đã đọc hết thông báo";
-        }
-
-        if (markAllButton) {
-            markAllButton.disabled = unreadCount === 0;
-        }
-
-        if (residentNotifications.length === 0) {
-            list.innerHTML = `
-                <div class="notification-empty">
-                    <i data-lucide="bell-ring" class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
-                    <p>Chưa có thông báo</p>
-                </div>
-            `;
-
-            if (window.lucide) lucide.createIcons();
-            return;
-        }
-
-        list.replaceChildren();
-
-        residentNotifications.forEach(item => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = `notification-item${item.daDoc ? "" : " unread"}`;
-            button.setAttribute(
-                "aria-label",
-                item.daDoc ? "Thông báo đã đọc" : "Thông báo chưa đọc"
-            );
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent = item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-
-            button.addEventListener("click", () => {
-                markResidentNotificationRead(item.id);
-            });
-
-            list.appendChild(button);
-        });
-
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function addResidentNotification(payload) {
-        const data = payload && typeof payload === "object" ? payload : {};
-
-        const notification = {
-            id: String(
-                data.MaThongBao ?? data.maThongBao ?? data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
-
-            tieuDe: String(
-                data.TieuDe ?? data.tieuDe ?? data.title ?? "Thông báo mới"
-            ),
-
-            noiDung: String(
-                data.NoiDung ?? data.noiDung ?? data.message ??
-                "Bạn có một thông báo mới."
-            ),
-
-            loaiThongBao: String(
-                data.LoaiThongBao ?? data.loaiThongBao ?? "THONG_BAO_CHUNG"
-            ),
-
-            maDoiTuong: data.MaDoiTuong ?? data.maDoiTuong ??
-                data.MaYeuCau ?? data.MaDangKy ?? null,
-
-            ngayTao: data.NgayTao ?? data.ngayTao ??
-                new Date().toISOString(),
-
-            daDoc: false
-        };
-
-        // Tránh thêm thông báo trùng mã.
-        if (
-            residentNotifications.some(
-                item => String(item.id) === notification.id
-            )
-        ) {
-            return;
-        }
-
-        residentNotifications.unshift(notification);
-
-        residentNotifications =
-            residentNotifications.slice(0, MAX_RESIDENT_NOTIFICATIONS);
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markResidentNotificationRead(notificationId) {
-        residentNotifications = residentNotifications.map(item =>
-            String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item
-        );
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markAllResidentNotificationsRead() {
-        residentNotifications = residentNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function setNotificationDropdown(open) {
-        const button = document.getElementById("notificationButton");
-        const dropdown = document.getElementById("notificationDropdown");
-
-        if (!button || !dropdown) return;
-
-        dropdown.classList.toggle("hidden", !open);
-        button.setAttribute("aria-expanded", String(open));
-
-        if (open) {
-            renderResidentNotifications();
-        }
-    }
-
-    const notificationButton =
-        document.getElementById("notificationButton");
-
-    const notificationDropdown =
-        document.getElementById("notificationDropdown");
-
-    const markAllNotificationsReadButton =
-        document.getElementById("markAllNotificationsRead");
-
-    notificationButton?.addEventListener("click", event => {
-        event.stopPropagation();
-
-        const isOpening =
-            notificationDropdown.classList.contains("hidden");
-
-        setNotificationDropdown(isOpening);
-    });
-
-    markAllNotificationsReadButton?.addEventListener(
-        "click",
-        markAllResidentNotificationsRead
-    );
-
-    document.addEventListener("click", event => {
-        if (
-            notificationDropdown &&
-            notificationButton &&
-            !notificationDropdown.contains(event.target) &&
-            !notificationButton.contains(event.target)
-        ) {
-            setNotificationDropdown(false);
-        }
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            setNotificationDropdown(false);
-        }
-    });
-
-    // Nhận sự kiện được phát từ Resident Socket.
-    window.addEventListener("resident:notification", event => {
-        addResidentNotification(event.detail);
-    });
-
-    // Kết nối Socket.IO trực tiếp trong trang Profile.
-    function initResidentSocket() {
-        const token = window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
-
-        if (!token) {
-            console.warn("Không tìm thấy JWT. Resident Socket.IO chưa kết nối.");
-            return;
-        }
-
-        if (typeof window.io !== "function") {
-            console.warn("Không tải được Socket.IO client.");
-            return;
-        }
-
-        if (window.residentSocket) return;
-
-        const socket = window.io({
-            auth: {
-                token: token
-            }
-        });
-
-        window.residentSocket = socket;
-
-        socket.on("connect", () => {
-            console.log("Cư dân đã kết nối Socket.IO:", socket.id);
-        });
-
-        socket.on("connect_error", error => {
-            console.error("Resident Socket.IO lỗi:", error.message);
-        });
-
-        socket.on("notification:new", notification => {
-            console.log("Cư dân nhận thông báo mới:", notification);
-
-            window.dispatchEvent(
-                new CustomEvent("resident:notification", {
-                    detail: notification || {}
-                })
-            );
-        });
-
-        socket.on("disconnect", reason => {
-            console.log("Resident Socket.IO đã ngắt kết nối:", reason);
-        });
-    }
-
-    // Hiển thị thông báo đã lưu từ các trang Resident khác.
-    updateNotificationBadge();
-    renderResidentNotifications();
-    initResidentSocket();
-
-    // ==============================
-    // GỬI API BẰNG JWT TOKEN
-    // ==============================
+    // =====================================================
+    // 2. GỌI API BẰNG JWT
+    // =====================================================
 
     async function residentApiFetch(url, options = {}) {
         const token = Auth.getToken();
 
         if (!token) {
             Auth.logout();
-            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+
+            throw new Error(
+                "Không tìm thấy access token. Vui lòng đăng nhập lại."
+            );
         }
 
         const headers = new Headers(options.headers || {});
+
         headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Accept", "application/json");
+
+        if (options.body && !headers.has("Content-Type")) {
+            headers.set("Content-Type", "application/json");
+        }
 
         const response = await fetch(url, {
             ...options,
@@ -1252,48 +1185,60 @@
 
         if (response.status === 401) {
             Auth.logout();
-            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+
+            throw new Error(
+                "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+            );
         }
 
         return response;
     }
 
-    const editModal = document.getElementById("editModal");
-    const profileForm = document.getElementById("profileForm");
-    const profileNotice = document.getElementById("profileNotice");
-    const formMessage = document.getElementById("formMessage");
-
-    // Kiểm tra phản hồi có phải JSON không
     async function readApiResponse(response) {
-        const contentType = response.headers.get("content-type") || "";
+        const contentType =
+            response.headers.get("content-type") || "";
 
         if (!contentType.includes("application/json")) {
             throw new Error(
-                "Server không trả về dữ liệu JSON. Vui lòng đăng nhập lại hoặc kiểm tra API hồ sơ."
+                "Server không trả về dữ liệu JSON. Vui lòng kiểm tra API."
             );
         }
 
         return await response.json();
     }
 
-    // Định dạng ngày hiển thị
+
+    // =====================================================
+    // 3. ĐỊNH DẠNG DỮ LIỆU
+    // =====================================================
+
     function formatDate(date) {
         if (!date) return "—";
 
         const parsedDate = new Date(date);
 
-        if (isNaN(parsedDate.getTime())) return "—";
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "—";
+        }
 
         return parsedDate.toLocaleDateString("vi-VN");
     }
 
-    // Định dạng ngày cho input date
-    function formatDateInput(date) {
-        if (!date) return "";
+    function formatDateInput(value) {
+        if (!value) return "";
 
-        const parsedDate = new Date(date);
+        if (
+            typeof value === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ) {
+            return value;
+        }
 
-        if (isNaN(parsedDate.getTime())) return "";
+        const parsedDate = new Date(value);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "";
+        }
 
         const year = parsedDate.getFullYear();
         const month = String(parsedDate.getMonth() + 1).padStart(2, "0");
@@ -1302,20 +1247,89 @@
         return `${year}-${month}-${day}`;
     }
 
-    // Hiển thị thông báo trên trang
+    function getRoleLabel(role) {
+        if (role === "CHU_HO") return "Chủ hộ";
+        if (role === "THANH_VIEN") return "Thành viên";
+
+        return "Chưa xác định";
+    }
+
+    function createTextElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        element.textContent =
+            text === null || text === undefined || text === ""
+                ? "—"
+                : String(text);
+
+        return element;
+    }
+
+    function createInfoRow(label, value) {
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "mt-2";
+
+        const labelElement = createTextElement(
+            "p",
+            "text-xs profile-muted mb-1",
+            label
+        );
+
+        const valueElement = createTextElement(
+            "p",
+            "text-sm font-medium profile-value",
+            value
+        );
+
+        wrapper.append(labelElement, valueElement);
+
+        return wrapper;
+    }
+
+
+    // =====================================================
+    // 4. HIỂN THỊ THÔNG BÁO HỒ SƠ
+    // =====================================================
+
     function showNotice(message, isError = false) {
         profileNotice.classList.remove("hidden");
 
         profileNotice.className = isError
-            ? "mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-            : "mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700";
+            ? "mb-6 rounded-xl p-4 text-sm profile-notice-error"
+            : "mb-6 rounded-xl p-4 text-sm profile-notice-success";
 
         profileNotice.textContent = message;
     }
 
-    // Hiển thị thông tin cư dân
+    function showFormMessage(message, isError = true) {
+        formMessage.classList.remove("hidden");
+
+        formMessage.className = isError
+            ? "text-sm rounded-lg p-3 bg-red-50 text-red-700 border border-red-100"
+            : "text-sm rounded-lg p-3 bg-emerald-50 text-emerald-700 border border-emerald-100";
+
+        formMessage.textContent = message;
+    }
+
+    function showPasswordMessage(message, isSuccess = false) {
+        passwordMessage.textContent = message;
+
+        passwordMessage.className =
+            `security-message show ${isSuccess ? "success" : "error"}`;
+    }
+
+
+    // =====================================================
+    // 5. HIỂN THỊ THÔNG TIN CÁ NHÂN
+    // =====================================================
+
     function renderProfile(data) {
-        const resident = data.resident;
+        const resident = data?.resident || {};
 
         const residentName = resident.HoTen || "Cư dân";
         const residentEmail = resident.Email || "Chưa cập nhật email";
@@ -1329,11 +1343,9 @@
         document.getElementById("profileStatus").textContent =
             resident.TrangThai || "Chưa có trạng thái";
 
-        // Cập nhật tên ở thanh trên cùng
         document.getElementById("headerName").textContent =
             residentName;
 
-        // Cập nhật thông tin trong menu tài khoản
         document.getElementById("accountName").textContent =
             residentName;
 
@@ -1361,75 +1373,259 @@
         document.getElementById("email").textContent =
             resident.Email || "—";
 
-        renderApartments(data.apartments || []);
+        renderApartments(data?.apartments || []);
+
+        lucide.createIcons();
     }
 
-    // Hiển thị danh sách căn hộ
+
+    // =====================================================
+    // 6. HIỂN THỊ THÀNH VIÊN HỘ GIA ĐÌNH
+    // =====================================================
+
+    function renderHouseholdMember(member) {
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "household-member";
+
+        const avatar = document.createElement("div");
+        avatar.className = "household-avatar";
+
+        const avatarIcon = document.createElement("i");
+        avatarIcon.setAttribute("data-lucide", "user-round");
+        avatarIcon.className = "w-4 h-4";
+
+        avatar.appendChild(avatarIcon);
+
+        const info = document.createElement("div");
+        info.className = "flex-1 min-w-0";
+
+        const name = createTextElement(
+            "p",
+            "text-sm font-semibold profile-value",
+            member.HoTen
+        );
+
+        const role = document.createElement("span");
+
+        role.className = member.VaiTro === "CHU_HO"
+            ? "apartment-role head mt-2"
+            : "apartment-role member mt-2";
+
+        role.textContent = getRoleLabel(member.VaiTro);
+
+        info.append(name, role);
+
+        if (member.MaCuDan !== null && member.MaCuDan !== undefined) {
+            info.appendChild(
+                createInfoRow("Mã cư dân", member.MaCuDan)
+            );
+        }
+
+        if (member.SDT) {
+            info.appendChild(
+                createInfoRow("Số điện thoại", member.SDT)
+            );
+        }
+
+        if (member.Email) {
+            info.appendChild(
+                createInfoRow("Email", member.Email)
+            );
+        }
+
+        wrapper.append(avatar, info);
+
+        return wrapper;
+    }
+
+
+    // =====================================================
+    // 7. HIỂN THỊ CĂN HỘ VÀ HỘ GIA ĐÌNH
+    // =====================================================
+
+    function renderApartmentCard(apartment) {
+        const card = document.createElement("article");
+        card.className = "apartment-card";
+
+        const title = createTextElement(
+            "h4",
+            "font-bold text-lg profile-value",
+            apartment.MaSo || "Mặt bằng"
+        );
+
+        const roleBadge = document.createElement("span");
+
+        roleBadge.className = apartment.VaiTro === "CHU_HO"
+            ? "apartment-role head mt-3"
+            : "apartment-role member mt-3";
+
+        const roleIcon = document.createElement("i");
+
+        roleIcon.setAttribute(
+            "data-lucide",
+            apartment.VaiTro === "CHU_HO" ? "crown" : "users"
+        );
+
+        roleIcon.className = "w-3.5 h-3.5";
+
+        roleBadge.append(
+            roleIcon,
+            document.createTextNode(getRoleLabel(apartment.VaiTro))
+        );
+
+        const apartmentInfo = document.createElement("div");
+        apartmentInfo.className = "mt-4";
+
+        apartmentInfo.append(
+            createInfoRow("Loại mặt bằng", apartment.LoaiMatBang),
+            createInfoRow("Tòa nhà", apartment.TenToaNha),
+            createInfoRow("Tầng", apartment.SoTang),
+            createInfoRow("Địa chỉ", apartment.DiaChi),
+            createInfoRow("Ngày tham gia", formatDate(apartment.NgayThamGia))
+        );
+
+        const household = document.createElement("div");
+        household.className = "household-section";
+
+        const householdHeading = createTextElement(
+            "h5",
+            "font-bold text-sm profile-value",
+            "Thông tin hộ gia đình"
+        );
+
+        household.appendChild(householdHeading);
+
+        const head = apartment.chuHo || {};
+
+        const headBox = document.createElement("div");
+        headBox.className = "household-head";
+
+        const headLabel = createTextElement(
+            "p",
+            "text-xs font-bold profile-accent-text",
+            "CHỦ HỘ"
+        );
+
+        const headName = createTextElement(
+            "p",
+            "text-sm font-bold profile-value mt-2",
+            head.HoTen || "Chưa có thông tin chủ hộ"
+        );
+
+        headBox.append(headLabel, headName);
+
+        if (head.MaCuDan !== null && head.MaCuDan !== undefined) {
+            headBox.appendChild(
+                createInfoRow("Mã cư dân", head.MaCuDan)
+            );
+        }
+
+        if (head.SDT) {
+            headBox.appendChild(
+                createInfoRow("Số điện thoại", head.SDT)
+            );
+        }
+
+        household.appendChild(headBox);
+
+        const members = Array.isArray(apartment.thanhVien)
+            ? apartment.thanhVien
+            : [];
+
+        household.appendChild(
+            createTextElement(
+                "p",
+                "text-xs font-bold profile-muted mt-5 mb-2",
+                `DANH SÁCH THÀNH VIÊN (${members.length})`
+            )
+        );
+
+        if (members.length === 0) {
+            household.appendChild(
+                createTextElement(
+                    "p",
+                    "text-sm profile-muted",
+                    "Chưa có thông tin thành viên."
+                )
+            );
+        } else {
+            members.forEach(member => {
+                household.appendChild(
+                    renderHouseholdMember(member)
+                );
+            });
+        }
+
+        card.append(
+            title,
+            roleBadge,
+            apartmentInfo,
+            household
+        );
+
+        return card;
+    }
+
+
+    // =====================================================
+    // 8. RENDER DANH SÁCH CĂN HỘ
+    // =====================================================
+
     function renderApartments(apartments) {
-        const apartmentList = document.getElementById("apartmentList");
+        const apartmentList =
+            document.getElementById("apartmentList");
 
-        apartmentList.innerHTML = "";
+        apartmentList.replaceChildren();
 
-        if (apartments.length === 0) {
-            apartmentList.innerHTML = `
-                <p class="text-sm text-slate-400">
-                    Hiện chưa có hợp đồng căn hộ đang hiệu lực.
-                </p>
-            `;
+        if (!Array.isArray(apartments) || apartments.length === 0) {
+            apartmentList.appendChild(
+                createTextElement(
+                    "p",
+                    "text-sm profile-muted",
+                    "Bạn chưa được ghi nhận là người đang sinh sống tại căn hộ hoặc mặt bằng nào."
+                )
+            );
 
             return;
         }
 
         apartments.forEach(apartment => {
-            const card = document.createElement("div");
-            card.className = "border border-slate-200 rounded-xl p-5";
-
-            const title = document.createElement("h4");
-            title.className = "font-semibold text-slate-800 mb-3";
-            title.textContent = apartment.MaSo || "Mặt bằng";
-
-            const type = document.createElement("p");
-            type.className = "text-sm text-slate-500 mb-2";
-            type.textContent =
-                "Loại mặt bằng: " + (apartment.LoaiMatBang || "—");
-
-            const building = document.createElement("p");
-            building.className = "text-sm text-slate-500 mb-2";
-            building.textContent =
-                "Tòa nhà: " + (apartment.TenToaNha || "—");
-
-            const floor = document.createElement("p");
-            floor.className = "text-sm text-slate-500 mb-2";
-            floor.textContent =
-                "Tầng: " + (apartment.SoTang ?? "—");
-
-            const address = document.createElement("p");
-            address.className = "text-sm text-slate-500";
-            address.textContent =
-                "Địa chỉ: " + (apartment.DiaChi || "—");
-
-            card.append(title, type, building, floor, address);
-            apartmentList.appendChild(card);
+            apartmentList.appendChild(
+                renderApartmentCard(apartment)
+            );
         });
+
+        lucide.createIcons();
     }
 
-    // Lấy thông tin hồ sơ từ Backend
+
+    // =====================================================
+    // 9. LẤY HỒ SƠ TỪ BACKEND
+    // =====================================================
+
     async function loadProfile() {
         try {
-            const response = await residentApiFetch("/api/resident/profile", {
-                method: "GET"
-            });
+            const response = await residentApiFetch(
+                "/api/resident/profile",
+                {
+                    method: "GET"
+                }
+            );
 
             const result = await readApiResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không thể tải hồ sơ cư dân"
+                    result.message || "Không thể tải hồ sơ cư dân."
                 );
             }
 
-            residentData = result.data;
+            residentData = result.data || {};
+
             renderProfile(residentData);
+
+            return true;
 
         } catch (error) {
             console.error("Lỗi tải hồ sơ:", error);
@@ -1441,12 +1637,25 @@
 
             document.getElementById("apartmentList").textContent =
                 "Không thể tải thông tin căn hộ.";
+
+            return false;
         }
     }
 
-    // Mở form chỉnh sửa
+
+    // =====================================================
+    // 10. MỞ FORM CHỈNH SỬA HỒ SƠ
+    // =====================================================
+
     function openEditModal() {
-        if (!residentData) return;
+        if (!residentData || !residentData.resident) {
+            showNotice(
+                "Chưa có dữ liệu hồ sơ để chỉnh sửa. Vui lòng tải lại trang.",
+                true
+            );
+
+            return;
+        }
 
         const resident = residentData.resident;
 
@@ -1466,10 +1675,13 @@
             resident.Email || "";
 
         formMessage.classList.add("hidden");
+        formMessage.textContent = "";
+
         editModal.classList.remove("hidden");
+
+        lucide.createIcons();
     }
 
-    // Đóng form chỉnh sửa
     function closeEditModal() {
         editModal.classList.add("hidden");
     }
@@ -1483,18 +1695,19 @@
     document.getElementById("cancelBtn")
         .addEventListener("click", closeEditModal);
 
-    // Đóng modal khi bấm ra ngoài
     editModal.addEventListener("click", function(event) {
         if (event.target === editModal) {
             closeEditModal();
         }
     });
 
-    // Gửi dữ liệu cập nhật lên Backend
+
+    // =====================================================
+    // 11. CẬP NHẬT HỒ SƠ
+    // =====================================================
+
     profileForm.addEventListener("submit", async function(event) {
         event.preventDefault();
-
-        const saveBtn = document.getElementById("saveBtn");
 
         const updateData = {
             hoTen: document.getElementById("inputName").value.trim(),
@@ -1504,38 +1717,51 @@
             email: document.getElementById("inputEmail").value.trim()
         };
 
+        if (!updateData.hoTen) {
+            showFormMessage("Vui lòng nhập họ và tên.", true);
+            return;
+        }
+
+        if (
+            updateData.email &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updateData.email)
+        ) {
+            showFormMessage("Địa chỉ email không hợp lệ.", true);
+            return;
+        }
+
         try {
             saveBtn.disabled = true;
             saveBtn.textContent = "Đang lưu...";
 
-            const response = await residentApiFetch("/api/resident/profile", {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(updateData)
-            });
+            const response = await residentApiFetch(
+                "/api/resident/profile",
+                {
+                    method: "PUT",
+                    body: JSON.stringify(updateData)
+                }
+            );
 
             const result = await readApiResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Cập nhật hồ sơ thất bại"
+                    result.message || "Cập nhật hồ sơ thất bại."
                 );
             }
 
             closeEditModal();
-            showNotice("Cập nhật hồ sơ thành công!");
 
-            // Tải lại thông tin mới nhất sau khi cập nhật.
+            showNotice(
+                result.message || "Cập nhật hồ sơ thành công!"
+            );
+
             await loadProfile();
 
         } catch (error) {
             console.error("Lỗi cập nhật hồ sơ:", error);
 
-            formMessage.textContent = error.message;
-            formMessage.className =
-                "text-sm rounded-lg p-3 bg-red-50 text-red-700";
+            showFormMessage(error.message, true);
 
         } finally {
             saveBtn.disabled = false;
@@ -1543,73 +1769,208 @@
         }
     });
 
-    // ==============================
-    // ĐĂNG XUẤT BẰNG JWT TOKEN
-    // ==============================
 
-    function logoutResident() {
-        if (!confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
+    // =====================================================
+    // 12. ĐỔI MẬT KHẨU
+    // =====================================================
+
+    changePasswordForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const matKhauHienTai =
+            document.getElementById("currentPassword").value;
+
+        const matKhauMoi =
+            document.getElementById("newPassword").value;
+
+        const xacNhanMatKhau =
+            document.getElementById("confirmPassword").value;
+
+        if (!matKhauHienTai || !matKhauMoi || !xacNhanMatKhau) {
+            showPasswordMessage(
+                "Vui lòng nhập đầy đủ thông tin mật khẩu."
+            );
+
             return;
         }
 
-        Auth.logout();
+        if (matKhauMoi.length < 8) {
+            showPasswordMessage(
+                "Mật khẩu mới phải có ít nhất 8 ký tự."
+            );
+
+            return;
+        }
+
+        if (matKhauMoi !== xacNhanMatKhau) {
+            showPasswordMessage(
+                "Mật khẩu xác nhận không khớp."
+            );
+
+            document.getElementById("confirmPassword").focus();
+            return;
+        }
+
+        if (matKhauHienTai === matKhauMoi) {
+            showPasswordMessage(
+                "Mật khẩu mới phải khác mật khẩu hiện tại."
+            );
+
+            return;
+        }
+
+        try {
+            changePasswordBtn.disabled = true;
+            changePasswordBtn.innerHTML = `
+                <i data-lucide="loader-circle"
+                   class="w-4 h-4 animate-spin"></i>
+                Đang cập nhật...
+            `;
+
+            passwordMessage.classList.remove("show");
+            passwordMessage.textContent = "";
+
+            const response = await residentApiFetch(
+                "/api/resident/profile/change-password",
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        matKhauHienTai,
+                        matKhauMoi,
+                        xacNhanMatKhau
+                    })
+                }
+            );
+
+            const result = await readApiResponse(response);
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Đổi mật khẩu thất bại."
+                );
+            }
+
+            changePasswordForm.reset();
+
+            showPasswordMessage(
+                result.message || "Đổi mật khẩu thành công.",
+                true
+            );
+
+        } catch (error) {
+            console.error("Lỗi đổi mật khẩu:", error);
+
+            showPasswordMessage(
+                error.message || "Có lỗi xảy ra khi đổi mật khẩu."
+            );
+
+        } finally {
+            changePasswordBtn.disabled = false;
+            changePasswordBtn.innerHTML = `
+                <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
+                Đổi mật khẩu
+            `;
+
+            lucide.createIcons();
+        }
+    });
+
+
+    // =====================================================
+    // 13. MENU TÀI KHOẢN
+    // =====================================================
+
+    function openAccountMenu() {
+        accountDropdown.classList.remove("hidden");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "true"
+        );
     }
 
-    // ==============================
-    // ĐIỀU KHIỂN MENU TÀI KHOẢN
-    // ==============================
+    function closeAccountMenu() {
+        accountDropdown.classList.add("hidden");
 
-    const accountButton =
-        document.getElementById("accountMenuButton");
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
 
-    const accountDropdown =
-        document.getElementById("accountDropdown");
-
-    const logoutButton =
-        document.getElementById("logoutBtn");
-
-    accountButton?.addEventListener("click", function(event) {
+    accountMenuButton.addEventListener("click", function(event) {
         event.stopPropagation();
 
         const isOpening =
             accountDropdown.classList.contains("hidden");
 
-        accountDropdown.classList.toggle("hidden");
-
-        accountButton.setAttribute(
-            "aria-expanded",
-            String(isOpening)
-        );
-    });
-
-    // Bấm ra ngoài để đóng menu
-    document.addEventListener("click", function(event) {
-        if (
-            accountDropdown &&
-            !accountDropdown.contains(event.target) &&
-            !accountButton.contains(event.target)
-        ) {
-            accountDropdown.classList.add("hidden");
-            accountButton.setAttribute("aria-expanded", "false");
+        if (isOpening) {
+            openAccountMenu();
+        } else {
+            closeAccountMenu();
         }
     });
 
-    // Nhấn Escape để đóng menu
+    document.addEventListener("click", function(event) {
+        if (
+            !accountDropdown.contains(event.target) &&
+            !accountMenuButton.contains(event.target)
+        ) {
+            closeAccountMenu();
+        }
+    });
+
+
+    // =====================================================
+    // 14. ĐĂNG XUẤT
+    // =====================================================
+
+    logoutBtn.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        const confirmed = confirm(
+            "Bạn có chắc chắn muốn đăng xuất không?"
+        );
+
+        if (!confirmed) return;
+
+        Auth.logout();
+    });
+
+
+    // =====================================================
+    // 15. PHÍM ESC VÀ ĐIỀU HƯỚNG ĐẾN BẢO MẬT
+    // =====================================================
+
     document.addEventListener("keydown", function(event) {
         if (event.key === "Escape") {
-            accountDropdown?.classList.add("hidden");
-            accountButton?.setAttribute("aria-expanded", "false");
+            closeAccountMenu();
             closeEditModal();
         }
     });
 
-    logoutButton?.addEventListener("click", logoutResident);
+    // Tự cuộn đến phần bảo mật nếu mở từ menu tài khoản.
+    if (window.location.hash === "#security") {
+        window.addEventListener("load", () => {
+            document.getElementById("security")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
 
-    // ==============================
-    // KHỞI TẠO TRANG
-    // ==============================
 
-    loadProfile();
+    // =====================================================
+    // 16. KHỞI TẠO TRANG
+    // =====================================================
+
+    async function initializeProfilePage() {
+        await loadProfile();
+        lucide.createIcons();
+    }
+
+    initializeProfilePage();
+
 </script>
 
 </body>

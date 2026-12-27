@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -37,7 +36,6 @@
     <script>
         Auth.checkRole(3);
 
-        // Khôi phục trạng thái sidebar trước khi trang hiển thị.
         try {
             if (localStorage.getItem("qltn_technical_sidebar_collapsed") === "1") {
                 document.documentElement.classList.add("sidebar-state-collapsed");
@@ -1142,7 +1140,7 @@
 
                             <thead>
                                 <tr>
-                                    <th>Mã công việc</th>
+                                    <th>Mã phân công</th>
                                     <th>Nội dung sửa chữa</th>
                                     <th>Vị trí</th>
                                     <th>Nhân viên thực hiện</th>
@@ -1162,11 +1160,11 @@
                                             </div>
 
                                             <p class="text-sm font-semibold text-slate-700">
-                                                Chưa có dữ liệu lịch sử
+                                                Đang tải lịch sử sửa chữa
                                             </p>
 
                                             <p class="mt-1 text-xs text-slate-400">
-                                                Lịch sử sửa chữa sẽ hiển thị tại đây khi kết nối dữ liệu.
+                                                Dữ liệu sẽ được tải từ hệ thống.
                                             </p>
                                         </div>
                                     </td>
@@ -1182,7 +1180,7 @@
                     <div class="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row">
 
                         <p id="paginationInfo" class="text-xs text-slate-400">
-                            Hiển thị 0 bản ghi
+                            Đang tải dữ liệu
                         </p>
 
                         <div id="pagination" class="flex items-center gap-1"></div>
@@ -1214,7 +1212,10 @@
      class="modal-backdrop"
      aria-hidden="true">
 
-    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <section class="detail-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="detailTitle">
 
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
 
@@ -1261,22 +1262,20 @@
     </section>
 </div>
 
-<!-- SOCKET.IO -->
+<!-- SOCKET.IO + NOTIFICATION DÙNG CHUNG -->
 <script src="/socket.io/socket.io.js"></script>
+<script src="./technicalNotifications.js"></script>
+<script src="./technicalSocket.js"></script>
 
 <script>
     // =========================================
-    // CẤU HÌNH API
+    // CẤU HÌNH API LỊCH SỬ SỬA CHỮA
     // =========================================
 
-    /*
-        Chưa xác nhận route API lịch sử sửa chữa trong backend.
+    // repairHistory.js khai báo router.get("/repair-history")
+    // Router được mount tại /api/technical
+    const REPAIR_HISTORY_API = "/api/technical/repair-history";
 
-        Không tự gọi API chưa tồn tại.
-        Khi có route thực tế mới điền vào biến bên dưới.
-    */
-
-    const REPAIR_HISTORY_API = "";
 
     // =========================================
     // ELEMENTS
@@ -1297,12 +1296,6 @@
 
     const notificationButton = $("notificationButton");
     const notificationDropdown = $("notificationDropdown");
-    const notificationBadge = $("notificationBadge");
-    const notificationList = $("notificationList");
-    const notificationSummary = $("notificationSummary");
-
-    const markAllNotificationsReadButton =
-        $("markAllNotificationsRead");
 
     const searchInput = $("searchInput");
     const statusFilter = $("statusFilter");
@@ -1312,6 +1305,7 @@
 
     const historyTableBody = $("historyTableBody");
     const pagination = $("pagination");
+
 
     // =========================================
     // ICONS
@@ -1324,6 +1318,7 @@
     }
 
     refreshIcons();
+
 
     // =========================================
     // SIDEBAR
@@ -1384,6 +1379,7 @@
         saveSidebarState();
     });
 
+
     // =========================================
     // MOBILE SIDEBAR
     // =========================================
@@ -1412,8 +1408,11 @@
     });
 
     window.addEventListener("resize", () => {
-        if (isDesktop()) closeMobileSidebar();
+        if (isDesktop()) {
+            closeMobileSidebar();
+        }
     });
+
 
     // =========================================
     // ACCOUNT DROPDOWN
@@ -1421,7 +1420,12 @@
 
     function closeAccountMenu() {
         accountMenu.classList.remove("open");
-        accountButton.setAttribute("aria-expanded", "false");
+
+        accountButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
         accountChevron?.classList.remove("rotate-180");
     }
 
@@ -1430,13 +1434,34 @@
 
         const isOpen = accountMenu.classList.toggle("open");
 
-        accountButton.setAttribute("aria-expanded", String(isOpen));
-        accountChevron?.classList.toggle("rotate-180", isOpen);
+        accountButton.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
 
+        accountChevron?.classList.toggle(
+            "rotate-180",
+            isOpen
+        );
+
+        // Mở menu tài khoản thì đóng menu thông báo.
         if (isOpen) {
-            setNotificationDropdown(false);
+            notificationDropdown.classList.add("hidden");
+
+            notificationButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
         }
     });
+
+    // Bấm bên ngoài menu tài khoản thì đóng menu.
+    document.addEventListener("click", event => {
+        if (!accountWrapper.contains(event.target)) {
+            closeAccountMenu();
+        }
+    });
+
 
     // =========================================
     // USER INFORMATION
@@ -1472,11 +1497,15 @@
             $("dropdownTechnicianEmail").textContent = email;
 
         } catch (error) {
-            console.warn("Không đọc được thông tin tài khoản:", error);
+            console.warn(
+                "Không đọc được thông tin tài khoản:",
+                error
+            );
         }
     }
 
     loadTechnicianInfo();
+
 
     // =========================================
     // LOGOUT
@@ -1488,328 +1517,6 @@
         }
     });
 
-    // =========================================
-    // NOTIFICATION SYSTEM
-    // =========================================
-
-    const TECHNICAL_NOTIFICATION_KEY = "qltn_technical_notifications";
-    const MAX_TECHNICAL_NOTIFICATIONS = 50;
-
-    let technicalNotifications = [];
-
-    function loadTechnicalNotifications() {
-        try {
-            const saved = sessionStorage.getItem(
-                TECHNICAL_NOTIFICATION_KEY
-            );
-
-            const parsed = saved ? JSON.parse(saved) : [];
-
-            return Array.isArray(parsed) ? parsed : [];
-
-        } catch (error) {
-            console.warn("Không đọc được thông báo kỹ thuật:", error);
-            return [];
-        }
-    }
-
-    function saveTechnicalNotifications() {
-        try {
-            sessionStorage.setItem(
-                TECHNICAL_NOTIFICATION_KEY,
-                JSON.stringify(technicalNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
-
-    function getUnreadNotificationCount() {
-        return technicalNotifications.filter(item => !item.daDoc).length;
-    }
-
-    function updateNotificationBadge() {
-        const unreadCount = getUnreadNotificationCount();
-
-        if (unreadCount === 0) {
-            notificationBadge.textContent = "";
-            notificationBadge.style.display = "none";
-            return;
-        }
-
-        notificationBadge.textContent =
-            unreadCount > 99 ? "99+" : String(unreadCount);
-
-        notificationBadge.style.display = "flex";
-    }
-
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Vừa nhận";
-        }
-
-        return date.toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderTechnicalNotifications() {
-        const unreadCount = getUnreadNotificationCount();
-
-        notificationSummary.textContent = unreadCount > 0
-            ? `Bạn có ${unreadCount} thông báo chưa đọc`
-            : "Bạn đã đọc hết thông báo";
-
-        markAllNotificationsReadButton.disabled = unreadCount === 0;
-
-        notificationList.replaceChildren();
-
-        if (technicalNotifications.length === 0) {
-            const empty = document.createElement("div");
-            empty.className = "notification-empty";
-            empty.textContent = "Chưa có thông báo";
-
-            notificationList.appendChild(empty);
-            return;
-        }
-
-        technicalNotifications.forEach(item => {
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.className =
-                `notification-item${item.daDoc ? "" : " unread"}`;
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent =
-                item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-
-            button.addEventListener("click", () => {
-                markTechnicalNotificationRead(item.id);
-            });
-
-            notificationList.appendChild(button);
-        });
-    }
-
-    function addTechnicalNotification(payload) {
-        const data = payload && typeof payload === "object"
-            ? payload
-            : {};
-
-        const notification = {
-            id: String(
-                data.MaThongBao ??
-                data.maThongBao ??
-                data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
-
-            tieuDe: String(
-                data.TieuDe ??
-                data.tieuDe ??
-                data.title ??
-                "Thông báo mới"
-            ),
-
-            noiDung: String(
-                data.NoiDung ??
-                data.noiDung ??
-                data.message ??
-                "Bạn có một thông báo mới."
-            ),
-
-            loaiThongBao:
-                data.LoaiThongBao ??
-                data.loaiThongBao ??
-                "THONG_BAO_CHUNG",
-
-            maDoiTuong:
-                data.MaDoiTuong ??
-                data.maDoiTuong ??
-                data.MaYeuCau ??
-                null,
-
-            ngayTao:
-                data.NgayTao ??
-                data.ngayTao ??
-                new Date().toISOString(),
-
-            daDoc: false
-        };
-
-        if (
-            technicalNotifications.some(
-                item => String(item.id) === notification.id
-            )
-        ) {
-            return;
-        }
-
-        technicalNotifications.unshift(notification);
-
-        technicalNotifications = technicalNotifications.slice(
-            0,
-            MAX_TECHNICAL_NOTIFICATIONS
-        );
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-    function markTechnicalNotificationRead(notificationId) {
-        technicalNotifications = technicalNotifications.map(item => {
-            return String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item;
-        });
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-    function markAllTechnicalNotificationsRead() {
-        technicalNotifications = technicalNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-    function setNotificationDropdown(open) {
-        notificationDropdown.classList.toggle("hidden", !open);
-
-        notificationButton.setAttribute(
-            "aria-expanded",
-            String(open)
-        );
-
-        if (open) {
-            closeAccountMenu();
-            renderTechnicalNotifications();
-        }
-    }
-
-    notificationButton.addEventListener("click", event => {
-        event.stopPropagation();
-
-        const isOpening =
-            notificationDropdown.classList.contains("hidden");
-
-        setNotificationDropdown(isOpening);
-    });
-
-    markAllNotificationsReadButton.addEventListener(
-        "click",
-        markAllTechnicalNotificationsRead
-    );
-
-    document.addEventListener("click", event => {
-        if (
-            !notificationDropdown.contains(event.target) &&
-            !notificationButton.contains(event.target)
-        ) {
-            setNotificationDropdown(false);
-        }
-
-        if (!accountWrapper.contains(event.target)) {
-            closeAccountMenu();
-        }
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeAccountMenu();
-            setNotificationDropdown(false);
-            closeMobileSidebar();
-            closeDetailModal();
-        }
-    });
-
-    window.addEventListener("technical:notification", event => {
-        addTechnicalNotification(event.detail);
-    });
-
-    // =========================================
-    // SOCKET.IO REALTIME
-    // =========================================
-
-    function initTechnicalSocket() {
-        const token =
-            window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
-
-        if (!token) {
-            console.warn("Không tìm thấy JWT cho Technical Socket.");
-            return;
-        }
-
-        if (typeof window.io !== "function") {
-            console.warn("Không tải được Socket.IO client.");
-            return;
-        }
-
-        if (window.technicalSocket) return;
-
-        const socket = window.io({
-            auth: { token }
-        });
-
-        window.technicalSocket = socket;
-
-        socket.on("connect", () => {
-            console.log(
-                "Kỹ thuật đã kết nối Socket.IO:",
-                socket.id
-            );
-        });
-
-        socket.on("connect_error", error => {
-            console.error(
-                "Technical Socket.IO lỗi:",
-                error.message
-            );
-        });
-
-        socket.on("notification:new", notification => {
-            window.dispatchEvent(
-                new CustomEvent("technical:notification", {
-                    detail: notification || {}
-                })
-            );
-        });
-
-        socket.on("disconnect", reason => {
-            console.log(
-                "Technical Socket.IO đã ngắt kết nối:",
-                reason
-            );
-        });
-    }
 
     // =========================================
     // HISTORY DATA
@@ -1820,6 +1527,7 @@
 
     let currentPage = 1;
     const PAGE_SIZE = 10;
+
 
     // =========================================
     // DATA HELPERS
@@ -1852,155 +1560,141 @@
         return fallback;
     }
 
+    // Mã lịch sử hoặc mã phân công.
     function getHistoryId(item) {
         return getField(item, [
             "MaLichSu",
-            "MaLichSuSuaChua",
-            "MaPhanCong",
-            "MaCongViec",
-            "MaYeuCau",
-            "MaYC",
-            "maLichSu",
-            "id",
-            "ID"
+            "MaPhanCong"
         ], "Chưa có mã");
     }
 
+    // Tiêu đề công việc.
     function getHistoryTitle(item) {
         return getField(item, [
             "TenCongViec",
-            "TieuDe",
-            "TenYeuCau",
-            "NoiDungYeuCau",
-            "MoTa",
-            "NoiDung",
-            "title"
+            "TieuDe"
         ], "Công việc sửa chữa");
     }
 
+    // Mô tả chi tiết.
     function getHistoryDescription(item) {
         return getField(item, [
             "MoTaChiTiet",
-            "MoTa",
-            "NoiDung",
-            "NoiDungYeuCau",
-            "ChiTiet",
-            "description"
+            "MoTa"
         ], "Không có mô tả chi tiết.");
     }
 
+    // Vị trí sửa chữa.
     function getHistoryLocation(item) {
         return getField(item, [
             "TenMatBang",
-            "MaMatBang",
-            "ViTri",
-            "KhuVuc",
-            "TenKhuVuc",
-            "DiaDiem",
-            "TenToaNha"
+            "MaSoMatBang",
+            "MaMatBang"
         ], "Chưa xác định");
     }
 
+    // Nhân viên kỹ thuật thực hiện.
     function getTechnicianName(item) {
         return getField(item, [
-            "TenKyThuat",
-            "TenNhanVien",
-            "HoTenNhanVien",
-            "TenNguoiThucHien",
-            "NguoiThucHien",
-            "technicianName"
+            "TenKyThuat"
         ], "Chưa xác định");
     }
 
+    // Ngày hoàn thành thực tế.
     function getHistoryDate(item) {
         return getField(item, [
-            "NgayHoanThanh",
-            "NgayKetThuc",
-            "ThoiGianHoanThanh",
-            "NgayCapNhat",
-            "NgayTao",
-            "NgayPhanCong",
-            "CreatedAt",
-            "createdAt"
+            "NgayHoanThanh"
         ], "");
     }
 
-    function getHistoryStartDate(item) {
+    // Ngày phân công.
+    function getAssignmentDate(item) {
         return getField(item, [
-            "NgayBatDau",
-            "NgayTiepNhan",
-            "ThoiGianBatDau",
-            "StartDate"
+            "NgayPhanCong"
         ], "");
     }
 
+    // Ngày dùng để lọc dữ liệu.
+    function getHistoryFilterDate(item) {
+        return getHistoryDate(item) || getAssignmentDate(item);
+    }
+
+    // Trạng thái công việc.
     function getHistoryStatus(item) {
         return getField(item, [
             "TrangThai",
-            "TrangThaiCongViec",
-            "TrangThaiYeuCau",
-            "TrangThaiXuLy",
-            "trangThai",
-            "status"
+            "TrangThaiPhanCong",
+            "TrangThaiYeuCau"
         ], "KHONG_XAC_DINH");
     }
 
+    // Kết quả xử lý.
     function getHistoryResult(item) {
         return getField(item, [
-            "KetQuaXuLy",
-            "KetQua",
-            "MoTaKetQua",
-            "NoiDungXuLy",
-            "result"
+            "KetQuaXuLy"
         ], "Chưa có kết quả xử lý.");
     }
 
+    // Ghi chú.
     function getHistoryNote(item) {
         return getField(item, [
-            "GhiChu",
-            "ghiChu",
-            "Note",
-            "note"
+            "GhiChu"
         ], "Chưa có ghi chú.");
     }
 
+    // Mã yêu cầu sửa chữa.
     function getRequestId(item) {
         return getField(item, [
-            "MaYeuCau",
-            "MaYC",
-            "MaYeuCauSuaChua",
-            "requestId"
+            "MaYeuCau"
         ], "Chưa cập nhật");
     }
 
-    function getResidentName(item) {
+    // Người gửi yêu cầu.
+    function getRequesterName(item) {
         return getField(item, [
-            "HoTenCuDan",
-            "TenCuDan",
-            "TenNguoiYeuCau",
             "NguoiYeuCau",
-            "TenNguoiGui"
+            "TenNguoiYeuCau",
+            "HoTenCuDan",
+            "TenCongTy"
         ], "Chưa cập nhật");
     }
+
+    // Mức độ ưu tiên.
+    function getPriorityLabel(value) {
+        const priority = String(value || "").toUpperCase();
+
+        const labels = {
+            "KHAN_CAP": "Khẩn cấp",
+            "CAO": "Cao",
+            "BINH_THUONG": "Bình thường",
+            "THAP": "Thấp"
+        };
+
+        return labels[priority] || "Chưa xác định";
+    }
+
+
+    // =========================================
+    // STATUS
+    // =========================================
 
     function getStatusGroup(value) {
         const status = normalizeText(value);
 
         if (
-            status.includes("cho_tiep_nhan") ||
-            status.includes("cho_xu_ly") ||
-            status.includes("cho_thuc_hien") ||
-            status.includes("da_phan_cong") ||
-            status.includes("chua_bat_dau") ||
-            status === "pending" ||
-            status === "moi"
+            status === "da_phan_cong" ||
+            status === "cho_tiep_nhan" ||
+            status === "cho_xu_ly" ||
+            status === "cho_thuc_hien" ||
+            status === "chua_bat_dau" ||
+            status === "pending"
         ) {
             return "PENDING";
         }
 
         if (
-            status.includes("dang_xu_ly") ||
-            status.includes("dang_thuc_hien") ||
+            status === "dang_xu_ly" ||
+            status === "dang_thuc_hien" ||
             status === "processing" ||
             status === "in_progress"
         ) {
@@ -2008,8 +1702,7 @@
         }
 
         if (
-            status.includes("hoan_thanh") ||
-            status.includes("da_hoan_thanh") ||
+            status === "hoan_thanh" ||
             status === "completed" ||
             status === "done"
         ) {
@@ -2020,15 +1713,34 @@
     }
 
     function getStatusLabel(group, originalValue) {
-        const labels = {
-            PENDING: "Chờ xử lý",
-            PROCESSING: "Đang xử lý",
-            COMPLETED: "Đã hoàn thành",
-            OTHER: originalValue || "Chưa xác định"
+        if (group === "PENDING") {
+            return "Chờ tiếp nhận";
+        }
+
+        if (group === "PROCESSING") {
+            return "Đang xử lý";
+        }
+
+        if (group === "COMPLETED") {
+            return "Đã hoàn thành";
+        }
+
+        const status = String(originalValue || "").toUpperCase();
+
+        const otherLabels = {
+            "TU_CHOI": "Từ chối",
+            "HUY": "Từ chối",
+            "DA_HUY": "Đã hủy",
+            "KHONG_XAC_DINH": "Chưa xác định"
         };
 
-        return labels[group];
+        return otherLabels[status] || originalValue || "Chưa xác định";
     }
+
+
+    // =========================================
+    // DATE HELPERS
+    // =========================================
 
     function parseDate(value) {
         if (!value) return null;
@@ -2068,8 +1780,9 @@
         );
     }
 
+
     // =========================================
-    // MESSAGE
+    // PAGE MESSAGE
     // =========================================
 
     function showPageMessage(message, type = "info") {
@@ -2085,6 +1798,7 @@
         box.className = "page-message";
         box.textContent = "";
     }
+
 
     // =========================================
     // STATISTICS
@@ -2121,6 +1835,7 @@
             thisMonth.toLocaleString("vi-VN");
     }
 
+
     // =========================================
     // PAGINATION
     // =========================================
@@ -2129,6 +1844,7 @@
         pagination.replaceChildren();
 
         const previousButton = document.createElement("button");
+
         previousButton.type = "button";
         previousButton.className = "pagination-button";
         previousButton.disabled = currentPage <= 1;
@@ -2157,7 +1873,10 @@
         );
 
         if (endPage - startPage + 1 < maxVisiblePages) {
-            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            startPage = Math.max(
+                1,
+                endPage - maxVisiblePages + 1
+            );
         }
 
         for (let page = startPage; page <= endPage; page++) {
@@ -2179,6 +1898,7 @@
         }
 
         const nextButton = document.createElement("button");
+
         nextButton.type = "button";
         nextButton.className = "pagination-button";
         nextButton.disabled = currentPage >= totalPages;
@@ -2194,6 +1914,7 @@
 
         pagination.appendChild(nextButton);
     }
+
 
     // =========================================
     // DETAIL MODAL
@@ -2229,40 +1950,82 @@
         const statusGroup = getStatusGroup(originalStatus);
 
         $("detailTitle").textContent =
-            `Lần sửa chữa ${historyId}`;
+            `Lần phân công ${historyId}`;
 
         const statusContainer = $("detailStatus");
         statusContainer.replaceChildren();
 
         const badge = document.createElement("span");
-        badge.className = `status-badge status-${statusGroup.toLowerCase()}`;
-        badge.textContent = getStatusLabel(statusGroup, originalStatus);
+
+        badge.className =
+            `status-badge status-${statusGroup.toLowerCase()}`;
+
+        badge.textContent =
+            getStatusLabel(statusGroup, originalStatus);
 
         statusContainer.appendChild(badge);
 
         const content = $("detailContent");
         content.replaceChildren();
 
-        addDetailRow(content, "Mã lịch sử", historyId);
-
-        addDetailRow(content, "Mã công việc", getField(item, [
-            "MaCongViec",
-            "MaPhanCong",
-            "MaYeuCau",
-            "MaYC"
-        ]));
-
+        addDetailRow(content, "Mã phân công", historyId);
         addDetailRow(content, "Mã yêu cầu sửa chữa", getRequestId(item));
         addDetailRow(content, "Nội dung sửa chữa", getHistoryTitle(item));
         addDetailRow(content, "Mô tả chi tiết", getHistoryDescription(item));
+        addDetailRow(content, "Loại sự cố", getField(item, ["LoaiSuCo"]));
+        addDetailRow(content, "Mức độ ưu tiên", getPriorityLabel(item.MucDoUuTien));
+        addDetailRow(content, "Điểm ưu tiên AI", item.DiemUuTienAI);
         addDetailRow(content, "Vị trí", getHistoryLocation(item));
         addDetailRow(content, "Người thực hiện", getTechnicianName(item));
-        addDetailRow(content, "Người gửi yêu cầu", getResidentName(item));
-        addDetailRow(content, "Ngày bắt đầu", formatDate(getHistoryStartDate(item)));
-        addDetailRow(content, "Ngày hoàn thành", formatDate(getHistoryDate(item)));
-        addDetailRow(content, "Trạng thái", originalStatus);
-        addDetailRow(content, "Kết quả xử lý", getHistoryResult(item));
-        addDetailRow(content, "Ghi chú", getHistoryNote(item));
+        addDetailRow(content, "Người gửi yêu cầu", getRequesterName(item));
+
+        addDetailRow(
+            content,
+            "Ngày phân công",
+            formatDate(getAssignmentDate(item))
+        );
+
+        addDetailRow(
+            content,
+            "Ngày hoàn thành",
+            formatDate(getHistoryDate(item))
+        );
+
+        addDetailRow(
+            content,
+            "Trạng thái phân công",
+            getField(item, ["TrangThaiPhanCong"])
+        );
+
+        addDetailRow(
+            content,
+            "Trạng thái yêu cầu",
+            getField(item, ["TrangThaiYeuCau"])
+        );
+
+        addDetailRow(
+            content,
+            "Trạng thái hiển thị",
+            getStatusLabel(statusGroup, originalStatus)
+        );
+
+        addDetailRow(
+            content,
+            "Kết quả xử lý",
+            getHistoryResult(item)
+        );
+
+        addDetailRow(
+            content,
+            "Lý do từ chối",
+            getField(item, ["LyDoTuChoi"])
+        );
+
+        addDetailRow(
+            content,
+            "Ghi chú",
+            getHistoryNote(item)
+        );
 
         modal.classList.add("show");
         modal.setAttribute("aria-hidden", "false");
@@ -2281,8 +2044,15 @@
         document.body.style.overflow = "";
     }
 
-    $("closeDetailButton").addEventListener("click", closeDetailModal);
-    $("closeDetailFooter").addEventListener("click", closeDetailModal);
+    $("closeDetailButton").addEventListener(
+        "click",
+        closeDetailModal
+    );
+
+    $("closeDetailFooter").addEventListener(
+        "click",
+        closeDetailModal
+    );
 
     $("detailModal").addEventListener("click", event => {
         if (event.target === $("detailModal")) {
@@ -2290,13 +2060,26 @@
         }
     });
 
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeAccountMenu();
+            closeMobileSidebar();
+            closeDetailModal();
+        }
+    });
+
+
     // =========================================
     // RENDER TABLE
     // =========================================
 
     function renderTable() {
         const total = filteredHistory.length;
-        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(total / PAGE_SIZE)
+        );
 
         if (currentPage > totalPages) {
             currentPage = totalPages;
@@ -2333,26 +2116,31 @@
                 "mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400";
 
             const icon = document.createElement("i");
+
             icon.setAttribute("data-lucide", "search-x");
             icon.className = "h-6 w-6";
 
             const title = document.createElement("p");
+
             title.className = "text-sm font-semibold text-slate-700";
             title.textContent = "Không tìm thấy lịch sử phù hợp";
 
             const description = document.createElement("p");
+
             description.className = "mt-1 text-xs text-slate-400";
             description.textContent =
                 "Thử thay đổi từ khóa tìm kiếm hoặc điều kiện lọc.";
 
             iconBox.appendChild(icon);
             empty.append(iconBox, title, description);
+
             cell.appendChild(empty);
             row.appendChild(cell);
             historyTableBody.appendChild(row);
 
             renderPagination(totalPages);
             refreshIcons();
+
             return;
         }
 
@@ -2363,24 +2151,31 @@
             const title = getHistoryTitle(item);
             const location = getHistoryLocation(item);
             const technician = getTechnicianName(item);
-            const date = formatDate(getHistoryDate(item));
+
+            const completedDate = getHistoryDate(item);
+
+            const dateText = completedDate
+                ? formatDate(completedDate)
+                : "Chưa hoàn thành";
 
             const originalStatus = getHistoryStatus(item);
             const statusGroup = getStatusGroup(originalStatus);
 
-            // Mã lịch sử
+            // Mã phân công
             const idCell = document.createElement("td");
 
             const idText = document.createElement("span");
+
             idText.className = "font-semibold text-brand-700";
             idText.textContent = String(historyId);
 
             idCell.appendChild(idText);
 
-            // Nội dung
+            // Nội dung sửa chữa
             const titleCell = document.createElement("td");
 
             const titleText = document.createElement("p");
+
             titleText.className = "history-name";
             titleText.textContent = title;
 
@@ -2390,18 +2185,19 @@
             const locationCell = document.createElement("td");
             locationCell.textContent = location;
 
-            // Nhân viên
+            // Nhân viên thực hiện
             const technicianCell = document.createElement("td");
             technicianCell.textContent = technician;
 
             // Ngày hoàn thành
             const dateCell = document.createElement("td");
-            dateCell.textContent = date;
+            dateCell.textContent = dateText;
 
             // Trạng thái
             const statusCell = document.createElement("td");
 
             const statusBadge = document.createElement("span");
+
             statusBadge.className =
                 `status-badge status-${statusGroup.toLowerCase()}`;
 
@@ -2410,14 +2206,16 @@
 
             statusCell.appendChild(statusBadge);
 
-            // Chi tiết
+            // Nút xem chi tiết
             const actionCell = document.createElement("td");
 
             const detailButton = document.createElement("button");
+
             detailButton.type = "button";
             detailButton.className = "detail-button";
 
             const detailIcon = document.createElement("i");
+
             detailIcon.setAttribute("data-lucide", "eye");
             detailIcon.className = "h-3.5 w-3.5";
 
@@ -2449,6 +2247,7 @@
         refreshIcons();
     }
 
+
     // =========================================
     // SEARCH AND FILTER
     // =========================================
@@ -2460,17 +2259,36 @@
         const fromValue = dateFromInput.value;
         const toValue = dateToInput.value;
 
+        // Kiểm tra khoảng ngày.
+        if (fromValue && toValue && fromValue > toValue) {
+            showPageMessage(
+                "Ngày bắt đầu không được lớn hơn ngày kết thúc.",
+                "warning"
+            );
+
+            filteredHistory = [];
+            currentPage = 1;
+            renderTable();
+
+            return;
+        }
+
+        hidePageMessage();
+
         filteredHistory = repairHistory.filter(item => {
             const searchableContent = normalizeText([
                 getHistoryId(item),
+                getRequestId(item),
                 getHistoryTitle(item),
                 getHistoryDescription(item),
                 getHistoryLocation(item),
                 getTechnicianName(item),
-                getResidentName(item),
-                getRequestId(item),
+                getRequesterName(item),
                 getHistoryStatus(item),
-                getHistoryResult(item)
+                getHistoryResult(item),
+                getHistoryNote(item),
+                item.LoaiSuCo,
+                item.MucDoUuTien
             ].join(" "));
 
             const matchesKeyword =
@@ -2480,7 +2298,10 @@
                 selectedStatus === "ALL" ||
                 getStatusGroup(getHistoryStatus(item)) === selectedStatus;
 
-            const historyDate = parseDate(getHistoryDate(item));
+            // Nếu chưa hoàn thành thì dùng ngày phân công để lọc.
+            const historyDate = parseDate(
+                getHistoryFilterDate(item)
+            );
 
             let matchesFromDate = true;
             let matchesToDate = true;
@@ -2490,6 +2311,7 @@
                     matchesFromDate = false;
                 } else {
                     const fromDate = new Date(`${fromValue}T00:00:00`);
+
                     matchesFromDate = historyDate >= fromDate;
                 }
             }
@@ -2499,6 +2321,7 @@
                     matchesToDate = false;
                 } else {
                     const toDate = new Date(`${toValue}T23:59:59.999`);
+
                     matchesToDate = historyDate <= toDate;
                 }
             }
@@ -2520,6 +2343,7 @@
     dateFromInput.addEventListener("change", applyFilters);
     dateToInput.addEventListener("change", applyFilters);
 
+
     // =========================================
     // EXTRACT API RESPONSE
     // =========================================
@@ -2529,60 +2353,27 @@
             return json;
         }
 
-        const candidates = [
-            json?.data,
-            json?.history,
-            json?.lichSu,
-            json?.danhSachLichSu,
-            json?.danhSachLichSuSuaChua,
-            json?.rows,
-            json?.result
-        ];
-
-        for (const candidate of candidates) {
-            if (Array.isArray(candidate)) {
-                return candidate;
-            }
-
-            if (candidate && typeof candidate === "object") {
-                const nested = [
-                    candidate.data,
-                    candidate.rows,
-                    candidate.lichSu,
-                    candidate.danhSachLichSu
-                ];
-
-                const found = nested.find(Array.isArray);
-
-                if (found) {
-                    return found;
-                }
-            }
+        if (Array.isArray(json?.data)) {
+            return json.data;
         }
 
         return [];
     }
 
-    // =========================================
-    // SET DATA
-    // Dùng khi backend đã có dữ liệu thực tế.
-    // =========================================
-
-    window.setRepairHistoryData = function (data) {
-        repairHistory = Array.isArray(data) ? data : [];
-
-        renderStatistics();
-        applyFilters();
-    };
 
     // =========================================
     // FETCH HISTORY
+    // GET /api/technical/repair-history
     // =========================================
 
     async function loadRepairHistory() {
         hidePageMessage();
 
-        if (!REPAIR_HISTORY_API) {
+        const token =
+            window.Auth?.getToken?.() ||
+            sessionStorage.getItem("qltn_access_token");
+
+        if (!token) {
             repairHistory = [];
             filteredHistory = [];
 
@@ -2590,22 +2381,10 @@
             renderTable();
 
             showPageMessage(
-                "Giao diện lịch sử sửa chữa đã sẵn sàng nhưng chưa được kết nối API. Hãy xác nhận route backend thực tế trước khi cấu hình.",
-                "warning"
-            );
-
-            return;
-        }
-
-        const token =
-            window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
-
-        if (!token) {
-            showPageMessage(
                 "Không tìm thấy JWT đăng nhập. Vui lòng đăng nhập lại tài khoản kỹ thuật.",
                 "error"
             );
+
             return;
         }
 
@@ -2625,24 +2404,29 @@
                 }
             });
 
-            if (response.status === 401 || response.status === 403) {
+            // Kiểm tra xác thực và phân quyền.
+            if (
+                response.status === 401 ||
+                response.status === 403
+            ) {
                 throw new Error(
                     "Phiên đăng nhập không hợp lệ hoặc tài khoản không có quyền truy cập."
                 );
             }
 
+            // Kiểm tra API có trả về JSON không.
             const contentType =
                 response.headers.get("content-type") || "";
 
             if (!contentType.includes("application/json")) {
                 throw new Error(
-                    "API không trả về JSON. Hãy kiểm tra route hoặc middleware xác thực."
+                    "API không trả về JSON. Hãy kiểm tra route repairHistory.js và middleware xác thực."
                 );
             }
 
             const json = await response.json();
 
-            if (!response.ok) {
+            if (!response.ok || json.success === false) {
                 throw new Error(
                     json.message ||
                     json.mess ||
@@ -2650,6 +2434,7 @@
                 );
             }
 
+            // Lấy danh sách từ json.data.
             repairHistory = extractHistoryRows(json);
 
             if (!Array.isArray(repairHistory)) {
@@ -2664,8 +2449,16 @@
                 "success"
             );
 
+            console.log(
+                "Lịch sử sửa chữa đã tải thành công:",
+                repairHistory
+            );
+
         } catch (error) {
-            console.error("Lỗi tải lịch sử sửa chữa:", error);
+            console.error(
+                "Lỗi tải lịch sử sửa chữa:",
+                error
+            );
 
             repairHistory = [];
             filteredHistory = [];
@@ -2688,21 +2481,23 @@
         }
     }
 
-    refreshButton.addEventListener("click", loadRepairHistory);
+
+    // =========================================
+    // REFRESH BUTTON
+    // =========================================
+
+    refreshButton.addEventListener("click", () => {
+        loadRepairHistory();
+    });
+
 
     // =========================================
     // INITIALIZE
     // =========================================
 
-    technicalNotifications = loadTechnicalNotifications();
-
-    updateNotificationBadge();
-    renderTechnicalNotifications();
-
-    initTechnicalSocket();
-
     renderStatistics();
     renderTable();
+
     loadRepairHistory();
 
     console.log("Technical Repair History đã khởi tạo.");

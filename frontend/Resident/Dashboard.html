@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="./resident-theme.css">
     <script src="./resident-theme.js"></script>
 
-    <!-- Xác thực JWT và kiểm tra quyền Cư dân -->
+    <!-- XÁC THỰC JWT -->
     <script src="/shared/auth.js"></script>
     <script>
         Auth.checkRole(1);
@@ -113,6 +113,7 @@
             color: var(--rt-muted);
             font-weight: 500;
             border-bottom: 1px solid var(--rt-border);
+            white-space: nowrap;
         }
 
         .data-table td {
@@ -131,6 +132,7 @@
             border-radius: 20px;
             font-size: 10px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .status-green {
@@ -230,6 +232,8 @@
         /* MENU THÔNG BÁO */
         .notification-menu {
             position: relative;
+            display: inline-flex;
+            align-items: center;
         }
 
         .notification-dropdown {
@@ -307,13 +311,38 @@
             font-size: 12px;
         }
 
-        @media(max-width: 560px) {
-            .notification-dropdown {
-                position: fixed;
-                top: 72px;
-                right: 12px;
-                width: min(360px, calc(100vw - 24px));
-            }
+        .notification-mark-all {
+            border: 0;
+            background: transparent;
+            color: var(--rt-accent);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-mark-all:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--rt-topbar, var(--rt-surface, #fff));
+            border-radius: 999px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            line-height: 1;
+            font-weight: 800;
+            z-index: 2;
         }
 
         .account-info {
@@ -359,11 +388,6 @@
 
         .account-menu-item.logout:hover {
             background: rgba(239,68,68,.09);
-        }
-
-        .account-menu-item.logout:disabled {
-            opacity: .6;
-            cursor: wait;
         }
 
         .service-table-link {
@@ -434,6 +458,13 @@
                 top: 75px;
                 right: 12px;
                 width: min(330px, calc(100vw - 24px));
+            }
+
+            .notification-dropdown {
+                position: fixed;
+                top: 72px;
+                right: 12px;
+                width: min(360px, calc(100vw - 24px));
             }
         }
     </style>
@@ -541,46 +572,49 @@
 
             <div class="flex items-center gap-5">
 
+                <!-- THÔNG BÁO -->
                 <div class="notification-menu" id="notificationMenu">
+
                     <button id="notificationButton"
                             type="button"
                             class="relative text-slate-400 hover:text-white w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-50 transition"
                             aria-label="Thông báo"
                             aria-expanded="false"
                             aria-controls="notificationDropdown">
+
                         <i data-lucide="bell" size="22"></i>
 
-                        <!-- Số thông báo chưa đọc ở góc trên bên phải chuông -->
                         <span id="notificationBadge"
-                              class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold items-center justify-center leading-none"
-                              style="display: none;">
-                        </span>
+                              class="notification-badge"></span>
                     </button>
 
-                    <!-- DANH SÁCH THÔNG BÁO -->
                     <section id="notificationDropdown"
                              class="notification-dropdown hidden"
                              aria-label="Danh sách thông báo">
+
                         <div class="flex items-center justify-between px-4 py-3 border-b"
                              style="border-color: var(--rt-border);">
+
                             <div>
                                 <p class="text-sm font-bold">Thông báo</p>
-                                <p id="notificationSummary" class="text-[11px] muted mt-1">
+
+                                <p id="notificationSummary"
+                                   class="text-[11px] muted mt-1">
                                     Bạn chưa có thông báo mới
                                 </p>
                             </div>
 
                             <button id="markAllNotificationsRead"
                                     type="button"
-                                    class="text-[11px] font-semibold"
-                                    style="color: var(--rt-accent);">
+                                    class="notification-mark-all">
                                 Đánh dấu đã đọc
                             </button>
                         </div>
 
                         <div id="notificationList" class="notification-list">
                             <div class="notification-empty">
-                                <i data-lucide="bell-ring" class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
+                                <i data-lucide="bell-ring"
+                                   class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
                                 <p>Chưa có thông báo</p>
                             </div>
                         </div>
@@ -622,7 +656,8 @@
 
                             <div class="flex items-center gap-4">
 
-                                <div class="account-avatar" style="width:80px;height:80px">
+                                <div class="account-avatar"
+                                     style="width:80px;height:80px">
                                     <i data-lucide="user-round" size="40"></i>
                                 </div>
 
@@ -644,7 +679,7 @@
                             </span>
                         </div>
 
-                        <a href="./Setting.html" class="account-menu-item">
+                        <a href="./Profile.html" class="account-menu-item">
                             <i data-lucide="settings" size="25" class="muted"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
@@ -652,7 +687,6 @@
                         <button id="logoutBtn"
                                 type="button"
                                 class="account-menu-item logout">
-
                             <i data-lucide="log-out" size="25"></i>
                             <span>Đăng xuất</span>
                         </button>
@@ -722,13 +756,22 @@
 
                 </div>
 
-                <div class="panel mt-4 flex items-center justify-between">
+                <!-- TRẠNG THÁI VÀ VAI TRÒ -->
+                <div class="panel mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
                     <div>
                         <p class="muted text-xs mb-1">Trạng thái cư trú</p>
                         <p id="residenceStatus" class="font-semibold">—</p>
                     </div>
 
-                    <i data-lucide="badge-check" class="text-emerald-400" size="23"></i>
+                    <div>
+                        <p class="muted text-xs mb-1">
+                            Vai trò trong hộ gia đình
+                        </p>
+
+                        <p id="residenceRole" class="font-semibold">—</p>
+                    </div>
+
                 </div>
 
             </section>
@@ -754,7 +797,7 @@
                             <span class="muted text-xs">Phương tiện</span>
                         </div>
 
-                        <p class="muted text-xs">Phương tiện đã đăng ký</p>
+                        <p class="muted text-xs">Phương tiện đang gửi</p>
 
                         <h3 id="totalVehicles" class="text-2xl font-bold mt-2">—</h3>
 
@@ -800,10 +843,10 @@
                 </div>
             </section>
 
-            <!-- BIỂU ĐỒ HÓA ĐƠN VÀ BẢNG TỔNG QUAN DỊCH VỤ -->
+            <!-- BIỂU ĐỒ HÓA ĐƠN VÀ DỊCH VỤ -->
             <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
-                <!-- TÌNH TRẠNG HÓA ĐƠN -->
+                <!-- BIỂU ĐỒ HÓA ĐƠN -->
                 <div class="panel">
 
                     <div class="flex justify-between items-center mb-5">
@@ -1001,249 +1044,61 @@
     </main>
 </div>
 
+<!-- SOCKET.IO VÀ THÔNG BÁO DÙNG CHUNG -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="./residentNotifications.js"></script>
+<script src="./residentSocket.js"></script>
+
+<!-- DASHBOARD SCRIPT -->
 <script>
+    // =====================================================
+    // 1. KHỞI TẠO
+    // =====================================================
+
     lucide.createIcons();
 
     let invoiceChart = null;
 
-    // ==============================
-    // THÔNG BÁO REALTIME CỦA CƯ DÂN
-    // ==============================
-
-    // Lưu thông báo trong sessionStorage để không mất khi tải lại trang.
-    // Đây là lưu trữ phía trình duyệt; lịch sử đồng bộ database sẽ cần API riêng.
-    const RESIDENT_NOTIFICATION_KEY = "qltn_resident_notifications";
-    const MAX_RESIDENT_NOTIFICATIONS = 50;
-
-    let residentNotifications = loadSavedResidentNotifications();
-
-    function loadSavedResidentNotifications() {
-        try {
-            const saved = sessionStorage.getItem(RESIDENT_NOTIFICATION_KEY);
-            const parsed = saved ? JSON.parse(saved) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            console.warn("Không đọc được thông báo đã lưu:", error);
-            return [];
-        }
-    }
-
-    function saveResidentNotifications() {
-        try {
-            sessionStorage.setItem(
-                RESIDENT_NOTIFICATION_KEY,
-                JSON.stringify(residentNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
-
-    function getUnreadNotificationCount() {
-        return residentNotifications.filter(item => !item.daDoc).length;
-    }
-
-    function updateNotificationBadge() {
-        const badge = document.getElementById("notificationBadge");
-        if (!badge) return;
-
-        const unreadCount = getUnreadNotificationCount();
-
-        if (unreadCount <= 0) {
-            badge.textContent = "";
-            badge.style.display = "none";
-            return;
-        }
-
-        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-        badge.style.display = "flex";
-    }
-
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
-
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return "Vừa nhận";
-
-        return date.toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderResidentNotifications() {
-        const list = document.getElementById("notificationList");
-        const summary = document.getElementById("notificationSummary");
-        const markAllButton = document.getElementById("markAllNotificationsRead");
-
-        if (!list) return;
-
-        const unreadCount = getUnreadNotificationCount();
-
-        if (summary) {
-            summary.textContent = unreadCount > 0
-                ? `Bạn có ${unreadCount} thông báo chưa đọc`
-                : "Bạn đã đọc hết thông báo";
-        }
-
-        if (markAllButton) {
-            markAllButton.disabled = unreadCount === 0;
-            markAllButton.style.opacity = unreadCount === 0 ? ".45" : "1";
-            markAllButton.style.cursor = unreadCount === 0 ? "default" : "pointer";
-        }
-
-        if (residentNotifications.length === 0) {
-            list.innerHTML = `
-                <div class="notification-empty">
-                    <i data-lucide="bell-ring" class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
-                    <p>Chưa có thông báo</p>
-                </div>
-            `;
-            if (window.lucide) lucide.createIcons();
-            return;
-        }
-
-        // Tạo phần tử bằng DOM và textContent để tránh chèn HTML từ payload.
-        list.replaceChildren();
-
-        residentNotifications.forEach(item => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = `notification-item${item.daDoc ? "" : " unread"}`;
-            button.setAttribute("aria-label", item.daDoc ? "Thông báo đã đọc" : "Thông báo chưa đọc");
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent = item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-            button.addEventListener("click", () => {
-                markResidentNotificationRead(item.id);
-            });
-
-            list.appendChild(button);
-        });
-
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function addResidentNotification(payload) {
-        const data = payload && typeof payload === "object" ? payload : {};
-
-        const notification = {
-            id: String(
-                data.MaThongBao ?? data.maThongBao ?? data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
-            tieuDe: String(data.TieuDe ?? data.tieuDe ?? data.title ?? "Thông báo mới"),
-            noiDung: String(data.NoiDung ?? data.noiDung ?? data.message ?? "Bạn có một thông báo mới."),
-            loaiThongBao: String(data.LoaiThongBao ?? data.loaiThongBao ?? "THONG_BAO_CHUNG"),
-            maDoiTuong: data.MaDoiTuong ?? data.maDoiTuong ?? data.MaYeuCau ?? data.MaDangKy ?? null,
-            ngayTao: data.NgayTao ?? data.ngayTao ?? new Date().toISOString(),
-            daDoc: false
-        };
-
-        // Tránh thêm trùng nếu server gửi lại cùng mã thông báo.
-        if (residentNotifications.some(item => String(item.id) === notification.id)) {
-            return;
-        }
-
-        residentNotifications.unshift(notification);
-        residentNotifications = residentNotifications.slice(0, MAX_RESIDENT_NOTIFICATIONS);
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markResidentNotificationRead(notificationId) {
-        residentNotifications = residentNotifications.map(item =>
-            String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item
-        );
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markAllResidentNotificationsRead() {
-        residentNotifications = residentNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function setNotificationDropdown(open) {
-        const button = document.getElementById("notificationButton");
-        const dropdown = document.getElementById("notificationDropdown");
-
-        if (!button || !dropdown) return;
-
-        dropdown.classList.toggle("hidden", !open);
-        button.setAttribute("aria-expanded", String(open));
-
-        if (open) renderResidentNotifications();
-    }
-
-    // residentSocket.js phát sự kiện này khi nhận notification:new từ server.
-    window.addEventListener("resident:notification", (event) => {
-        console.log("Dashboard nhận thông báo:", event.detail);
-        addResidentNotification(event.detail);
-    });
-
-    // Hiển thị thông báo đã lưu trong tab hiện tại khi trang được mở lại.
-    updateNotificationBadge();
-
-    // ==============================
-    // GỬI API BẰNG JWT TOKEN
-    // ==============================
+    // =====================================================
+    // 2. GỬI API BẰNG JWT TOKEN
+    // =====================================================
 
     async function residentApiFetch(url, options = {}) {
         const token = Auth.getToken();
 
         if (!token) {
             Auth.logout();
-            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+
+            throw new Error(
+                "Không tìm thấy access token. Vui lòng đăng nhập lại."
+            );
         }
 
         const headers = new Headers(options.headers || {});
+
         headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Accept", "application/json");
 
         const response = await fetch(url, {
             ...options,
             headers,
-            // Không sử dụng Session Cookie để xác thực nữa.
             credentials: "omit"
         });
 
         if (response.status === 401) {
             Auth.logout();
-            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+
+            throw new Error(
+                "Access token không hợp lệ hoặc đã hết hạn."
+            );
         }
 
         return response;
     }
 
-    // ==============================
-    // HÀM DÙNG CHUNG
-    // ==============================
+    // =====================================================
+    // 3. HÀM DÙNG CHUNG
+    // =====================================================
 
     function setText(id, value) {
         const element = document.getElementById(id);
@@ -1302,31 +1157,22 @@
         return date.toLocaleDateString("vi-VN");
     }
 
-    // ==============================
-    // TRẠNG THÁI HÓA ĐƠN
-    // ==============================
+    // =====================================================
+    // 4. TRẠNG THÁI HÓA ĐƠN
+    // =====================================================
 
     function invoiceStatus(status) {
         const value = String(status ?? "").toUpperCase();
 
-        if (
-            value === "DA_THANH_TOAN" ||
-            value.includes("ĐÃ THANH TOÁN")
-        ) {
+        if (value === "DA_THAN_TOAN") {
             return '<span class="status-pill status-green">Đã thanh toán</span>';
         }
 
-        if (
-            value === "CHUA_THANH_TOAN" ||
-            value.includes("CHƯA THANH TOÁN")
-        ) {
+        if (value === "CHUA_THANH_TOAN") {
             return '<span class="status-pill status-orange">Chưa thanh toán</span>';
         }
 
-        if (
-            value === "QUA_HAN" ||
-            value.includes("QUÁ HẠN")
-        ) {
+        if (value === "QUA_HAN") {
             return '<span class="status-pill status-orange">Quá hạn</span>';
         }
 
@@ -1338,105 +1184,72 @@
             return '<span class="status-pill status-gray">Đã hủy</span>';
         }
 
-        return `<span class="status-pill status-gray">${escapeHTML(status || "Chưa xác định")}</span>`;
+        return `
+            <span class="status-pill status-gray">
+                ${escapeHTML(status || "Chưa xác định")}
+            </span>
+        `;
     }
 
-    // ==============================
-    // TRẠNG THÁI BẢO TRÌ
-    // ==============================
+    // =====================================================
+    // 5. TRẠNG THÁI BẢO TRÌ
+    // =====================================================
 
     function maintenanceStatus(status) {
         const value = String(status ?? "").toUpperCase();
 
-        if (
-            value === "HOAN_THANH" ||
-            value.includes("HOÀN THÀNH")
-        ) {
+        if (value === "HOAN_THANH") {
             return '<span class="status-pill status-green">Hoàn thành</span>';
         }
 
-        if (
-            value === "DANG_XU_LY" ||
-            value.includes("ĐANG XỬ LÝ")
-        ) {
+        if (value === "DANG_XU_LY") {
             return '<span class="status-pill status-blue">Đang xử lý</span>';
         }
 
-        if (
-            value === "DA_TIEP_NHAN" ||
-            value.includes("ĐÃ TIẾP NHẬN")
-        ) {
+        if (value === "DA_TIEP_NHAN") {
             return '<span class="status-pill status-blue">Đã tiếp nhận</span>';
         }
 
-        if (
-            value === "TU_CHOI" ||
-            value.includes("TỪ CHỐI")
-        ) {
+        if (value === "TU_CHOI") {
             return '<span class="status-pill status-orange">Từ chối</span>';
         }
 
-        if (
-            value === "CHO_TIEP_NHAN" ||
-            value.includes("CHỜ TIẾP NHẬN")
-        ) {
+        if (value === "CHO_TIEP_NHAN") {
             return '<span class="status-pill status-gray">Chờ tiếp nhận</span>';
         }
 
-        return `<span class="status-pill status-gray">${escapeHTML(status || "Chưa xác định")}</span>`;
+        return `
+            <span class="status-pill status-gray">
+                ${escapeHTML(status || "Chưa xác định")}
+            </span>
+        `;
     }
 
-    // ==============================
-    // LẤY THÔNG TIN CƯ DÂN
-    // ==============================
+    // =====================================================
+    // 6. HIỂN THỊ THÔNG TIN CƯ DÂN
+    // =====================================================
 
-    async function loadResidentInfo() {
-        try {
-            const response = await residentApiFetch("/api/resident/profile", {
-                method: "GET"
-            });
+    function renderResidentInfo(resident) {
+        const fullName =
+            resident?.HoTen ||
+            resident?.hoTen ||
+            "Cư dân";
 
-            const contentType =
-                response.headers.get("content-type") || "";
+        const email =
+            resident?.Email ||
+            resident?.email ||
+            "Tài khoản cư dân";
 
-            if (!contentType.includes("application/json")) {
-                throw new Error("API hồ sơ không trả về JSON");
-            }
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "Không tải được thông tin cư dân"
-                );
-            }
-
-            const resident = result.data?.resident || {};
-
-            const fullName =
-                resident.HoTen ||
-                resident.hoTen ||
-                "Cư dân";
-
-            const email =
-                resident.Email ||
-                resident.email ||
-                "Tài khoản cư dân";
-
-            setText("welcomeName", `Xin chào, ${fullName}!`);
-            setText("headerName", fullName);
-            setText("accountName", fullName);
-            setText("sidebarName", fullName);
-            setText("accountEmail", email);
-
-        } catch (error) {
-            console.error("Lỗi tải thông tin tài khoản:", error);
-        }
+        setText("welcomeName", `Xin chào, ${fullName}!`);
+        setText("headerName", fullName);
+        setText("accountName", fullName);
+        setText("sidebarName", fullName);
+        setText("accountEmail", email);
     }
 
-    // ==============================
-    // BIỂU ĐỒ HÓA ĐƠN
-    // ==============================
+    // =====================================================
+    // 7. BIỂU ĐỒ HÓA ĐƠN
+    // =====================================================
 
     function renderInvoiceChart(invoiceStats) {
         const paid = Number(firstValue(
@@ -1465,11 +1278,19 @@
             type: "doughnut",
 
             data: {
-                labels: ["Đã thanh toán", "Chưa thanh toán"],
+                labels: [
+                    "Đã thanh toán",
+                    "Chưa thanh toán"
+                ],
 
                 datasets: [{
                     data: [paid, unpaid],
-                    backgroundColor: ["#10b981", "#f97316"],
+
+                    backgroundColor: [
+                        "#10b981",
+                        "#f97316"
+                    ],
+
                     borderWidth: 0,
                     hoverOffset: 5
                 }]
@@ -1495,22 +1316,185 @@
         });
     }
 
-    // ==============================
-    // LOAD DASHBOARD
-    // ==============================
+    // =====================================================
+    // 8. HIỂN THỊ THÔNG TIN MẶT BẰNG
+    // =====================================================
+
+    function renderApartment(apartments) {
+        const apartment = Array.isArray(apartments)
+            ? apartments[0]
+            : null;
+
+        if (!apartment) {
+            setText("apartmentId", "Chưa có mặt bằng");
+            setText("building", "—");
+            setText("floor", "—");
+            setText("residenceStatus", "Chưa có thông tin cư trú");
+            setText("residenceRole", "Chưa xác định");
+            return;
+        }
+
+        setText(
+            "apartmentId",
+            firstValue(apartment, ["MaSo", "maSo"])
+        );
+
+        setText(
+            "building",
+            firstValue(apartment, ["TenToaNha", "tenToaNha"])
+        );
+
+        setText(
+            "floor",
+            firstValue(apartment, ["SoTang", "soTang"])
+        );
+
+        setText(
+            "residenceStatus",
+            firstValue(apartment, [
+                "TrangThaiCuTru",
+                "trangThaiCuTru"
+            ])
+        );
+
+        const vaiTro = firstValue(
+            apartment,
+            ["VaiTro", "vaiTro"]
+        );
+
+        let roleLabel = "Chưa xác định";
+
+        if (vaiTro === "CHU_HO") {
+            roleLabel = "Chủ hộ";
+        } else if (vaiTro === "THANH_VIEN") {
+            roleLabel = "Thành viên";
+        }
+
+        setText("residenceRole", roleLabel);
+    }
+
+    // =====================================================
+    // 9. HIỂN THỊ HÓA ĐƠN GẦN ĐÂY
+    // =====================================================
+
+    function renderRecentInvoices(invoices) {
+        const invoiceBody =
+            document.getElementById("recentInvoices");
+
+        invoiceBody.replaceChildren();
+
+        if (!Array.isArray(invoices) || invoices.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 4;
+            cell.className = "text-center muted";
+            cell.textContent = "Chưa có hóa đơn";
+
+            row.appendChild(cell);
+            invoiceBody.appendChild(row);
+
+            return;
+        }
+
+        invoices.forEach(item => {
+            const row = document.createElement("tr");
+
+            const invoiceId = document.createElement("td");
+            invoiceId.textContent = firstValue(
+                item,
+                ["MaHoaDon", "maHoaDon"],
+                "—"
+            );
+
+            const date = document.createElement("td");
+            date.textContent = formatDate(
+                firstValue(item, ["NgayLap", "ngayLap"])
+            );
+
+            const amount = document.createElement("td");
+            amount.textContent = formatMoney(
+                firstValue(item, ["TongTien", "tongTien"])
+            );
+
+            const status = document.createElement("td");
+            status.innerHTML = invoiceStatus(
+                firstValue(item, ["TrangThai", "trangThai"])
+            );
+
+            row.append(invoiceId, date, amount, status);
+            invoiceBody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // 10. HIỂN THỊ YÊU CẦU BẢO TRÌ GẦN ĐÂY
+    // =====================================================
+
+    function renderRecentMaintenance(maintenances) {
+        const maintenanceBody =
+            document.getElementById("recentMaintenance");
+
+        maintenanceBody.replaceChildren();
+
+        if (!Array.isArray(maintenances) || maintenances.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 3;
+            cell.className = "text-center muted";
+            cell.textContent = "Chưa có yêu cầu bảo trì";
+
+            row.appendChild(cell);
+            maintenanceBody.appendChild(row);
+
+            return;
+        }
+
+        maintenances.forEach(item => {
+            const row = document.createElement("tr");
+
+            const title = document.createElement("td");
+            title.textContent = firstValue(
+                item,
+                ["TieuDe", "tieuDe"],
+                "—"
+            );
+
+            const date = document.createElement("td");
+            date.textContent = formatDate(
+                firstValue(item, ["NgayGui", "ngayGui"])
+            );
+
+            const status = document.createElement("td");
+            status.innerHTML = maintenanceStatus(
+                firstValue(item, ["TrangThai", "trangThai"])
+            );
+
+            row.append(title, date, status);
+            maintenanceBody.appendChild(row);
+        });
+    }
+
+    // =====================================================
+    // 11. LOAD DASHBOARD TỪ BACKEND
+    // =====================================================
 
     async function loadDashboard() {
         try {
-            const response = await residentApiFetch("/api/resident/dashboard", {
-                method: "GET"
-            });
+            const response = await residentApiFetch(
+                "/api/resident/dashboard",
+                {
+                    method: "GET"
+                }
+            );
 
             const contentType =
                 response.headers.get("content-type") || "";
 
             if (!contentType.includes("application/json")) {
                 throw new Error(
-                    "API tổng quan không trả về JSON. Vui lòng đăng nhập lại."
+                    "API tổng quan không trả về JSON. Vui lòng kiểm tra lại server."
                 );
             }
 
@@ -1518,66 +1502,26 @@
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không lấy được dữ liệu tổng quan"
+                    result.message ||
+                    "Không lấy được dữ liệu tổng quan."
                 );
             }
 
             const data = result.data || {};
 
-            // ==============================
-            // 1. THÔNG TIN MẶT BẰNG
-            // ==============================
+            // 1. Thông tin cư dân
+            renderResidentInfo(data.resident || {});
 
+            // 2. Thông tin mặt bằng
             const apartments = firstValue(
                 data,
                 ["danhSachMatBang", "DanhSachMatBang"],
                 []
             );
 
-            // Giao diện có một bộ thông tin căn hộ,
-            // nên hiển thị mặt bằng đầu tiên.
-            const apartment = Array.isArray(apartments)
-                ? apartments[0]
-                : null;
+            renderApartment(apartments);
 
-            if (apartment) {
-                // Mã mặt bằng hiển thị, ví dụ A101
-                setText(
-                    "apartmentId",
-                    firstValue(apartment, ["MaSo", "maSo"])
-                );
-
-                // Tên tòa nhà
-                setText(
-                    "building",
-                    firstValue(apartment, ["TenToaNha", "tenToaNha"])
-                );
-
-                // Số tầng
-                setText(
-                    "floor",
-                    firstValue(apartment, ["SoTang", "soTang"])
-                );
-
-                // Trạng thái cư trú
-                setText(
-                    "residenceStatus",
-                    firstValue(apartment, [
-                        "TrangThaiCuTru",
-                        "trangThaiCuTru"
-                    ])
-                );
-            } else {
-                setText("apartmentId", "Chưa có mặt bằng");
-                setText("building", "—");
-                setText("floor", "—");
-                setText("residenceStatus", "Chưa có thông tin cư trú");
-            }
-
-            // ==============================
-            // 2. THỐNG KÊ HÓA ĐƠN
-            // ==============================
-
+            // 3. Thống kê hóa đơn
             const invoiceStats = firstValue(
                 data,
                 ["thongKeHoaDon", "ThongKeHoaDon"],
@@ -1605,10 +1549,7 @@
             setText("unpaidInvoices", unpaidInvoices);
             setText("serviceInvoiceCount", totalInvoices);
 
-            // ==============================
-            // 3. THỐNG KÊ PHƯƠNG TIỆN
-            // ==============================
-
+            // 4. Thống kê phương tiện
             const vehicleStats = firstValue(
                 data,
                 ["thongKePhuongTien", "ThongKePhuongTien"],
@@ -1620,7 +1561,12 @@
                 ["tongPhuongTien", "TongPhuongTien"],
                 firstValue(
                     vehicleStats,
-                    ["tong", "Tong", "tongPhuongTien", "TongPhuongTien"],
+                    [
+                        "tong",
+                        "Tong",
+                        "tongPhuongTien",
+                        "TongPhuongTien"
+                    ],
                     0
                 )
             ));
@@ -1628,10 +1574,7 @@
             setText("totalVehicles", vehicleCount);
             setText("serviceVehicleCount", vehicleCount);
 
-            // ==============================
-            // 4. THỐNG KÊ BẢO TRÌ
-            // ==============================
-
+            // 5. Thống kê bảo trì
             const maintenanceStats = firstValue(
                 data,
                 ["thongKeBaoTri", "ThongKeBaoTri"],
@@ -1640,130 +1583,37 @@
 
             const totalMaintenance = Number(firstValue(
                 maintenanceStats,
-                ["tong", "tongYeuCau", "Tong", "TongYeuCau"],
+                [
+                    "tong",
+                    "tongYeuCau",
+                    "Tong",
+                    "TongYeuCau"
+                ],
                 0
             ));
 
             setText("totalMaintenance", totalMaintenance);
             setText("serviceMaintenanceCount", totalMaintenance);
 
-            // ==============================
-            // 5. HÓA ĐƠN GẦN ĐÂY
-            // ==============================
-
+            // 6. Hóa đơn gần đây
             const invoices = firstValue(
                 data,
                 ["hoaDonGanDay", "HoaDonGanDay"],
                 []
             );
 
-            const invoiceRows = Array.isArray(invoices)
-                ? invoices
-                : [];
+            renderRecentInvoices(invoices);
 
-            const invoiceBody =
-                document.getElementById("recentInvoices");
-
-            if (invoiceRows.length === 0) {
-                invoiceBody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="text-center muted">
-                            Chưa có hóa đơn
-                        </td>
-                    </tr>
-                `;
-            } else {
-                invoiceBody.innerHTML = invoiceRows.map(item => `
-                    <tr>
-                        <td>
-                            ${escapeHTML(firstValue(
-                                item,
-                                ["MaHoaDon", "maHoaDon"],
-                                "—"
-                            ))}
-                        </td>
-
-                        <td>
-                            ${formatDate(firstValue(
-                                item,
-                                ["NgayLap", "ngayLap"]
-                            ))}
-                        </td>
-
-                        <td>
-                            ${formatMoney(firstValue(
-                                item,
-                                ["TongTien", "tongTien"]
-                            ))}
-                        </td>
-
-                        <td>
-                            ${invoiceStatus(firstValue(
-                                item,
-                                ["TrangThai", "trangThai"]
-                            ))}
-                        </td>
-                    </tr>
-                `).join("");
-            }
-
-            // ==============================
-            // 6. BẢO TRÌ GẦN ĐÂY
-            // ==============================
-
+            // 7. Bảo trì gần đây
             const maintenances = firstValue(
                 data,
                 ["baoTriGanDay", "BaoTriGanDay"],
                 []
             );
 
-            const maintenanceRows = Array.isArray(maintenances)
-                ? maintenances
-                : [];
+            renderRecentMaintenance(maintenances);
 
-            const maintenanceBody =
-                document.getElementById("recentMaintenance");
-
-            if (maintenanceRows.length === 0) {
-                maintenanceBody.innerHTML = `
-                    <tr>
-                        <td colspan="3" class="text-center muted">
-                            Chưa có yêu cầu bảo trì
-                        </td>
-                    </tr>
-                `;
-            } else {
-                maintenanceBody.innerHTML = maintenanceRows.map(item => `
-                    <tr>
-                        <td>
-                            ${escapeHTML(firstValue(
-                                item,
-                                ["TieuDe", "tieuDe", "TenYeuCau"],
-                                "—"
-                            ))}
-                        </td>
-
-                        <td>
-                            ${formatDate(firstValue(
-                                item,
-                                ["NgayGui", "ngayGui", "NgayTao", "ngayTao"]
-                            ))}
-                        </td>
-
-                        <td>
-                            ${maintenanceStatus(firstValue(
-                                item,
-                                ["TrangThai", "trangThai"]
-                            ))}
-                        </td>
-                    </tr>
-                `).join("");
-            }
-
-            // ==============================
-            // 7. VẼ BIỂU ĐỒ
-            // ==============================
-
+            // 8. Biểu đồ
             renderInvoiceChart(invoiceStats);
 
         } catch (error) {
@@ -1784,81 +1634,70 @@
                     </td>
                 </tr>
             `;
+
+            setText("apartmentId", "Không tải được dữ liệu");
+            setText("building", "—");
+            setText("floor", "—");
+            setText("residenceStatus", "Không tải được dữ liệu");
+            setText("residenceRole", "—");
+            setText("totalVehicles", "—");
+            setText("totalMaintenance", "—");
+            setText("unpaidInvoices", "—");
+            setText("serviceInvoiceCount", "—");
+            setText("serviceVehicleCount", "—");
+            setText("serviceMaintenanceCount", "—");
+
+            const welcomeName =
+                document.getElementById("welcomeName");
+
+            if (welcomeName.textContent === "Xin chào!") {
+                welcomeName.textContent = "Chào mừng đến Resident Portal!";
+            }
         }
     }
 
-    // ==============================
-    // ĐĂNG XUẤT
-    // ==============================
+    // =====================================================
+    // 12. ĐĂNG XUẤT
+    // =====================================================
 
-    function logoutResident() {
-        const button = document.getElementById("logoutBtn");
+    document.getElementById("logoutBtn")
+        ?.addEventListener("click", function(event) {
+            event.preventDefault();
 
-        if (!button || !confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
-            return;
-        }
+            const confirmed = confirm(
+                "Bạn có chắc chắn muốn đăng xuất không?"
+            );
 
-        button.disabled = true;
-        button.innerHTML = `
-            <i data-lucide="loader-circle" size="25"></i>
-            <span>Đang đăng xuất...</span>
-        `;
+            if (!confirmed) return;
 
-        lucide.createIcons();
-
-        // Xóa thông báo lưu trong tab hiện tại khi đăng xuất để tránh lẫn tài khoản.
-        sessionStorage.removeItem(RESIDENT_NOTIFICATION_KEY);
-
-        // Auth.logout() xóa qltn_access_token, qltn_user và chuyển về trang đăng nhập.
-        Auth.logout();
-    }
-
-    // ==============================
-    // KHỞI TẠO TRANG
-    // ==============================
-
-    document.addEventListener("DOMContentLoaded", () => {
-
-        loadResidentInfo();
-        loadDashboard();
-
-        const notificationButton =
-            document.getElementById("notificationButton");
-
-        const notificationDropdown =
-            document.getElementById("notificationDropdown");
-
-        const notificationMenu =
-            document.getElementById("notificationMenu");
-
-        const markAllNotificationsButton =
-            document.getElementById("markAllNotificationsRead");
-
-        // Mở / đóng danh sách thông báo khi bấm chuông.
-        notificationButton?.addEventListener("click", event => {
-            event.stopPropagation();
-
-            const isOpening = notificationDropdown.classList.contains("hidden");
-            setNotificationDropdown(isOpening);
+            Auth.logout();
         });
 
-        // Đánh dấu toàn bộ thông báo là đã đọc.
-        markAllNotificationsButton?.addEventListener("click", event => {
-            event.stopPropagation();
-            markAllResidentNotificationsRead();
-        });
+    // =====================================================
+    // 13. MENU TÀI KHOẢN
+    // =====================================================
 
+    function initializeAccountMenu() {
         const accountButton =
             document.getElementById("accountMenuButton");
 
         const accountDropdown =
             document.getElementById("accountDropdown");
 
-        const logoutButton =
-            document.getElementById("logoutBtn");
+        if (!accountButton || !accountDropdown) {
+            return;
+        }
 
-        // Mở / đóng menu tài khoản
-        accountButton?.addEventListener("click", event => {
+        function closeAccountMenu() {
+            accountDropdown.classList.add("hidden");
+
+            accountButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+        }
+
+        accountButton.addEventListener("click", function(event) {
             event.stopPropagation();
 
             const isOpening =
@@ -1872,51 +1711,37 @@
             );
         });
 
-        // Bấm bên ngoài để đóng menu
-        document.addEventListener("click", event => {
+        document.addEventListener("click", function(event) {
             if (
-                accountDropdown &&
-                accountButton &&
-                !accountDropdown.contains(event.target) &&
-                !accountButton.contains(event.target)
+                !accountButton.contains(event.target) &&
+                !accountDropdown.contains(event.target)
             ) {
-                accountDropdown.classList.add("hidden");
-
-                accountButton.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            }
-
-            if (notificationMenu && !notificationMenu.contains(event.target)) {
-                setNotificationDropdown(false);
+                closeAccountMenu();
             }
         });
 
-        // Nhấn Escape để đóng cả menu tài khoản và thông báo.
-        document.addEventListener("keydown", event => {
+        document.addEventListener("keydown", function(event) {
             if (event.key === "Escape") {
-                accountDropdown?.classList.add("hidden");
-
-                accountButton?.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-
-                setNotificationDropdown(false);
+                closeAccountMenu();
             }
         });
+    }
 
-        logoutButton?.addEventListener(
-            "click",
-            logoutResident
-        );
-    });
+    // =====================================================
+    // 14. KHỞI TẠO TRANG
+    // =====================================================
+
+    async function initializeDashboard() {
+        initializeAccountMenu();
+
+        await loadDashboard();
+
+        lucide.createIcons();
+    }
+
+    initializeDashboard();
+
 </script>
-
-<!-- Socket.IO client và socket riêng của cư dân -->
-<script src="/socket.io/socket.io.js"></script>
-<script src="./residentSocket.js"></script>
 
 </body>
 </html>

@@ -50,13 +50,13 @@
             color: var(--rt-accent) !important;
         }
 
-        /* MAIN LAYOUT - GIỐNG DASHBOARD */
+        /* MAIN LAYOUT */
         .app-main {
             margin-left: 16rem;
             min-height: 100vh;
         }
 
-        /* TOPBAR - GIỐNG DASHBOARD */
+        /* TOPBAR */
         .topbar {
             height: 80px;
             padding: 0 32px;
@@ -72,7 +72,7 @@
             backdrop-filter: blur(12px);
         }
 
-        /* THÔNG BÁO CƯ DÂN */
+        /* THÔNG BÁO */
         .notification-menu {
             position: relative;
             display: inline-flex;
@@ -232,7 +232,7 @@
             font-size: 12px;
         }
 
-        /* ACCOUNT MENU - GIỐNG DASHBOARD */
+        /* ACCOUNT MENU */
         .account-menu {
             position: relative;
         }
@@ -502,11 +502,10 @@
 <body>
 <div class="app-layout">
 
-    <!-- SIDEBAR: GIỐNG DASHBOARD -->
+    <!-- SIDEBAR -->
     <aside class="w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 flex flex-col"
            data-resident-sidebar>
 
-        <!-- LOGO -->
         <div class="p-6 border-b border-slate-100">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl profile-accent-soft flex items-center justify-center">
@@ -603,14 +602,16 @@
 
             <div class="flex items-center gap-5">
 
-                <!-- THÔNG BÁO CƯ DÂN -->
+                <!-- CHUÔNG THÔNG BÁO -->
                 <div class="notification-menu">
+
                     <button type="button"
                             id="notificationButton"
                             class="notification-trigger"
                             aria-label="Thông báo"
                             aria-expanded="false"
                             aria-controls="notificationDropdown">
+
                         <i data-lucide="bell" size="22"></i>
                         <span id="notificationBadge" class="notification-badge"></span>
                     </button>
@@ -618,6 +619,7 @@
                     <section id="notificationDropdown"
                              class="notification-dropdown hidden"
                              aria-label="Danh sách thông báo">
+
                         <div class="notification-header">
                             <div>
                                 <p class="notification-heading">Thông báo</p>
@@ -625,6 +627,7 @@
                                     Bạn chưa có thông báo mới
                                 </p>
                             </div>
+
                             <button id="markAllNotificationsRead"
                                     type="button"
                                     class="notification-mark-all">
@@ -668,7 +671,6 @@
                            size="20"></i>
                     </button>
 
-                    <!-- DROPDOWN -->
                     <div id="accountDropdown" class="account-dropdown hidden">
 
                         <div class="account-info">
@@ -697,13 +699,11 @@
                             </span>
                         </div>
 
-                        <!-- CÀI ĐẶT TÀI KHOẢN -->
-                        <a href="./Setting.html" class="account-menu-item">
+                        <a href="./Profile.html" class="account-menu-item">
                             <i data-lucide="settings" size="25" class="muted"></i>
                             <span>Cài đặt tài khoản</span>
                         </a>
 
-                        <!-- ĐĂNG XUẤT -->
                         <button id="logoutBtn"
                                 type="button"
                                 class="account-menu-item logout">
@@ -746,13 +746,9 @@
             <!-- THỐNG KÊ -->
             <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-                <!-- TỔNG YÊU CẦU -->
                 <div class="maintenance-panel p-5">
-
                     <div class="flex justify-between items-center">
-                        <p class="text-sm muted">
-                            Tổng yêu cầu
-                        </p>
+                        <p class="text-sm muted">Tổng yêu cầu</p>
 
                         <div class="p-2 bg-blue-500/15 text-blue-400 rounded-lg">
                             <i data-lucide="clipboard-list"></i>
@@ -768,13 +764,9 @@
                     </p>
                 </div>
 
-                <!-- ĐANG XỬ LÝ -->
                 <div class="maintenance-panel p-5">
-
                     <div class="flex justify-between items-center">
-                        <p class="text-sm muted">
-                            Đang xử lý
-                        </p>
+                        <p class="text-sm muted">Đang xử lý</p>
 
                         <div class="p-2 bg-orange-500/15 text-orange-400 rounded-lg">
                             <i data-lucide="clock"></i>
@@ -791,13 +783,9 @@
                     </p>
                 </div>
 
-                <!-- ĐÃ HOÀN THÀNH -->
                 <div class="maintenance-panel p-5">
-
                     <div class="flex justify-between items-center">
-                        <p class="text-sm muted">
-                            Đã hoàn thành
-                        </p>
+                        <p class="text-sm muted">Đã hoàn thành</p>
 
                         <div class="p-2 bg-emerald-500/15 text-emerald-400 rounded-lg">
                             <i data-lucide="circle-check"></i>
@@ -1015,298 +1003,18 @@
     </div>
 </div>
 
-<!-- SOCKET.IO CLIENT -->
+<!-- SOCKET.IO VÀ THÔNG BÁO DÙNG CHUNG -->
 <script src="/socket.io/socket.io.js"></script>
+<script src="./residentNotifications.js"></script>
+<script src="./residentSocket.js"></script>
 
+<!-- MAINTENANCE PAGE SCRIPT -->
 <script>
     lucide.createIcons();
 
-    // ==============================
-    // THÔNG BÁO REALTIME CỦA CƯ DÂN
-    // Đồng bộ với Dashboard và các trang Resident bằng cùng sessionStorage.
-    // ==============================
-
-    const RESIDENT_NOTIFICATION_KEY = "qltn_resident_notifications";
-    const MAX_RESIDENT_NOTIFICATIONS = 50;
-
-    let residentNotifications = loadSavedResidentNotifications();
-
-    function loadSavedResidentNotifications() {
-        try {
-            const saved = sessionStorage.getItem(RESIDENT_NOTIFICATION_KEY);
-            const parsed = saved ? JSON.parse(saved) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            console.warn("Không đọc được thông báo đã lưu:", error);
-            return [];
-        }
-    }
-
-    function saveResidentNotifications() {
-        try {
-            sessionStorage.setItem(
-                RESIDENT_NOTIFICATION_KEY,
-                JSON.stringify(residentNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
-
-    function getUnreadNotificationCount() {
-        return residentNotifications.filter(item => !item.daDoc).length;
-    }
-
-    function updateNotificationBadge() {
-        const badge = document.getElementById("notificationBadge");
-        if (!badge) return;
-
-        const unreadCount = getUnreadNotificationCount();
-
-        if (unreadCount <= 0) {
-            badge.textContent = "";
-            badge.style.display = "none";
-            return;
-        }
-
-        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-        badge.style.display = "flex";
-    }
-
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
-
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) return "Vừa nhận";
-
-        return date.toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderResidentNotifications() {
-        const list = document.getElementById("notificationList");
-        const summary = document.getElementById("notificationSummary");
-        const markAllButton = document.getElementById("markAllNotificationsRead");
-
-        if (!list) return;
-
-        const unreadCount = getUnreadNotificationCount();
-
-        if (summary) {
-            summary.textContent = unreadCount > 0
-                ? `Bạn có ${unreadCount} thông báo chưa đọc`
-                : "Bạn đã đọc hết thông báo";
-        }
-
-        if (markAllButton) {
-            markAllButton.disabled = unreadCount === 0;
-        }
-
-        if (residentNotifications.length === 0) {
-            list.innerHTML = `
-                <div class="notification-empty">
-                    <i data-lucide="bell-ring" class="w-7 h-7 mx-auto mb-2 opacity-60"></i>
-                    <p>Chưa có thông báo</p>
-                </div>
-            `;
-            if (window.lucide) lucide.createIcons();
-            return;
-        }
-
-        // Dùng textContent để nội dung từ server không thể chèn HTML vào trang.
-        list.replaceChildren();
-
-        residentNotifications.forEach(item => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = `notification-item${item.daDoc ? "" : " unread"}`;
-            button.setAttribute(
-                "aria-label",
-                item.daDoc ? "Thông báo đã đọc" : "Thông báo chưa đọc"
-            );
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent = item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-            button.addEventListener("click", () => {
-                markResidentNotificationRead(item.id);
-            });
-
-            list.appendChild(button);
-        });
-
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function addResidentNotification(payload) {
-        const data = payload && typeof payload === "object" ? payload : {};
-
-        const notification = {
-            id: String(
-                data.MaThongBao ?? data.maThongBao ?? data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
-            tieuDe: String(
-                data.TieuDe ?? data.tieuDe ?? data.title ?? "Thông báo mới"
-            ),
-            noiDung: String(
-                data.NoiDung ?? data.noiDung ?? data.message ?? "Bạn có một thông báo mới."
-            ),
-            loaiThongBao: String(
-                data.LoaiThongBao ?? data.loaiThongBao ?? "THONG_BAO_CHUNG"
-            ),
-            maDoiTuong: data.MaDoiTuong ?? data.maDoiTuong ??
-                data.MaYeuCau ?? data.MaDangKy ?? null,
-            ngayTao: data.NgayTao ?? data.ngayTao ?? new Date().toISOString(),
-            daDoc: false
-        };
-
-        // Không thêm lại thông báo có cùng mã.
-        if (residentNotifications.some(item => String(item.id) === notification.id)) {
-            return;
-        }
-
-        residentNotifications.unshift(notification);
-        residentNotifications = residentNotifications.slice(0, MAX_RESIDENT_NOTIFICATIONS);
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markResidentNotificationRead(notificationId) {
-        residentNotifications = residentNotifications.map(item =>
-            String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item
-        );
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function markAllResidentNotificationsRead() {
-        residentNotifications = residentNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveResidentNotifications();
-        updateNotificationBadge();
-        renderResidentNotifications();
-    }
-
-    function setNotificationDropdown(open) {
-        const button = document.getElementById("notificationButton");
-        const dropdown = document.getElementById("notificationDropdown");
-
-        if (!button || !dropdown) return;
-
-        dropdown.classList.toggle("hidden", !open);
-        button.setAttribute("aria-expanded", String(open));
-
-        if (open) renderResidentNotifications();
-    }
-
-    const notificationButton = document.getElementById("notificationButton");
-    const notificationDropdown = document.getElementById("notificationDropdown");
-    const markAllNotificationsReadButton = document.getElementById("markAllNotificationsRead");
-
-    if (notificationButton) {
-        notificationButton.addEventListener("click", event => {
-            event.stopPropagation();
-            const isOpening = notificationDropdown?.classList.contains("hidden");
-            setNotificationDropdown(Boolean(isOpening));
-        });
-    }
-
-    if (markAllNotificationsReadButton) {
-        markAllNotificationsReadButton.addEventListener(
-            "click",
-            markAllResidentNotificationsRead
-        );
-    }
-
-    document.addEventListener("click", event => {
-        if (
-            notificationDropdown &&
-            notificationButton &&
-            !notificationDropdown.contains(event.target) &&
-            !notificationButton.contains(event.target)
-        ) {
-            setNotificationDropdown(false);
-        }
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") setNotificationDropdown(false);
-    });
-
-    // Socket.IO nhận notification:new trực tiếp trong trang Bảo trì.
-    function initResidentSocket() {
-        const token = window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
-
-        if (!token) {
-            console.warn("Không tìm thấy JWT. Resident Socket.IO chưa kết nối.");
-            return;
-        }
-
-        if (typeof window.io !== "function") {
-            console.warn("Không tải được Socket.IO client.");
-            return;
-        }
-
-        if (window.residentSocket) return;
-
-        const socket = window.io({
-            auth: { token }
-        });
-
-        window.residentSocket = socket;
-
-        socket.on("connect", () => {
-            console.log("Cư dân đã kết nối Socket.IO:", socket.id);
-        });
-
-        socket.on("connect_error", error => {
-            console.error("Resident Socket.IO lỗi:", error.message);
-        });
-
-        socket.on("notification:new", notification => {
-            console.log("Cư dân nhận thông báo mới:", notification);
-            addResidentNotification(notification);
-        });
-
-        socket.on("disconnect", reason => {
-            console.log("Resident Socket.IO đã ngắt kết nối:", reason);
-        });
-    }
-
-    // Nạp trạng thái thông báo đã lưu trong tab hiện tại.
-    updateNotificationBadge();
-    renderResidentNotifications();
-    initResidentSocket();
-
-    // ==============================
-    // ELEMENTS
-    // ==============================
+    // =====================================================
+    // 1. ELEMENTS
+    // =====================================================
 
     const requestModal = document.getElementById("requestModal");
     const detailModal = document.getElementById("detailModal");
@@ -1323,20 +1031,30 @@
     let requestList = [];
     let apartmentList = [];
 
-    // ==============================
-    // GỬI API BẰNG JWT TOKEN
-    // ==============================
+
+    // =====================================================
+    // 2. API JWT
+    // =====================================================
 
     async function residentApiFetch(url, options = {}) {
         const token = Auth.getToken();
 
         if (!token) {
             Auth.logout();
-            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+
+            throw new Error(
+                "Không tìm thấy access token. Vui lòng đăng nhập lại."
+            );
         }
 
         const headers = new Headers(options.headers || {});
+
         headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Accept", "application/json");
+
+        if (options.body && !headers.has("Content-Type")) {
+            headers.set("Content-Type", "application/json");
+        }
 
         const response = await fetch(url, {
             ...options,
@@ -1346,27 +1064,39 @@
 
         if (response.status === 401) {
             Auth.logout();
-            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+
+            throw new Error(
+                "Phiên đăng nhập không hợp lệ hoặc đã hết hạn."
+            );
         }
 
         return response;
     }
 
-    // ==============================
-    // ACCOUNT MENU
-    // ==============================
+
+    // =====================================================
+    // 3. ACCOUNT MENU
+    // =====================================================
 
     function openAccountMenu() {
         accountDropdown.classList.remove("hidden");
-        accountMenuButton.setAttribute("aria-expanded", "true");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "true"
+        );
     }
 
     function closeAccountMenu() {
         accountDropdown.classList.add("hidden");
-        accountMenuButton.setAttribute("aria-expanded", "false");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
     }
 
-    accountMenuButton.addEventListener("click", function (event) {
+    accountMenuButton.addEventListener("click", event => {
         event.stopPropagation();
 
         const isOpening =
@@ -1379,8 +1109,7 @@
         }
     });
 
-    // Bấm bên ngoài thì đóng menu
-    document.addEventListener("click", function (event) {
+    document.addEventListener("click", event => {
         if (
             !accountMenuButton.contains(event.target) &&
             !accountDropdown.contains(event.target)
@@ -1389,8 +1118,7 @@
         }
     });
 
-    // Nhấn Escape thì đóng menu
-    document.addEventListener("keydown", function (event) {
+    document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
             closeAccountMenu();
 
@@ -1404,38 +1132,40 @@
         }
     });
 
-    // ==============================
-    // LOAD RESIDENT ACCOUNT
-    // ==============================
+
+    // =====================================================
+    // 4. LOAD RESIDENT ACCOUNT
+    // =====================================================
 
     async function loadResidentAccount() {
         try {
-            const response = await residentApiFetch("/api/resident/profile", {
-                method: "GET"
-            });
+            const response = await residentApiFetch(
+                "/api/resident/profile",
+                {
+                    method: "GET"
+                }
+            );
 
-            const contentType =
-                response.headers.get("content-type") || "";
-
-            if (!contentType.includes("application/json")) {
-                throw new Error("Máy chủ không trả về JSON.");
-            }
-
-            const result = await response.json();
+            const result = await readJsonResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không lấy được thông tin cư dân."
+                    result.message ||
+                    "Không lấy được thông tin cư dân."
                 );
             }
 
             const resident = result.data?.resident || {};
 
             const residentName =
-                resident.HoTen || resident.hoTen || "Cư dân";
+                resident.HoTen ||
+                resident.hoTen ||
+                "Cư dân";
 
             const residentEmail =
-                resident.Email || resident.email || "Tài khoản cư dân";
+                resident.Email ||
+                resident.email ||
+                "Tài khoản cư dân";
 
             document.getElementById("headerName").textContent =
                 residentName;
@@ -1450,45 +1180,60 @@
                 residentName;
 
         } catch (error) {
-            console.error("Lỗi tải thông tin cư dân:", error);
+            console.error(
+                "Lỗi tải thông tin cư dân:",
+                error
+            );
         }
     }
 
-    // ==============================
-    // LOGOUT BẰNG JWT
-    // ==============================
 
-    function logoutResident() {
+    // =====================================================
+    // 5. LOGOUT
+    // =====================================================
+
+    logoutBtn.addEventListener("click", event => {
+        event.preventDefault();
+
         const confirmed = confirm(
             "Bạn có chắc chắn muốn đăng xuất không?"
         );
 
-        if (!confirmed) {
-            return;
+        if (!confirmed) return;
+
+        try {
+            Auth.logout();
+        } catch (error) {
+            console.error("Lỗi đăng xuất:", error);
+
+            sessionStorage.removeItem("qltn_access_token");
+            sessionStorage.removeItem("qltn_user");
+
+            window.location.replace("/");
         }
+    });
 
-        // Auth.logout() xóa qltn_access_token và qltn_user.
-        Auth.logout();
-    }
 
-    logoutBtn.addEventListener("click", logoutResident);
-
-    // ==============================
-    // FORM MODAL
-    // ==============================
+    // =====================================================
+    // 6. FORM MODAL
+    // =====================================================
 
     function openModal() {
         formMessage.classList.add("hidden");
+        formMessage.textContent = "";
 
         if (apartmentList.length === 0) {
             alert(
-                "Bạn chưa có mặt bằng với hợp đồng đang hiệu lực để gửi yêu cầu."
+                "Bạn chưa có mặt bằng đang được liên kết để gửi yêu cầu."
             );
+
             return;
         }
 
         requestModal.classList.remove("hidden");
         requestModal.classList.add("flex");
+
+        lucide.createIcons();
     }
 
     function closeModal() {
@@ -1496,47 +1241,55 @@
         requestModal.classList.remove("flex");
     }
 
-    // ==============================
-    // DETAIL MODAL
-    // ==============================
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+
+
+    // =====================================================
+    // 7. DETAIL MODAL
+    // =====================================================
 
     function closeDetail() {
         detailModal.classList.add("hidden");
         detailModal.classList.remove("flex");
     }
 
-    // Click ra ngoài modal để đóng
-    requestModal.addEventListener("click", function (event) {
+    window.closeDetail = closeDetail;
+
+    // Click ra ngoài modal để đóng.
+    requestModal.addEventListener("click", event => {
         if (event.target === requestModal) {
             closeModal();
         }
     });
 
-    detailModal.addEventListener("click", function (event) {
+    detailModal.addEventListener("click", event => {
         if (event.target === detailModal) {
             closeDetail();
         }
     });
 
-    // ==============================
-    // FORMAT DATE
-    // ==============================
+
+    // =====================================================
+    // 8. FORMAT DATE
+    // =====================================================
 
     function formatDate(value) {
         if (!value) return "—";
 
         const date = new Date(value);
 
-        if (isNaN(date.getTime())) {
+        if (Number.isNaN(date.getTime())) {
             return "—";
         }
 
         return date.toLocaleDateString("vi-VN");
     }
 
-    // ==============================
-    // GET REQUEST STATUS
-    // ==============================
+
+    // =====================================================
+    // 9. GET REQUEST STATUS
+    // =====================================================
 
     function getStatus(status) {
         const statuses = {
@@ -1572,23 +1325,34 @@
         };
     }
 
-    // ==============================
-    // RENDER APARTMENTS
-    // ==============================
+
+    // =====================================================
+    // 10. RENDER APARTMENTS
+    // =====================================================
 
     function renderApartments(data) {
         apartmentList = Array.isArray(data) ? data : [];
 
-        apartmentSelect.innerHTML = "";
+        apartmentSelect.replaceChildren();
 
         if (apartmentList.length === 0) {
-            apartmentSelect.innerHTML =
-                '<option value="">Không có mặt bằng đang thuê</option>';
+            const option = document.createElement("option");
+
+            option.value = "";
+            option.textContent =
+                "Không có mặt bằng đang được liên kết";
+
+            apartmentSelect.appendChild(option);
+
             return;
         }
 
-        apartmentSelect.innerHTML =
-            '<option value="">Chọn căn hộ / mặt bằng</option>';
+        const placeholder = document.createElement("option");
+
+        placeholder.value = "";
+        placeholder.textContent = "Chọn căn hộ / mặt bằng";
+
+        apartmentSelect.appendChild(placeholder);
 
         apartmentList.forEach(apartment => {
             const option = document.createElement("option");
@@ -1600,9 +1364,10 @@
         });
     }
 
-    // ==============================
-    // UPDATE STATISTICS
-    // ==============================
+
+    // =====================================================
+    // 11. UPDATE STATISTICS
+    // =====================================================
 
     function updateStatistics(data) {
         document.getElementById("totalRequests").textContent =
@@ -1612,11 +1377,13 @@
             [
                 "DA_TIEP_NHAN",
                 "DANG_XU_LY"
-            ].includes(item.TrangThai)
+            ].includes(
+                String(item.TrangThai || "").toUpperCase()
+            )
         ).length;
 
         const completed = data.filter(item =>
-            item.TrangThai === "HOAN_THANH"
+            String(item.TrangThai || "").toUpperCase() === "HOAN_THANH"
         ).length;
 
         document.getElementById("processingRequests").textContent =
@@ -1626,9 +1393,10 @@
             completed;
     }
 
-    // ==============================
-    // SHOW REQUEST DETAIL
-    // ==============================
+
+    // =====================================================
+    // 12. SHOW REQUEST DETAIL
+    // =====================================================
 
     function showDetail(id) {
         const item = requestList.find(request =>
@@ -1640,7 +1408,7 @@
         const status = getStatus(item.TrangThai);
         const content = document.getElementById("detailContent");
 
-        content.innerHTML = "";
+        content.replaceChildren();
 
         const fields = [
             ["Mã yêu cầu", item.MaYeuCau],
@@ -1666,7 +1434,10 @@
             text.className =
                 "text-sm font-medium whitespace-pre-line";
 
-            text.textContent = value ?? "Chưa có thông tin";
+            text.textContent =
+                value === null || value === undefined || value === ""
+                    ? "Chưa có thông tin"
+                    : value;
 
             wrapper.append(heading, text);
             content.appendChild(wrapper);
@@ -1685,14 +1456,19 @@
 
         detailModal.classList.remove("hidden");
         detailModal.classList.add("flex");
+
+        lucide.createIcons();
     }
 
-    // ==============================
-    // RENDER REQUESTS
-    // ==============================
+    window.showDetail = showDetail;
+
+
+    // =====================================================
+    // 13. RENDER REQUESTS
+    // =====================================================
 
     function renderRequests(data) {
-        requestTableBody.innerHTML = "";
+        requestTableBody.replaceChildren();
 
         if (!data.length) {
             const row = document.createElement("tr");
@@ -1726,7 +1502,7 @@
                 row.appendChild(cell);
             });
 
-            // Trạng thái
+            // TRẠNG THÁI
             const statusCell = document.createElement("td");
 
             const status = getStatus(item.TrangThai);
@@ -1740,7 +1516,7 @@
             statusCell.appendChild(badge);
             row.appendChild(statusCell);
 
-            // Thao tác
+            // THAO TÁC
             const actionCell = document.createElement("td");
 
             const button = document.createElement("button");
@@ -1762,9 +1538,10 @@
         });
     }
 
-    // ==============================
-    // READ JSON RESPONSE
-    // ==============================
+
+    // =====================================================
+    // 14. READ JSON RESPONSE
+    // =====================================================
 
     async function readJsonResponse(response) {
         const contentType =
@@ -1772,16 +1549,17 @@
 
         if (!contentType.includes("application/json")) {
             throw new Error(
-                "Máy chủ không trả về JSON. Hãy đăng nhập lại hoặc kiểm tra API bảo trì."
+                "Máy chủ không trả về JSON. Hãy kiểm tra API bảo trì hoặc đăng nhập lại."
             );
         }
 
         return await response.json();
     }
 
-    // ==============================
-    // LOAD MAINTENANCE DATA
-    // ==============================
+
+    // =====================================================
+    // 15. LOAD MAINTENANCE DATA
+    // =====================================================
 
     async function loadMaintenance() {
         try {
@@ -1793,15 +1571,19 @@
                 </tr>
             `;
 
-            const response = await residentApiFetch("/api/resident/maintenance", {
-                method: "GET"
-            });
+            const response = await residentApiFetch(
+                "/api/resident/maintenance",
+                {
+                    method: "GET"
+                }
+            );
 
             const result = await readJsonResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không thể tải dữ liệu bảo trì."
+                    result.message ||
+                    "Không thể tải dữ liệu bảo trì."
                 );
             }
 
@@ -1818,9 +1600,12 @@
             renderRequests(requestList);
 
         } catch (error) {
-            console.error("Lỗi tải dữ liệu bảo trì:", error);
+            console.error(
+                "Lỗi tải dữ liệu bảo trì:",
+                error
+            );
 
-            requestTableBody.innerHTML = "";
+            requestTableBody.replaceChildren();
 
             const row = document.createElement("tr");
             const cell = document.createElement("td");
@@ -1834,9 +1619,10 @@
         }
     }
 
-    // ==============================
-    // FORM MESSAGE
-    // ==============================
+
+    // =====================================================
+    // 16. FORM MESSAGE
+    // =====================================================
 
     function showFormMessage(message, success) {
         formMessage.textContent = message;
@@ -1848,9 +1634,10 @@
         formMessage.classList.remove("hidden");
     }
 
-    // ==============================
-    // SUBMIT MAINTENANCE REQUEST
-    // ==============================
+
+    // =====================================================
+    // 17. SUBMIT MAINTENANCE REQUEST
+    // =====================================================
 
     requestForm.addEventListener("submit", async event => {
         event.preventDefault();
@@ -1880,37 +1667,44 @@
             submitRequestBtn.disabled = true;
             submitRequestBtn.textContent = "Đang gửi...";
 
-            const response = await residentApiFetch("/api/resident/maintenance", {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify(requestData)
-            });
+            const response = await residentApiFetch(
+                "/api/resident/maintenance",
+                {
+                    method: "POST",
+                    body: JSON.stringify(requestData)
+                }
+            );
 
             const result = await readJsonResponse(response);
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Gửi yêu cầu thất bại."
+                    result.message ||
+                    "Gửi yêu cầu thất bại."
                 );
             }
 
             alert(
-                result.message || "Gửi yêu cầu thành công!"
+                result.message ||
+                "Gửi yêu cầu thành công!"
             );
 
             requestForm.reset();
             closeModal();
 
+            // Tải lại danh sách mới nhất.
             await loadMaintenance();
 
         } catch (error) {
-            console.error("Lỗi gửi yêu cầu:", error);
+            console.error(
+                "Lỗi gửi yêu cầu:",
+                error
+            );
 
-            showFormMessage(error.message, false);
+            showFormMessage(
+                error.message,
+                false
+            );
 
         } finally {
             submitRequestBtn.disabled = false;
@@ -1918,12 +1712,21 @@
         }
     });
 
-    // ==============================
-    // INITIALIZE
-    // ==============================
 
-    loadResidentAccount();
-    loadMaintenance();
+    // =====================================================
+    // 18. INITIALIZE
+    // =====================================================
+
+    async function initializeMaintenancePage() {
+        await Promise.all([
+            loadResidentAccount(),
+            loadMaintenance()
+        ]);
+
+        lucide.createIcons();
+    }
+
+    initializeMaintenancePage();
 </script>
 
 </body>

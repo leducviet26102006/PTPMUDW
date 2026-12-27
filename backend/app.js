@@ -39,6 +39,12 @@ import residentVehicles from "./routes/resident/vehicles.js";
 
 import companyRouter from "./routes/company/companyRouter.js";
 
+// Technical routers
+import technicalHome from "./routes/technical/home.js";
+import technicalWorkManagement from "./routes/technical/workManagement.js";
+import technicalRepairHistory from "./routes/technical/repairHistory.js";
+import technicalProfile from "./routes/technical/profile.js";
+import technicalSettings from "./routes/technical/settings.js";
 // ========================================
 // 1. INITIALIZATION
 // ========================================
@@ -149,6 +155,10 @@ const adminAuth = [
     requireJWT(4),
 ];
  const companyAuth = [ verifyToken, requireJWT(2), ]; 
+const technicalAuth = [
+    verifyToken,
+    requireJWT(3),
+];
 // ========================================
 // 7. RESIDENT API
 // ========================================
@@ -182,7 +192,43 @@ app.use(
     ...residentAuth,
     residentVehicles
 );
+// ========================================
+// 8. TECHNICAL API
+// ========================================
 
+// Dashboard kỹ thuật
+app.use(
+    "/api/technical",
+    ...technicalAuth,
+    technicalHome
+);
+
+// Quản lý công việc
+app.use(
+    "/api/technical",
+    ...technicalAuth,
+    technicalWorkManagement
+);
+
+// Lịch sử sửa chữa
+app.use(
+    "/api/technical",
+    ...technicalAuth,
+    technicalRepairHistory
+);
+
+// Hồ sơ cá nhân
+app.use(
+    "/api/technical",
+    ...technicalAuth,
+    technicalProfile
+);
+app.use(
+    "/api/technical",
+    verifyToken,
+    requireJWT(3),
+    technicalSettings
+);
 // ========================================
 // 8. ADMIN API
 // ========================================

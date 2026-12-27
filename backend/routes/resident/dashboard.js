@@ -1,27 +1,32 @@
-
 import { Router } from "express";
 import { connectDB } from "../../config/database.js";
+import sql from "mssql";
 
 const router = Router();
 
-// API lấy dữ liệu tổng quan của cư dân đang đăng nhập
+// =====================================================
+// API DASHBOARD CƯ DÂN
+// =====================================================
 router.get("/dashboard", async (req, res) => {
     try {
-        // 1. Lấy mã cư dân từ thông tin được giải mã từ JWT
-        const maCuDan = req.user?.maCuDan;
+        // 1. Lấy MaCuDan từ JWT
+        const maCuDan = Number(req.user?.maCuDan);
 
-        if (!maCuDan) {
+        if (!Number.isInteger(maCuDan) || maCuDan <= 0) {
             return res.status(401).json({
                 success: false,
-                message: "Không tìm thấy thông tin cư dân"
+                message: "Không tìm thấy thông tin cư dân trong access token"
             });
         }
 
         const pool = await connectDB();
 
-        // 2. Lấy thông tin cá nhân cư dân
+        // =================================================
+        // 2. LẤY THÔNG TIN CÁ NHÂN
+        // =================================================
+
         const residentResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT
                     MaCuDan,
@@ -35,18 +40,25 @@ router.get("/dashboard", async (req, res) => {
         if (residentResult.recordset.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Không tìm thấy cư dân"
+                message: "Không tìm thấy thông tin cư dân"
             });
         }
 
-        // 3. Lấy các mặt bằng cư dân đang thực tế cư trú
+        // =================================================
+        // 3. LẤY DANH SÁCH MẶT BẰNG ĐANG CƯ TRÚ
+        // =================================================
+        // Dùng CuDanMatBang thay vì chỉ dựa vào HopDong.
+        // Vì thành viên không nhất thiết là người đứng tên
+        // hợp đồng thuê mặt bằng.
+
         const apartmentResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT
                     mb.MaMatBang,
                     mb.MaSo,
                     mb.LoaiMatBang,
+                    mb.TrangThai AS TrangThaiMatBang,
 
                     tang.MaTang,
                     tang.SoTang,
@@ -54,13 +66,16 @@ router.get("/dashboard", async (req, res) => {
                     tn.MaToaNha,
                     tn.TenToaNha,
 
+                    cdm.VaiTro,
                     cdm.NgayBatDau,
                     cdm.NgayKetThuc,
 
                     N'Đang cư trú' AS TrangThaiCuTru,
 
                     hd.MaHopDong,
-                    hd.TrangThai AS TrangThaiHopDong
+                    hd.TrangThai AS TrangThaiHopDong,
+                    hd.NgayBatDau AS NgayBatDauHopDong,
+                    hd.NgayKetThuc AS NgayKetThucHopDong
 
                 FROM CuDanMatBang cdm
 
@@ -77,53 +92,71 @@ router.get("/dashboard", async (req, res) => {
                     SELECT TOP 1
                         h.MaHopDong,
                         h.TrangThai,
-                        h.NgayBatDau
+                        h.NgayBatDau,
+                        h.NgayKetThuc
 
                     FROM HopDong h
 
                     WHERE h.MaMatBang = mb.MaMatBang
-                        AND h.TrangThai = 'HIEU_LUC'
-                        AND (
+                      AND h.TrangThai = N'HIEU_LUC'
+                      AND h.NgayBatDau <= CAST(GETDATE() AS DATE)
+                      AND (
                             h.NgayKetThuc IS NULL
                             OR h.NgayKetThuc >= CAST(GETDATE() AS DATE)
-                        )
+                      )
 
-                    ORDER BY h.NgayBatDau DESC
+                    ORDER BY
+                        h.NgayBatDau DESC,
+                        h.MaHopDong DESC
                 ) hd
 
                 WHERE cdm.MaCuDan = @maCuDan
-                    AND (
+                  AND cdm.NgayBatDau <= CAST(GETDATE() AS DATE)
+                  AND (
                         cdm.NgayKetThuc IS NULL
                         OR cdm.NgayKetThuc >= CAST(GETDATE() AS DATE)
-                    )
+                  )
 
                 ORDER BY cdm.NgayBatDau DESC
             `);
 
-        // 4. Thống kê hóa đơn
+        // =================================================
+        // 4. THỐNG KÊ HÓA ĐƠN
+        // =================================================
+        // Giữ quan hệ hóa đơn theo hợp đồng đứng tên cư dân.
+        // Loại bỏ hóa đơn đã hủy khỏi thống kê.
+
         const invoiceStatsResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT
                     COUNT(*) AS TongHoaDon,
 
-                    COALESCE(SUM(
-                        CASE
-                            WHEN hd.TrangThai = 'DA_THAN_TOAN'
-                            THEN 1 ELSE 0
-                        END
-                    ), 0) AS DaThanhToan,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN hd.TrangThai = N'DA_THANH_TOAN'
+                                THEN 1
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS DaThanhToan,
 
-                    COALESCE(SUM(
-                        CASE
-                            WHEN hd.TrangThai IN (
-                                'CHUA_THAN_TOAN',
-                                'THANH_TOAN_MOT_PHAN',
-                                'QUA_HAN'
-                            )
-                            THEN 1 ELSE 0
-                        END
-                    ), 0) AS ChuaThanhToan
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN hd.TrangThai IN (
+                                    N'CHUA_THANH_TOAN',
+                                    N'THANH_TOAN_MOT_PHAN',
+                                    N'QUA_HAN'
+                                )
+                                THEN 1
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS ChuaThanhToan
 
                 FROM HoaDon hd
 
@@ -131,15 +164,22 @@ router.get("/dashboard", async (req, res) => {
                     ON hd.MaHopDong = h.MaHopDong
 
                 WHERE h.MaCuDan = @maCuDan
+                  AND hd.TrangThai <> N'DA_HUY'
             `);
 
-        // 5. Lấy 5 hóa đơn gần đây
+        // =================================================
+        // 5. LẤY 5 HÓA ĐƠN GẦN ĐÂY
+        // =================================================
+
         const recentInvoicesResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT TOP 5
                     hd.MaHoaDon,
+                    hd.MaHopDong,
                     hd.NgayLap,
+                    hd.ThangThanhToan,
+                    hd.HanThanhToan,
                     hd.TongTien,
                     hd.TrangThai
 
@@ -149,36 +189,53 @@ router.get("/dashboard", async (req, res) => {
                     ON hd.MaHopDong = h.MaHopDong
 
                 WHERE h.MaCuDan = @maCuDan
+                  AND hd.TrangThai <> N'DA_HUY'
 
-                ORDER BY hd.NgayLap DESC
+                ORDER BY
+                    hd.NgayLap DESC,
+                    hd.MaHoaDon DESC
             `);
 
-        // 6. Thống kê số lượng phương tiện
+        // =================================================
+        // 6. THỐNG KÊ PHƯƠNG TIỆN
+        // =================================================
+        // Schema mới:
+        // PhuongTien -> DangKyGuiXe
+        //
+        // Chỉ đếm phương tiện đang gửi xe.
+        // DANG_GUI là trạng thái gửi xe đang hoạt động.
+
         const vehicleStatsResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT
-                    COALESCE(
-                        SUM(COALESCE(dk.SoLuong, 1)),
-                        0
-                    ) AS TongPhuongTien
+                    COUNT(DISTINCT pt.MaPhuongTien)
+                        AS TongPhuongTien
 
-                FROM DangKyDichVu dk
+                FROM PhuongTien pt
 
-                INNER JOIN DichVu dv
-                    ON dk.MaDichVu = dv.MaDichVu
+                WHERE pt.MaCuDan = @maCuDan
 
-                WHERE dk.MaCuDan = @maCuDan
-                    AND dv.LoaiDichVu = 'GUI_XE'
-                    AND dk.TrangThai IN (
-                        'DA_DUYET',
-                        'DANG_SU_DUNG'
-                    )
+                  AND EXISTS (
+                      SELECT 1
+                      FROM DangKyGuiXe dk
+
+                      WHERE dk.MaPhuongTien = pt.MaPhuongTien
+                        AND dk.TrangThai = N'DANG_GUI'
+                        AND dk.NgayBatDau <= CAST(GETDATE() AS DATE)
+                        AND (
+                            dk.NgayKetThuc IS NULL
+                            OR dk.NgayKetThuc >= CAST(GETDATE() AS DATE)
+                        )
+                  )
             `);
 
-        // 7. Thống kê yêu cầu bảo trì
+        // =================================================
+        // 7. THỐNG KÊ YÊU CẦU BẢO TRÌ
+        // =================================================
+
         const maintenanceStatsResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT
                     COUNT(*) AS TongYeuCau
@@ -188,16 +245,25 @@ router.get("/dashboard", async (req, res) => {
                 WHERE MaCuDan = @maCuDan
             `);
 
-        // 8. Lấy 5 yêu cầu bảo trì gần đây
+        // =================================================
+        // 8. LẤY 5 YÊU CẦU BẢO TRÌ GẦN ĐÂY
+        // =================================================
+
         const recentMaintenanceResult = await pool.request()
-            .input("maCuDan", maCuDan)
+            .input("maCuDan", sql.Int, maCuDan)
             .query(`
                 SELECT TOP 5
                     yc.MaYeuCau,
+                    yc.MaMatBang,
                     yc.TieuDe,
+                    yc.MoTa,
+                    yc.LoaiSuCo,
+                    yc.MucDoUuTien,
                     yc.NgayGui,
                     yc.TrangThai,
-                    mb.MaSo
+
+                    mb.MaSo,
+                    mb.LoaiMatBang
 
                 FROM YeuCauSuaChua yc
 
@@ -206,10 +272,15 @@ router.get("/dashboard", async (req, res) => {
 
                 WHERE yc.MaCuDan = @maCuDan
 
-                ORDER BY yc.NgayGui DESC
+                ORDER BY
+                    yc.NgayGui DESC,
+                    yc.MaYeuCau DESC
             `);
 
-        // 9. Lấy kết quả thống kê
+        // =================================================
+        // 9. TỔNG HỢP KẾT QUẢ
+        // =================================================
+
         const invoiceStats =
             invoiceStatsResult.recordset[0] || {};
 
@@ -222,34 +293,41 @@ router.get("/dashboard", async (req, res) => {
         const tongPhuongTien =
             Number(vehicleStats.TongPhuongTien) || 0;
 
-        // 10. Trả dữ liệu về frontend
+        // =================================================
+        // 10. TRẢ DỮ LIỆU VỀ FRONTEND
+        // =================================================
+
         return res.status(200).json({
             success: true,
 
             data: {
                 resident: residentResult.recordset[0],
 
-                danhSachMatBang: apartmentResult.recordset,
+                danhSachMatBang:
+                    apartmentResult.recordset,
 
                 thongKeHoaDon: {
-                    tong: invoiceStats.TongHoaDon || 0,
-                    daThanhToan: invoiceStats.DaThanhToan || 0,
-                    chuaThanhToan: invoiceStats.ChuaThanhToan || 0
+                    tong: Number(invoiceStats.TongHoaDon) || 0,
+                    daThanhToan: Number(invoiceStats.DaThanhToan) || 0,
+                    chuaThanhToan: Number(invoiceStats.ChuaThanhToan) || 0
                 },
 
-                hoaDonGanDay: recentInvoicesResult.recordset,
+                hoaDonGanDay:
+                    recentInvoicesResult.recordset,
 
-                tongPhuongTien: tongPhuongTien,
+                tongPhuongTien:
+                    tongPhuongTien,
 
                 thongKePhuongTien: {
                     tong: tongPhuongTien
                 },
 
                 thongKeBaoTri: {
-                    tong: maintenanceStats.TongYeuCau || 0
+                    tong: Number(maintenanceStats.TongYeuCau) || 0
                 },
 
-                baoTriGanDay: recentMaintenanceResult.recordset
+                baoTriGanDay:
+                    recentMaintenanceResult.recordset
             }
         });
 

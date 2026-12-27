@@ -6,6 +6,7 @@
     <title>QLTN | Tổng quan Kỹ thuật</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -26,29 +27,40 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
 
     <link rel="stylesheet" href="/css/theme.css">
+
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- XÁC THỰC JWT - ROLE 3: KỸ THUẬT -->
     <script src="/shared/auth.js"></script>
+
     <script>
         Auth.checkRole(3);
     </script>
 
-    <!-- KHÔI PHỤC SIDEBAR TRƯỚC KHI HIỂN THỊ -->
+    <!-- KHÔI PHỤC SIDEBAR -->
     <script>
         try {
             if (
-                localStorage.getItem("qltn_technical_sidebar_collapsed") === "1"
+                localStorage.getItem(
+                    "qltn_technical_sidebar_collapsed"
+                ) === "1"
             ) {
                 document.documentElement.classList.add(
                     "sidebar-state-collapsed"
                 );
             }
         } catch (error) {
-            console.warn("Không khôi phục được trạng thái sidebar:", error);
+            console.warn(
+                "Không khôi phục được trạng thái sidebar:",
+                error
+            );
         }
     </script>
 
@@ -79,7 +91,6 @@
         }
 
         /* SIDEBAR */
-
         .sidebar {
             width: var(--sidebar-width);
             transition: width .2s ease, transform .2s ease;
@@ -169,7 +180,6 @@
         }
 
         /* MAIN PANELS */
-
         .panel {
             background: #fff;
             border: 1px solid #e2e8f0;
@@ -197,7 +207,6 @@
         }
 
         /* ACCOUNT MENU */
-
         .account-menu {
             display: none;
         }
@@ -207,7 +216,6 @@
         }
 
         /* NOTIFICATION */
-
         .notification-wrapper {
             position: relative;
         }
@@ -354,7 +362,6 @@
         }
 
         /* QUICK ACTION */
-
         .quick-action {
             min-height: 112px;
             display: flex;
@@ -471,11 +478,14 @@
 <div class="app-shell flex min-h-dvh overflow-hidden">
 
     <!-- SIDEBAR -->
-    <aside id="sidebar"
-           class="sidebar fixed inset-y-0 left-0 z-40 flex h-dvh shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white">
+    <aside
+        id="sidebar"
+        class="sidebar fixed inset-y-0 left-0 z-40 flex h-dvh shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white"
+    >
 
         <!-- LOGO -->
         <div class="sidebar-brand flex items-center gap-3 border-b border-white/10 px-5 py-6">
+
             <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-blue-400/30 bg-blue-500/20 text-blue-200">
                 <i data-lucide="building-2" class="h-6 w-6"></i>
             </div>
@@ -484,7 +494,9 @@
                 <div class="text-lg font-bold tracking-wide">QLTN</div>
                 <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
             </div>
+
         </div>
+
 
         <!-- MENU -->
         <nav class="flex-1 space-y-1 px-3 py-5">
@@ -493,52 +505,66 @@
                 Phân hệ kỹ thuật
             </p>
 
-            <a href="./home.html"
-               class="nav-link active"
-               aria-current="page"
-               title="Tổng quan">
+            <a
+                href="./home.html"
+                class="nav-link active"
+                aria-current="page"
+                title="Tổng quan"
+            >
                 <i data-lucide="layout-dashboard"></i>
                 <span class="sidebar-label">Tổng quan</span>
             </a>
 
-            <a href="./work-management.html"
-               class="nav-link"
-               title="Quản lý công việc">
+            <a
+                href="./work-management.html"
+                class="nav-link"
+                title="Quản lý công việc"
+            >
                 <i data-lucide="clipboard-list"></i>
                 <span class="sidebar-label">Quản lý công việc</span>
             </a>
 
-            <a href="./repair-history.html"
-               class="nav-link"
-               title="Lịch sử sửa chữa">
+            <a
+                href="./repair-history.html"
+                class="nav-link"
+                title="Lịch sử sửa chữa"
+            >
                 <i data-lucide="history"></i>
                 <span class="sidebar-label">Lịch sử sửa chữa</span>
             </a>
 
-            <a href="./profile.html"
-               class="nav-link"
-               title="Thông tin cá nhân">
+            <a
+                href="./profile.html"
+                class="nav-link"
+                title="Thông tin cá nhân"
+            >
                 <i data-lucide="user-round"></i>
                 <span class="sidebar-label">Thông tin cá nhân</span>
             </a>
 
-            <a href="./settings.html"
-               class="nav-link"
-               title="Cài đặt">
+            <a
+                href="./settings.html"
+                class="nav-link"
+                title="Cài đặt"
+            >
                 <i data-lucide="settings"></i>
                 <span class="sidebar-label">Cài đặt</span>
             </a>
 
         </nav>
 
-        <!-- COLLAPSE -->
-        <button id="collapseBtn"
-                type="button"
-                class="collapse-button m-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10"
-                aria-label="Thu gọn thanh điều hướng">
 
-            <i data-lucide="chevrons-left"
-               class="collapse-icon h-4 w-4 shrink-0 transition-transform"></i>
+        <!-- COLLAPSE -->
+        <button
+            id="collapseBtn"
+            type="button"
+            class="collapse-button m-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10"
+            aria-label="Thu gọn thanh điều hướng"
+        >
+            <i
+                data-lucide="chevrons-left"
+                class="collapse-icon h-4 w-4 shrink-0 transition-transform"
+            ></i>
 
             <span class="collapse-text">Thu gọn</span>
         </button>
@@ -557,10 +583,12 @@
             <!-- LEFT -->
             <div class="flex min-w-0 items-center gap-3">
 
-                <button id="mobileMenuBtn"
-                        type="button"
-                        class="rounded-lg p-2 hover:bg-slate-100 md:hidden"
-                        aria-label="Mở menu">
+                <button
+                    id="mobileMenuBtn"
+                    type="button"
+                    class="rounded-lg p-2 hover:bg-slate-100 md:hidden"
+                    aria-label="Mở menu"
+                >
                     <i data-lucide="menu" class="h-5 w-5"></i>
                 </button>
 
@@ -576,26 +604,31 @@
             <div class="flex items-center gap-2 sm:gap-4">
 
                 <!-- NOTIFICATION -->
-                <div class="notification-wrapper">
+                <div class="notification-wrapper notification-menu">
 
-                    <button id="notificationButton"
-                            type="button"
-                            class="notification-button"
-                            aria-label="Thông báo"
-                            aria-expanded="false"
-                            aria-controls="notificationDropdown">
-
+                    <button
+                        id="notificationButton"
+                        type="button"
+                        class="notification-button"
+                        aria-label="Thông báo"
+                        aria-expanded="false"
+                        aria-controls="notificationDropdown"
+                    >
                         <i data-lucide="bell" class="h-5 w-5"></i>
 
-                        <span id="notificationBadge"
-                              class="notification-badge"></span>
+                        <span
+                            id="notificationBadge"
+                            class="notification-badge"
+                        ></span>
                     </button>
 
 
                     <!-- NOTIFICATION DROPDOWN -->
-                    <section id="notificationDropdown"
-                             class="notification-dropdown hidden"
-                             aria-label="Danh sách thông báo">
+                    <section
+                        id="notificationDropdown"
+                        class="notification-dropdown hidden"
+                        aria-label="Danh sách thông báo"
+                    >
 
                         <div class="notification-header">
 
@@ -604,51 +637,62 @@
                                     Thông báo
                                 </p>
 
-                                <p id="notificationSummary"
-                                   class="notification-summary">
+                                <p
+                                    id="notificationSummary"
+                                    class="notification-summary"
+                                >
                                     Bạn chưa có thông báo mới
                                 </p>
                             </div>
 
-                            <button id="markAllNotificationsRead"
-                                    type="button"
-                                    class="notification-mark-all">
+                            <button
+                                id="markAllNotificationsRead"
+                                type="button"
+                                class="notification-mark-all"
+                            >
                                 Đánh dấu đã đọc
                             </button>
 
                         </div>
 
-                        <div id="notificationList"
-                             class="notification-list">
-
+                        <div
+                            id="notificationList"
+                            class="notification-list"
+                        >
                             <div class="notification-empty">
-                                <i data-lucide="bell-ring"
-                                   class="mx-auto mb-2 h-7 w-7 opacity-60"></i>
+                                <i
+                                    data-lucide="bell-ring"
+                                    class="mx-auto mb-2 h-7 w-7 opacity-60"
+                                ></i>
                                 Chưa có thông báo
                             </div>
-
                         </div>
 
                     </section>
+
                 </div>
 
 
                 <!-- ACCOUNT -->
                 <div class="relative" id="accountWrapper">
 
-                    <button id="accountButton"
-                            type="button"
-                            class="flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-100"
-                            aria-expanded="false"
-                            aria-controls="accountMenu">
+                    <button
+                        id="accountButton"
+                        type="button"
+                        class="flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-100"
+                        aria-expanded="false"
+                        aria-controls="accountMenu"
+                    >
 
                         <div class="grid h-9 w-9 place-items-center rounded-full bg-blue-100 text-brand-700">
                             <i data-lucide="user-round" class="h-5 w-5"></i>
                         </div>
 
                         <div class="hidden sm:block">
-                            <p id="technicianName"
-                               class="text-sm font-semibold text-slate-800">
+                            <p
+                                id="technicianName"
+                                class="text-sm font-semibold text-slate-800"
+                            >
                                 Nhân viên kỹ thuật
                             </p>
 
@@ -657,26 +701,34 @@
                             </p>
                         </div>
 
-                        <i data-lucide="chevron-down"
-                           id="accountChevron"
-                           class="hidden h-4 w-4 text-slate-400 transition sm:block"></i>
+                        <i
+                            data-lucide="chevron-down"
+                            id="accountChevron"
+                            class="hidden h-4 w-4 text-slate-400 transition sm:block"
+                        ></i>
 
                     </button>
 
 
                     <!-- ACCOUNT DROPDOWN -->
-                    <div id="accountMenu"
-                         class="account-menu absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                    <div
+                        id="accountMenu"
+                        class="account-menu absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
+                    >
 
                         <div class="border-b border-slate-100 px-4 py-3">
 
-                            <p id="dropdownTechnicianName"
-                               class="truncate text-sm font-semibold text-slate-800">
+                            <p
+                                id="dropdownTechnicianName"
+                                class="truncate text-sm font-semibold text-slate-800"
+                            >
                                 Nhân viên kỹ thuật
                             </p>
 
-                            <p id="dropdownTechnicianEmail"
-                               class="mt-0.5 truncate text-xs text-slate-500">
+                            <p
+                                id="dropdownTechnicianEmail"
+                                class="mt-0.5 truncate text-xs text-slate-500"
+                            >
                                 Tài khoản kỹ thuật
                             </p>
 
@@ -686,30 +738,29 @@
 
                         </div>
 
-                        <a href="./profile.html"
-                           class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
-
-                            <i data-lucide="user-round"
-                               class="h-4 w-4 text-slate-400"></i>
-
+                        <a
+                            href="./profile.html"
+                            class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                        >
+                            <i data-lucide="user-round" class="h-4 w-4 text-slate-400"></i>
                             Thông tin cá nhân
                         </a>
 
-                        <a href="./settings.html"
-                           class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
-
-                            <i data-lucide="settings"
-                               class="h-4 w-4 text-slate-400"></i>
-
+                        <a
+                            href="./settings.html"
+                            class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                        >
+                            <i data-lucide="settings" class="h-4 w-4 text-slate-400"></i>
                             Cài đặt tài khoản
                         </a>
 
                         <div class="mt-1 border-t border-slate-100 pt-1">
 
-                            <button id="logoutBtn"
-                                    type="button"
-                                    class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50">
-
+                            <button
+                                id="logoutBtn"
+                                type="button"
+                                class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+                            >
                                 <i data-lucide="log-out" class="h-4 w-4"></i>
                                 Đăng xuất
                             </button>
@@ -717,6 +768,7 @@
                         </div>
 
                     </div>
+
                 </div>
 
             </div>
@@ -765,8 +817,10 @@
                                     Yêu cầu được giao
                                 </p>
 
-                                <p id="assignedCount"
-                                   class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                                <p
+                                    id="assignedCount"
+                                    class="mt-3 text-3xl font-bold tracking-tight text-slate-900"
+                                >
                                     —
                                 </p>
 
@@ -793,8 +847,10 @@
                                     Chờ tiếp nhận
                                 </p>
 
-                                <p id="pendingCount"
-                                   class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                                <p
+                                    id="pendingCount"
+                                    class="mt-3 text-3xl font-bold tracking-tight text-slate-900"
+                                >
                                     —
                                 </p>
 
@@ -821,8 +877,10 @@
                                     Đang xử lý
                                 </p>
 
-                                <p id="inProgressCount"
-                                   class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                                <p
+                                    id="inProgressCount"
+                                    class="mt-3 text-3xl font-bold tracking-tight text-slate-900"
+                                >
                                     —
                                 </p>
 
@@ -849,8 +907,10 @@
                                     Đã hoàn thành
                                 </p>
 
-                                <p id="completedCount"
-                                   class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                                <p
+                                    id="completedCount"
+                                    class="mt-3 text-3xl font-bold tracking-tight text-slate-900"
+                                >
                                     —
                                 </p>
 
@@ -879,8 +939,10 @@
 
                             <div>
                                 <h2 class="flex items-center gap-2 font-bold text-slate-800">
-                                    <i data-lucide="alert-circle"
-                                       class="h-5 w-5 text-amber-500"></i>
+                                    <i
+                                        data-lucide="alert-circle"
+                                        class="h-5 w-5 text-amber-500"
+                                    ></i>
 
                                     Công việc cần chú ý
                                 </h2>
@@ -890,9 +952,10 @@
                                 </p>
                             </div>
 
-                            <a href="./work-management.html"
-                               class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-blue-100">
-
+                            <a
+                                href="./work-management.html"
+                                class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-blue-100"
+                            >
                                 Quản lý công việc
                                 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                             </a>
@@ -906,11 +969,11 @@
                             </div>
 
                             <p class="text-sm font-semibold text-slate-700">
-                                Chưa có dữ liệu công việc
+                                Đang tải dữ liệu công việc
                             </p>
 
                             <p class="mt-1 max-w-sm text-xs leading-5 text-slate-400">
-                                Các công việc được phân công sẽ hiển thị tại đây khi có dữ liệu từ hệ thống.
+                                Danh sách công việc sẽ được tải từ hệ thống.
                             </p>
 
                         </div>
@@ -924,8 +987,10 @@
 
                             <div>
                                 <h2 class="flex items-center gap-2 font-bold text-slate-800">
-                                    <i data-lucide="activity"
-                                       class="h-5 w-5 text-blue-500"></i>
+                                    <i
+                                        data-lucide="activity"
+                                        class="h-5 w-5 text-blue-500"
+                                    ></i>
 
                                     Hoạt động gần đây
                                 </h2>
@@ -935,8 +1000,10 @@
                                 </p>
                             </div>
 
-                            <a href="./repair-history.html"
-                               class="text-xs font-semibold text-brand-700 hover:underline">
+                            <a
+                                href="./repair-history.html"
+                                class="text-xs font-semibold text-brand-700 hover:underline"
+                            >
                                 Xem lịch sử →
                             </a>
 
@@ -949,14 +1016,15 @@
                             </div>
 
                             <p class="text-sm font-semibold text-slate-700">
-                                Chưa có hoạt động gần đây
+                                Đang tải hoạt động
                             </p>
 
                             <p class="mt-1 max-w-sm text-xs leading-5 text-slate-400">
-                                Các lần tiếp nhận, cập nhật và hoàn thành công việc sẽ được hiển thị tại đây.
+                                Các hoạt động gần đây sẽ được tải từ hệ thống.
                             </p>
 
                         </div>
+
                     </div>
 
                 </section>
@@ -975,6 +1043,7 @@
                             <h2 class="font-bold">
                                 Khu vực công việc kỹ thuật
                             </h2>
+
                         </div>
 
                         <div class="grid grid-cols-2 gap-4 p-5">
@@ -987,8 +1056,10 @@
                                     Phạm vi phụ trách
                                 </p>
 
-                                <p id="assignedArea"
-                                   class="mt-1 text-sm font-semibold">
+                                <p
+                                    id="assignedArea"
+                                    class="mt-1 text-sm font-semibold"
+                                >
                                     Theo phân công
                                 </p>
 
@@ -1002,8 +1073,10 @@
                                     Trạng thái công việc
                                 </p>
 
-                                <p id="workSummary"
-                                   class="mt-1 text-sm font-semibold">
+                                <p
+                                    id="workSummary"
+                                    class="mt-1 text-sm font-semibold"
+                                >
                                     Chờ dữ liệu hệ thống
                                 </p>
 
@@ -1033,33 +1106,34 @@
 
                         <div class="grid grid-cols-2 gap-3 p-5 sm:grid-cols-2">
 
-                            <a href="./work-management.html"
-                               class="quick-action bg-blue-50 text-blue-800 hover:bg-blue-100">
-
+                            <a
+                                href="./work-management.html"
+                                class="quick-action bg-blue-50 text-blue-800 hover:bg-blue-100"
+                            >
                                 <i data-lucide="clipboard-list"></i>
                                 <span>Quản lý công việc</span>
                             </a>
 
-
-                            <a href="./repair-history.html"
-                               class="quick-action bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
-
+                            <a
+                                href="./repair-history.html"
+                                class="quick-action bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                            >
                                 <i data-lucide="history"></i>
                                 <span>Lịch sử sửa chữa</span>
                             </a>
 
-
-                            <a href="./profile.html"
-                               class="quick-action bg-slate-100 text-slate-700 hover:bg-slate-200">
-
+                            <a
+                                href="./profile.html"
+                                class="quick-action bg-slate-100 text-slate-700 hover:bg-slate-200"
+                            >
                                 <i data-lucide="user-round"></i>
                                 <span>Hồ sơ cá nhân</span>
                             </a>
 
-
-                            <a href="./settings.html"
-                               class="quick-action bg-orange-50 text-orange-800 hover:bg-orange-100">
-
+                            <a
+                                href="./settings.html"
+                                class="quick-action bg-orange-50 text-orange-800 hover:bg-orange-100"
+                            >
                                 <i data-lucide="settings"></i>
                                 <span>Cài đặt</span>
                             </a>
@@ -1083,10 +1157,26 @@
 </div>
 
 
-<!-- SOCKET.IO -->
+<!-- =====================================================
+     SOCKET.IO VÀ THÔNG BÁO DÙNG CHUNG
+     Không khởi tạo Socket lần thứ hai trong trang Dashboard.
+===================================================== -->
+
 <script src="/socket.io/socket.io.js"></script>
+<script src="./technicalNotifications.js"></script>
+<script src="./technicalSocket.js"></script>
+
 
 <script>
+    // =========================================
+    // CẤU HÌNH API HOME
+    // =========================================
+
+    // home.js khai báo router.get("/dashboard")
+    // Router được mount tại /api/technical
+    const TECHNICAL_HOME_API = "/api/technical/dashboard";
+
+
     // =========================================
     // KHỞI TẠO ICON
     // =========================================
@@ -1101,7 +1191,7 @@
 
 
     // =========================================
-    // ELEMENTS
+    // SIDEBAR ELEMENTS
     // =========================================
 
     const sidebar = document.getElementById("sidebar");
@@ -1116,21 +1206,13 @@
 
     const logoutBtn = document.getElementById("logoutBtn");
 
-    const notificationButton = document.getElementById("notificationButton");
-    const notificationDropdown = document.getElementById("notificationDropdown");
-    const notificationBadge = document.getElementById("notificationBadge");
-    const notificationList = document.getElementById("notificationList");
-    const notificationSummary = document.getElementById("notificationSummary");
-
-    const markAllNotificationsReadButton =
-        document.getElementById("markAllNotificationsRead");
-
 
     // =========================================
     // SIDEBAR - LƯU TRẠNG THÁI
     // =========================================
 
-    const SIDEBAR_STORAGE_KEY = "qltn_technical_sidebar_collapsed";
+    const SIDEBAR_STORAGE_KEY =
+        "qltn_technical_sidebar_collapsed";
 
     function isDesktop() {
         return window.innerWidth >= 768;
@@ -1157,7 +1239,10 @@
             isCollapsed =
                 localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1";
         } catch (error) {
-            console.warn("Không đọc được trạng thái sidebar:", error);
+            console.warn(
+                "Không đọc được trạng thái sidebar:",
+                error
+            );
         }
 
         applySidebarState(isCollapsed);
@@ -1170,16 +1255,22 @@
                 sidebar.classList.contains("collapsed") ? "1" : "0"
             );
         } catch (error) {
-            console.warn("Không lưu được trạng thái sidebar:", error);
+            console.warn(
+                "Không lưu được trạng thái sidebar:",
+                error
+            );
         }
     }
 
     restoreSidebarState();
 
     collapseBtn.addEventListener("click", () => {
-        if (!isDesktop()) return;
+        if (!isDesktop()) {
+            return;
+        }
 
-        const isCollapsed = !sidebar.classList.contains("collapsed");
+        const isCollapsed =
+            !sidebar.classList.contains("collapsed");
 
         applySidebarState(isCollapsed);
         saveSidebarState();
@@ -1200,8 +1291,15 @@
         mobileOverlay.classList.remove("show");
     }
 
-    mobileMenuBtn.addEventListener("click", openMobileSidebar);
-    mobileOverlay.addEventListener("click", closeMobileSidebar);
+    mobileMenuBtn.addEventListener(
+        "click",
+        openMobileSidebar
+    );
+
+    mobileOverlay.addEventListener(
+        "click",
+        closeMobileSidebar
+    );
 
     sidebar.querySelectorAll(".nav-link").forEach(link => {
         link.addEventListener("click", () => {
@@ -1226,32 +1324,81 @@
 
     function closeAccountMenu() {
         accountMenu.classList.remove("open");
-        accountButton.setAttribute("aria-expanded", "false");
+
+        accountButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
         accountChevron?.classList.remove("rotate-180");
     }
 
     accountButton.addEventListener("click", event => {
         event.stopPropagation();
 
-        const isOpen = accountMenu.classList.toggle("open");
+        const isOpen =
+            accountMenu.classList.toggle("open");
 
-        accountButton.setAttribute("aria-expanded", String(isOpen));
-        accountChevron?.classList.toggle("rotate-180", isOpen);
+        accountButton.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+        accountChevron?.classList.toggle(
+            "rotate-180",
+            isOpen
+        );
     });
 
 
     // =========================================
+    // LẤY TOKEN JWT
+    // =========================================
+
+    function getTechnicalToken() {
+        try {
+            if (
+                typeof Auth !== "undefined" &&
+                typeof Auth.getToken === "function"
+            ) {
+                const token = Auth.getToken();
+
+                if (token) {
+                    return token;
+                }
+            }
+        } catch (error) {
+            console.warn(
+                "Không lấy được JWT từ Auth:",
+                error
+            );
+        }
+
+        return sessionStorage.getItem("qltn_access_token");
+    }
+
+
+    // =========================================
     // LOAD USER INFORMATION
+    // THÔNG TIN TẠM TỪ SESSION STORAGE
+    // API CẬP NHẬT LẠI SAU
     // =========================================
 
     function loadTechnicianInfo() {
         try {
-            const rawUser = sessionStorage.getItem("qltn_user");
+            const rawUser =
+                sessionStorage.getItem("qltn_user");
 
-            if (!rawUser) return;
+            if (!rawUser) {
+                return;
+            }
 
             const parsed = JSON.parse(rawUser);
-            const user = parsed.user || parsed.data || parsed;
+
+            const user =
+                parsed.user ||
+                parsed.data ||
+                parsed;
 
             const name =
                 user.HoTen ||
@@ -1270,12 +1417,18 @@
                 "Tài khoản kỹ thuật";
 
             document.getElementById("technicianName").textContent = name;
+
             document.getElementById("dropdownTechnicianName").textContent = name;
+
             document.getElementById("dropdownTechnicianEmail").textContent = email;
+
             document.getElementById("greetingName").textContent = name;
 
         } catch (error) {
-            console.warn("Không đọc được thông tin tài khoản:", error);
+            console.warn(
+                "Không đọc được thông tin tài khoản:",
+                error
+            );
         }
     }
 
@@ -1294,72 +1447,37 @@
 
 
     // =========================================
-    // NOTIFICATION SYSTEM
+    // DASHBOARD - HÀM HIỂN THỊ DỮ LIỆU CHUNG
     // =========================================
 
-    const TECHNICAL_NOTIFICATION_KEY = "qltn_technical_notifications";
-    const MAX_TECHNICAL_NOTIFICATIONS = 50;
-
-    let technicalNotifications = loadTechnicalNotifications();
-
-
-    function loadTechnicalNotifications() {
-        try {
-            const saved = sessionStorage.getItem(
-                TECHNICAL_NOTIFICATION_KEY
-            );
-
-            const parsed = saved ? JSON.parse(saved) : [];
-
-            return Array.isArray(parsed) ? parsed : [];
-
-        } catch (error) {
-            console.warn("Không đọc được thông báo kỹ thuật:", error);
-            return [];
-        }
-    }
-
-
-    function saveTechnicalNotifications() {
-        try {
-            sessionStorage.setItem(
-                TECHNICAL_NOTIFICATION_KEY,
-                JSON.stringify(technicalNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
-
-
-    function getUnreadNotificationCount() {
-        return technicalNotifications.filter(item => !item.daDoc).length;
-    }
-
-
-    function updateNotificationBadge() {
-        const unreadCount = getUnreadNotificationCount();
-
-        if (unreadCount === 0) {
-            notificationBadge.textContent = "";
-            notificationBadge.style.display = "none";
-            return;
+    function formatCount(value) {
+        if (
+            value === undefined ||
+            value === null ||
+            value === ""
+        ) {
+            return "0";
         }
 
-        notificationBadge.textContent =
-            unreadCount > 99 ? "99+" : String(unreadCount);
+        const number = Number(value);
 
-        notificationBadge.style.display = "flex";
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+
+        return number.toLocaleString("vi-VN");
     }
 
 
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
+    function formatDashboardDate(value) {
+        if (!value) {
+            return "Chưa cập nhật";
+        }
 
         const date = new Date(value);
 
         if (Number.isNaN(date.getTime())) {
-            return "Vừa nhận";
+            return "Chưa cập nhật";
         }
 
         return date.toLocaleString("vi-VN", {
@@ -1372,324 +1490,430 @@
     }
 
 
-    function renderTechnicalNotifications() {
-        const unreadCount = getUnreadNotificationCount();
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
 
-        notificationSummary.textContent = unreadCount > 0
-            ? `Bạn có ${unreadCount} thông báo chưa đọc`
-            : "Bạn đã đọc hết thông báo";
-
-        markAllNotificationsReadButton.disabled = unreadCount === 0;
-
-        notificationList.replaceChildren();
-
-        if (technicalNotifications.length === 0) {
-            const empty = document.createElement("div");
-
-            empty.className = "notification-empty";
-            empty.textContent = "Chưa có thông báo";
-
-            notificationList.appendChild(empty);
-            return;
+        if (className) {
+            element.className = className;
         }
 
-        technicalNotifications.forEach(item => {
-            const button = document.createElement("button");
+        if (text !== undefined && text !== null) {
+            element.textContent = String(text);
+        }
 
-            button.type = "button";
-            button.className =
-                `notification-item${item.daDoc ? "" : " unread"}`;
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent =
-                item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-
-            button.addEventListener("click", () => {
-                markTechnicalNotificationRead(item.id);
-            });
-
-            notificationList.appendChild(button);
-        });
+        return element;
     }
 
 
-    function addTechnicalNotification(payload) {
-        const data = payload && typeof payload === "object"
-            ? payload
-            : {};
+    function getWorkLocation(item) {
+        const parts = [];
 
-        const notification = {
-            id: String(
-                data.MaThongBao ??
-                data.maThongBao ??
-                data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
+        if (item.TenToaNha) {
+            parts.push(item.TenToaNha);
+        }
 
-            tieuDe: String(
-                data.TieuDe ??
-                data.tieuDe ??
-                data.title ??
-                "Thông báo mới"
-            ),
+        if (
+            item.SoTang !== undefined &&
+            item.SoTang !== null
+        ) {
+            parts.push(`Tầng ${item.SoTang}`);
+        }
 
-            noiDung: String(
-                data.NoiDung ??
-                data.noiDung ??
-                data.message ??
-                "Bạn có một thông báo mới."
-            ),
+        if (item.MaSoMatBang || item.MaSo) {
+            parts.push(item.MaSoMatBang || item.MaSo);
+        }
 
-            loaiThongBao:
-                data.LoaiThongBao ??
-                data.loaiThongBao ??
-                "THONG_BAO_CHUNG",
+        return parts.length > 0
+            ? parts.join(" - ")
+            : "Chưa xác định vị trí";
+    }
 
-            maDoiTuong:
-                data.MaDoiTuong ??
-                data.maDoiTuong ??
-                data.MaYeuCau ??
-                null,
 
-            ngayTao:
-                data.NgayTao ??
-                data.ngayTao ??
-                new Date().toISOString(),
+    // =========================================
+    // MỨC ĐỘ ƯU TIÊN
+    // =========================================
 
-            daDoc: false
+    function getPriorityInfo(priority) {
+        const value = String(priority || "").toUpperCase();
+
+        const priorityMap = {
+            KHAN_CAP: {
+                label: "Khẩn cấp",
+                className: "bg-red-100 text-red-700"
+            },
+
+            CAO: {
+                label: "Cao",
+                className: "bg-orange-100 text-orange-700"
+            },
+
+            BINH_THUONG: {
+                label: "Bình thường",
+                className: "bg-blue-100 text-blue-700"
+            },
+
+            THAP: {
+                label: "Thấp",
+                className: "bg-slate-100 text-slate-600"
+            }
         };
 
+        return priorityMap[value] || {
+            label: "Chưa xác định",
+            className: "bg-slate-100 text-slate-600"
+        };
+    }
 
-        // Chống thêm thông báo trùng.
-        if (
-            technicalNotifications.some(
-                item => String(item.id) === notification.id
-            )
-        ) {
-            return;
-        }
 
-        technicalNotifications.unshift(notification);
+    // =========================================
+    // TRẠNG THÁI CÔNG VIỆC
+    // HUY = TỪ CHỐI PHÂN CÔNG
+    // =========================================
 
-        technicalNotifications = technicalNotifications.slice(
-            0,
-            MAX_TECHNICAL_NOTIFICATIONS
+    function getWorkStatusInfo(status) {
+        const value = String(status || "").toUpperCase();
+
+        const statusMap = {
+            DA_PHAN_CONG: {
+                label: "Chờ tiếp nhận",
+                className: "bg-amber-100 text-amber-700"
+            },
+
+            DANG_XU_LY: {
+                label: "Đang xử lý",
+                className: "bg-violet-100 text-violet-700"
+            },
+
+            HOAN_THANH: {
+                label: "Hoàn thành",
+                className: "bg-emerald-100 text-emerald-700"
+            },
+
+            HUY: {
+                label: "Từ chối",
+                className: "bg-red-100 text-red-700"
+            },
+
+            TU_CHOI: {
+                label: "Từ chối",
+                className: "bg-red-100 text-red-700"
+            }
+        };
+
+        return statusMap[value] || {
+            label: value || "Chưa xác định",
+            className: "bg-slate-100 text-slate-600"
+        };
+    }
+
+
+    // =========================================
+    // EMPTY STATE CHO DANH SÁCH
+    // =========================================
+
+    function renderListEmpty(
+        container,
+        iconName,
+        title,
+        description
+    ) {
+        container.className = "empty-state";
+
+        container.replaceChildren();
+
+        const iconWrapper = createElement(
+            "div",
+            "mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400"
         );
 
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
+        const icon = document.createElement("i");
 
+        icon.setAttribute("data-lucide", iconName);
 
-    function markTechnicalNotificationRead(notificationId) {
-        technicalNotifications = technicalNotifications.map(item => {
-            return String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item;
-        });
+        icon.className = "h-6 w-6";
 
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
+        iconWrapper.appendChild(icon);
 
-
-    function markAllTechnicalNotificationsRead() {
-        technicalNotifications = technicalNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-
-    function setNotificationDropdown(open) {
-        notificationDropdown.classList.toggle("hidden", !open);
-
-        notificationButton.setAttribute(
-            "aria-expanded",
-            String(open)
+        const titleElement = createElement(
+            "p",
+            "text-sm font-semibold text-slate-700",
+            title
         );
 
-        if (open) {
-            renderTechnicalNotifications();
-        }
+        const descriptionElement = createElement(
+            "p",
+            "mt-1 max-w-sm text-xs leading-5 text-slate-400",
+            description
+        );
+
+        container.append(
+            iconWrapper,
+            titleElement,
+            descriptionElement
+        );
+
+        refreshIcons();
     }
 
 
-    notificationButton.addEventListener("click", event => {
-        event.stopPropagation();
-
-        const isOpening =
-            notificationDropdown.classList.contains("hidden");
-
-        setNotificationDropdown(isOpening);
-    });
-
-
-    markAllNotificationsReadButton.addEventListener(
-        "click",
-        markAllTechnicalNotificationsRead
-    );
-
-
-    // Nhấn bên ngoài sẽ đóng dropdown.
-    document.addEventListener("click", event => {
-        if (
-            !notificationDropdown.contains(event.target) &&
-            !notificationButton.contains(event.target)
-        ) {
-            setNotificationDropdown(false);
-        }
-
-        if (!accountWrapper.contains(event.target)) {
-            closeAccountMenu();
-        }
-    });
-
-
-    // Đóng menu bằng ESC.
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeAccountMenu();
-            setNotificationDropdown(false);
-            closeMobileSidebar();
-        }
-    });
-
-
-    // Cho phép các trang khác trong phân hệ phát thông báo.
-    window.addEventListener("technical:notification", event => {
-        addTechnicalNotification(event.detail);
-    });
-
-
     // =========================================
-    // SOCKET.IO REALTIME
+    // HIỂN THỊ CÔNG VIỆC CẦN CHÚ Ý
     // =========================================
 
-    function initTechnicalSocket() {
-        const token =
-            window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
+    function renderPriorityWorkList(rows) {
+        const container =
+            document.getElementById("priorityWorkList");
 
-        if (!token) {
-            console.warn("Không tìm thấy JWT cho Technical Socket.");
+        container.replaceChildren();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+            renderListEmpty(
+                container,
+                "clipboard-check",
+                "Chưa có công việc cần chú ý",
+                "Hiện tại bạn không có công việc đang chờ tiếp nhận hoặc xử lý."
+            );
+
             return;
         }
 
-        if (typeof window.io !== "function") {
-            console.warn("Không tải được Socket.IO client.");
-            return;
-        }
+        container.className = "divide-y divide-slate-100";
 
-        // Tránh tạo nhiều kết nối trên cùng trang.
-        if (window.technicalSocket) {
-            return;
-        }
-
-        const socket = window.io({
-            auth: { token }
-        });
-
-        window.technicalSocket = socket;
-
-        socket.on("connect", () => {
-            console.log(
-                "Kỹ thuật đã kết nối Socket.IO:",
-                socket.id
-            );
-        });
-
-        socket.on("connect_error", error => {
-            console.error(
-                "Technical Socket.IO lỗi:",
-                error.message
-            );
-        });
-
-        socket.on("notification:new", notification => {
-            console.log(
-                "Kỹ thuật nhận thông báo mới:",
-                notification
+        rows.forEach(item => {
+            const row = createElement(
+                "article",
+                "px-5 py-4 transition hover:bg-slate-50"
             );
 
-            window.dispatchEvent(
-                new CustomEvent("technical:notification", {
-                    detail: notification || {}
-                })
+            const topRow = createElement(
+                "div",
+                "flex items-start justify-between gap-3"
             );
+
+            const titleWrapper = createElement(
+                "div",
+                "min-w-0 flex-1"
+            );
+
+            const title = createElement(
+                "p",
+                "text-sm font-bold leading-5 text-slate-800",
+                item.TieuDe || "Yêu cầu sửa chữa"
+            );
+
+            const requestCode = createElement(
+                "p",
+                "mt-1 text-[11px] text-slate-400",
+                `Mã yêu cầu: ${item.MaYeuCau ?? "—"}`
+            );
+
+            titleWrapper.append(title, requestCode);
+
+            const priority = getPriorityInfo(
+                item.MucDoUuTien
+            );
+
+            const priorityBadge = createElement(
+                "span",
+                `shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${priority.className}`,
+                priority.label
+            );
+
+            topRow.append(titleWrapper, priorityBadge);
+
+            const location = createElement(
+                "p",
+                "mt-2 flex items-center gap-1.5 text-xs text-slate-500"
+            );
+
+            const locationIcon = document.createElement("i");
+
+            locationIcon.setAttribute(
+                "data-lucide",
+                "map-pin"
+            );
+
+            locationIcon.className =
+                "h-3.5 w-3.5 shrink-0";
+
+            const locationText = createElement(
+                "span",
+                "",
+                getWorkLocation(item)
+            );
+
+            location.append(locationIcon, locationText);
+
+            const bottomRow = createElement(
+                "div",
+                "mt-3 flex flex-wrap items-center justify-between gap-2"
+            );
+
+            const status = getWorkStatusInfo(
+                item.TrangThaiPhanCong
+            );
+
+            const statusBadge = createElement(
+                "span",
+                `rounded-full px-2.5 py-1 text-[10px] font-semibold ${status.className}`,
+                status.label
+            );
+
+            const requester = createElement(
+                "span",
+                "text-[11px] text-slate-400",
+                `Người yêu cầu: ${item.NguoiYeuCau || "Không xác định"}`
+            );
+
+            bottomRow.append(statusBadge, requester);
+
+            row.append(topRow, location, bottomRow);
+
+            container.appendChild(row);
         });
 
-        socket.on("disconnect", reason => {
-            console.log(
-                "Technical Socket.IO đã ngắt kết nối:",
-                reason
-            );
-        });
+        refreshIcons();
     }
 
 
-    // Nạp thông báo đã lưu và kết nối Socket.
-    updateNotificationBadge();
-    renderTechnicalNotifications();
-    initTechnicalSocket();
+    // =========================================
+    // HIỂN THỊ HOẠT ĐỘNG GẦN ĐÂY
+    // =========================================
+
+    function renderRecentActivityList(rows) {
+        const container =
+            document.getElementById("recentActivityList");
+
+        container.replaceChildren();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+            renderListEmpty(
+                container,
+                "history",
+                "Chưa có hoạt động gần đây",
+                "Các lần được phân công hoặc hoàn thành công việc sẽ hiển thị tại đây."
+            );
+
+            return;
+        }
+
+        container.className = "divide-y divide-slate-100";
+
+        rows.forEach(item => {
+            const isCompleted =
+                String(item.TrangThaiPhanCong || "").toUpperCase() === "HOAN_THANH";
+
+            const row = createElement(
+                "article",
+                "flex gap-3 px-5 py-4 transition hover:bg-slate-50"
+            );
+
+            const iconWrapper = createElement(
+                "div",
+                `mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                    isCompleted
+                        ? "bg-emerald-50 text-emerald-600"
+                        : "bg-blue-50 text-blue-600"
+                }`
+            );
+
+            const icon = document.createElement("i");
+
+            icon.setAttribute(
+                "data-lucide",
+                isCompleted ? "check-circle-2" : "clipboard-list"
+            );
+
+            icon.className = "h-4 w-4";
+
+            iconWrapper.appendChild(icon);
+
+            const content = createElement(
+                "div",
+                "min-w-0 flex-1"
+            );
+
+            const activityTitle = createElement(
+                "p",
+                "text-sm font-semibold text-slate-800",
+                item.HoatDong || (
+                    isCompleted
+                        ? "Hoàn thành công việc"
+                        : "Được phân công công việc"
+                )
+            );
+
+            const workTitle = createElement(
+                "p",
+                "mt-1 text-xs leading-5 text-slate-600",
+                item.TieuDe || "Yêu cầu sửa chữa"
+            );
+
+            const location = createElement(
+                "p",
+                "mt-1 text-[11px] text-slate-400",
+                getWorkLocation(item)
+            );
+
+            const date = createElement(
+                "p",
+                "mt-2 text-[10px] font-medium text-slate-400",
+                formatDashboardDate(item.NgayHoatDong)
+            );
+
+            content.append(
+                activityTitle,
+                workTitle,
+                location,
+                date
+            );
+
+            row.append(iconWrapper, content);
+
+            container.appendChild(row);
+        });
+
+        refreshIcons();
+    }
 
 
     // =========================================
-    // DASHBOARD DATA
+    // HIỂN THỊ THÔNG TIN KỸ THUẬT VIÊN
     // =========================================
 
-    /*
-        Hiện chưa kết nối API Dashboard Kỹ thuật.
+    function renderTechnicianInfo(technician = {}) {
+        const name =
+            technician.HoTen ||
+            "Nhân viên kỹ thuật";
 
-        Không tự tạo số liệu giả và không gọi route chưa xác nhận.
+        const email =
+            technician.Email ||
+            technician.EmailTaiKhoan ||
+            "Tài khoản kỹ thuật";
 
-        Các ID thống kê đã được chuẩn bị:
-        - assignedCount
-        - pendingCount
-        - inProgressCount
-        - completedCount
+        document.getElementById("technicianName").textContent =
+            name;
 
-        Các khu vực dữ liệu:
-        - priorityWorkList
-        - recentActivityList
+        document.getElementById("dropdownTechnicianName").textContent =
+            name;
 
-        Khi database và API hoàn thiện, có thể cập nhật dữ liệu
-        thông qua window.renderTechnicalDashboard().
-    */
+        document.getElementById("dropdownTechnicianEmail").textContent =
+            email;
+
+        document.getElementById("greetingName").textContent =
+            name;
+    }
 
 
     // =========================================
-    // HÀM CẬP NHẬT THỐNG KÊ DASHBOARD
+    // HÀM CẬP NHẬT TOÀN BỘ DASHBOARD
+    // CẤU TRÚC KHỚP VỚI home.js
     // =========================================
 
     window.renderTechnicalDashboard = function(data = {}) {
         const stats = data.stats || {};
 
-        const formatCount = value => {
-            if (value === undefined || value === null) {
-                return "—";
-            }
-
-            return Number(value).toLocaleString("vi-VN");
-        };
-
+        // 1. Thống kê công việc
         document.getElementById("assignedCount").textContent =
             formatCount(stats.assigned);
 
@@ -1701,12 +1925,150 @@
 
         document.getElementById("completedCount").textContent =
             formatCount(stats.completed);
+
+        // 2. Thông tin kỹ thuật viên
+        renderTechnicianInfo(data.technician || {});
+
+        // 3. Công việc cần chú ý
+        renderPriorityWorkList(data.priorityWorkList || []);
+
+        // 4. Hoạt động gần đây
+        renderRecentActivityList(data.recentActivityList || []);
+
+        // 5. Khu vực được phân công
+        document.getElementById("assignedArea").textContent =
+            data.assignedArea ||
+            "Chưa có khu vực được phân công";
+
+        // 6. Tóm tắt trạng thái công việc
+        document.getElementById("workSummary").textContent =
+            data.workSummary ||
+            "Chưa có dữ liệu công việc";
     };
+
+
+    // =========================================
+    // LOAD DASHBOARD TỪ API home.js
+    // =========================================
+
+    async function loadTechnicalDashboard() {
+        const token = getTechnicalToken();
+
+        if (!token) {
+            console.error("Không tìm thấy JWT đăng nhập.");
+
+            renderListEmpty(
+                document.getElementById("priorityWorkList"),
+                "alert-circle",
+                "Không tìm thấy phiên đăng nhập",
+                "Vui lòng đăng nhập lại để xem dữ liệu Dashboard."
+            );
+
+            renderListEmpty(
+                document.getElementById("recentActivityList"),
+                "alert-circle",
+                "Không tìm thấy phiên đăng nhập",
+                "Vui lòng đăng nhập lại để xem hoạt động gần đây."
+            );
+
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                TECHNICAL_HOME_API,
+                {
+                    method: "GET",
+
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/json"
+                    },
+
+                    cache: "no-store"
+                }
+            );
+
+            // Kiểm tra đăng nhập và phân quyền
+            if (
+                response.status === 401 ||
+                response.status === 403
+            ) {
+                throw new Error(
+                    "Phiên đăng nhập không hợp lệ hoặc tài khoản không có quyền truy cập."
+                );
+            }
+
+            // Kiểm tra kiểu dữ liệu backend trả về
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error(
+                    "API không trả về JSON. Hãy kiểm tra route home.js và cấu hình app.js."
+                );
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message ||
+                    `Không tải được Dashboard. HTTP ${response.status}.`
+                );
+            }
+
+            // home.js trả dữ liệu bên trong thuộc tính data
+            const dashboardData = result.data || {};
+
+            // Đổ dữ liệu lên giao diện
+            window.renderTechnicalDashboard(dashboardData);
+
+            console.log(
+                "Đã tải Dashboard kỹ thuật thành công.",
+                dashboardData
+            );
+
+        } catch (error) {
+            console.error(
+                "Lỗi tải Dashboard kỹ thuật:",
+                error
+            );
+
+            document.getElementById("assignedCount").textContent = "—";
+            document.getElementById("pendingCount").textContent = "—";
+            document.getElementById("inProgressCount").textContent = "—";
+            document.getElementById("completedCount").textContent = "—";
+
+            document.getElementById("assignedArea").textContent =
+                "Không tải được dữ liệu";
+
+            document.getElementById("workSummary").textContent =
+                "Không tải được dữ liệu";
+
+            renderListEmpty(
+                document.getElementById("priorityWorkList"),
+                "alert-circle",
+                "Không tải được công việc",
+                error.message ||
+                "Đã xảy ra lỗi khi kết nối API."
+            );
+
+            renderListEmpty(
+                document.getElementById("recentActivityList"),
+                "alert-circle",
+                "Không tải được hoạt động",
+                "Hãy kiểm tra kết nối API Dashboard kỹ thuật."
+            );
+        }
+    }
 
 
     // =========================================
     // INITIALIZE
     // =========================================
+
+    loadTechnicalDashboard();
 
     console.log("Technical Dashboard đã khởi tạo.");
 </script>

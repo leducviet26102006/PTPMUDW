@@ -12,7 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+    <!-- GIAO DIỆN DÙNG CHUNG -->
     <link rel="stylesheet" href="./resident-theme.css" />
+    <script src="./resident-theme.js" defer></script>
 
     <!-- XÁC THỰC JWT VÀ KIỂM TRA QUYỀN CƯ DÂN -->
     <script src="/shared/auth.js"></script>
@@ -69,7 +71,7 @@
         }
 
         .muted {
-            color: var(--rt-muted);
+            color: var(--rt-muted, #64748b);
         }
 
         /* ACCOUNT MENU */
@@ -177,6 +179,169 @@
             cursor: wait;
         }
 
+        /* ==============================
+           THÔNG BÁO CƯ DÂN
+        ============================== */
+
+        .notification-menu {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .notification-trigger {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--rt-muted, #64748b);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .notification-trigger:hover,
+        .notification-trigger[aria-expanded="true"] {
+            background: var(--rt-accent-soft, #f5f3ff);
+            color: var(--rt-accent, #6d28d9);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--rt-topbar, var(--rt-surface, #fff));
+            border-radius: 999px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            line-height: 1;
+            font-weight: 800;
+            z-index: 2;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 360px;
+            max-width: calc(100vw - 24px);
+            overflow: hidden;
+            border: 1px solid var(--rt-border, #e2e8f0);
+            border-radius: 16px;
+            background: var(--rt-surface, #fff);
+            color: var(--rt-text, #17233b);
+            box-shadow: 0 15px 40px rgba(0,0,0,.16);
+            z-index: 120;
+        }
+
+        .notification-dropdown.hidden {
+            display: none !important;
+        }
+
+        .notification-header {
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--rt-border, #e2e8f0);
+        }
+
+        .notification-heading {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .notification-summary {
+            margin-top: 4px;
+            color: var(--rt-muted, #64748b);
+            font-size: 11px;
+        }
+
+        .notification-mark-all {
+            padding: 5px 0;
+            border: 0;
+            background: transparent;
+            color: var(--rt-accent, #6d28d9);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .notification-mark-all:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+
+        .notification-list {
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: block;
+            width: 100%;
+            padding: 13px 16px;
+            border: 0;
+            border-bottom: 1px solid var(--rt-border, #e2e8f0);
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .notification-item:hover {
+            background: var(--rt-surface-2, #f8fafc);
+        }
+
+        .notification-item.unread {
+            background: var(--rt-accent-soft, #f5f3ff);
+        }
+
+        .notification-item-title {
+            display: block;
+            font-size: 12px;
+            line-height: 1.45;
+            font-weight: 800;
+        }
+
+        .notification-item-message {
+            display: block;
+            margin-top: 5px;
+            color: var(--rt-muted, #64748b);
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-item-time {
+            display: block;
+            margin-top: 7px;
+            color: var(--rt-muted, #64748b);
+            font-size: 10px;
+        }
+
+        .notification-empty {
+            padding: 30px 16px;
+            text-align: center;
+            color: var(--rt-muted, #64748b);
+            font-size: 12px;
+        }
+
         /* SETTINGS CONTENT */
 
         .content {
@@ -198,6 +363,7 @@
             font-size: clamp(24px, 3vw, 30px);
             letter-spacing: -.04em;
             font-weight: 800;
+            color: var(--rt-text);
         }
 
         .intro {
@@ -221,6 +387,7 @@
             border-radius: 16px;
             box-shadow: var(--rt-shadow);
             padding: 22px;
+            color: var(--rt-text);
         }
 
         .settings-panel + .settings-panel {
@@ -249,6 +416,7 @@
             margin: 0;
             font-size: 14px;
             font-weight: 800;
+            color: var(--rt-text);
         }
 
         .panel-desc {
@@ -407,6 +575,7 @@
         .custom-color-row label {
             font-size: 12px;
             font-weight: 700;
+            color: var(--rt-text);
         }
 
         .custom-color-row small {
@@ -463,6 +632,7 @@
         }
 
         .preview-stat-value {
+            color: var(--rt-text);
             font-size: 25px;
             font-weight: 800;
             margin-top: 6px;
@@ -613,6 +783,13 @@
                 width: min(330px, calc(100vw - 24px));
             }
 
+            .notification-dropdown {
+                position: fixed;
+                top: 72px;
+                right: 12px;
+                width: min(360px, calc(100vw - 24px));
+            }
+
             .content {
                 padding: 22px 14px;
             }
@@ -627,27 +804,40 @@
 <body>
 <div class="app-layout">
 
-    <!-- SIDEBAR: GIỐNG DASHBOARD -->
+    <!-- ==============================
+         SIDEBAR
+    ============================== -->
+
     <aside class="w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 flex flex-col"
            data-resident-sidebar>
 
         <!-- LOGO -->
         <div class="p-6 border-b border-slate-100">
             <div class="flex items-center gap-3">
+
                 <div class="w-11 h-11 rounded-2xl flex items-center justify-center"
                      style="background:var(--rt-accent-soft);color:var(--rt-accent)">
+
                     <i data-lucide="building-2" class="w-6 h-6"></i>
+
                 </div>
 
                 <div>
-                    <h1 class="font-bold text-slate-900 text-sm">BUILDING</h1>
-                    <p class="text-xs" style="color:var(--rt-accent)">Resident Portal</p>
+                    <h1 class="font-bold text-slate-900 text-sm">
+                        BUILDING
+                    </h1>
+
+                    <p class="text-xs" style="color:var(--rt-accent)">
+                        Resident Portal
+                    </p>
                 </div>
+
             </div>
         </div>
 
         <!-- MENU CHÍNH -->
         <div class="px-4 py-5 flex-1">
+
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-3 mb-3">
                 Menu chính
             </p>
@@ -656,39 +846,51 @@
 
                 <a href="./Dashboard.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     Tổng quan
+
                 </a>
 
                 <a href="./Profile.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+
                     <i data-lucide="user-round" class="w-5 h-5"></i>
                     Hồ sơ cá nhân
+
                 </a>
 
                 <a href="./Invoices.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+
                     <i data-lucide="receipt" class="w-5 h-5"></i>
                     Hóa đơn
+
                 </a>
 
                 <a href="./Vehicles.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+
                     <i data-lucide="car-front" class="w-5 h-5"></i>
                     Phương tiện
+
                 </a>
 
                 <a href="./Maintenance.html"
                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-500 hover:bg-slate-50 text-sm">
+
                     <i data-lucide="wrench" class="w-5 h-5"></i>
                     Bảo trì &amp; sửa chữa
+
                 </a>
 
                 <a href="./Setting.html"
                    class="active flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm"
                    aria-current="page">
+
                     <i data-lucide="settings" class="w-5 h-5"></i>
                     Cài đặt
+
                 </a>
 
             </nav>
@@ -696,49 +898,118 @@
 
         <!-- TÀI KHOẢN CUỐI SIDEBAR -->
         <div class="p-4 border-t border-slate-100">
+
             <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
 
                 <div class="w-10 h-10 rounded-full flex items-center justify-center"
                      style="background:var(--rt-accent-soft);color:var(--rt-accent)">
+
                     <i data-lucide="user-round" class="w-5 h-5"></i>
+
                 </div>
 
                 <div class="min-w-0">
-                    <p id="sidebarName" class="text-sm font-semibold truncate">
+
+                    <p id="sidebarName"
+                       class="text-sm font-semibold truncate">
                         Cư dân
                     </p>
 
                     <p class="text-xs text-slate-400">
                         Tài khoản
                     </p>
+
                 </div>
 
             </div>
         </div>
+
     </aside>
 
-    <!-- MAIN -->
+    <!-- ==============================
+         MAIN
+    ============================== -->
+
     <main class="app-main">
 
         <!-- TOPBAR -->
         <header class="topbar" data-resident-topbar>
 
             <div>
-                <p class="text-xs muted">Resident Portal</p>
-                <h2 class="font-bold text-base mt-1">Cài đặt giao diện</h2>
+                <p class="text-xs muted">
+                    Resident Portal
+                </p>
+
+                <h2 class="font-bold text-base mt-1">
+                    Cài đặt giao diện
+                </h2>
             </div>
 
             <div class="flex items-center gap-5">
 
-                <!-- THÔNG BÁO -->
-                <button type="button"
-                        class="relative text-slate-400 hover:text-white"
-                        aria-label="Thông báo">
-                    <i data-lucide="bell" size="22"></i>
-                    <span class="absolute -top-2 -right-2 w-3 h-3 rounded-full bg-red-500"></span>
-                </button>
+                <!-- ==============================
+                     THÔNG BÁO CƯ DÂN
+                ============================== -->
 
-                <!-- MENU TÀI KHOẢN -->
+                <div class="notification-menu">
+
+                    <button type="button"
+                            id="notificationButton"
+                            class="notification-trigger"
+                            aria-label="Thông báo"
+                            aria-expanded="false"
+                            aria-controls="notificationDropdown">
+
+                        <i data-lucide="bell" size="22"></i>
+
+                        <span id="notificationBadge"
+                              class="notification-badge"></span>
+
+                    </button>
+
+                    <section id="notificationDropdown"
+                             class="notification-dropdown hidden"
+                             aria-label="Danh sách thông báo">
+
+                        <div class="notification-header">
+
+                            <div>
+                                <p class="notification-heading">
+                                    Thông báo
+                                </p>
+
+                                <p id="notificationSummary"
+                                   class="notification-summary">
+                                    Bạn chưa có thông báo mới
+                                </p>
+                            </div>
+
+                            <button id="markAllNotificationsRead"
+                                    type="button"
+                                    class="notification-mark-all">
+
+                                Đánh dấu đã đọc
+
+                            </button>
+
+                        </div>
+
+                        <div id="notificationList"
+                             class="notification-list">
+
+                            <div class="notification-empty">
+                                Chưa có thông báo
+                            </div>
+
+                        </div>
+
+                    </section>
+                </div>
+
+                <!-- ==============================
+                     MENU TÀI KHOẢN
+                ============================== -->
+
                 <div class="account-menu">
 
                     <button type="button"
@@ -752,33 +1023,43 @@
                         </div>
 
                         <div class="account-trigger-copy">
-                            <p id="headerName" class="font-bold text-base">
+
+                            <p id="headerName"
+                               class="font-bold text-base">
                                 Cư dân
                             </p>
 
                             <p class="text-sm muted">
                                 Cư dân
                             </p>
+
                         </div>
 
                         <i data-lucide="chevron-down"
                            class="account-chevron muted"
                            size="20"></i>
+
                     </button>
 
                     <!-- DROPDOWN -->
-                    <div id="accountDropdown" class="account-dropdown hidden">
+                    <div id="accountDropdown"
+                         class="account-dropdown hidden">
 
                         <div class="account-info">
 
                             <div class="flex items-center gap-4">
 
-                                <div class="account-avatar" style="width:80px;height:80px">
+                                <div class="account-avatar"
+                                     style="width:80px;height:80px">
+
                                     <i data-lucide="user-round" size="40"></i>
+
                                 </div>
 
                                 <div class="min-w-0">
-                                    <p id="accountName" class="text-xl font-bold">
+
+                                    <p id="accountName"
+                                       class="text-xl font-bold">
                                         Cư dân
                                     </p>
 
@@ -786,6 +1067,7 @@
                                        class="text-sm muted mt-1 break-all">
                                         Tài khoản cư dân
                                     </p>
+
                                 </div>
 
                             </div>
@@ -793,12 +1075,19 @@
                             <span class="account-role">
                                 Cư dân
                             </span>
+
                         </div>
 
                         <!-- CÀI ĐẶT TÀI KHOẢN -->
-                        <a href="./Setting.html" class="account-menu-item">
-                            <i data-lucide="settings" size="25" class="muted"></i>
+                        <a href="./Profile.html"
+                           class="account-menu-item">
+
+                            <i data-lucide="settings"
+                               size="25"
+                               class="muted"></i>
+
                             <span>Cài đặt tài khoản</span>
+
                         </a>
 
                         <!-- ĐĂNG XUẤT -->
@@ -807,18 +1096,26 @@
                                 class="account-menu-item logout">
 
                             <i data-lucide="log-out" size="25"></i>
+
                             <span>Đăng xuất</span>
+
                         </button>
 
                     </div>
                 </div>
+
             </div>
         </header>
 
-        <!-- SETTINGS CONTENT -->
+        <!-- ==============================
+             SETTINGS CONTENT
+        ============================== -->
+
         <div class="content" data-resident-content>
 
-            <div class="eyebrow">Tùy chỉnh trải nghiệm</div>
+            <div class="eyebrow">
+                Tùy chỉnh trải nghiệm
+            </div>
 
             <h1 class="page-title">
                 Cài đặt giao diện
@@ -844,6 +1141,7 @@
                             </div>
 
                             <div>
+
                                 <h2 class="panel-title">
                                     Chế độ hiển thị
                                 </h2>
@@ -851,6 +1149,7 @@
                                 <p class="panel-desc">
                                     Chọn giao diện sáng hoặc tối cho cổng thông tin cư dân.
                                 </p>
+
                             </div>
 
                         </div>
@@ -863,6 +1162,7 @@
                                     aria-pressed="false">
 
                                 <div class="theme-preview dark-preview">
+
                                     <div class="mock-sidebar"></div>
 
                                     <div class="mock-content">
@@ -870,12 +1170,17 @@
                                         <div class="mock-card"></div>
                                         <div class="mock-card"></div>
                                     </div>
+
                                 </div>
 
                                 <div class="theme-caption">
+
                                     <span>Giao diện tối</span>
+
                                     <i class="fa-solid fa-circle-check selected-check"></i>
+
                                 </div>
+
                             </button>
 
                             <button class="theme-option"
@@ -884,6 +1189,7 @@
                                     aria-pressed="false">
 
                                 <div class="theme-preview light-preview">
+
                                     <div class="mock-sidebar"></div>
 
                                     <div class="mock-content">
@@ -891,12 +1197,17 @@
                                         <div class="mock-card"></div>
                                         <div class="mock-card"></div>
                                     </div>
+
                                 </div>
 
                                 <div class="theme-caption">
+
                                     <span>Giao diện sáng</span>
+
                                     <i class="fa-solid fa-circle-check selected-check"></i>
+
                                 </div>
+
                             </button>
 
                         </div>
@@ -912,6 +1223,7 @@
                             </div>
 
                             <div>
+
                                 <h2 class="panel-title">
                                     Màu chủ đạo
                                 </h2>
@@ -919,6 +1231,7 @@
                                 <p class="panel-desc">
                                     Chọn màu nhấn cho nút bấm, liên kết và mục đang được chọn.
                                 </p>
+
                             </div>
 
                         </div>
@@ -931,7 +1244,9 @@
                                     style="--swatch:#9b5cff"
                                     aria-label="Tím"
                                     aria-pressed="false">
+
                                 <i class="fa-solid fa-check"></i>
+
                             </button>
 
                             <button class="accent-option"
@@ -940,7 +1255,9 @@
                                     style="--swatch:#3b82f6"
                                     aria-label="Xanh dương"
                                     aria-pressed="false">
+
                                 <i class="fa-solid fa-check"></i>
+
                             </button>
 
                             <button class="accent-option"
@@ -949,7 +1266,9 @@
                                     style="--swatch:#10b981"
                                     aria-label="Xanh lá"
                                     aria-pressed="false">
+
                                 <i class="fa-solid fa-check"></i>
+
                             </button>
 
                             <button class="accent-option"
@@ -958,7 +1277,9 @@
                                     style="--swatch:#f59e0b"
                                     aria-label="Cam"
                                     aria-pressed="false">
+
                                 <i class="fa-solid fa-check"></i>
+
                             </button>
 
                             <button class="accent-option"
@@ -967,7 +1288,9 @@
                                     style="--swatch:#0d9488"
                                     aria-label="Xanh teal"
                                     aria-pressed="false">
+
                                 <i class="fa-solid fa-check"></i>
+
                             </button>
 
                         </div>
@@ -975,6 +1298,7 @@
                         <div class="custom-color-row">
 
                             <div>
+
                                 <label for="customAccent">
                                     Màu tùy chỉnh
                                 </label>
@@ -982,6 +1306,7 @@
                                 <small>
                                     Tự chọn màu nhấn theo sở thích.
                                 </small>
+
                             </div>
 
                             <input id="customAccent"
@@ -989,6 +1314,7 @@
                                    data-custom-accent
                                    value="#9b5cff"
                                    aria-label="Chọn màu chủ đạo tùy chỉnh" />
+
                         </div>
 
                     </div>
@@ -1004,6 +1330,7 @@
                         <div class="preview-head">
 
                             <div>
+
                                 <h2 class="panel-title">
                                     Xem trước
                                 </h2>
@@ -1011,6 +1338,7 @@
                                 <p class="panel-desc">
                                     Minh họa màu sắc đang chọn.
                                 </p>
+
                             </div>
 
                             <span class="preview-pill">
@@ -1040,6 +1368,7 @@
                         </div>
 
                         <div class="preview-actions">
+
                             <button class="preview-button" type="button">
                                 Xem chi tiết
                             </button>
@@ -1047,20 +1376,25 @@
                             <button class="preview-button secondary" type="button">
                                 Thông tin
                             </button>
+
                         </div>
 
                         <div class="status-line">
 
                             <span>
                                 Chế độ:
-                                <strong data-current-theme style="color:var(--rt-text)">
+
+                                <strong data-current-theme
+                                        style="color:var(--rt-text)">
                                     Tối
                                 </strong>
                             </span>
 
                             <span>
                                 Màu:
-                                <strong data-current-accent style="color:var(--rt-accent)">
+
+                                <strong data-current-accent
+                                        style="color:var(--rt-accent)">
                                     Purple
                                 </strong>
                             </span>
@@ -1068,12 +1402,14 @@
                         </div>
 
                         <div class="note">
+
                             <i class="fa-solid fa-circle-info"
                                style="color:var(--rt-accent);margin-right:6px"></i>
 
                             Thay đổi được lưu tự động trên trình duyệt này.
                             Khi mở các trang Resident khác, giao diện sẽ dùng cài đặt đã lưu
                             nếu trang đó đã được liên kết với bộ theme chung.
+
                         </div>
 
                     </div>
@@ -1088,6 +1424,7 @@
                             </div>
 
                             <div>
+
                                 <h2 class="panel-title">
                                     Khôi phục mặc định
                                 </h2>
@@ -1095,6 +1432,7 @@
                                 <p class="panel-desc">
                                     Trở về giao diện tối và màu tím ban đầu.
                                 </p>
+
                             </div>
 
                         </div>
@@ -1107,6 +1445,7 @@
                                style="margin-right:7px"></i>
 
                             Khôi phục cài đặt
+
                         </button>
 
                     </div>
@@ -1122,26 +1461,43 @@
     </main>
 </div>
 
-<!-- NẠP THEME JS MỘT LẦN DUY NHẤT -->
-<script src="./resident-theme.js"></script>
+<!-- ==============================
+     SOCKET.IO VÀ THÔNG BÁO DÙNG CHUNG
+     Mỗi trang chỉ nạp một lần.
+============================== -->
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="./residentNotifications.js"></script>
+<script src="./residentSocket.js"></script>
+
+<!-- ==============================
+     SETTING PAGE SCRIPT
+============================== -->
 
 <script>
     lucide.createIcons();
 
     // =================================
-    // GỬI API BẰNG JWT TOKEN
+    // 1. GỬI API BẰNG JWT TOKEN
     // =================================
 
     async function residentApiFetch(url, options = {}) {
-        const token = Auth.getToken();
+        const token =
+            window.Auth?.getToken?.() ||
+            sessionStorage.getItem("qltn_access_token");
 
         if (!token) {
-            Auth.logout();
-            throw new Error("Không tìm thấy access token. Vui lòng đăng nhập lại.");
+            window.Auth?.logout?.();
+
+            throw new Error(
+                "Không tìm thấy access token. Vui lòng đăng nhập lại."
+            );
         }
 
         const headers = new Headers(options.headers || {});
+
         headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Accept", "application/json");
 
         const response = await fetch(url, {
             ...options,
@@ -1150,15 +1506,18 @@
         });
 
         if (response.status === 401) {
-            Auth.logout();
-            throw new Error("Access token không hợp lệ hoặc đã hết hạn.");
+            window.Auth?.logout?.();
+
+            throw new Error(
+                "Access token không hợp lệ hoặc đã hết hạn."
+            );
         }
 
         return response;
     }
 
     // =================================
-    // ACCOUNT MENU
+    // 2. ACCOUNT MENU
     // =================================
 
     const accountMenuButton =
@@ -1172,12 +1531,20 @@
 
     function openAccountMenu() {
         accountDropdown.classList.remove("hidden");
-        accountMenuButton.setAttribute("aria-expanded", "true");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "true"
+        );
     }
 
     function closeAccountMenu() {
         accountDropdown.classList.add("hidden");
-        accountMenuButton.setAttribute("aria-expanded", "false");
+
+        accountMenuButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
     }
 
     accountMenuButton.addEventListener("click", function(event) {
@@ -1193,7 +1560,7 @@
         }
     });
 
-    // Bấm ra ngoài thì đóng menu
+    // Bấm ra ngoài thì đóng menu.
     document.addEventListener("click", function(event) {
         if (
             !accountMenuButton.contains(event.target) &&
@@ -1203,7 +1570,7 @@
         }
     });
 
-    // Nhấn Escape thì đóng menu
+    // Nhấn Escape thì đóng menu.
     document.addEventListener("keydown", function(event) {
         if (event.key === "Escape") {
             closeAccountMenu();
@@ -1211,37 +1578,47 @@
     });
 
     // =================================
-    // LOAD RESIDENT INFORMATION
+    // 3. LOAD RESIDENT INFORMATION
     // =================================
 
     async function loadResidentAccount() {
         try {
-            const response = await residentApiFetch("/api/resident/profile", {
-                method: "GET"
-            });
+            const response = await residentApiFetch(
+                "/api/resident/profile",
+                {
+                    method: "GET"
+                }
+            );
 
             const contentType =
                 response.headers.get("content-type") || "";
 
             if (!contentType.includes("application/json")) {
-                throw new Error("Máy chủ không trả về JSON.");
+                throw new Error(
+                    "Máy chủ không trả về JSON."
+                );
             }
 
             const result = await response.json();
 
             if (!response.ok || !result.success) {
                 throw new Error(
-                    result.message || "Không lấy được thông tin cư dân."
+                    result.message ||
+                    "Không lấy được thông tin cư dân."
                 );
             }
 
             const resident = result.data?.resident || {};
 
             const residentName =
-                resident.HoTen || resident.hoTen || "Cư dân";
+                resident.HoTen ||
+                resident.hoTen ||
+                "Cư dân";
 
             const residentEmail =
-                resident.Email || resident.email || "Tài khoản cư dân";
+                resident.Email ||
+                resident.email ||
+                "Tài khoản cư dân";
 
             document.getElementById("headerName").textContent =
                 residentName;
@@ -1256,34 +1633,54 @@
                 residentName;
 
         } catch (error) {
-            console.error("Lỗi tải thông tin cư dân:", error);
+            console.error(
+                "Lỗi tải thông tin cư dân:",
+                error
+            );
         }
     }
 
     // =================================
-    // LOGOUT BẰNG JWT
+    // 4. LOGOUT BẰNG JWT
     // =================================
 
-    function logoutResident() {
-        const confirmed = confirm(
-            "Bạn có chắc chắn muốn đăng xuất không?"
-        );
+   // =================================
+// ĐĂNG XUẤT RESIDENT
+// =================================
 
-        if (!confirmed) {
-            return;
-        }
+document.getElementById("logoutBtn")?.addEventListener("click", function(event) {
+    event.preventDefault();
 
-        // Xóa qltn_access_token và qltn_user.
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn đăng xuất không?"
+    );
+
+    if (!confirmed) return;
+
+    try {
         Auth.logout();
+    } catch (error) {
+        console.error("Lỗi đăng xuất:", error);
+
+        // Dự phòng nếu Auth.logout() gặp lỗi.
+        sessionStorage.removeItem("qltn_access_token");
+        sessionStorage.removeItem("qltn_user");
+
+        window.location.replace("/");
+    }
+});
+
+    // =================================
+    // 5. KHỞI TẠO TRANG
+    // =================================
+
+    async function initializeSettingPage() {
+        await loadResidentAccount();
+
+        lucide.createIcons();
     }
 
-    logoutBtn.addEventListener("click", logoutResident);
-
-    // =================================
-    // INITIALIZE
-    // =================================
-
-    loadResidentAccount();
+    initializeSettingPage();
 </script>
 
 </body>

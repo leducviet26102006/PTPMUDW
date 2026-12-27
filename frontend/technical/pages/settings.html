@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QLTN | Cài đặt</title>
+    <title>QLTN | Cài đặt kỹ thuật</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -32,18 +31,18 @@
     <link rel="stylesheet" href="/css/theme.css">
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- XÁC THỰC JWT - ROLE 3: KỸ THUẬT -->
+    <!-- XÁC THỰC ROLE 3: KỸ THUẬT -->
     <script src="/shared/auth.js"></script>
     <script>
         Auth.checkRole(3);
 
-        // Khôi phục trạng thái sidebar trước khi hiển thị trang.
         try {
-            const savedSidebarState =
-                localStorage.getItem("qltn_technical_sidebar_collapsed");
-
-            if (savedSidebarState === "1" || savedSidebarState === "true") {
-                document.documentElement.classList.add("sidebar-state-collapsed");
+            if (
+                localStorage.getItem("qltn_technical_sidebar_collapsed") === "1"
+            ) {
+                document.documentElement.classList.add(
+                    "sidebar-state-collapsed"
+                );
             }
         } catch (error) {
             console.warn("Không khôi phục được sidebar:", error);
@@ -59,6 +58,7 @@
         :root {
             --sidebar-width: 240px;
             --sidebar-collapsed-width: 76px;
+            --brand-primary: #24539a;
         }
 
         html {
@@ -163,7 +163,7 @@
             flex: 0 0 auto;
         }
 
-        /* PANELS */
+        /* PANEL */
 
         .panel {
             background: #fff;
@@ -172,181 +172,31 @@
             box-shadow: 0 1px 2px rgba(15,23,42,.035);
         }
 
-        .section-heading {
+        .panel-heading {
             display: flex;
-            align-items: center;
-            gap: 9px;
-            color: #1e293b;
-            font-size: 14px;
-            font-weight: 750;
+            align-items: flex-start;
+            gap: 13px;
         }
 
-        .section-heading svg {
-            width: 19px;
-            height: 19px;
-            color: #24539a;
-        }
-
-        /* SETTINGS ROW */
-
-        .setting-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 18px 20px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .setting-row:last-child {
-            border-bottom: 0;
-        }
-
-        .setting-icon {
-            width: 42px;
-            height: 42px;
+        .panel-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
             display: grid;
             place-items: center;
-            flex: 0 0 auto;
-            border-radius: 12px;
+            border-radius: 13px;
             background: #eff6ff;
             color: #24539a;
         }
 
-        .setting-description {
-            margin-top: 5px;
-            color: #94a3b8;
-            font-size: 11px;
-            line-height: 1.6;
+        /* ACCOUNT MENU */
+
+        .account-menu {
+            display: none;
         }
 
-        /* SWITCH */
-
-        .switch {
-            position: relative;
-            display: inline-flex;
-            width: 46px;
-            height: 26px;
-            flex: 0 0 auto;
-            align-items: center;
-            border: 0;
-            border-radius: 999px;
-            background: #cbd5e1;
-            padding: 3px;
-            cursor: pointer;
-            transition: background .2s ease;
-        }
-
-        .switch[aria-checked="true"] {
-            background: #24539a;
-        }
-
-        .switch-thumb {
+        .account-menu.open {
             display: block;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 1px 3px rgba(15,23,42,.2);
-            transform: translateX(0);
-            transition: transform .2s ease;
-        }
-
-        .switch[aria-checked="true"] .switch-thumb {
-            transform: translateX(20px);
-        }
-
-        .switch:focus-visible {
-            outline: 2px solid #3b82f6;
-            outline-offset: 3px;
-        }
-
-        /* ACCOUNT INFO */
-
-        .account-info {
-            padding: 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 13px;
-            background: #fff;
-        }
-
-        .info-label {
-            color: #94a3b8;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .info-value {
-            margin-top: 7px;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 650;
-            line-height: 1.55;
-            overflow-wrap: anywhere;
-        }
-
-        /* BUTTONS */
-
-        .secondary-button {
-            min-height: 40px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #fff;
-            padding: 8px 13px;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 650;
-            cursor: pointer;
-            transition: background .15s ease;
-            text-decoration: none;
-        }
-
-        .secondary-button:hover {
-            background: #f8fafc;
-        }
-
-        .danger-button {
-            min-height: 40px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            border: 1px solid #fecaca;
-            border-radius: 10px;
-            background: #fff;
-            padding: 8px 13px;
-            color: #dc2626;
-            font-size: 12px;
-            font-weight: 650;
-            cursor: pointer;
-            transition: background .15s ease;
-        }
-
-        .danger-button:hover {
-            background: #fef2f2;
-        }
-
-        /* STATUS */
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border-radius: 999px;
-            background: #ecfdf5;
-            padding: 6px 11px;
-            color: #047857;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .status-badge.inactive {
-            background: #fef2f2;
-            color: #b91c1c;
         }
 
         /* NOTIFICATION */
@@ -419,27 +269,6 @@
             border-bottom: 1px solid #e2e8f0;
         }
 
-        .notification-summary {
-            margin-top: 4px;
-            color: #94a3b8;
-            font-size: 11px;
-        }
-
-        .notification-mark-all {
-            border: 0;
-            background: transparent;
-            color: #24539a;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-
-        .notification-mark-all:disabled {
-            opacity: .45;
-            cursor: default;
-        }
-
         .notification-list {
             max-height: 360px;
             overflow-y: auto;
@@ -455,7 +284,6 @@
             color: #1e293b;
             text-align: left;
             cursor: pointer;
-            transition: background .15s;
         }
 
         .notification-item:hover {
@@ -496,42 +324,184 @@
             font-size: 12px;
         }
 
-        /* ACCOUNT MENU */
+        /* PASSWORD FORM */
 
-        .account-menu {
-            display: none;
+        .form-input {
+            width: 100%;
+            height: 46px;
+            border: 1px solid #cbd5e1;
+            border-radius: 11px;
+            padding: 0 14px;
+            padding-right: 44px;
+            background: #fff;
+            color: #1e293b;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
         }
 
-        .account-menu.open {
-            display: block;
+        .form-input:focus {
+            border-color: #24539a;
+            box-shadow: 0 0 0 3px rgba(36,83,154,.12);
         }
 
-        /* MESSAGE */
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
 
-        .page-message {
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 11px;
+            background: #24539a;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .primary-button:hover {
+            background: #173f7d;
+        }
+
+        .primary-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .status-message {
             display: none;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 13px 15px;
+            padding: 11px 13px;
+            border-radius: 10px;
             font-size: 12px;
-            line-height: 1.6;
+            line-height: 1.5;
         }
 
-        .page-message.show {
+        .status-message.show {
             display: block;
         }
 
-        .page-message.success {
-            border-color: #a7f3d0;
+        .status-message.success {
             background: #ecfdf5;
+            border: 1px solid #a7f3d0;
             color: #047857;
         }
 
-        .page-message.warning {
-            border-color: #fde68a;
-            background: #fffbeb;
-            color: #92400e;
+        .status-message.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
         }
+
+        /* THEME */
+
+        .theme-option {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 14px;
+            background: #fff;
+            text-align: left;
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .theme-option:hover {
+            border-color: #93c5fd;
+        }
+
+        .theme-option.selected {
+            border-color: #24539a;
+            background: #eff6ff;
+            box-shadow: 0 0 0 2px rgba(36,83,154,.08);
+        }
+
+        .theme-dark {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .main-area {
+            background: #0f172a;
+        }
+
+        .theme-dark header {
+            background: rgba(15,23,42,.94);
+            border-color: #334155;
+        }
+
+        .theme-dark header p,
+        .theme-dark .page-heading,
+        .theme-dark .panel h2,
+        .theme-dark .panel h3 {
+            color: #e2e8f0;
+        }
+
+        .theme-dark .panel {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .panel p {
+            color: #94a3b8;
+        }
+
+        .theme-dark .form-input {
+            background: #0f172a;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .theme-option {
+            background: #0f172a;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .theme-option.selected {
+            background: #172b49;
+            border-color: #3b82f6;
+        }
+
+        .theme-dark .notification-dropdown,
+        .theme-dark .account-menu {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .notification-header,
+        .theme-dark .notification-item {
+            border-color: #334155;
+        }
+
+        .theme-dark .notification-item {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .notification-item.unread {
+            background: #172b49;
+        }
+
+        .theme-dark .notification-item:hover {
+            background: #334155;
+        }
+
+        /* MOBILE */
 
         .mobile-overlay {
             display: none;
@@ -608,10 +578,6 @@
                 z-index: 50;
                 background: rgba(2,6,23,.48);
             }
-
-            .setting-row {
-                align-items: flex-start;
-            }
         }
 
         @media (max-width: 480px) {
@@ -630,73 +596,71 @@
 <div class="app-shell flex min-h-dvh overflow-hidden">
 
     <!-- SIDEBAR -->
-    <aside id="sidebar"
-           class="sidebar fixed inset-y-0 left-0 z-40 flex h-dvh shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white">
+    <aside
+        id="sidebar"
+        class="sidebar fixed inset-y-0 left-0 z-40 flex h-dvh shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-brand-950 to-brand-900 text-white"
+    >
 
         <div class="sidebar-brand flex items-center gap-3 border-b border-white/10 px-5 py-6">
+
             <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-blue-400/30 bg-blue-500/20 text-blue-200">
                 <i data-lucide="building-2" class="h-6 w-6"></i>
             </div>
 
             <div class="sidebar-label min-w-0">
                 <div class="text-lg font-bold tracking-wide">QLTN</div>
-                <div class="text-xs text-blue-100/70">Quản lý tòa nhà</div>
+                <div class="text-xs text-blue-100/70">
+                    Quản lý tòa nhà
+                </div>
             </div>
+
         </div>
 
-        <!-- MENU CHỈ CÒN 5 TRANG -->
         <nav class="flex-1 space-y-1 px-3 py-5">
 
             <p class="sidebar-section-label mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-blue-100/50">
                 Phân hệ kỹ thuật
             </p>
 
-            <a href="./home.html"
-               class="nav-link"
-               title="Tổng quan">
+            <a href="./home.html" class="nav-link" title="Tổng quan">
                 <i data-lucide="layout-dashboard"></i>
                 <span class="sidebar-label">Tổng quan</span>
             </a>
 
-            <a href="./work-management.html"
-               class="nav-link"
-               title="Quản lý công việc">
+            <a href="./work-management.html" class="nav-link" title="Quản lý công việc">
                 <i data-lucide="clipboard-list"></i>
                 <span class="sidebar-label">Quản lý công việc</span>
             </a>
 
-            <a href="./repair-history.html"
-               class="nav-link"
-               title="Lịch sử sửa chữa">
+            <a href="./repair-history.html" class="nav-link" title="Lịch sử sửa chữa">
                 <i data-lucide="history"></i>
                 <span class="sidebar-label">Lịch sử sửa chữa</span>
             </a>
 
-            <a href="./profile.html"
-               class="nav-link"
-               title="Thông tin cá nhân">
+            <a href="./profile.html" class="nav-link" title="Thông tin cá nhân">
                 <i data-lucide="user-round"></i>
                 <span class="sidebar-label">Thông tin cá nhân</span>
             </a>
 
-            <a href="./settings.html"
-               class="nav-link active"
-               aria-current="page"
-               title="Cài đặt">
+            <a
+                href="./settings.html"
+                class="nav-link active"
+                aria-current="page"
+                title="Cài đặt"
+            >
                 <i data-lucide="settings"></i>
                 <span class="sidebar-label">Cài đặt</span>
             </a>
 
         </nav>
 
-        <button id="collapseBtn"
-                type="button"
-                class="collapse-button m-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10"
-                aria-label="Thu gọn thanh điều hướng">
-
-            <i data-lucide="chevrons-left"
-               class="collapse-icon h-4 w-4 shrink-0 transition-transform"></i>
-
+        <button
+            id="collapseBtn"
+            type="button"
+            class="collapse-button m-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100 hover:bg-white/10"
+            aria-label="Thu gọn thanh điều hướng"
+        >
+            <i data-lucide="chevrons-left" class="collapse-icon h-4 w-4 shrink-0 transition-transform"></i>
             <span class="collapse-text">Thu gọn</span>
         </button>
 
@@ -712,42 +676,49 @@
 
             <div class="flex min-w-0 items-center gap-3">
 
-                <button id="mobileMenuBtn"
-                        type="button"
-                        class="rounded-lg p-2 hover:bg-slate-100 md:hidden"
-                        aria-label="Mở menu">
+                <button
+                    id="mobileMenuBtn"
+                    type="button"
+                    class="rounded-lg p-2 hover:bg-slate-100 md:hidden"
+                    aria-label="Mở menu"
+                >
                     <i data-lucide="menu" class="h-5 w-5"></i>
                 </button>
 
                 <div>
-                    <p class="text-xs text-slate-400">QLTN • Kỹ thuật</p>
-                    <p class="text-sm font-semibold text-slate-800">
+                    <p class="text-xs text-slate-400">
+                        QLTN • Kỹ thuật
+                    </p>
+
+                    <p class="page-heading text-sm font-semibold text-slate-800">
                         Cài đặt
                     </p>
                 </div>
 
             </div>
 
-            <!-- RIGHT -->
             <div class="flex items-center gap-2 sm:gap-4">
 
                 <!-- NOTIFICATION -->
                 <div class="notification-wrapper">
 
-                    <button id="notificationButton"
-                            type="button"
-                            class="notification-button"
-                            aria-label="Thông báo"
-                            aria-expanded="false"
-                            aria-controls="notificationDropdown">
-
+                    <button
+                        id="notificationButton"
+                        type="button"
+                        class="notification-button"
+                        aria-label="Thông báo"
+                        aria-expanded="false"
+                        aria-controls="notificationDropdown"
+                    >
                         <i data-lucide="bell" class="h-5 w-5"></i>
                         <span id="notificationBadge" class="notification-badge"></span>
                     </button>
 
-                    <section id="notificationDropdown"
-                             class="notification-dropdown hidden"
-                             aria-label="Danh sách thông báo">
+                    <section
+                        id="notificationDropdown"
+                        class="notification-dropdown hidden"
+                        aria-label="Danh sách thông báo"
+                    >
 
                         <div class="notification-header">
 
@@ -756,44 +727,50 @@
                                     Thông báo
                                 </p>
 
-                                <p id="notificationSummary" class="notification-summary">
+                                <p id="notificationSummary" class="mt-1 text-[11px] text-slate-400">
                                     Bạn chưa có thông báo mới
                                 </p>
                             </div>
 
-                            <button id="markAllNotificationsRead"
-                                    type="button"
-                                    class="notification-mark-all">
+                            <button
+                                id="markAllNotificationsRead"
+                                type="button"
+                                class="text-[11px] font-bold text-brand-700"
+                            >
                                 Đánh dấu đã đọc
                             </button>
 
                         </div>
 
                         <div id="notificationList" class="notification-list">
+
                             <div class="notification-empty">
                                 Chưa có thông báo
                             </div>
+
                         </div>
 
                     </section>
+
                 </div>
 
                 <!-- ACCOUNT -->
                 <div class="relative" id="accountWrapper">
 
-                    <button id="accountButton"
-                            type="button"
-                            class="flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-100"
-                            aria-expanded="false"
-                            aria-controls="accountMenu">
+                    <button
+                        id="accountButton"
+                        type="button"
+                        class="flex items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-slate-100"
+                        aria-expanded="false"
+                        aria-controls="accountMenu"
+                    >
 
                         <div class="grid h-9 w-9 place-items-center rounded-full bg-blue-100 text-brand-700">
                             <i data-lucide="user-round" class="h-5 w-5"></i>
                         </div>
 
                         <div class="hidden sm:block">
-                            <p id="technicianName"
-                               class="text-sm font-semibold text-slate-800">
+                            <p id="technicianName" class="text-sm font-semibold text-slate-800">
                                 Nhân viên kỹ thuật
                             </p>
 
@@ -802,24 +779,22 @@
                             </p>
                         </div>
 
-                        <i data-lucide="chevron-down"
-                           id="accountChevron"
-                           class="hidden h-4 w-4 text-slate-400 transition sm:block"></i>
+                        <i data-lucide="chevron-down" id="accountChevron" class="hidden h-4 w-4 text-slate-400 transition sm:block"></i>
 
                     </button>
 
-                    <div id="accountMenu"
-                         class="account-menu absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                    <div
+                        id="accountMenu"
+                        class="account-menu absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
+                    >
 
                         <div class="border-b border-slate-100 px-4 py-3">
 
-                            <p id="dropdownTechnicianName"
-                               class="truncate text-sm font-semibold text-slate-800">
+                            <p id="dropdownTechnicianName" class="truncate text-sm font-semibold text-slate-800">
                                 Nhân viên kỹ thuật
                             </p>
 
-                            <p id="dropdownTechnicianEmail"
-                               class="mt-0.5 truncate text-xs text-slate-500">
+                            <p id="dropdownTechnicianEmail" class="mt-0.5 truncate text-xs text-slate-500">
                                 Tài khoản kỹ thuật
                             </p>
 
@@ -829,23 +804,29 @@
 
                         </div>
 
-                        <a href="./profile.html"
-                           class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                        <a
+                            href="./profile.html"
+                            class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                        >
                             <i data-lucide="user-round" class="h-4 w-4 text-slate-400"></i>
                             Thông tin cá nhân
                         </a>
 
-                        <a href="./settings.html"
-                           class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                        <a
+                            href="./settings.html"
+                            class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                        >
                             <i data-lucide="settings" class="h-4 w-4 text-slate-400"></i>
                             Cài đặt tài khoản
                         </a>
 
                         <div class="mt-1 border-t border-slate-100 pt-1">
 
-                            <button id="logoutBtn"
-                                    type="button"
-                                    class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50">
+                            <button
+                                id="logoutBtn"
+                                type="button"
+                                class="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+                            >
                                 <i data-lucide="log-out" class="h-4 w-4"></i>
                                 Đăng xuất
                             </button>
@@ -853,266 +834,456 @@
                         </div>
 
                     </div>
+
                 </div>
 
             </div>
+
         </header>
 
         <!-- PAGE CONTENT -->
         <div class="w-full flex-1 space-y-6 p-4 md:p-7">
 
-            <div class="mx-auto max-w-[1600px] space-y-6">
+            <div class="mx-auto max-w-[1400px] space-y-6">
 
-                <!-- INTRO -->
-                <section class="relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 via-indigo-50 to-slate-100 p-5 md:p-7">
+                <!-- PAGE HEADING -->
+                <section>
+                    <p class="text-xs font-semibold uppercase tracking-[.16em] text-brand-700">
+                        Cá nhân hóa tài khoản
+                    </p>
 
-                    <div class="pointer-events-none absolute -right-8 -top-16 h-56 w-56 rounded-full bg-blue-300/20 blur-2xl"></div>
+                    <h1 class="mt-2 text-2xl font-bold text-slate-900">
+                        Cài đặt
+                    </h1>
 
-                    <div class="relative">
-
-                        <p class="text-xs font-semibold uppercase tracking-[.16em] text-brand-700">
-                            Phân hệ kỹ thuật
-                        </p>
-
-                        <h1 class="mt-2 text-2xl font-bold text-brand-950 md:text-3xl">
-                            Cài đặt
-                        </h1>
-
-                        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                            Quản lý tùy chọn giao diện và xem thông tin phiên đăng nhập của tài khoản kỹ thuật.
-                        </p>
-
-                    </div>
+                    <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+                        Quản lý giao diện, xem thông tin tài khoản và thiết lập bảo mật cho tài khoản kỹ thuật.
+                    </p>
                 </section>
 
-                <!-- APPEARANCE SETTINGS -->
-                <section class="panel overflow-hidden">
+                <!-- GIAO DIỆN -->
+                <section class="panel p-5 md:p-6">
 
-                    <div class="border-b border-slate-100 px-5 py-4">
+                    <div class="panel-heading">
 
-                        <h2 class="section-heading">
-                            <i data-lucide="monitor"></i>
-                            Giao diện và hiển thị
-                        </h2>
-
-                        <p class="mt-1 text-xs text-slate-500">
-                            Tùy chỉnh cách hiển thị thanh điều hướng trong phân hệ kỹ thuật.
-                        </p>
-
-                    </div>
-
-                    <!-- SIDEBAR SETTING -->
-                    <div class="setting-row">
-
-                        <div class="flex min-w-0 items-start gap-3">
-
-                            <div class="setting-icon">
-                                <i data-lucide="panel-left-close" class="h-5 w-5"></i>
-                            </div>
-
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-800">
-                                    Thu gọn thanh điều hướng
-                                </p>
-
-                                <p class="setting-description">
-                                    Khi bật, sidebar sẽ thu gọn còn 76px. Lựa chọn được lưu và áp dụng cho các trang kỹ thuật khác.
-                                </p>
-                            </div>
-
+                        <div class="panel-icon">
+                            <i data-lucide="monitor" class="h-5 w-5"></i>
                         </div>
-
-                        <button id="sidebarSetting"
-                                type="button"
-                                class="switch"
-                                role="switch"
-                                aria-checked="false"
-                                aria-label="Thu gọn thanh điều hướng">
-
-                            <span class="switch-thumb"></span>
-
-                        </button>
-
-                    </div>
-
-                    <!-- SIDEBAR PREVIEW -->
-                    <div class="flex flex-col justify-between gap-3 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center">
 
                         <div>
-                            <p class="text-xs font-semibold text-slate-700">
-                                Trạng thái thanh điều hướng
-                            </p>
+                            <h2 class="text-base font-bold text-slate-800">
+                                Giao diện và hiển thị
+                            </h2>
 
-                            <p id="sidebarStatusText"
-                               class="mt-1 text-xs text-slate-500">
-                                Đang mở rộng
+                            <p class="mt-1 text-xs leading-5 text-slate-500">
+                                Tùy chỉnh chế độ hiển thị trên trang làm việc kỹ thuật.
                             </p>
                         </div>
 
-                        <button id="resetSidebarButton"
-                                type="button"
-                                class="secondary-button">
+                    </div>
 
-                            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
-                            Đặt lại giao diện
+                    <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
+                        <button
+                            type="button"
+                            data-theme-mode="light"
+                            class="theme-option"
+                        >
+                            <div class="flex items-center justify-between">
+
+                                <div>
+                                    <p class="text-sm font-bold">
+                                        Giao diện sáng
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Nền sáng, dễ quan sát.
+                                    </p>
+                                </div>
+
+                                <i data-lucide="sun" class="h-6 w-6 text-amber-500"></i>
+
+                            </div>
+                        </button>
+
+                        <button
+                            type="button"
+                            data-theme-mode="dark"
+                            class="theme-option"
+                        >
+                            <div class="flex items-center justify-between">
+
+                                <div>
+                                    <p class="text-sm font-bold">
+                                        Giao diện tối
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Nền tối, giảm độ sáng giao diện.
+                                    </p>
+                                </div>
+
+                                <i data-lucide="moon" class="h-6 w-6 text-blue-500"></i>
+
+                            </div>
                         </button>
 
                     </div>
 
-                </section>
-
-                <!-- ACCOUNT SETTINGS -->
-                <section class="panel overflow-hidden">
-
-                    <div class="border-b border-slate-100 px-5 py-4">
-
-                        <h2 class="section-heading">
-                            <i data-lucide="user-round"></i>
-                            Thông tin tài khoản
-                        </h2>
-
-                        <p class="mt-1 text-xs text-slate-500">
-                            Tài khoản hiện đang sử dụng để truy cập phân hệ kỹ thuật.
-                        </p>
-
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
-
-                        <div class="account-info">
-                            <p class="info-label">Họ và tên</p>
-                            <p id="accountName" class="info-value">Chưa cập nhật</p>
-                        </div>
-
-                        <div class="account-info">
-                            <p class="info-label">Email tài khoản</p>
-                            <p id="accountEmail" class="info-value">Chưa cập nhật</p>
-                        </div>
-
-                        <div class="account-info">
-                            <p class="info-label">Vai trò</p>
-                            <p class="info-value">Kỹ thuật viên</p>
-                        </div>
-
-                        <div class="account-info">
-                            <p class="info-label">Mã vai trò</p>
-                            <p class="info-value">3</p>
-                        </div>
-
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-
-                        <p class="text-xs text-slate-400">
-                            Muốn cập nhật thông tin cá nhân?
-                        </p>
-
-                        <a href="./profile.html" class="secondary-button">
-                            <i data-lucide="user-round" class="h-4 w-4"></i>
-                            Xem hồ sơ
-                        </a>
-
-                    </div>
+                    <p class="mt-3 text-[11px] text-slate-400">
+                        Chế độ hiển thị được lưu trên trình duyệt hiện tại.
+                    </p>
 
                 </section>
 
-                <!-- SESSION SETTINGS -->
-                <section class="panel overflow-hidden">
+                <!-- THÔNG TIN TÀI KHOẢN -->
+                <section class="panel p-5 md:p-6">
 
-                    <div class="border-b border-slate-100 px-5 py-4">
+                    <div class="panel-heading">
 
-                        <h2 class="section-heading">
-                            <i data-lucide="shield-check"></i>
-                            Phiên đăng nhập và bảo mật
-                        </h2>
+                        <div class="panel-icon">
+                            <i data-lucide="user-round" class="h-5 w-5"></i>
+                        </div>
 
-                        <p class="mt-1 text-xs text-slate-500">
-                            Trạng thái xác thực của tài khoản kỹ thuật.
-                        </p>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">
+                                Thông tin tài khoản
+                            </h2>
+
+                            <p class="mt-1 text-xs leading-5 text-slate-500">
+                                Thông tin tài khoản đang đăng nhập vào hệ thống.
+                            </p>
+                        </div>
 
                     </div>
 
-                    <div class="setting-row">
+                    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
 
-                        <div class="flex min-w-0 items-start gap-3">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500">
+                                Họ và tên
+                            </p>
 
-                            <div class="setting-icon">
-                                <i data-lucide="shield-check" class="h-5 w-5"></i>
+                            <p
+                                id="settingsFullName"
+                                class="mt-2 text-sm font-semibold text-slate-800"
+                            >
+                                Nhân viên kỹ thuật
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500">
+                                Tên đăng nhập
+                            </p>
+
+                            <p
+                                id="settingsUsername"
+                                class="mt-2 text-sm font-semibold text-slate-800"
+                            >
+                                —
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500">
+                                Email
+                            </p>
+
+                            <p
+                                id="settingsEmail"
+                                class="mt-2 text-sm font-semibold text-slate-800"
+                            >
+                                —
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500">
+                                Vai trò
+                            </p>
+
+                            <p class="mt-2 text-sm font-semibold text-blue-700">
+                                Kỹ thuật viên
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ĐỔI MẬT KHẨU -->
+                <section class="panel p-5 md:p-6">
+
+                    <div class="panel-heading">
+
+                        <div class="panel-icon">
+                            <i data-lucide="shield-check" class="h-5 w-5"></i>
+                        </div>
+
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">
+                                Đổi mật khẩu
+                            </h2>
+
+                            <p class="mt-1 text-xs leading-5 text-slate-500">
+                                Thay đổi mật khẩu để bảo vệ tài khoản kỹ thuật.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-5 max-w-2xl">
+
+                        <form id="changePasswordForm" class="space-y-5">
+
+                            <!-- MẬT KHẨU HIỆN TẠI -->
+                            <div>
+
+                                <label
+                                    for="currentPassword"
+                                    class="mb-2 block text-xs font-semibold text-slate-700"
+                                >
+                                    Mật khẩu hiện tại
+                                </label>
+
+                                <div class="relative">
+
+                                    <input
+                                        type="password"
+                                        id="currentPassword"
+                                        name="currentPassword"
+                                        class="form-input"
+                                        placeholder="Nhập mật khẩu hiện tại"
+                                        autocomplete="current-password"
+                                        maxlength="72"
+                                        required
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-toggle-password="currentPassword"
+                                        aria-label="Hiện mật khẩu"
+                                    >
+                                        <i data-lucide="eye" class="h-4 w-4"></i>
+                                    </button>
+
+                                </div>
+
                             </div>
 
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-800">
+                            <!-- MẬT KHẨU MỚI -->
+                            <div>
+
+                                <label
+                                    for="newPassword"
+                                    class="mb-2 block text-xs font-semibold text-slate-700"
+                                >
+                                    Mật khẩu mới
+                                </label>
+
+                                <div class="relative">
+
+                                    <input
+                                        type="password"
+                                        id="newPassword"
+                                        name="newPassword"
+                                        class="form-input"
+                                        placeholder="Nhập mật khẩu mới"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        maxlength="72"
+                                        required
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-toggle-password="newPassword"
+                                        aria-label="Hiện mật khẩu"
+                                    >
+                                        <i data-lucide="eye" class="h-4 w-4"></i>
+                                    </button>
+
+                                </div>
+
+                                <p class="mt-2 text-[11px] text-slate-400">
+                                    Mật khẩu mới phải có ít nhất 8 ký tự.
+                                </p>
+
+                            </div>
+
+                            <!-- XÁC NHẬN MẬT KHẨU -->
+                            <div>
+
+                                <label
+                                    for="confirmNewPassword"
+                                    class="mb-2 block text-xs font-semibold text-slate-700"
+                                >
+                                    Xác nhận mật khẩu mới
+                                </label>
+
+                                <div class="relative">
+
+                                    <input
+                                        type="password"
+                                        id="confirmNewPassword"
+                                        name="confirmNewPassword"
+                                        class="form-input"
+                                        placeholder="Nhập lại mật khẩu mới"
+                                        autocomplete="new-password"
+                                        minlength="8"
+                                        maxlength="72"
+                                        required
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-toggle-password="confirmNewPassword"
+                                        aria-label="Hiện mật khẩu"
+                                    >
+                                        <i data-lucide="eye" class="h-4 w-4"></i>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <!-- THÔNG BÁO -->
+                            <div
+                                id="passwordMessage"
+                                class="status-message"
+                                role="status"
+                                aria-live="polite"
+                            ></div>
+
+                            <!-- NÚT ĐỔI MẬT KHẨU -->
+                            <div class="flex flex-wrap items-center gap-3">
+
+                                <button
+                                    type="submit"
+                                    id="changePasswordBtn"
+                                    class="primary-button"
+                                >
+                                    <i data-lucide="lock-keyhole" class="h-4 w-4"></i>
+                                    Đổi mật khẩu
+                                </button>
+
+                                <button
+                                    type="reset"
+                                    id="resetPasswordForm"
+                                    class="rounded-xl border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                                >
+                                    Nhập lại
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </section>
+
+                <!-- PHIÊN ĐĂNG NHẬP VÀ BẢO MẬT -->
+                <section class="panel p-5 md:p-6">
+
+                    <div class="panel-heading">
+
+                        <div class="panel-icon">
+                            <i data-lucide="lock" class="h-5 w-5"></i>
+                        </div>
+
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">
+                                Phiên đăng nhập và bảo mật
+                            </h2>
+
+                            <p class="mt-1 text-xs leading-5 text-slate-500">
+                                Một số lưu ý để bảo vệ tài khoản của bạn.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-5 space-y-4">
+
+                        <div class="flex items-start gap-3">
+
+                            <div class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+                                <i data-lucide="shield-check" class="h-4 w-4"></i>
+                            </div>
+
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">
                                     Xác thực tài khoản
                                 </p>
 
-                                <p class="setting-description">
-                                    Hệ thống sử dụng JWT để xác thực quyền truy cập của nhân viên kỹ thuật.
+                                <p class="mt-1 text-xs leading-5 text-slate-500">
+                                    Hệ thống sử dụng JWT để xác thực và kiểm tra quyền truy cập của tài khoản kỹ thuật.
                                 </p>
                             </div>
 
                         </div>
 
-                        <span id="sessionStatus" class="status-badge">
-                            <i data-lucide="check-circle" class="h-3.5 w-3.5"></i>
-                            Đang hoạt động
-                        </span>
+                        <div class="flex items-start gap-3">
 
-                    </div>
-
-                    <div class="setting-row">
-
-                        <div class="flex min-w-0 items-start gap-3">
-
-                            <div class="setting-icon">
-                                <i data-lucide="log-out" class="h-5 w-5"></i>
+                            <div class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600">
+                                <i data-lucide="key-round" class="h-4 w-4"></i>
                             </div>
 
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-slate-800">
-                                    Đăng xuất tài khoản
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">
+                                    Bảo vệ mật khẩu
                                 </p>
 
-                                <p class="setting-description">
-                                    Kết thúc phiên đăng nhập hiện tại và quay về trang đăng nhập.
+                                <p class="mt-1 text-xs leading-5 text-slate-500">
+                                    Mật khẩu được mã hóa bằng bcrypt trước khi lưu vào cơ sở dữ liệu.
                                 </p>
                             </div>
 
                         </div>
 
-                        <button id="logoutSettingsBtn"
-                                type="button"
-                                class="danger-button">
+                        <div class="flex items-start gap-3">
 
-                            <i data-lucide="log-out" class="h-4 w-4"></i>
-                            Đăng xuất
+                            <div class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600">
+                                <i data-lucide="user-check" class="h-4 w-4"></i>
+                            </div>
 
-                        </button>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">
+                                    Quyền truy cập
+                                </p>
+
+                                <p class="mt-1 text-xs leading-5 text-slate-500">
+                                    Trang cài đặt chỉ dành cho tài khoản có vai trò Kỹ thuật.
+                                </p>
+                            </div>
+
+                        </div>
 
                     </div>
 
                 </section>
 
-                <!-- MESSAGE -->
-                <div id="pageMessage"
-                     class="page-message"
-                     role="status"
-                     aria-live="polite">
-                </div>
-
-                <!-- FOOTER -->
                 <footer class="pb-2 pt-1 text-center text-xs text-slate-400">
                     QLTN • Phân hệ Kỹ thuật
                 </footer>
 
             </div>
+
         </div>
 
     </main>
+
 </div>
 
-<!-- SOCKET.IO -->
+<!-- SOCKET.IO + NOTIFICATION DÙNG CHUNG -->
 <script src="/socket.io/socket.io.js"></script>
+<script src="./technicalNotifications.js"></script>
+<script src="./technicalSocket.js"></script>
 
 <script>
     // =========================================
@@ -1129,7 +1300,7 @@
 
 
     // =========================================
-    // ELEMENTS
+    // LẤY CÁC PHẦN TỬ
     // =========================================
 
     const sidebar = document.getElementById("sidebar");
@@ -1137,76 +1308,107 @@
     const mobileMenuBtn = document.getElementById("mobileMenuBtn");
     const mobileOverlay = document.getElementById("mobileOverlay");
 
-    const accountWrapper = document.getElementById("accountWrapper");
     const accountButton = document.getElementById("accountButton");
     const accountMenu = document.getElementById("accountMenu");
+    const accountWrapper = document.getElementById("accountWrapper");
     const accountChevron = document.getElementById("accountChevron");
-
-    const logoutBtn = document.getElementById("logoutBtn");
-    const logoutSettingsBtn = document.getElementById("logoutSettingsBtn");
 
     const notificationButton = document.getElementById("notificationButton");
     const notificationDropdown = document.getElementById("notificationDropdown");
-    const notificationBadge = document.getElementById("notificationBadge");
-    const notificationList = document.getElementById("notificationList");
-    const notificationSummary = document.getElementById("notificationSummary");
 
-    const markAllNotificationsReadButton =
-        document.getElementById("markAllNotificationsRead");
-
-    const sidebarSetting = document.getElementById("sidebarSetting");
-    const sidebarStatusText = document.getElementById("sidebarStatusText");
-    const resetSidebarButton = document.getElementById("resetSidebarButton");
+    const logoutBtn = document.getElementById("logoutBtn");
 
 
     // =========================================
-    // PAGE MESSAGE
+    // LẤY THÔNG TIN USER ĐĂNG NHẬP
     // =========================================
 
-    function showPageMessage(message, type = "success") {
-        const box = document.getElementById("pageMessage");
+    function getCurrentTechnicalUser() {
+        try {
+            const rawUser = sessionStorage.getItem("qltn_user");
 
-        box.className = `page-message show ${type}`;
-        box.textContent = message;
+            if (!rawUser) {
+                return {};
+            }
 
-        if (type === "success") {
-            window.clearTimeout(showPageMessage.timer);
+            const parsed = JSON.parse(rawUser);
 
-            showPageMessage.timer = window.setTimeout(() => {
-                box.classList.remove("show");
-            }, 4000);
+            return parsed.user || parsed.data || parsed;
+
+        } catch (error) {
+            console.warn(
+                "Không đọc được thông tin tài khoản:",
+                error
+            );
+
+            return {};
         }
     }
 
+    const technicalUser = getCurrentTechnicalUser();
+
+    const technicianName =
+        technicalUser.HoTen ||
+        technicalUser.hoTen ||
+        technicalUser.TenKyThuat ||
+        technicalUser.TenNhanVien ||
+        technicalUser.TenDangNhap ||
+        technicalUser.username ||
+        "Nhân viên kỹ thuật";
+
+    const technicianUsername =
+        technicalUser.TenDangNhap ||
+        technicalUser.username ||
+        "—";
+
+    const technicianEmail =
+        technicalUser.Email ||
+        technicalUser.email ||
+        "Chưa cập nhật";
+
+    document.getElementById("technicianName").textContent =
+        technicianName;
+
+    document.getElementById("dropdownTechnicianName").textContent =
+        technicianName;
+
+    document.getElementById("dropdownTechnicianEmail").textContent =
+        technicianEmail;
+
+    document.getElementById("settingsFullName").textContent =
+        technicianName;
+
+    document.getElementById("settingsUsername").textContent =
+        technicianUsername;
+
+    document.getElementById("settingsEmail").textContent =
+        technicianEmail;
+
 
     // =========================================
-    // SIDEBAR SETTINGS
+    // SIDEBAR THU GỌN / MỞ RỘNG
     // =========================================
 
-    const SIDEBAR_STORAGE_KEY = "qltn_technical_sidebar_collapsed";
+    const SIDEBAR_STORAGE_KEY =
+        "qltn_technical_sidebar_collapsed";
 
-    function isDesktop() {
-        return window.innerWidth >= 768;
-    }
-
-    function getSidebarCollapsed() {
+    function saveSidebarState(isCollapsed) {
         try {
-            const value = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-
-            // Hỗ trợ cả giá trị cũ "true" và giá trị "1".
-            return value === "1" || value === "true";
-
+            localStorage.setItem(
+                SIDEBAR_STORAGE_KEY,
+                isCollapsed ? "1" : "0"
+            );
         } catch (error) {
-            console.warn("Không đọc được cài đặt sidebar:", error);
-            return false;
+            console.warn(
+                "Không lưu được trạng thái sidebar:",
+                error
+            );
         }
     }
 
     function applySidebarState(isCollapsed) {
-        sidebar.classList.toggle("collapsed", isCollapsed);
-
-        document.body.classList.toggle(
-            "sidebar-is-collapsed",
+        sidebar.classList.toggle(
+            "collapsed",
             isCollapsed
         );
 
@@ -1215,78 +1417,40 @@
             isCollapsed
         );
 
-        sidebarSetting.setAttribute(
-            "aria-checked",
-            String(isCollapsed)
+        document.body.classList.toggle(
+            "sidebar-is-collapsed",
+            isCollapsed
         );
-
-        sidebarStatusText.textContent = isCollapsed
-            ? "Đang thu gọn (76px)"
-            : "Đang mở rộng (240px)";
     }
 
-    function saveSidebarState(isCollapsed) {
-        try {
-            // Dùng chung định dạng 1/0 với profile và repair-history.
-            localStorage.setItem(
-                SIDEBAR_STORAGE_KEY,
-                isCollapsed ? "1" : "0"
-            );
-        } catch (error) {
-            console.warn("Không lưu được cài đặt sidebar:", error);
+    function restoreSidebarState() {
+        let isCollapsed = false;
 
-            showPageMessage(
-                "Trình duyệt không cho phép lưu cài đặt giao diện.",
-                "warning"
+        try {
+            isCollapsed =
+                localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1";
+        } catch (error) {
+            console.warn(
+                "Không đọc được trạng thái sidebar:",
+                error
             );
         }
+
+        applySidebarState(isCollapsed);
     }
 
-    function updateSidebarSetting(isCollapsed) {
+    restoreSidebarState();
+
+    collapseBtn.addEventListener("click", () => {
+        if (window.innerWidth < 768) {
+            return;
+        }
+
+        const isCollapsed =
+            !sidebar.classList.contains("collapsed");
+
         applySidebarState(isCollapsed);
         saveSidebarState(isCollapsed);
-    }
-
-    // Khôi phục trạng thái đã lưu.
-    applySidebarState(getSidebarCollapsed());
-
-
-    // Nút thu gọn trong sidebar.
-    collapseBtn.addEventListener("click", () => {
-        if (!isDesktop()) return;
-
-        const nextState = !sidebar.classList.contains("collapsed");
-
-        updateSidebarSetting(nextState);
-
-        refreshIcons();
-    });
-
-
-    // Công tắc trong trang cài đặt.
-    sidebarSetting.addEventListener("click", () => {
-        const nextState =
-            sidebarSetting.getAttribute("aria-checked") !== "true";
-
-        updateSidebarSetting(nextState);
-
-        showPageMessage(
-            nextState
-                ? "Đã bật chế độ thu gọn sidebar cho phân hệ kỹ thuật."
-                : "Đã tắt chế độ thu gọn sidebar cho phân hệ kỹ thuật.",
-            "success"
-        );
-    });
-
-
-    // Đặt lại sidebar về trạng thái mở rộng.
-    resetSidebarButton.addEventListener("click", () => {
-        updateSidebarSetting(false);
-
-        showPageMessage(
-            "Đã đặt lại giao diện. Sidebar hiện đang mở rộng.",
-            "success"
-        );
     });
 
 
@@ -1304,21 +1468,26 @@
         mobileOverlay.classList.remove("show");
     }
 
-    mobileMenuBtn.addEventListener("click", openMobileSidebar);
-    mobileOverlay.addEventListener("click", closeMobileSidebar);
+    mobileMenuBtn.addEventListener(
+        "click",
+        openMobileSidebar
+    );
+
+    mobileOverlay.addEventListener(
+        "click",
+        closeMobileSidebar
+    );
 
     sidebar.querySelectorAll(".nav-link").forEach(link => {
         link.addEventListener("click", () => {
-            saveSidebarState(sidebar.classList.contains("collapsed"));
-
-            if (!isDesktop()) {
+            if (window.innerWidth < 768) {
                 closeMobileSidebar();
             }
         });
     });
 
     window.addEventListener("resize", () => {
-        if (isDesktop()) {
+        if (window.innerWidth >= 768) {
             closeMobileSidebar();
         }
     });
@@ -1330,8 +1499,22 @@
 
     function closeAccountMenu() {
         accountMenu.classList.remove("open");
-        accountButton.setAttribute("aria-expanded", "false");
+
+        accountButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
         accountChevron?.classList.remove("rotate-180");
+    }
+
+    function closeNotificationDropdown() {
+        notificationDropdown.classList.add("hidden");
+
+        notificationButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
     }
 
     accountButton.addEventListener("click", event => {
@@ -1339,438 +1522,410 @@
 
         const isOpen = accountMenu.classList.toggle("open");
 
-        accountButton.setAttribute("aria-expanded", String(isOpen));
-        accountChevron?.classList.toggle("rotate-180", isOpen);
-
-        if (isOpen) {
-            setNotificationDropdown(false);
-        }
-    });
-
-
-    // =========================================
-    // USER INFORMATION
-    // =========================================
-
-    function loadTechnicianInfo() {
-        try {
-            const rawUser = sessionStorage.getItem("qltn_user");
-
-            if (!rawUser) {
-                return null;
-            }
-
-            const parsed = JSON.parse(rawUser);
-            const user = parsed.user || parsed.data || parsed;
-
-            const name =
-                user.HoTen ||
-                user.hoTen ||
-                user.TenNhanVien ||
-                user.tenNhanVien ||
-                user.TenKyThuat ||
-                user.tenKyThuat ||
-                user.fullName ||
-                user.name ||
-                "Nhân viên kỹ thuật";
-
-            const email =
-                user.Email ||
-                user.email ||
-                "Tài khoản kỹ thuật";
-
-            document.getElementById("technicianName").textContent = name;
-            document.getElementById("dropdownTechnicianName").textContent = name;
-            document.getElementById("dropdownTechnicianEmail").textContent = email;
-
-            document.getElementById("accountName").textContent = name;
-            document.getElementById("accountEmail").textContent = email;
-
-            return user;
-
-        } catch (error) {
-            console.warn("Không đọc được thông tin tài khoản:", error);
-            return null;
-        }
-    }
-
-    const currentUser = loadTechnicianInfo();
-
-
-    // =========================================
-    // SESSION STATUS
-    // =========================================
-
-    function updateSessionStatus() {
-        const token =
-            window.Auth?.getToken?.() ||
-            sessionStorage.getItem("qltn_access_token");
-
-        const statusElement = document.getElementById("sessionStatus");
-
-        statusElement.replaceChildren();
-
-        const icon = document.createElement("i");
-        icon.setAttribute(
-            "data-lucide",
-            token ? "check-circle" : "alert-circle"
-        );
-        icon.className = "h-3.5 w-3.5";
-
-        const label = document.createElement("span");
-        label.textContent = token
-            ? "Đang hoạt động"
-            : "Chưa xác thực";
-
-        statusElement.className = token
-            ? "status-badge"
-            : "status-badge inactive";
-
-        statusElement.append(icon, label);
-
-        refreshIcons();
-    }
-
-    updateSessionStatus();
-
-
-    // =========================================
-    // LOGOUT
-    // =========================================
-
-    function handleLogout() {
-        if (confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
-            Auth.logout();
-        }
-    }
-
-    logoutBtn.addEventListener("click", handleLogout);
-    logoutSettingsBtn.addEventListener("click", handleLogout);
-
-
-    // =========================================
-    // NOTIFICATION SYSTEM
-    // =========================================
-
-    const TECHNICAL_NOTIFICATION_KEY = "qltn_technical_notifications";
-    const MAX_TECHNICAL_NOTIFICATIONS = 50;
-
-    let technicalNotifications = [];
-
-    function loadTechnicalNotifications() {
-        try {
-            const saved = sessionStorage.getItem(
-                TECHNICAL_NOTIFICATION_KEY
-            );
-
-            const parsed = saved ? JSON.parse(saved) : [];
-
-            return Array.isArray(parsed) ? parsed : [];
-
-        } catch (error) {
-            console.warn("Không đọc được thông báo kỹ thuật:", error);
-            return [];
-        }
-    }
-
-    function saveTechnicalNotifications() {
-        try {
-            sessionStorage.setItem(
-                TECHNICAL_NOTIFICATION_KEY,
-                JSON.stringify(technicalNotifications)
-            );
-        } catch (error) {
-            console.warn("Không lưu được thông báo:", error);
-        }
-    }
-
-    function getUnreadNotificationCount() {
-        return technicalNotifications.filter(item => !item.daDoc).length;
-    }
-
-    function updateNotificationBadge() {
-        const unreadCount = getUnreadNotificationCount();
-
-        if (unreadCount === 0) {
-            notificationBadge.textContent = "";
-            notificationBadge.style.display = "none";
-            return;
-        }
-
-        notificationBadge.textContent =
-            unreadCount > 99 ? "99+" : String(unreadCount);
-
-        notificationBadge.style.display = "flex";
-    }
-
-    function formatNotificationTime(value) {
-        if (!value) return "Vừa nhận";
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Vừa nhận";
-        }
-
-        return date.toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
-        });
-    }
-
-    function renderTechnicalNotifications() {
-        const unreadCount = getUnreadNotificationCount();
-
-        notificationSummary.textContent = unreadCount > 0
-            ? `Bạn có ${unreadCount} thông báo chưa đọc`
-            : "Bạn đã đọc hết thông báo";
-
-        markAllNotificationsReadButton.disabled = unreadCount === 0;
-
-        notificationList.replaceChildren();
-
-        if (technicalNotifications.length === 0) {
-            const empty = document.createElement("div");
-            empty.className = "notification-empty";
-            empty.textContent = "Chưa có thông báo";
-
-            notificationList.appendChild(empty);
-            return;
-        }
-
-        technicalNotifications.forEach(item => {
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.className =
-                `notification-item${item.daDoc ? "" : " unread"}`;
-
-            const title = document.createElement("span");
-            title.className = "notification-item-title";
-            title.textContent = item.tieuDe || "Thông báo mới";
-
-            const message = document.createElement("span");
-            message.className = "notification-item-message";
-            message.textContent =
-                item.noiDung || "Bạn có một thông báo mới.";
-
-            const time = document.createElement("span");
-            time.className = "notification-item-time";
-            time.textContent = formatNotificationTime(item.ngayTao);
-
-            button.append(title, message, time);
-
-            button.addEventListener("click", () => {
-                markTechnicalNotificationRead(item.id);
-            });
-
-            notificationList.appendChild(button);
-        });
-    }
-
-    function addTechnicalNotification(payload) {
-        const data = payload && typeof payload === "object"
-            ? payload
-            : {};
-
-        const notification = {
-            id: String(
-                data.MaThongBao ??
-                data.maThongBao ??
-                data.id ??
-                `${Date.now()}-${Math.random().toString(16).slice(2)}`
-            ),
-
-            tieuDe: String(
-                data.TieuDe ??
-                data.tieuDe ??
-                data.title ??
-                "Thông báo mới"
-            ),
-
-            noiDung: String(
-                data.NoiDung ??
-                data.noiDung ??
-                data.message ??
-                "Bạn có một thông báo mới."
-            ),
-
-            ngayTao:
-                data.NgayTao ??
-                data.ngayTao ??
-                data.createdAt ??
-                new Date().toISOString(),
-
-            daDoc: false
-        };
-
-        if (
-            technicalNotifications.some(
-                item => String(item.id) === notification.id
-            )
-        ) {
-            return;
-        }
-
-        technicalNotifications.unshift(notification);
-
-        technicalNotifications = technicalNotifications.slice(
-            0,
-            MAX_TECHNICAL_NOTIFICATIONS
-        );
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-    function markTechnicalNotificationRead(notificationId) {
-        technicalNotifications = technicalNotifications.map(item => {
-            return String(item.id) === String(notificationId)
-                ? { ...item, daDoc: true }
-                : item;
-        });
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-    function markAllTechnicalNotificationsRead() {
-        technicalNotifications = technicalNotifications.map(item => ({
-            ...item,
-            daDoc: true
-        }));
-
-        saveTechnicalNotifications();
-        updateNotificationBadge();
-        renderTechnicalNotifications();
-    }
-
-    function setNotificationDropdown(open) {
-        notificationDropdown.classList.toggle("hidden", !open);
-
-        notificationButton.setAttribute(
+        accountButton.setAttribute(
             "aria-expanded",
-            String(open)
+            String(isOpen)
         );
 
-        if (open) {
-            closeAccountMenu();
-            renderTechnicalNotifications();
+        accountChevron?.classList.toggle(
+            "rotate-180",
+            isOpen
+        );
+
+        // Mở menu tài khoản thì đóng menu thông báo.
+        if (isOpen) {
+            closeNotificationDropdown();
         }
-    }
-
-    notificationButton.addEventListener("click", event => {
-        event.stopPropagation();
-
-        const isOpening =
-            notificationDropdown.classList.contains("hidden");
-
-        setNotificationDropdown(isOpening);
     });
 
-    markAllNotificationsReadButton.addEventListener(
-        "click",
-        markAllTechnicalNotificationsRead
-    );
+    // Bấm chuông thì đóng menu tài khoản.
+    // Việc mở/đóng thông báo do technicalNotifications.js xử lý.
+    notificationButton.addEventListener("click", () => {
+        closeAccountMenu();
+    });
 
+    // Bấm bên ngoài thì đóng menu tài khoản.
     document.addEventListener("click", event => {
-        if (
-            !notificationDropdown.contains(event.target) &&
-            !notificationButton.contains(event.target)
-        ) {
-            setNotificationDropdown(false);
-        }
-
         if (!accountWrapper.contains(event.target)) {
             closeAccountMenu();
         }
     });
 
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeAccountMenu();
-            setNotificationDropdown(false);
-            closeMobileSidebar();
+
+    // =========================================
+    // ĐĂNG XUẤT
+    // =========================================
+
+    logoutBtn.addEventListener("click", () => {
+        const confirmed = confirm(
+            "Bạn có chắc chắn muốn đăng xuất không?"
+        );
+
+        if (confirmed) {
+            Auth.logout();
         }
     });
 
-    window.addEventListener("technical:notification", event => {
-        addTechnicalNotification(event.detail);
+
+    // =========================================
+    // THEME
+    // =========================================
+
+    const themeButtons = document.querySelectorAll(
+        "[data-theme-mode]"
+    );
+
+    const THEME_STORAGE_KEY =
+        "qltn_technical_theme";
+
+    function applyTheme(theme) {
+        const selectedTheme =
+            theme === "dark" ? "dark" : "light";
+
+        const isDark = selectedTheme === "dark";
+
+        document.body.classList.toggle(
+            "theme-dark",
+            isDark
+        );
+
+        themeButtons.forEach(button => {
+            const selected =
+                button.dataset.themeMode === selectedTheme;
+
+            button.classList.toggle(
+                "selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+        });
+
+        try {
+            localStorage.setItem(
+                THEME_STORAGE_KEY,
+                selectedTheme
+            );
+        } catch (error) {
+            console.warn(
+                "Không lưu được giao diện:",
+                error
+            );
+        }
+    }
+
+    let savedTheme = "light";
+
+    try {
+        savedTheme =
+            localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    } catch (error) {
+        console.warn(
+            "Không đọc được giao diện đã lưu:",
+            error
+        );
+    }
+
+    applyTheme(savedTheme);
+
+    themeButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            applyTheme(button.dataset.themeMode);
+        });
     });
 
 
     // =========================================
-    // SOCKET.IO REALTIME
+    // HIỆN / ẨN MẬT KHẨU
     // =========================================
 
-    function initTechnicalSocket() {
+    document.querySelectorAll("[data-toggle-password]").forEach(button => {
+        button.addEventListener("click", () => {
+            const inputId = button.dataset.togglePassword;
+
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector("i");
+
+            if (!input) return;
+
+            const isPassword = input.type === "password";
+
+            input.type = isPassword ? "text" : "password";
+
+            if (icon) {
+                icon.setAttribute(
+                    "data-lucide",
+                    isPassword ? "eye-off" : "eye"
+                );
+            }
+
+            button.setAttribute(
+                "aria-label",
+                isPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+            );
+
+            refreshIcons();
+        });
+    });
+
+
+    // =========================================
+    // FORM ĐỔI MẬT KHẨU
+    // =========================================
+
+    const changePasswordForm =
+        document.getElementById("changePasswordForm");
+
+    const currentPasswordInput =
+        document.getElementById("currentPassword");
+
+    const newPasswordInput =
+        document.getElementById("newPassword");
+
+    const confirmNewPasswordInput =
+        document.getElementById("confirmNewPassword");
+
+    const passwordMessage =
+        document.getElementById("passwordMessage");
+
+    const changePasswordBtn =
+        document.getElementById("changePasswordBtn");
+
+
+    // =========================================
+    // HIỂN THỊ THÔNG BÁO ĐỔI MẬT KHẨU
+    // =========================================
+
+    function showPasswordMessage(message, type) {
+        passwordMessage.textContent = message;
+
+        passwordMessage.className =
+            `status-message show ${type}`;
+    }
+
+    function hidePasswordMessage() {
+        passwordMessage.textContent = "";
+        passwordMessage.className = "status-message";
+    }
+
+
+    // =========================================
+    // RESET FORM
+    // =========================================
+
+    changePasswordForm.addEventListener("reset", () => {
+        hidePasswordMessage();
+
+        // Trả các ô mật khẩu về kiểu password.
+        setTimeout(() => {
+            [
+                currentPasswordInput,
+                newPasswordInput,
+                confirmNewPasswordInput
+            ].forEach(input => {
+                input.type = "password";
+            });
+
+            document.querySelectorAll("[data-toggle-password]").forEach(button => {
+                const icon = button.querySelector("i");
+
+                if (icon) {
+                    icon.setAttribute("data-lucide", "eye");
+                }
+
+                button.setAttribute(
+                    "aria-label",
+                    "Hiện mật khẩu"
+                );
+            });
+
+            refreshIcons();
+        }, 0);
+    });
+
+
+    // =========================================
+    // API ĐỔI MẬT KHẨU
+    // PATCH /api/technical/settings/password
+    // =========================================
+
+    changePasswordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        hidePasswordMessage();
+
+        // 1. Lấy dữ liệu từ form.
+        const currentPassword = currentPasswordInput.value;
+        const newPassword = newPasswordInput.value;
+        const confirmNewPassword = confirmNewPasswordInput.value;
+
+        // 2. Kiểm tra nhập đầy đủ.
+        if (
+            !currentPassword ||
+            !newPassword ||
+            !confirmNewPassword
+        ) {
+            showPasswordMessage(
+                "Vui lòng nhập đầy đủ thông tin mật khẩu.",
+                "error"
+            );
+
+            return;
+        }
+
+        // 3. Kiểm tra độ dài mật khẩu mới.
+        if (newPassword.length < 8) {
+            showPasswordMessage(
+                "Mật khẩu mới phải có ít nhất 8 ký tự.",
+                "error"
+            );
+
+            return;
+        }
+
+        // 4. Kiểm tra giới hạn 72 byte của bcrypt.
+        if (new TextEncoder().encode(newPassword).length > 72) {
+            showPasswordMessage(
+                "Mật khẩu mới không được vượt quá 72 byte.",
+                "error"
+            );
+
+            return;
+        }
+
+        // 5. Kiểm tra xác nhận mật khẩu.
+        if (newPassword !== confirmNewPassword) {
+            showPasswordMessage(
+                "Mật khẩu xác nhận không khớp.",
+                "error"
+            );
+
+            return;
+        }
+
+        // 6. Không cho phép dùng lại mật khẩu cũ.
+        if (currentPassword === newPassword) {
+            showPasswordMessage(
+                "Mật khẩu mới phải khác mật khẩu hiện tại.",
+                "error"
+            );
+
+            return;
+        }
+
+        // 7. Lấy JWT.
         const token =
             window.Auth?.getToken?.() ||
             sessionStorage.getItem("qltn_access_token");
 
         if (!token) {
-            console.warn("Không tìm thấy JWT cho Technical Socket.");
+            showPasswordMessage(
+                "Không tìm thấy phiên đăng nhập. Vui lòng đăng nhập lại.",
+                "error"
+            );
+
             return;
         }
 
-        if (typeof window.io !== "function") {
-            console.warn("Không tải được Socket.IO client.");
-            return;
+        // 8. Khóa nút khi đang gửi request.
+        changePasswordBtn.disabled = true;
+
+        changePasswordBtn.innerHTML = `
+            <i data-lucide="loader-circle" class="h-4 w-4 animate-spin"></i>
+            Đang cập nhật...
+        `;
+
+        refreshIcons();
+
+        try {
+            // 9. Gọi API backend.
+            const response = await fetch(
+                "/api/technical/settings/password",
+                {
+                    method: "PATCH",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        currentPassword,
+                        newPassword
+                    })
+                }
+            );
+
+            // 10. Đọc JSON an toàn.
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error(
+                    "API đổi mật khẩu không trả về JSON. Kiểm tra route backend."
+                );
+            }
+
+            const data = await response.json();
+
+            if (!response.ok || data.success === false) {
+                throw new Error(
+                    data.message ||
+                    data.mess ||
+                    "Không thể đổi mật khẩu."
+                );
+            }
+
+            // 11. Thông báo thành công.
+            showPasswordMessage(
+                data.message || "Đổi mật khẩu thành công.",
+                "success"
+            );
+
+            changePasswordForm.reset();
+
+        } catch (error) {
+            console.error("Lỗi đổi mật khẩu:", error);
+
+            showPasswordMessage(
+                error.message ||
+                "Không thể kết nối tới máy chủ.",
+                "error"
+            );
+
+        } finally {
+            // 12. Mở lại nút.
+            changePasswordBtn.disabled = false;
+
+            changePasswordBtn.innerHTML = `
+                <i data-lucide="lock-keyhole" class="h-4 w-4"></i>
+                Đổi mật khẩu
+            `;
+
+            refreshIcons();
         }
-
-        if (window.technicalSocket) {
-            return;
-        }
-
-        const socket = window.io({
-            auth: { token }
-        });
-
-        window.technicalSocket = socket;
-
-        socket.on("connect", () => {
-            console.log(
-                "Kỹ thuật đã kết nối Socket.IO:",
-                socket.id
-            );
-        });
-
-        socket.on("connect_error", error => {
-            console.error(
-                "Technical Socket.IO lỗi:",
-                error.message
-            );
-        });
-
-        socket.on("notification:new", notification => {
-            window.dispatchEvent(
-                new CustomEvent("technical:notification", {
-                    detail: notification || {}
-                })
-            );
-        });
-
-        socket.on("disconnect", reason => {
-            console.log(
-                "Technical Socket.IO đã ngắt kết nối:",
-                reason
-            );
-        });
-    }
+    });
 
 
     // =========================================
-    // INITIALIZE
+    // ĐÓNG MENU BẰNG ESC
     // =========================================
 
-    updateNotificationBadge();
-    renderTechnicalNotifications();
-    initTechnicalSocket();
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeAccountMenu();
+            closeMobileSidebar();
+        }
+    });
+
+
+    // =========================================
+    // KHỞI TẠO
+    // =========================================
 
     console.log("Technical Settings đã khởi tạo.");
 </script>
