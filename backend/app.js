@@ -9,7 +9,7 @@ import refreshTokenRouter from "./routes/refreshToken.js";
 import { connectDB } from "./config/database.js";
 import { initSocket } from "./socket/socket.js";
 import { startUtilityScheduler } from "./utils/utilityScheduler.js";
-import { generateMonthlyUtilityData } from "./services/utilityService.js";
+import { generateMonthlyUtilityData } from "./controllers/utilityController.js";
 
 import { verifyToken } from "./middlewares/verifyToken.js";
 import { requireJWT } from "./middlewares/requireJWT.js";
