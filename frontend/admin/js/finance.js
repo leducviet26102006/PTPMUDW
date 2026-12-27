@@ -1,4 +1,3 @@
-
 /* =====================================================
    QLTN - FINANCE.JS
    Quản lý tài chính dành cho Admin
@@ -23,7 +22,7 @@ const Finance = (() => {
     };
 
     const state = {
-        period: "month",
+        period: "quarter",
         chartMonths: 6,
 
         invoices: [],
@@ -1587,6 +1586,14 @@ const Finance = (() => {
     // =================================================
 
     async function init() {
+
+        // Mặc định hiển thị dữ liệu của quý hiện tại khi mở trang.
+        state.period = "quarter";
+
+        const periodSelect = $("financePeriod");
+        if (periodSelect) {
+            periodSelect.value = "quarter";
+        }
 
         bindEvents();
 

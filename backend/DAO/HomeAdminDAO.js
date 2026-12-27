@@ -12,8 +12,7 @@ function formatRelativeTime(date) {
 
     if (Number.isNaN(time.getTime())) return "";
 
-    const now = new Date();
-    const diff = Math.max(0, now.getTime() - time.getTime());
+    const diff = Math.max(0, Date.now() - time.getTime());
 
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
@@ -27,28 +26,29 @@ function formatRelativeTime(date) {
     return time.toLocaleDateString("vi-VN");
 }
 
-
 // =========================================================
 // 2. CHUẨN HÓA PHÂN TRANG
 // =========================================================
 
 function normalizePagination(limit, offset) {
-    const safeLimit = Math.max(
-        1,
-        Math.min(Number.parseInt(limit, 10) || 5, 100)
-    );
-
-    const safeOffset = Math.max(
-        0,
-        Number.parseInt(offset, 10) || 0
-    );
+    const parsedLimit = Number.parseInt(limit, 10);
+    const parsedOffset = Number.parseInt(offset, 10);
 
     return {
-        safeLimit,
-        safeOffset
+        safeLimit: Math.min(
+            Math.max(
+                Number.isFinite(parsedLimit) ? parsedLimit : 5,
+                1
+            ),
+            100
+        ),
+
+        safeOffset: Math.max(
+            Number.isFinite(parsedOffset) ? parsedOffset : 0,
+            0
+        )
     };
 }
-
 
 // =========================================================
 // 3. DANH SÁCH CÔNG VIỆC CẦN XỬ LÝ
@@ -66,12 +66,16 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
         .input("limit", sql.Int, safeLimit)
         .input("offset", sql.Int, safeOffset)
         .query(`
+
             SELECT
+                id,
+                type,
                 title,
                 subtitle,
                 icon,
                 [count],
                 createdAt
+
             FROM (
 
                 -- =====================================
@@ -79,6 +83,10 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                 -- =====================================
 
                 SELECT
+                    CAST(yc.MaYeuCau AS NVARCHAR(100)) AS id,
+
+                    CAST('maintenance' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Yêu cầu sửa chữa: ',
                         yc.TieuDe
@@ -88,7 +96,11 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                         N'Mặt bằng ',
                         mb.MaSo,
                         N' • ',
-                        COALESCE(cd.HoTen, ct.TenCongTy)
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        )
                     ) AS subtitle,
 
                     CAST('wrench' AS VARCHAR(30)) AS icon,
@@ -98,7 +110,8 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                             WHEN 'KHAN_CAP' THEN N'Khẩn cấp'
                             WHEN 'CAO' THEN N'Ưu tiên cao'
                             WHEN 'BINH_THUONG' THEN N'Bình thường'
-                            ELSE N'Ưu tiên thấp'
+                            WHEN 'THAP' THEN N'Ưu tiên thấp'
+                            ELSE N'Chưa xác định'
                         END AS NVARCHAR(30)
                     ) AS [count],
 
@@ -108,7 +121,8 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                         WHEN 'KHAN_CAP' THEN 1
                         WHEN 'CAO' THEN 2
                         WHEN 'BINH_THUONG' THEN 3
-                        ELSE 4
+                        WHEN 'THAP' THEN 4
+                        ELSE 5
                     END AS priority
 
                 FROM YeuCauSuaChua yc
@@ -128,28 +142,38 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                     'DANG_XU_LY'
                 )
 
-
                 UNION ALL
-
 
                 -- =====================================
                 -- 2. ĐĂNG KÝ DỊCH VỤ CHỜ DUYỆT
                 -- =====================================
 
                 SELECT
+                    CAST(dk.MaDangKy AS NVARCHAR(100)) AS id,
+
+                    CAST('service' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Duyệt đăng ký: ',
                         dv.TenDichVu
                     ) AS title,
 
                     CONCAT(
-                        N'Người đăng ký: ',
-                        COALESCE(cd.HoTen, ct.TenCongTy)
+                        N'Mặt bằng ',
+                        mb.MaSo,
+                        N' • Người đăng ký: ',
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        )
                     ) AS subtitle,
 
                     CAST('clipboard-list' AS VARCHAR(30)) AS icon,
 
-                    CAST(N'Chờ duyệt' AS NVARCHAR(30)) AS [count],
+                    CAST(
+                        N'Chờ duyệt' AS NVARCHAR(30)
+                    ) AS [count],
 
                     dk.NgayDangKy AS createdAt,
 
@@ -160,23 +184,31 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                 INNER JOIN DichVu dv
                     ON dk.MaDichVu = dv.MaDichVu
 
+                INNER JOIN MatBang mb
+                    ON dk.MaMatBang = mb.MaMatBang
+
+                LEFT JOIN HopDong h
+                    ON dk.MaHopDong = h.MaHopDong
+
                 LEFT JOIN CuDan cd
-                    ON dk.MaCuDan = cd.MaCuDan
+                    ON h.MaCuDan = cd.MaCuDan
 
                 LEFT JOIN CongTy ct
-                    ON dk.MaCongTy = ct.MaCongTy
+                    ON h.MaCongTy = ct.MaCongTy
 
                 WHERE dk.TrangThai = 'CHO_DUYET'
 
-
                 UNION ALL
-
 
                 -- =====================================
                 -- 3. HÓA ĐƠN CHƯA THANH TOÁN
                 -- =====================================
 
                 SELECT
+                    CAST(hd.MaHoaDon AS NVARCHAR(100)) AS id,
+
+                    CAST('invoice' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Hóa đơn cần thanh toán: ',
                         mb.MaSo
@@ -184,7 +216,11 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
 
                     CONCAT(
                         N'Người thuê: ',
-                        COALESCE(cd.HoTen, ct.TenCongTy),
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        ),
                         N' • ',
                         CONVERT(
                             NVARCHAR(30),
@@ -200,16 +236,16 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                         CASE
                             WHEN hd.TrangThai = 'QUA_HAN'
                                 OR (
-                                    hd.HanThanhToan < GETDATE()
+                                    hd.HanThanhToan < CONVERT(DATE, GETDATE())
                                     AND hd.TrangThai IN (
                                         'CHUA_THANH_TOAN',
                                         'THANH_TOAN_MOT_PHAN'
                                     )
                                 )
-                            THEN N'Quá hạn'
+                                THEN N'Quá hạn'
 
                             WHEN hd.TrangThai = 'THANH_TOAN_MOT_PHAN'
-                            THEN N'Thanh toán một phần'
+                                THEN N'Thanh toán một phần'
 
                             ELSE N'Chưa thanh toán'
                         END AS NVARCHAR(30)
@@ -220,30 +256,18 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                     CASE
                         WHEN hd.TrangThai = 'QUA_HAN'
                             OR (
-                                hd.HanThanhToan < GETDATE()
+                                hd.HanThanhToan < CONVERT(DATE, GETDATE())
                                 AND hd.TrangThai IN (
                                     'CHUA_THANH_TOAN',
                                     'THANH_TOAN_MOT_PHAN'
                                 )
                             )
-                        THEN 1
+                            THEN 1
+
                         ELSE 3
                     END AS priority
 
-                FROM (
-                    SELECT
-                        *,
-                        ROW_NUMBER() OVER (
-                            PARTITION BY
-                                MaHopDong,
-                                NgayLap,
-                                TongTien,
-                                HanThanhToan,
-                                TrangThai
-                            ORDER BY MaHoaDon ASC
-                        ) AS rn
-                    FROM HoaDon
-                ) hd
+                FROM HoaDon hd
 
                 INNER JOIN HopDong h
                     ON hd.MaHopDong = h.MaHopDong
@@ -257,12 +281,11 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
                 LEFT JOIN CongTy ct
                     ON h.MaCongTy = ct.MaCongTy
 
-                WHERE hd.rn = 1
-                  AND hd.TrangThai IN (
-                      'CHUA_THANH_TOAN',
-                      'THANH_TOAN_MOT_PHAN',
-                      'QUA_HAN'
-                  )
+                WHERE hd.TrangThai IN (
+                    'CHUA_THANH_TOAN',
+                    'THANH_TOAN_MOT_PHAN',
+                    'QUA_HAN'
+                )
 
             ) AS tasks
 
@@ -272,9 +295,12 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
 
             OFFSET @offset ROWS
             FETCH NEXT @limit ROWS ONLY;
+
         `);
 
     return result.recordset.map(item => ({
+        id: item.id,
+        type: item.type,
         title: item.title,
         subtitle: item.subtitle,
         icon: item.icon,
@@ -282,7 +308,6 @@ export const getPendingTasks = async (limit = 5, offset = 0) => {
         time: formatRelativeTime(item.createdAt)
     }));
 };
-
 
 // =========================================================
 // 4. HOẠT ĐỘNG GẦN ĐÂY
@@ -300,7 +325,10 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
         .input("limit", sql.Int, safeLimit)
         .input("offset", sql.Int, safeOffset)
         .query(`
+
             SELECT
+                id,
+                type,
                 title,
                 subtitle,
                 icon,
@@ -309,10 +337,14 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
             FROM (
 
                 -- =====================================
-                -- 1. YÊU CẦU SỬA CHỮA
+                -- 1. GỬI YÊU CẦU SỬA CHỮA
                 -- =====================================
 
                 SELECT
+                    CAST(yc.MaYeuCau AS NVARCHAR(100)) AS id,
+
+                    CAST('maintenance' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Gửi yêu cầu sửa chữa: ',
                         yc.TieuDe
@@ -322,7 +354,11 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
                         N'Mặt bằng ',
                         mb.MaSo,
                         N' • ',
-                        COALESCE(cd.HoTen, ct.TenCongTy)
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        )
                     ) AS subtitle,
 
                     CAST('wrench' AS VARCHAR(30)) AS icon,
@@ -340,23 +376,31 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
                 LEFT JOIN CongTy ct
                     ON yc.MaCongTy = ct.MaCongTy
 
-
                 UNION ALL
-
 
                 -- =====================================
                 -- 2. ĐĂNG KÝ DỊCH VỤ
                 -- =====================================
 
                 SELECT
+                    CAST(dk.MaDangKy AS NVARCHAR(100)) AS id,
+
+                    CAST('service' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Đăng ký dịch vụ: ',
                         dv.TenDichVu
                     ) AS title,
 
                     CONCAT(
-                        N'Người đăng ký: ',
-                        COALESCE(cd.HoTen, ct.TenCongTy),
+                        N'Mặt bằng ',
+                        mb.MaSo,
+                        N' • ',
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        ),
                         N' • ',
                         dk.TrangThai
                     ) AS subtitle,
@@ -370,26 +414,38 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
                 INNER JOIN DichVu dv
                     ON dk.MaDichVu = dv.MaDichVu
 
+                INNER JOIN MatBang mb
+                    ON dk.MaMatBang = mb.MaMatBang
+
+                LEFT JOIN HopDong h
+                    ON dk.MaHopDong = h.MaHopDong
+
                 LEFT JOIN CuDan cd
-                    ON dk.MaCuDan = cd.MaCuDan
+                    ON h.MaCuDan = cd.MaCuDan
 
                 LEFT JOIN CongTy ct
-                    ON dk.MaCongTy = ct.MaCongTy
-
+                    ON h.MaCongTy = ct.MaCongTy
 
                 UNION ALL
-
 
                 -- =====================================
                 -- 3. THANH TOÁN HÓA ĐƠN
                 -- =====================================
 
                 SELECT
+                    CAST(tt.MaThanhToan AS NVARCHAR(100)) AS id,
+
+                    CAST('payment' AS VARCHAR(30)) AS type,
+
                     N'Thanh toán hóa đơn' AS title,
 
                     CONCAT(
                         N'Người thuê: ',
-                        COALESCE(cd.HoTen, ct.TenCongTy),
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        ),
                         N' • ',
                         CONVERT(
                             NVARCHAR(30),
@@ -419,15 +475,17 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 WHERE tt.TrangThai = 'THANH_CONG'
 
-
                 UNION ALL
-
 
                 -- =====================================
                 -- 4. KÝ HỢP ĐỒNG
                 -- =====================================
 
                 SELECT
+                    CAST(h.MaHopDong AS NVARCHAR(100)) AS id,
+
+                    CAST('contract' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Ký hợp đồng: ',
                         mb.MaSo
@@ -435,12 +493,18 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                     CONCAT(
                         N'Người thuê: ',
-                        COALESCE(cd.HoTen, ct.TenCongTy)
+                        COALESCE(
+                            cd.HoTen,
+                            ct.TenCongTy,
+                            N'Chưa xác định'
+                        )
                     ) AS subtitle,
 
                     CAST('file-signature' AS VARCHAR(30)) AS icon,
 
-                    CAST(h.NgayKy AS DATETIME) AS createdAt
+                    CAST(
+                        h.NgayKy AS DATETIME2(0)
+                    ) AS createdAt
 
                 FROM HopDong h
 
@@ -455,15 +519,17 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
                 WHERE h.NgayKy IS NOT NULL
 
-
                 UNION ALL
-
 
                 -- =====================================
                 -- 5. ĐĂNG THÔNG BÁO
                 -- =====================================
 
                 SELECT
+                    CAST(tb.MaThongBao AS NVARCHAR(100)) AS id,
+
+                    CAST('announcement' AS VARCHAR(30)) AS type,
+
                     CONCAT(
                         N'Đăng thông báo: ',
                         tb.TieuDe
@@ -490,9 +556,12 @@ export const getRecentActivities = async (limit = 5, offset = 0) => {
 
             OFFSET @offset ROWS
             FETCH NEXT @limit ROWS ONLY;
+
         `);
 
     return result.recordset.map(item => ({
+        id: item.id,
+        type: item.type,
         title: item.title,
         subtitle: item.subtitle,
         icon: item.icon,

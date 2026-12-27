@@ -8,8 +8,8 @@ import cookieParser from "cookie-parser";
 import refreshTokenRouter from "./routes/refreshToken.js";
 import { connectDB } from "./config/database.js";
 import { initSocket } from "./socket/socket.js";
-
-
+import { startUtilityScheduler } from "./utils/utilityScheduler.js";
+import { generateMonthlyUtilityData } from "./services/utilityService.js";
 
 import { verifyToken } from "./middlewares/verifyToken.js";
 import { requireJWT } from "./middlewares/requireJWT.js";
@@ -29,6 +29,7 @@ import serviceRouter from "./routes/admin/serviceRouter.js"
 import staffRouter from "./routes/admin/staffRouter.js";
 import vehicleRouter from "./routes/admin/vehicleRouter.js"
 import repairRouter from "./routes/admin/repairRouter.js";
+import notificationsRouter from "./routes/admin/notificationsRouter.js"
 
 // Resident routers
 import residentDashboard from "./routes/resident/dashboard.js";
@@ -293,6 +294,12 @@ app.use(
     ...adminAuth,
     repairRouter
 );
+
+app.use(
+    "/api/admin/notifications",
+    ...adminAuth,
+    notificationsRouter
+);
 // ========================================
 // 9. 404 API HANDLER
 // ========================================
@@ -355,5 +362,8 @@ const startServer = async () => {
         process.exit(1);
     }
 };
+startUtilityScheduler({
+    onGenerate: generateMonthlyUtilityData
+});
 
 startServer();

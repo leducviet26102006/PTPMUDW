@@ -153,7 +153,7 @@ export const emitToAccounts = ({ accountIds, event, data }) => {
     }
 
     if (!Array.isArray(accountIds) || !event) {
-        console.error(" [SOCKET] Thiếu accountIds hoặc event");
+        console.error("[SOCKET] Thiếu accountIds hoặc event");
         return false;
     }
 
@@ -161,7 +161,7 @@ export const emitToAccounts = ({ accountIds, event, data }) => {
         ...new Set(
             accountIds
                 .filter(id => id !== null && id !== undefined)
-                .map(id => `account:${id}`)
+                .map(id => `resident:${id}`)
         )
     ];
 
@@ -171,6 +171,8 @@ export const emitToAccounts = ({ accountIds, event, data }) => {
     }
 
     io.to(rooms).emit(event, data);
+
+    console.log("[SOCKET] Đã gửi sự kiện đến:", rooms);
 
     return true;
 };

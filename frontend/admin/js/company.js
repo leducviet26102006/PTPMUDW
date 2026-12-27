@@ -1,987 +1,1167 @@
-/* =====================================================
-   QLTN - QUẢN LÝ DOANH NGHIỆP
-   API: /api/admin/companies
-===================================================== */
-
-// =====================================
-// 1. CẤU HÌNH API
-// =====================================
-const COMPANY_API = {
-  list: "/api/admin/companies",
-  create: "/api/admin/companies",
-  update: (id) => `/api/admin/companies/${id}`,
-  delete: (id) => `/api/admin/companies/${id}`,
-};
-const STORAGE_KEY = "qltn_admin_settings";
-const DEFAULT_PAGE_SIZE = 20;
-
-// Lấy số bản ghi mỗi trang từ cài đặt
-function getPageSize() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (!saved) return DEFAULT_PAGE_SIZE;
-
-    const settings = JSON.parse(saved);
-    const pageSize = Number(settings.pageSize);
-
-    return Number.isInteger(pageSize) && pageSize > 0
-      ? pageSize
-      : DEFAULT_PAGE_SIZE;
-  } catch (error) {
-    console.error("Lỗi đọc cài đặt phân trang:", error);
-    return DEFAULT_PAGE_SIZE;
-  }
-}
-const PAGE_SIZE = getPageSize();
-
-// =====================================
-// 2. STATE
-// =====================================
-
-let companies = [];
-let filteredCompanies = [];
-
-let currentPage = 1;
-let editingCompanyId = null;
-let isSubmitting = false;
-
-// =====================================
-// 3. DOM ELEMENTS
-// =====================================
-
-const $ = (id) => document.getElementById(id);
-
-const dom = {
-  // Thống kê
-  totalCompanies: $("totalCompanies"),
-  activeCompanies: $("activeCompanies"),
-  expiringCompanies: $("expiringCompanies"),
-  expiredCompanies: $("expiredCompanies"),
-
-  // Danh sách
-  tableBody: $("companyTableBody"),
-  search: $("searchCompany"),
-  statusFilter: $("statusFilter"),
-  floorFilter: $("floorFilter"),
-
-  // Phân trang
-  paginationInfo: $("companyPaginationInfo"),
-  currentPageInfo: $("currentPageInfo"),
-  prevPageBtn: $("prevPageBtn"),
-  nextPageBtn: $("nextPageBtn"),
-
-  // Button
-  addBtn: $("addCompanyBtn"),
-  refreshBtn: $("refreshCompaniesBtn"),
-
-  // Modal thêm/sửa
-  modal: $("companyModal"),
-  modalTitle: $("companyModalTitle"),
-  form: $("companyForm"),
-  submitBtn: $("submitCompanyBtn"),
-  closeModalBtn: $("closeCompanyModalBtn"),
-  cancelBtn: $("cancelCompanyBtn"),
-
-  // Chi tiết
-  detailModal: $("companyDetailModal"),
-  detailContent: $("companyDetailContent"),
-  closeDetailBtn: $("closeDetailModalBtn"),
-  closeDetailBottomBtn: $("closeDetailBottomBtn"),
-
-  // Toast
-  toast: $("toast"),
-  toastMessage: $("toastMessage"),
-};
-
-// =====================================
-// 4. HÀM TIỆN ÍCH
-// =====================================
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[char],
-  );
-}
-
-function formatDate(value) {
-  if (!value) return "--";
-
-  // Hỗ trợ định dạng YYYY-MM-DD hoặc ISO
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "--";
-
-  return date.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function formatNumber(value) {
-  return new Intl.NumberFormat("vi-VN").format(Number(value) || 0);
-}
-
-function showToast(message, type = "success") {
-  if (!dom.toast || !dom.toastMessage) return;
-
-  dom.toastMessage.textContent = message;
-
-  const icon = dom.toast.querySelector("i");
-
-  if (icon) {
-    icon.setAttribute(
-      "data-lucide",
-      type === "error" ? "alert-circle" : "check-circle",
-    );
-
-    icon.className =
-      type === "error" ? "w-4 h-4 text-red-400" : "w-4 h-4 text-emerald-400";
-  }
-
-  dom.toast.classList.remove("hidden");
-  dom.toast.classList.add("flex");
-
-  if (window.lucide) lucide.createIcons();
-
-  clearTimeout(showToast.timer);
-
-  showToast.timer = setTimeout(() => {
-    dom.toast.classList.add("hidden");
-    dom.toast.classList.remove("flex");
-  }, 3000);
-}
-
-function refreshIcons() {
-  if (window.lucide && typeof window.lucide.createIcons === "function") {
-    window.lucide.createIcons();
-  }
-}
-
-// =====================================
-// 6. CHUẨN HÓA DỮ LIỆU
-// =====================================
-
-function normalizeCompany(item) {
-  return {
-    id: item.MaCongTy ?? item.maCongTy ?? item.id,
-
-    name: item.TenCongTy ?? item.tenCongTy ?? item.name ?? "",
-
-    taxCode: item.MaSoThue ?? item.maSoThue ?? item.taxCode ?? "",
-
-    representative:
-      item.NguoiDaiDien ?? item.nguoiDaiDien ?? item.representative ?? "",
-
-    phone: item.SDT ?? item.sdt ?? item.phone ?? "",
-
-    email: item.Email ?? item.email ?? "",
-
-    address: item.DiaChi ?? item.diaChi ?? item.address ?? "",
-
-    registrationDate:
-      item.NgayDangKy ?? item.ngayDangKy ?? item.registrationDate,
-
-    floorId: item.MaMatBang ?? item.maMatBang ?? item.floorId ?? "",
-
-    floorName:
-      item.MaSo ??
-      item.MaSoMatBang ??
-      item.TenMatBang ??
-      item.ViTri ??
-      item.floorName ??
-      "",
-    area: item.DienTich ?? item.dienTich ?? item.area ?? "",
-
-    status:
-      item.TrangThaiCongTy ??
-      item.TrangThai ??
-      item.trangThai ??
-      item.status ??
-      "",
-
-    startDate: item.NgayBatDau ?? item.ngayBatDau ?? item.startDate ?? "",
-
-    endDate: item.NgayKetThuc ?? item.ngayKetThuc ?? item.endDate ?? "",
-
-    note: item.GhiChu ?? item.ghiChu ?? item.note ?? "",
-
-    
-  };
-}
-
-// =====================================
-// 7. CHUẨN HÓA TRẠNG THÁI
-// =====================================
-
-function getCompanyStatus(company) {
-  const rawStatus = String(company.status).toUpperCase();
-
-  if (
-    rawStatus === "NGUNG" ||
-    rawStatus === "NGỪNG" ||
-    rawStatus === "EXPIRED" ||
-    rawStatus === "HET_HAN"
-  ) {
-    return "expired";
-  }
-
-  if (rawStatus === "CHO_XU_LY" || rawStatus === "PENDING") {
-    return "pending";
-  }
-
-  if (rawStatus === "SAP_HET_HAN" || rawStatus === "EXPIRING") {
-    return "expiring";
-  }
-
-  if (company.endDate) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const endDate = new Date(company.endDate);
-    endDate.setHours(0, 0, 0, 0);
-
-    const remainingDays = Math.ceil((endDate - today) / 86400000);
-
-    if (remainingDays < 0) return "expired";
-    if (remainingDays <= 30) return "expiring";
-  }
-
-  return "active";
-}
-
-function getStatusHTML(status) {
-  const statuses = {
-    active: {
-      label: "Đang hoạt động",
-      className: "status-active",
-    },
-
-    expiring: {
-      label: "Sắp hết hạn",
-      className: "status-expiring",
-    },
-
-    expired: {
-      label: "Đã hết hạn",
-      className: "status-expired",
-    },
-
-    pending: {
-      label: "Chờ xử lý",
-      className: "status-pending",
-    },
-  };
-
-  const item = statuses[status] || statuses.pending;
-
-  return `
-        <span class="status-badge ${item.className}">
-            ${item.label}
-        </span>
-    `;
-}
-
-// =====================================
-// 8. API LẤY TÓM TẮT DOANH NGHIỆP
-// =====================================
-
-// =====================================
-// 8. API LẤY DANH SÁCH + THỐNG KÊ DOANH NGHIỆP
-// =====================================
-
-async function loadCompanies() {
-  if (!dom.tableBody) {
-    console.error("Không tìm thấy companyTableBody");
-    return;
-  }
-
-  dom.tableBody.innerHTML = `
-        <tr>
-            <td colspan="8" class="text-center py-12">
-                Đang tải dữ liệu doanh nghiệp...
-            </td>
-        </tr>
-    `;
-
-  try {
-    const result = await apiRequest(COMPANY_API.list);
-    const data = result.data?.companies || [];
-    const summary = result.summary || {};
-    // Cập nhật thống kê
-    if (dom.totalCompanies) {
-      dom.totalCompanies.textContent = formatNumber(summary.totalCompanies);
-    }
-
-    if (dom.activeCompanies) {
-      dom.activeCompanies.textContent = formatNumber(summary.activeCompanies);
-    }
-
-    if (dom.expiringCompanies) {
-      dom.expiringCompanies.textContent = formatNumber(
-        summary.expiringCompanies,
-      );
-    }
-
-    if (dom.expiredCompanies) {
-      dom.expiredCompanies.textContent = formatNumber(summary.expiredCompanies);
-    }
-
-    companies = data.map(normalizeCompany);
-
-    populateFloorFilters();
-
-    currentPage = 1;
-    applyFilters();
-  } catch (error) {
-    console.error("Lỗi loadCompanies:", error);
-  }
-}
-// =====================================
-// 10. ĐỔ DỮ LIỆU LỌC MẶT BẰNG
-// =====================================
-
-function populateFloorFilters() {
-  const currentValue = dom.floorFilter.value;
-
-  const floors = [
-    ...new Map(
-      companies
-        .filter((company) => company.floorId || company.floorName)
-        .map((company) => [
-          String(company.floorId || company.floorName),
-          {
-            id: company.floorId || company.floorName,
-            name: company.floorName || company.floorId,
-          },
-        ]),
-    ).values(),
-  ];
-
-  dom.floorFilter.innerHTML = `
-        <option value="">Tất cả mặt bằng</option>
-        ${floors
-          .map(
-            (floor) => `
-            <option value="${escapeHTML(floor.id)}">
-                ${escapeHTML(floor.name)}
-            </option>
-        `,
-          )
-          .join("")}
-    `;
-
-  if (floors.some((floor) => String(floor.id) === currentValue)) {
-    dom.floorFilter.value = currentValue;
-  }
-}
-
-// =====================================
-// 11. TÌM KIẾM VÀ LỌC
-// =====================================
-
-function applyFilters() {
-  const keyword = dom.search.value.trim().toLowerCase();
-
-  const selectedStatus = dom.statusFilter.value;
-  const selectedFloor = dom.floorFilter.value;
-
-  filteredCompanies = companies.filter((company) => {
-    const searchText = [
-      company.id,
-      company.name,
-      company.taxCode,
-      company.representative,
-      company.phone,
-      company.email,
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    const matchesKeyword = !keyword || searchText.includes(keyword);
-
-    const matchesStatus =
-      !selectedStatus || getCompanyStatus(company) === selectedStatus;
-
-    const matchesFloor =
-      !selectedFloor ||
-      String(company.floorId || company.floorName) === selectedFloor;
-
-    return matchesKeyword && matchesStatus && matchesFloor;
-  });
-
-  currentPage = 1;
-
-  renderCompanyTable();
-}
-
-// =====================================
-// 12. HIỂN THỊ DANH SÁCH
-// =====================================
-
-function renderCompanyTable() {
-  const total = filteredCompanies.length;
-
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  currentPage = Math.min(currentPage, totalPages);
-
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-
-  const pageData = filteredCompanies.slice(startIndex, startIndex + PAGE_SIZE);
-
-  if (pageData.length === 0) {
-    dom.tableBody.innerHTML = `
-            <tr>
-                <td colspan="8" class="text-center py-12 opacity-60">
-                    <div class="flex flex-col items-center gap-2">
-                        <i data-lucide="database" class="w-8 h-8"></i>
-                        <span>Không tìm thấy doanh nghiệp nào.</span>
-                    </div>
-                </td>
-            </tr>
-        `;
-
-    updatePagination(0);
-    refreshIcons();
-    return;
-  }
-
-  dom.tableBody.innerHTML = pageData
-    .map((company) => {
-      const status = getCompanyStatus(company);
-
-      return `
-            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50">
-
-                <td class="px-5 py-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-blue-500/10
-                                    text-blue-500 grid place-items-center shrink-0">
-                            <i data-lucide="building-2" class="w-5 h-5"></i>
+(() => {
+    "use strict";
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // =====================================================
+        // QLTN - COMPANY MANAGEMENT
+        // Luồng tạo doanh nghiệp -> chọn mặt bằng trống -> tạo hợp đồng.
+        // API sử dụng apiRequest() đã được nạp từ /shared/api.js.
+        // =====================================================
+
+        const API = {
+            companies: "/api/admin/companies",
+            company: id => `/api/admin/companies/${encodeURIComponent(id)}`,
+            contracts: "/api/admin/contracts",
+            contractOptions: "/api/admin/contracts/options"
+        };
+
+        const $ = (selector, root = document) => root.querySelector(selector);
+        const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+        const state = {
+            companies: [],
+            contracts: [],
+            availableFloors: [],
+            status: "all",
+            search: "",
+            floor: "all",
+            selectedId: null,
+            profileTab: "overview",
+            editingCompanyId: null,
+            pendingCompany: null,
+            pendingDeleteId: null,
+            isSavingCompany: false,
+            isSavingContract: false,
+            isLoadingFloors: false
+        };
+
+        const statusMeta = {
+            active: { label: "Đang thuê", className: "status-active" },
+            expiring: { label: "Sắp hết hạn", className: "status-expiring" },
+            ended: { label: "Đã ngừng", className: "status-ended" },
+            pending: { label: "Chưa ký hợp đồng", className: "status-pending" }
+        };
+
+        const ACTIVE_CONTRACT_STATUSES = new Set([
+            "HIEU_LUC", "DANG_HIEU_LUC", "DA_KY", "ACTIVE", "EFFECTIVE"
+        ]);
+        const ENDED_CONTRACT_STATUSES = new Set([
+            "DA_KET_THUC", "HET_HAN", "DA_THANH_LY", "THANH_LY", "HUY", "CANCELLED", "ENDED", "EXPIRED"
+        ]);
+        const AVAILABLE_FLOOR_STATUSES = new Set([
+            "TRONG", "AVAILABLE", "EMPTY", "VACANT", "CON_TRONG"
+        ]);
+        const UNAVAILABLE_FLOOR_STATUSES = new Set([
+            "DANG_THUE", "BAO_TRI", "OCCUPIED", "MAINTENANCE", "UNAVAILABLE"
+        ]);
+
+        let toastTimer = null;
+        let floorRequestVersion = 0;
+
+        // -----------------------------------------------------
+        // COMMON HELPERS
+        // -----------------------------------------------------
+
+        function firstValue(object, keys, fallback = null) {
+            for (const key of keys) {
+                const value = object?.[key];
+                if (value !== undefined && value !== null && value !== "") {
+                    return value;
+                }
+            }
+            return fallback;
+        }
+
+        function unwrapObject(response) {
+            let value = response;
+            for (let i = 0; i < 3; i++) {
+                if (!value || typeof value !== "object" || Array.isArray(value)) break;
+                if (value.data && typeof value.data === "object" && !Array.isArray(value.data)) {
+                    value = value.data;
+                    continue;
+                }
+                if (value.Data && typeof value.Data === "object" && !Array.isArray(value.Data)) {
+                    value = value.Data;
+                    continue;
+                }
+                if (value.result && typeof value.result === "object" && !Array.isArray(value.result)) {
+                    value = value.result;
+                    continue;
+                }
+                break;
+            }
+            return value;
+        }
+
+        function extractArray(response, candidateKeys = []) {
+            if (Array.isArray(response)) return response;
+
+            const roots = [
+                response,
+                response?.data,
+                response?.Data,
+                response?.result,
+                response?.data?.data,
+                response?.Data?.Data,
+                response?.data?.result
+            ].filter(Boolean);
+
+            const keys = [
+                ...candidateKeys,
+                "items", "Items", "rows", "Rows", "list", "List", "data", "Data"
+            ];
+
+            for (const root of roots) {
+                if (Array.isArray(root)) return root;
+                for (const key of keys) {
+                    if (Array.isArray(root?.[key])) return root[key];
+                }
+            }
+
+            return [];
+        }
+
+        function normalizeCode(value) {
+            return String(value ?? "").trim().toUpperCase().replace(/[\s-]+/g, "_");
+        }
+
+        function localDateInput(value = new Date()) {
+            const year = value.getFullYear();
+            const month = String(value.getMonth() + 1).padStart(2, "0");
+            const day = String(value.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function toDateInput(value) {
+            if (!value) return "";
+            if (value instanceof Date && !Number.isNaN(value.getTime())) {
+                return localDateInput(value);
+            }
+            const text = String(value);
+            const match = text.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (match) return match[1];
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? "" : localDateInput(date);
+        }
+
+        function formatDate(value) {
+            const dateValue = toDateInput(value);
+            if (!dateValue) return "Chưa cập nhật";
+            const date = new Date(`${dateValue}T00:00:00`);
+            return Number.isNaN(date.getTime())
+                ? "Chưa cập nhật"
+                : new Intl.DateTimeFormat("vi-VN").format(date);
+        }
+
+        function formatMoney(value) {
+            const amount = Number(value);
+            if (!Number.isFinite(amount)) return "Chưa cập nhật";
+            return new Intl.NumberFormat("vi-VN", {
+                style: "currency",
+                currency: "VND",
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function safeValue(value) {
+            return value !== null && value !== undefined && String(value).trim()
+                ? escapeHTML(value)
+                : "<span class='opacity-35'>Chưa cập nhật</span>";
+        }
+
+        function getInitials(name) {
+            const words = String(name || "DN").trim().split(/\s+/).filter(Boolean);
+            return words.slice(-2).map(word => word[0]).join("").toUpperCase() || "DN";
+        }
+
+        function setModal(modalId, isOpen) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.toggle("hidden", !isOpen);
+            modal.classList.toggle("flex", isOpen);
+            document.body.classList.toggle("overflow-hidden", isOpen || isAnyModalOpen());
+        }
+
+        function isAnyModalOpen() {
+            return ["companyModal", "contractModal", "deleteModal"].some(id => {
+                const modal = document.getElementById(id);
+                return modal && !modal.classList.contains("hidden");
+            });
+        }
+
+        function refreshIcons() {
+            if (window.lucide?.createIcons) window.lucide.createIcons();
+        }
+
+        function showToast(message, type = "success") {
+            const toast = $("#toast");
+            const icon = toast?.querySelector("i");
+            if (!toast) return;
+
+            $("#toastMessage").textContent = message;
+            if (icon) {
+                icon.setAttribute("data-lucide", type === "error" ? "alert-circle" : "check-circle");
+                icon.className = type === "error"
+                    ? "w-4 h-4 text-red-500"
+                    : "w-4 h-4 text-emerald-500";
+            }
+
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            refreshIcons();
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3000);
+        }
+
+        function setButtonLoading(button, loading, loadingText = "Đang xử lý...") {
+            if (!button) return;
+            if (loading) {
+                button.dataset.originalHtml ??= button.innerHTML;
+                button.disabled = true;
+                button.classList.add("opacity-70", "cursor-not-allowed");
+                button.innerHTML = `<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i>${escapeHTML(loadingText)}`;
+            } else {
+                button.disabled = false;
+                button.classList.remove("opacity-70", "cursor-not-allowed");
+                if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                    delete button.dataset.originalHtml;
+                }
+            }
+            refreshIcons();
+        }
+
+        function assertApiSuccess(response, fallbackMessage) {
+            if (response?.success === false || response?.Success === false) {
+                throw new Error(
+                    response.message || response.Message || fallbackMessage
+                );
+            }
+            return response;
+        }
+
+        function getApiRequest() {
+            // Hỗ trợ cả apiRequest được khai báo trên window và function/const ở global scope.
+            const request = typeof window.apiRequest === "function"
+                ? window.apiRequest
+                : (typeof apiRequest === "function" ? apiRequest : null);
+
+            if (!request) {
+                throw new Error("Không tìm thấy apiRequest(). Hãy kiểm tra /shared/api.js được nạp trước company.js.");
+            }
+            return request;
+        }
+
+        async function apiGet(url) {
+            const response = await getApiRequest()(url);
+            return assertApiSuccess(response, "Không thể tải dữ liệu từ máy chủ.");
+        }
+
+        async function apiSend(url, method, payload) {
+            const response = await getApiRequest()(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: payload === undefined ? undefined : JSON.stringify(payload)
+            });
+            return assertApiSuccess(response, "Máy chủ không thể hoàn tất thao tác.");
+        }
+
+        // -----------------------------------------------------
+        // NORMALIZE API DATA
+        // -----------------------------------------------------
+
+        function getCompanyId(raw) {
+            return firstValue(raw, ["MaCongTy", "maCongTy", "companyId", "CompanyId", "id", "Id"]);
+        }
+
+        function getContractCompanyId(raw) {
+            return firstValue(raw, ["MaCongTy", "maCongTy", "companyId", "CompanyId"]);
+        }
+
+        function getContractFloorId(raw) {
+            return firstValue(raw, ["MaMatBang", "maMatBang", "floorId", "FloorId"]);
+        }
+
+        function getContractStatus(raw) {
+            return normalizeCode(firstValue(raw, ["TrangThai", "trangThai", "status", "Status"], ""));
+        }
+
+        function contractIsCurrent(contract) {
+            const status = getContractStatus(contract);
+            const endDate = toDateInput(firstValue(contract, ["NgayKetThuc", "ngayKetThuc", "endDate", "EndDate"]));
+            const startDate = toDateInput(firstValue(contract, ["NgayBatDau", "ngayBatDau", "startDate", "StartDate"]));
+            const today = localDateInput();
+
+            if (ENDED_CONTRACT_STATUSES.has(status)) return false;
+            if (endDate && endDate < today) return false;
+            if (startDate && startDate > today) return false;
+            return ACTIVE_CONTRACT_STATUSES.has(status) || (!status && Boolean(endDate));
+        }
+
+        function chooseCompanyContract(rawCompany, contracts) {
+            const companyId = String(getCompanyId(rawCompany) ?? "");
+            const embedded = firstValue(rawCompany, ["HopDong", "hopDong", "contract", "Contract"], null);
+            if (embedded && typeof embedded === "object") return embedded;
+
+            const related = contracts.filter(contract =>
+                String(getContractCompanyId(contract) ?? "") === companyId
+            );
+            if (!related.length) return null;
+
+            const current = related.filter(contractIsCurrent)
+                .sort((a, b) => {
+                    const dateA = toDateInput(firstValue(a, ["NgayBatDau", "ngayBatDau", "startDate"])) || "";
+                    const dateB = toDateInput(firstValue(b, ["NgayBatDau", "ngayBatDau", "startDate"])) || "";
+                    return dateB.localeCompare(dateA);
+                });
+            if (current.length) return current[0];
+
+            return related.sort((a, b) => {
+                const dateA = toDateInput(firstValue(a, ["NgayKetThuc", "ngayKetThuc", "endDate"])) || "";
+                const dateB = toDateInput(firstValue(b, ["NgayKetThuc", "ngayKetThuc", "endDate"])) || "";
+                return dateB.localeCompare(dateA);
+            })[0];
+        }
+
+        function deriveCompanyStatus(contract) {
+            if (!contract) return "pending";
+            const status = getContractStatus(contract);
+            const endDate = toDateInput(firstValue(contract, ["NgayKetThuc", "ngayKetThuc", "endDate", "EndDate"]));
+            const startDate = toDateInput(firstValue(contract, ["NgayBatDau", "ngayBatDau", "startDate", "StartDate"]));
+            const today = localDateInput();
+
+            if (ENDED_CONTRACT_STATUSES.has(status) || (endDate && endDate < today)) return "ended";
+            if (startDate && startDate > today) return "pending";
+            if (status && !ACTIVE_CONTRACT_STATUSES.has(status)) return "pending";
+
+            if (endDate) {
+                const daysLeft = Math.ceil((new Date(`${endDate}T00:00:00`) - new Date(`${today}T00:00:00`)) / 86400000);
+                if (daysLeft <= 30) return "expiring";
+            }
+            return "active";
+        }
+
+        function normalizeCompany(raw, allContracts) {
+            const companyId = getCompanyId(raw);
+            const contract = chooseCompanyContract(raw, allContracts);
+            const embeddedFloor = firstValue(raw, ["MatBang", "matBang", "floor", "Floor"], null);
+            const floorCode = firstValue(contract, [
+                "TenMatBang", "tenMatBang", "MaSoMatBang", "maSoMatBang", "MaMatBangText", "maMatBangText"
+            ], firstValue(embeddedFloor, ["Ten", "ten", "MaSoMatBang", "MaMatBang", "maMatBang"], embeddedFloor));
+
+            return {
+                id: companyId,
+                code: firstValue(raw, ["MaDoanhNghiep", "maDoanhNghiep", "MaSoCongTy", "maSoCongTy", "MaCongTy", "maCongTy"], companyId ? `DN${String(companyId).padStart(3, "0")}` : ""),
+                name: firstValue(raw, ["TenCongTy", "tenCongTy", "TenDoanhNghiep", "tenDoanhNghiep", "name", "Name"], "Doanh nghiệp chưa có tên"),
+                taxCode: firstValue(raw, ["MaSoThue", "maSoThue", "taxCode", "TaxCode"], ""),
+                representative: firstValue(raw, ["NguoiDaiDien", "nguoiDaiDien", "TenNguoiDaiDien", "tenNguoiDaiDien", "representative"], ""),
+                phone: firstValue(raw, ["SoDienThoai", "soDienThoai", "SDT", "phone", "Phone"], ""),
+                email: firstValue(raw, ["Email", "email"], ""),
+                address: firstValue(raw, ["DiaChi", "diaChi", "address", "Address"], ""),
+                contractId: firstValue(contract, ["MaHopDong", "maHopDong", "contractId", "ContractId"], null),
+                floorId: getContractFloorId(contract) ?? firstValue(embeddedFloor, ["MaMatBang", "maMatBang", "id"], null),
+                floor: floorCode ?? (contract ? getContractFloorId(contract) : ""),
+                startDate: firstValue(contract, ["NgayBatDau", "ngayBatDau", "startDate", "StartDate"], ""),
+                endDate: firstValue(contract, ["NgayKetThuc", "ngayKetThuc", "endDate", "EndDate"], ""),
+                contractStatus: getContractStatus(contract),
+                status: deriveCompanyStatus(contract),
+                raw,
+                contractRaw: contract
+            };
+        }
+
+        function normalizeFloor(raw, explicitlyAvailable = false) {
+            const id = firstValue(raw, ["MaMatBang", "maMatBang", "floorId", "FloorId", "id", "Id"]);
+            const status = normalizeCode(firstValue(raw, ["TrangThai", "trangThai", "status", "Status"], ""));
+            if (id === null || id === undefined || id === "") return null;
+            if (UNAVAILABLE_FLOOR_STATUSES.has(status)) return null;
+            if (status && !AVAILABLE_FLOOR_STATUSES.has(status) && !explicitlyAvailable) return null;
+
+            const code = firstValue(raw, [
+                "MaSoMatBang", "maSoMatBang", "TenMatBang", "tenMatBang", "MaCanHo", "maCanHo", "Ten", "ten", "Code", "code"
+            ], id);
+            const area = firstValue(raw, ["DienTich", "dienTich", "Area", "area"], null);
+            const type = firstValue(raw, ["LoaiMatBang", "loaiMatBang", "Loai", "loai", "Type", "type"], "");
+            const rent = firstValue(raw, ["GiaThue", "giaThue", "DonGiaThue", "donGiaThue", "DonGia", "donGia", "Rent", "rent"], null);
+            const floorNumber = firstValue(raw, ["SoTang", "soTang", "Tang", "tang", "Floor", "floor"], "");
+
+            return { id, code: String(code), area, type, rent, floorNumber, status: status || "TRONG", raw };
+        }
+
+        // -----------------------------------------------------
+        // LOAD COMPANIES + CONTRACTS
+        // -----------------------------------------------------
+
+        async function loadCompanyData(preferredSelectedId = state.selectedId) {
+            const list = $("#companyList");
+            if (list) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i data-lucide="loader-circle" class="w-5 h-5 animate-spin"></i></div>
+                        <p class="text-sm font-semibold">Đang tải danh sách doanh nghiệp</p>
+                        <p class="text-[10px] mt-1">Đang đồng bộ dữ liệu từ máy chủ...</p>
+                    </div>`;
+                refreshIcons();
+            }
+
+            const [companyResult, contractResult] = await Promise.allSettled([
+                apiGet(API.companies),
+                apiGet(API.contracts)
+            ]);
+
+            if (companyResult.status === "rejected") {
+                console.error("[COMPANY] Không thể tải doanh nghiệp:", companyResult.reason);
+                if (list) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i data-lucide="cloud-off" class="w-5 h-5"></i></div>
+                            <p class="text-sm font-semibold">Không tải được dữ liệu doanh nghiệp</p>
+                            <p class="text-[10px] mt-1">${escapeHTML(companyResult.reason?.message || "Vui lòng kiểm tra API.")}</p>
+                            <button id="retryCompanyLoad" class="company-action secondary mt-4" type="button">Thử tải lại</button>
+                        </div>`;
+                    $("#retryCompanyLoad")?.addEventListener("click", () => loadCompanyData());
+                    refreshIcons();
+                }
+                return false;
+            }
+
+            const rawCompanies = extractArray(companyResult.value, ["companies", "Companies", "congTy", "CongTy"]);
+            state.contracts = contractResult.status === "fulfilled"
+                ? extractArray(contractResult.value, ["contracts", "Contracts", "hopDongs", "HopDongs"])
+                : [];
+
+            if (contractResult.status === "rejected") {
+                console.warn("[COMPANY] Không lấy được danh sách hợp đồng, tạm dùng thông tin hợp đồng lồng trong API doanh nghiệp.", contractResult.reason);
+            }
+
+            state.companies = rawCompanies
+                .map(item => normalizeCompany(item, state.contracts))
+                .filter(item => item.id !== null && item.id !== undefined);
+
+            if (preferredSelectedId != null && state.companies.some(item => String(item.id) === String(preferredSelectedId))) {
+                state.selectedId = preferredSelectedId;
+            } else if (!state.companies.some(item => String(item.id) === String(state.selectedId))) {
+                state.selectedId = state.companies[0]?.id ?? null;
+            }
+
+            renderCompanyList();
+            return true;
+        }
+
+        // -----------------------------------------------------
+        // DIRECTORY + PROFILE RENDERING
+        // -----------------------------------------------------
+
+        function getStatus(company) {
+            return statusMeta[company.status] || statusMeta.pending;
+        }
+
+        function getFilteredCompanies() {
+            const query = state.search.trim().toLocaleLowerCase("vi-VN");
+            return state.companies.filter(company => {
+                const matchesStatus = state.status === "all" || company.status === state.status;
+                const matchesFloor = state.floor === "all" || String(company.floor || "") === state.floor;
+                const haystack = [
+                    company.name, company.code, company.taxCode,
+                    company.representative, company.phone, company.email, company.floor
+                ].join(" ").toLocaleLowerCase("vi-VN");
+                return matchesStatus && matchesFloor && (!query || haystack.includes(query));
+            });
+        }
+
+        function updateFloorFilter() {
+            const select = $("#floorFilter");
+            if (!select) return;
+            const current = state.floor;
+            const uniqueFloors = [...new Set(state.companies.map(company => String(company.floor || "").trim()).filter(Boolean))].sort();
+            select.innerHTML = `<option value="all">Tất cả mặt bằng</option>` + uniqueFloors.map(floor =>
+                `<option value="${escapeHTML(floor)}">Mặt bằng ${escapeHTML(floor)}</option>`
+            ).join("");
+            select.value = uniqueFloors.includes(current) ? current : "all";
+            state.floor = select.value;
+        }
+
+        function updateStatusCounts() {
+            const counts = {
+                all: state.companies.length,
+                active: state.companies.filter(item => item.status === "active").length,
+                expiring: state.companies.filter(item => item.status === "expiring").length,
+                ended: state.companies.filter(item => item.status === "ended").length,
+                pending: state.companies.filter(item => item.status === "pending").length
+            };
+
+            const countElements = {
+                all: "#countAll",
+                active: "#countActive",
+                expiring: "#countExpiring",
+                ended: "#countEnded",
+                pending: "#countPending"
+            };
+            Object.entries(countElements).forEach(([key, selector]) => {
+                const element = $(selector);
+                if (element) element.textContent = counts[key];
+            });
+
+            $$(".status-filter").forEach(button => {
+                button.classList.toggle("active", button.dataset.status === state.status);
+            });
+        }
+
+        function renderCompanyList() {
+            updateFloorFilter();
+            const filtered = getFilteredCompanies();
+            const list = $("#companyList");
+            if (!list) return;
+
+            $("#directoryCount").textContent = `${filtered.length} kết quả`;
+            $("#listRange").textContent = `${filtered.length} / ${state.companies.length} doanh nghiệp`;
+            $("#companySummary").textContent = `Đang hiển thị ${filtered.length} doanh nghiệp`;
+
+            if (!filtered.some(item => String(item.id) === String(state.selectedId))) {
+                state.selectedId = filtered[0]?.id ?? null;
+                state.profileTab = "overview";
+            }
+
+            if (!filtered.length) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i data-lucide="search-x" class="w-5 h-5"></i></div>
+                        <p class="text-sm font-semibold">Không tìm thấy doanh nghiệp</p>
+                        <p class="text-[10px] mt-1">Thử thay đổi từ khóa hoặc bộ lọc đang chọn.</p>
+                    </div>`;
+            } else {
+                list.innerHTML = filtered.map(company => {
+                    const status = getStatus(company);
+                    const selected = String(company.id) === String(state.selectedId);
+                    const floorLabel = company.floor ? `Mặt bằng ${company.floor}` : "Chưa có mặt bằng";
+                    return `
+                        <button type="button" class="company-row ${selected ? "selected" : ""}" data-company-id="${escapeHTML(company.id)}" aria-pressed="${selected}">
+                            <span class="company-monogram">${escapeHTML(getInitials(company.name))}</span>
+                            <span class="min-w-0">
+                                <span class="company-row-name block">${escapeHTML(company.name)}</span>
+                                <span class="company-row-meta">
+                                    <span>${escapeHTML(company.code || `DN${company.id}`)}</span>
+                                    <span>·</span>
+                                    <span>${escapeHTML(floorLabel)}</span>
+                                </span>
+                            </span>
+                            <span class="company-row-end">
+                                <span class="status-pill ${status.className}">${status.label}</span>
+                                <i data-lucide="chevron-right" class="company-row-chevron w-4 h-4"></i>
+                            </span>
+                        </button>`;
+                }).join("");
+            }
+
+            updateStatusCounts();
+            renderProfile();
+            refreshIcons();
+        }
+
+        function renderProfile() {
+            const company = state.companies.find(item => String(item.id) === String(state.selectedId));
+            const panel = $("#companyProfile");
+            if (!panel) return;
+
+            if (!company) {
+                panel.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i data-lucide="building-2" class="w-5 h-5"></i></div>
+                        <p class="text-sm font-semibold">Chưa chọn doanh nghiệp</p>
+                        <p class="text-[10px] mt-1">Chọn một công ty trong danh sách để xem hồ sơ chi tiết.</p>
+                    </div>`;
+                refreshIcons();
+                return;
+            }
+
+            const status = getStatus(company);
+            const tabs = [
+                { id: "overview", label: "Thông tin chung" },
+                { id: "lease", label: "Mặt bằng & hợp đồng" },
+                { id: "history", label: "Lịch sử" }
+            ];
+
+            const noContract = !company.contractId;
+            const leaseAction = noContract
+                ? `<button class="company-action secondary mt-4" id="createContractBtn" type="button"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Thiết lập hợp đồng</button>`
+                : `<a href="../pages/contract.html" class="inline-flex items-center gap-2 mt-4 text-xs font-semibold" style="color:var(--primary-color)">Mở quản lý hợp đồng <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>`;
+
+            let tabContent = "";
+            if (state.profileTab === "overview") {
+                tabContent = `
+                    <section class="profile-section">
+                        <h3 class="section-title"><i data-lucide="contact-round" class="w-4 h-4"></i> Thông tin pháp lý</h3>
+                        <div class="info-grid">
+                            <div class="info-item"><p class="info-label">Tên doanh nghiệp</p><p class="info-value">${safeValue(company.name)}</p></div>
+                            <div class="info-item"><p class="info-label">Mã số thuế</p><p class="info-value">${safeValue(company.taxCode)}</p></div>
+                            <div class="info-item"><p class="info-label">Người đại diện</p><p class="info-value">${safeValue(company.representative)}</p></div>
+                            <div class="info-item"><p class="info-label">Mã doanh nghiệp</p><p class="info-value">${safeValue(company.code || `DN${company.id}`)}</p></div>
                         </div>
+                    </section>
+                    <section class="profile-section">
+                        <h3 class="section-title"><i data-lucide="phone" class="w-4 h-4"></i> Thông tin liên hệ</h3>
+                        <div class="info-grid">
+                            <div class="info-item"><p class="info-label">Số điện thoại</p><p class="info-value">${safeValue(company.phone)}</p></div>
+                            <div class="info-item"><p class="info-label">Email</p><p class="info-value">${safeValue(company.email)}</p></div>
+                            <div class="info-item" style="grid-column:1/-1"><p class="info-label">Địa chỉ</p><p class="info-value">${safeValue(company.address)}</p></div>
+                        </div>
+                    </section>
+                    <section class="profile-section">
+                        <h3 class="section-title"><i data-lucide="building-2" class="w-4 h-4"></i> Thông tin thuê tại tòa nhà</h3>
+                        ${noContract
+                            ? `<p class="text-xs opacity-60 leading-relaxed">Doanh nghiệp đã có hồ sơ nhưng chưa được gắn với mặt bằng và hợp đồng thuê.</p>${leaseAction}`
+                            : `<div class="lease-overview">
+                                <div class="lease-stat"><p class="lease-stat-label">Mặt bằng</p><p class="lease-stat-value">${safeValue(company.floor)}</p></div>
+                                <div class="lease-stat"><p class="lease-stat-label">Ngày bắt đầu</p><p class="lease-stat-value">${escapeHTML(formatDate(company.startDate))}</p></div>
+                                <div class="lease-stat"><p class="lease-stat-label">Ngày hết hạn</p><p class="lease-stat-value">${escapeHTML(formatDate(company.endDate))}</p></div>
+                            </div>`}
+                    </section>`;
+            } else if (state.profileTab === "lease") {
+                tabContent = noContract
+                    ? `<div class="profile-empty-tab">
+                        <i data-lucide="file-plus-2" class="w-6 h-6"></i>
+                        <p class="font-semibold text-[12px]" style="color:var(--text-primary)">Chưa có hợp đồng thuê</p>
+                        <p class="mt-1">Chọn mặt bằng còn trống và thiết lập thời hạn thuê để hoàn tất hồ sơ doanh nghiệp.</p>
+                        ${leaseAction}
+                    </div>`
+                    : `<section class="profile-section">
+                        <h3 class="section-title"><i data-lucide="file-text" class="w-4 h-4"></i> Thời hạn thuê</h3>
+                        <div class="info-grid">
+                            <div class="info-item"><p class="info-label">Mã hợp đồng</p><p class="info-value">${safeValue(company.contractId)}</p></div>
+                            <div class="info-item"><p class="info-label">Mặt bằng đang thuê</p><p class="info-value">${safeValue(company.floor)}</p></div>
+                            <div class="info-item"><p class="info-label">Trạng thái thuê</p><p class="info-value"><span class="status-pill ${status.className}">${status.label}</span></p></div>
+                            <div class="info-item"><p class="info-label">Ngày bắt đầu</p><p class="info-value">${escapeHTML(formatDate(company.startDate))}</p></div>
+                            <div class="info-item"><p class="info-label">Ngày kết thúc</p><p class="info-value">${escapeHTML(formatDate(company.endDate))}</p></div>
+                        </div>
+                        ${leaseAction}
+                    </section>`;
+            } else {
+                tabContent = `
+                    <div class="profile-empty-tab">
+                        <i data-lucide="history" class="w-6 h-6"></i>
+                        <p class="font-semibold text-[12px]" style="color:var(--text-primary)">Chưa có dữ liệu lịch sử</p>
+                        <p class="mt-1">Nhật ký thay đổi hồ sơ sẽ hiển thị tại đây khi backend cung cấp API lịch sử.</p>
+                    </div>`;
+            }
 
-                        <div>
-                            <p class="font-semibold">
-                                ${escapeHTML(company.name)}
-                            </p>
-                            <p class="text-xs opacity-60">
-                                CT${escapeHTML(company.id)}
-                            </p>
+            panel.innerHTML = `
+                <div class="profile-top">
+                    <div class="min-w-0">
+                        <div class="profile-identity">
+                            <div class="profile-monogram">${escapeHTML(getInitials(company.name))}</div>
+                            <div class="min-w-0">
+                                <h2 class="profile-company-name">${escapeHTML(company.name)}</h2>
+                                <p class="profile-company-code">${escapeHTML(company.code || `DN${company.id}`)}</p>
+                            </div>
+                        </div>
+                        <div class="profile-status-line">
+                            <span class="status-pill ${status.className}">${status.label}</span>
+                            <span class="profile-status-note">${company.floor ? `Mặt bằng ${escapeHTML(company.floor)}` : "Chưa gắn mặt bằng"}</span>
                         </div>
                     </div>
-                </td>
-
-                <td class="px-5 py-4">
-                    ${escapeHTML(company.taxCode || "--")}
-                </td>
-
-                <td class="px-5 py-4">
-                    ${escapeHTML(company.representative || "--")}
-                </td>
-
-                <td class="px-5 py-4">
-                    <div>${escapeHTML(company.phone || "--")}</div>
-                    <div class="text-xs opacity-60">
-                        ${escapeHTML(company.email || "")}
+                    <div class="profile-actions">
+                        <button class="icon-action" id="editCompanyBtn" type="button" title="Chỉnh sửa hồ sơ" aria-label="Chỉnh sửa hồ sơ"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button class="icon-action danger" id="deleteCompanyBtn" type="button" title="Xóa doanh nghiệp" aria-label="Xóa doanh nghiệp"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     </div>
-                </td>
-
-                <td class="px-5 py-4">
-                    ${escapeHTML(company.floorName || company.floorId || "--")}
-                </td>
-
-                <td class="px-5 py-4">
-                    ${formatDate(company.endDate)}
-                </td>
-
-                <td class="px-5 py-4">
-                    ${getStatusHTML(status)}
-                </td>
-
-                <td class="px-5 py-4">
-                    <div class="flex justify-center items-center gap-1">
-
-                        <button type="button"
-                            data-action="detail"
-                            data-id="${escapeHTML(company.id)}"
-                            title="Xem chi tiết"
-                            class="p-2 rounded-lg text-blue-500 hover:bg-blue-50">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-
-                        <button type="button"
-                            data-action="edit"
-                            data-id="${escapeHTML(company.id)}"
-                            title="Chỉnh sửa"
-                            class="p-2 rounded-lg text-amber-500 hover:bg-amber-50">
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-
-                        <button type="button"
-                            data-action="delete"
-                            data-id="${escapeHTML(company.id)}"
-                            title="Xóa doanh nghiệp"
-                            class="p-2 rounded-lg text-red-500 hover:bg-red-50">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-
-                    </div>
-                </td>
-
-            </tr>
-        `;
-    })
-    .join("");
-
-  updatePagination(total);
-  refreshIcons();
-}
-
-// =====================================
-// 13. PHÂN TRANG
-// =====================================
-
-function updatePagination(total) {
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  const start = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-
-  const end = Math.min(currentPage * PAGE_SIZE, total);
-
-  dom.paginationInfo.textContent = `Hiển thị ${start} - ${end} trong ${total} doanh nghiệp`;
-
-  dom.currentPageInfo.textContent = `${currentPage} / ${totalPages}`;
-
-  dom.prevPageBtn.disabled = currentPage <= 1;
-  dom.nextPageBtn.disabled = currentPage >= totalPages;
-}
-
-function changePage(direction) {
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredCompanies.length / PAGE_SIZE),
-  );
-
-  const nextPage = currentPage + direction;
-
-  if (nextPage < 1 || nextPage > totalPages) return;
-
-  currentPage = nextPage;
-
-  renderCompanyTable();
-}
-
-// =====================================
-// 14. MỞ / ĐÓNG MODAL
-// =====================================
-
-function openCompanyModal(company = null) {
-  dom.form.reset();
-
-  editingCompanyId = company ? company.id : null;
-
-  dom.modalTitle.textContent = company
-    ? "Chỉnh sửa doanh nghiệp"
-    : "Thêm doanh nghiệp";
-
-  if (company) {
-    $("companyId").value = company.id ?? "";
-
-    $("companyName").value = company.name;
-    $("taxCode").value = company.taxCode;
-    $("representative").value = company.representative;
-    $("companyPhone").value = company.phone;
-    $("companyEmail").value = company.email;
-    $("companyAddress").value = company.address;
-
-    $("companyFloor").value = company.floorId;
-    $("companyArea").value = company.area;
-
-    $("contractCode").value = company.contractCode;
-    $("companyStatus").value = getCompanyStatus(company);
-
-    $("startDate").value = normalizeDateInput(company.startDate);
-    $("endDate").value = normalizeDateInput(company.endDate);
-
-    $("companyNote").value = company.note;
-  } else {
-    $("companyId").value = "";
-
-    $("companyStatus").value = "active";
-  }
-
-  dom.modal.classList.remove("hidden");
-  dom.modal.classList.add("flex");
-
-  refreshIcons();
-}
-
-function closeCompanyModal() {
-  dom.modal.classList.add("hidden");
-  dom.modal.classList.remove("flex");
-
-  dom.form.reset();
-
-  editingCompanyId = null;
-  isSubmitting = false;
-
-  dom.submitBtn.disabled = false;
-}
-
-function normalizeDateInput(value) {
-  if (!value) return "";
-
-  if (typeof value === "string") {
-    return value.substring(0, 10);
-  }
-
-  return "";
-}
-
-// =====================================
-// 15. LẤY DỮ LIỆU FORM
-// =====================================
-
-function getCompanyFormData() {
-  const statusMap = {
-    active: "HOAT_DONG",
-    expired: "NGUNG",
-    expiring: "HOAT_DONG",
-    pending: "HOAT_DONG",
-  };
-
-  const selectedStatus = $("companyStatus").value;
-
-  return {
-    // Thuộc tính thuộc bảng CongTy
-    tenCongTy: $("companyName").value.trim(),
-
-    maSoThue: $("taxCode").value.trim(),
-
-    nguoiDaiDien: $("representative").value.trim(),
-
-    sdt: $("companyPhone").value.trim(),
-
-    email: $("companyEmail").value.trim(),
-
-    diaChi: $("companyAddress").value.trim(),
-
-    trangThai: statusMap[selectedStatus] || "HOAT_DONG",
-
-    // Thông tin liên quan hợp đồng / mặt bằng
-    thueMatBang: {
-      maMatBang: $("companyFloor").value || null,
-
-      dienTich: $("companyArea").value ? Number($("companyArea").value) : null,
-
-      maHopDong: $("contractCode").value.trim() || null,
-
-      ngayBatDau: $("startDate").value || null,
-
-      ngayKetThuc: $("endDate").value || null,
-
-      ghiChu: $("companyNote").value.trim() || null,
-    },
-  };
-}
-
-// =====================================
-// 16. API POST / PUT
-// =====================================
-
-async function saveCompany(event) {
-  event.preventDefault();
-
-  if (isSubmitting) return;
-
-  if (!dom.form.reportValidity()) return;
-
-  const companyData = getCompanyFormData();
-
-  if (!companyData.tenCongTy) {
-    showToast("Vui lòng nhập tên doanh nghiệp!", "error");
-    return;
-  }
-
-  const isEdit = Boolean(editingCompanyId);
-
-  const url = isEdit
-    ? COMPANY_API.update(editingCompanyId)
-    : COMPANY_API.create;
-
-  const method = isEdit ? "PUT" : "POST";
-
-  try {
-    isSubmitting = true;
-    dom.submitBtn.disabled = true;
-
-    await apiRequest(url, {
-      method,
-      body: JSON.stringify(companyData),
-    });
-
-    closeCompanyModal();
-
-    showToast(
-      isEdit
-        ? "Cập nhật doanh nghiệp thành công!"
-        : "Thêm doanh nghiệp thành công!",
-    );
-
-    await loadCompanies();
-  } catch (error) {
-    console.error("Lỗi lưu doanh nghiệp:", error);
-
-    showToast(error.message || "Không thể lưu doanh nghiệp!", "error");
-  } finally {
-    isSubmitting = false;
-    dom.submitBtn.disabled = false;
-  }
-}
-
-// =====================================
-// 17. API DELETE
-// =====================================
-
-async function deleteCompany(id) {
-  const company = companies.find((item) => String(item.id) === String(id));
-
-  if (!company) return;
-
-  const confirmed = confirm(
-    `Bạn có chắc chắn muốn xóa doanh nghiệp "${company.name}"?\n\n` +
-      "Nếu doanh nghiệp đang có hợp đồng hoặc dữ liệu liên quan, " +
-      "máy chủ có thể từ chối thao tác xóa.",
-  );
-
-  if (!confirmed) return;
-
-  try {
-    await apiRequest(COMPANY_API.delete(id), {
-      method: "DELETE",
-    });
-
-    showToast("Xóa doanh nghiệp thành công!");
-
-    await loadCompanies();
-  } catch (error) {
-    console.error("Lỗi xóa doanh nghiệp:", error);
-
-    showToast(error.message || "Không thể xóa doanh nghiệp!", "error");
-  }
-}
-
-// =====================================
-// 18. CHI TIẾT DOANH NGHIỆP
-// =====================================
-
-function showCompanyDetail(id) {
-  const company = companies.find((item) => String(item.id) === String(id));
-
-  if (!company) return;
-
-  const status = getCompanyStatus(company);
-
-  const detailItems = [
-    ["Mã doanh nghiệp", `CT${company.id}`],
-    ["Tên doanh nghiệp", company.name],
-    ["Mã số thuế", company.taxCode],
-    ["Người đại diện", company.representative],
-    ["Số điện thoại", company.phone],
-    ["Email", company.email],
-    ["Địa chỉ", company.address],
-    ["Mặt bằng", company.floorName || company.floorId],
-    ["Diện tích", company.area ? `${company.area} m²` : ""],
-    ["Mã hợp đồng", company.contractCode],
-    ["Ngày bắt đầu", formatDate(company.startDate)],
-    ["Ngày kết thúc", formatDate(company.endDate)],
-    ["Ghi chú", company.note],
-  ];
-
-  dom.detailContent.innerHTML = `
-
-        <div class="flex items-center gap-3 p-4 rounded-xl bg-blue-500/5">
-            <div class="w-12 h-12 rounded-xl bg-blue-500/10
-                        text-blue-500 grid place-items-center">
-                <i data-lucide="building-2" class="w-6 h-6"></i>
-            </div>
-
-            <div class="min-w-0">
-                <h3 class="font-bold text-base">
-                    ${escapeHTML(company.name)}
-                </h3>
-
-                <p class="text-xs opacity-60">
-                    CT${escapeHTML(company.id)}
-                </p>
-
-                <div class="mt-2">
-                    ${getStatusHTML(status)}
                 </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-            ${detailItems
-              .map(
-                ([label, value]) => `
-                <div class="min-w-0">
-                    <p class="text-xs opacity-60 mb-1">
-                        ${escapeHTML(label)}
-                    </p>
-
-                    <p class="text-sm font-medium break-words">
-                        ${escapeHTML(value || "--")}
-                    </p>
+                <div class="profile-tabs" role="tablist" aria-label="Nội dung hồ sơ">
+                    ${tabs.map(tab => `<button type="button" class="profile-tab ${state.profileTab === tab.id ? "active" : ""}" data-profile-tab="${tab.id}" role="tab" aria-selected="${state.profileTab === tab.id}">${tab.label}</button>`).join("")}
                 </div>
-            `,
-              )
-              .join("")}
+                <div>${tabContent}</div>`;
+            refreshIcons();
+        }
 
-        </div>
-    `;
+        // -----------------------------------------------------
+        // COMPANY MODAL - STEP 1
+        // -----------------------------------------------------
 
-  dom.detailModal.classList.remove("hidden");
-  dom.detailModal.classList.add("flex");
+        function openCompanyModal(company = null) {
+            state.editingCompanyId = company?.id ?? null;
+            $("#companyForm").reset();
+            $("#companyId").value = company?.id ?? "";
+            $("#companyName").value = company?.name ?? "";
+            $("#companyTax").value = company?.taxCode ?? "";
+            $("#companyRepresentative").value = company?.representative ?? "";
+            $("#companyPhone").value = company?.phone ?? "";
+            $("#companyEmail").value = company?.email ?? "";
 
-  refreshIcons();
-}
+            $("#companyModalTitle").textContent = company ? "Chỉnh sửa thông tin doanh nghiệp" : "Thêm doanh nghiệp mới";
+            $("#companyModalDescription").textContent = company
+                ? "Cập nhật thông tin cơ bản của công ty."
+                : "Bước 1/2 · Khai báo hồ sơ công ty trước khi lập hợp đồng thuê.";
+            $("#companySubmitText").textContent = company ? "Lưu thay đổi" : "Lưu và tiếp tục";
 
-function closeDetailModal() {
-  dom.detailModal.classList.add("hidden");
-  dom.detailModal.classList.remove("flex");
-}
+            setModal("companyModal", true);
+            setTimeout(() => $("#companyName")?.focus(), 60);
+        }
 
-// =====================================
-// 19. XỬ LÝ SỰ KIỆN BẢNG
-// =====================================
+        function closeCompanyModal() {
+            setModal("companyModal", false);
+            state.editingCompanyId = null;
+        }
 
-function handleTableAction(event) {
-  const button = event.target.closest("button[data-action]");
+        function readCompanyForm() {
+            return {
+                TenCongTy: $("#companyName").value.trim(),
+                MaSoThue: $("#companyTax").value.trim(),
+                NguoiDaiDien: $("#companyRepresentative").value.trim(),
+                SoDienThoai: $("#companyPhone").value.trim(),
+                Email: $("#companyEmail").value.trim()
+            };
+        }
 
-  if (!button) return;
+        function findCreatedCompany(response, submitted) {
+            const data = unwrapObject(response);
+            const returnedId = firstValue(data, ["MaCongTy", "maCongTy", "companyId", "CompanyId", "id", "Id"])
+                ?? firstValue(response, ["MaCongTy", "maCongTy", "companyId", "id"]);
 
-  const action = button.dataset.action;
-  const id = button.dataset.id;
+            if (returnedId !== null && returnedId !== undefined) {
+                const returnedCompany = state.companies.find(item => String(item.id) === String(returnedId));
+                if (returnedCompany) return returnedCompany;
+            }
 
-  if (action === "detail") {
-    showCompanyDetail(id);
-  }
+            const taxCode = submitted.MaSoThue.trim();
+            const name = submitted.TenCongTy.trim().toLocaleLowerCase("vi-VN");
+            return state.companies.find(item =>
+                (taxCode && String(item.taxCode || "").trim() === taxCode) ||
+                (!taxCode && String(item.name || "").trim().toLocaleLowerCase("vi-VN") === name)
+            ) || null;
+        }
 
-  if (action === "edit") {
-    const company = companies.find((item) => String(item.id) === String(id));
+        async function handleCompanySubmit(event) {
+            event.preventDefault();
+            if (state.isSavingCompany) return;
 
-    if (company) openCompanyModal(company);
-  }
+            const payload = readCompanyForm();
+            if (!payload.TenCongTy) {
+                showToast("Vui lòng nhập tên doanh nghiệp.", "error");
+                $("#companyName").focus();
+                return;
+            }
 
-  if (action === "delete") {
-    deleteCompany(id);
-  }
-}
+            const submitButton = $("#companySubmitBtn");
+            state.isSavingCompany = true;
+            setButtonLoading(submitButton, true, "Đang lưu...");
 
-// =====================================
-// 20. LÀM MỚI TOÀN BỘ DỮ LIỆU
-// =====================================
+            try {
+                if (state.editingCompanyId !== null) {
+                    await apiSend(API.company(state.editingCompanyId), "PUT", payload);
+                    const updatedId = state.editingCompanyId;
+                    closeCompanyModal();
+                    await loadCompanyData(updatedId);
+                    showToast("Đã cập nhật thông tin doanh nghiệp.");
+                    return;
+                }
 
-async function refreshCompanies() {
-  if (dom.refreshBtn) {
-    dom.refreshBtn.disabled = true;
-  }
+                // Lưu CôngTy trước. Hợp đồng sẽ được tạo ở popup bước 2.
+                const response = await apiSend(API.companies, "POST", payload);
+                closeCompanyModal();
 
-  try {
-    await loadCompanies();
-  } finally {
-    if (dom.refreshBtn) {
-      dom.refreshBtn.disabled = false;
-    }
-  }
-}
+                // Nạp lại dữ liệu để lấy MaCongTy do SQL Server sinh.
+                await loadCompanyData(state.selectedId);
+                state.pendingCompany = findCreatedCompany(response, payload);
 
-// =====================================
-// 21. KHỞI TẠO SỰ KIỆN
-// =====================================
+                if (!state.pendingCompany) {
+                    // Thử tải lại lần cuối khi API POST không trả MaCongTy.
+                    await loadCompanyData(null);
+                    state.pendingCompany = findCreatedCompany(response, payload);
+                }
 
-function initCompanyEvents() {
-  // Thêm doanh nghiệp
-  dom.addBtn?.addEventListener("click", () => {
-    openCompanyModal();
-  });
+                if (!state.pendingCompany) {
+                    throw new Error("Doanh nghiệp đã được gửi lưu, nhưng API chưa trả MaCongTy và không tìm thấy hồ sơ vừa tạo. Hãy kiểm tra response POST /api/admin/companies.");
+                }
 
-  // Đóng modal
-  dom.closeModalBtn?.addEventListener("click", closeCompanyModal);
-  dom.cancelBtn?.addEventListener("click", closeCompanyModal);
+                state.selectedId = state.pendingCompany.id;
+                state.status = "all";
+                state.search = "";
+                $("#companySearch").value = "";
+                renderCompanyList();
+                await openContractModal(state.pendingCompany);
+            } catch (error) {
+                console.error("[COMPANY] Lưu doanh nghiệp thất bại:", error);
+                showToast(error.message || "Không thể lưu thông tin doanh nghiệp.", "error");
+            } finally {
+                state.isSavingCompany = false;
+                setButtonLoading(submitButton, false);
+            }
+        }
 
-  // Click ngoài modal
-  dom.modal?.addEventListener("click", (event) => {
-    if (event.target === dom.modal) {
-      closeCompanyModal();
-    }
-  });
+        // -----------------------------------------------------
+        // CONTRACT MODAL - STEP 2
+        // -----------------------------------------------------
 
-  // Submit form
-  dom.form?.addEventListener("submit", saveCompany);
+        function getAvailableFloorArray(response) {
+            const root = unwrapObject(response);
+            const possibleKeys = [
+                "availableFloors", "AvailableFloors", "matBangTrong", "MatBangTrong",
+                "matBangsTrong", "MatBangsTrong", "availableMatBangs", "AvailableMatBangs",
+                "matBangOptions", "MatBangOptions", "floorOptions", "FloorOptions",
+                "matBangs", "MatBangs", "matBang", "MatBang", "floors", "Floors"
+            ];
 
-  // Chi tiết
-  dom.closeDetailBtn?.addEventListener("click", closeDetailModal);
-  dom.closeDetailBottomBtn?.addEventListener("click", closeDetailModal);
+            for (const container of [root, response, response?.data, response?.Data]) {
+                if (!container || typeof container !== "object") continue;
+                for (const key of possibleKeys) {
+                    if (Array.isArray(container[key])) {
+                        const explicitlyAvailable = /available|trong/i.test(key);
+                        return { items: container[key], explicitlyAvailable };
+                    }
+                }
+            }
 
-  dom.detailModal?.addEventListener("click", (event) => {
-    if (event.target === dom.detailModal) {
-      closeDetailModal();
-    }
-  });
+            // Hỗ trợ trường hợp /options trả về thẳng một mảng.
+            if (Array.isArray(response)) return { items: response, explicitlyAvailable: true };
+            if (Array.isArray(root?.data)) return { items: root.data, explicitlyAvailable: false };
+            return { items: [], explicitlyAvailable: false };
+        }
 
-  // Tìm kiếm
-  dom.search?.addEventListener("input", applyFilters);
+        function setFloorSelectMessage(message, disabled = true) {
+            const select = $("#contractFloorSelect");
+            if (!select) return;
+            select.innerHTML = `<option value="">${escapeHTML(message)}</option>`;
+            select.disabled = disabled;
+            $("#contractFloorInfo").textContent = "Thông tin diện tích và giá thuê sẽ hiển thị sau khi chọn mặt bằng.";
+            updateContractSubmitState();
+        }
 
-  // Lọc
-  dom.statusFilter?.addEventListener("change", applyFilters);
-  dom.floorFilter?.addEventListener("change", applyFilters);
+        function renderAvailableFloors(floors) {
+            const select = $("#contractFloorSelect");
+            if (!select) return;
 
-  // Phân trang
-  dom.prevPageBtn?.addEventListener("click", () => {
-    changePage(-1);
-  });
+            if (!floors.length) {
+                setFloorSelectMessage("Hiện không có mặt bằng trống", true);
+                $("#contractFloorEmpty").classList.remove("hidden");
+                return;
+            }
 
-  dom.nextPageBtn?.addEventListener("click", () => {
-    changePage(1);
-  });
+            $("#contractFloorEmpty").classList.add("hidden");
+            select.innerHTML = `
+                <option value="">Chọn mặt bằng muốn thuê</option>
+                ${floors.map(floor => {
+                    const details = [
+                        floor.area ? `${floor.area} m²` : "",
+                        floor.type ? String(floor.type).replaceAll("_", " ") : ""
+                    ].filter(Boolean).join(" · ");
+                    return `<option value="${escapeHTML(floor.id)}">${escapeHTML(floor.code)}${details ? ` — ${escapeHTML(details)}` : ""}</option>`;
+                }).join("")}`;
+            select.disabled = false;
+            updateSelectedFloorInfo();
+            updateContractSubmitState();
+        }
 
-  // Làm mới
-  dom.refreshBtn?.addEventListener("click", refreshCompanies);
+        function updateSelectedFloorInfo() {
+            const selectedId = $("#contractFloorSelect")?.value;
+            const floor = state.availableFloors.find(item => String(item.id) === String(selectedId));
+            const info = $("#contractFloorInfo");
 
-  // Thao tác bảng
-  dom.tableBody?.addEventListener("click", handleTableAction);
+            if (!floor) {
+                if (info) info.textContent = "Thông tin diện tích và giá thuê sẽ hiển thị sau khi chọn mặt bằng.";
+                return;
+            }
 
-  // ESC đóng modal
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeCompanyModal();
-      closeDetailModal();
-    }
-  });
-}
+            const parts = [];
+            if (floor.area) parts.push(`Diện tích: ${floor.area} m²`);
+            if (floor.type) parts.push(`Loại: ${String(floor.type).replaceAll("_", " ")}`);
+            if (floor.floorNumber) parts.push(`Tầng: ${floor.floorNumber}`);
+            if (floor.rent !== null && floor.rent !== undefined && floor.rent !== "") parts.push(`Giá thuê tham khảo: ${formatMoney(floor.rent)}`);
+            info.textContent = parts.length ? parts.join(" · ") : `Đã chọn mặt bằng ${floor.code}.`;
+        }
 
-// =====================================
-// 22. KHỞI CHẠY
-// =====================================
+        function updateContractSubmitState() {
+            const button = $("#contractSubmitBtn");
+            if (!button) return;
+            const hasFloor = Boolean($("#contractFloorSelect")?.value);
+            const hasFloors = state.availableFloors.length > 0;
+            button.disabled = !hasFloor || !hasFloors || state.isLoadingFloors || state.isSavingContract;
+            button.classList.toggle("opacity-50", button.disabled);
+            button.classList.toggle("cursor-not-allowed", button.disabled);
+        }
 
-async function initCompany() {
-  initCompanyEvents();
-  console.log("Trang quản lý doanh nghiệp đã tải");
-  await loadCompanies();
-}
+        async function loadAvailableFloors() {
+            const requestVersion = ++floorRequestVersion;
+            state.isLoadingFloors = true;
+            state.availableFloors = [];
+            setFloorSelectMessage("Đang truy vấn mặt bằng trống...", true);
+            $("#contractFloorEmpty").classList.add("hidden");
+            $("#contractFloorsLoading").classList.remove("hidden");
+            $("#contractFloorsError").classList.add("hidden");
 
-initCompany();
+            try {
+                const response = await apiGet(API.contractOptions);
+                if (requestVersion !== floorRequestVersion) return;
+
+                const result = getAvailableFloorArray(response);
+                state.availableFloors = result.items
+                    .map(item => normalizeFloor(item, result.explicitlyAvailable))
+                    .filter(Boolean);
+
+                renderAvailableFloors(state.availableFloors);
+                if (state.availableFloors.length) {
+                    $("#contractFloorsLoading").classList.add("hidden");
+                } else {
+                    $("#contractFloorsLoading").classList.add("hidden");
+                    $("#contractFloorEmpty").classList.remove("hidden");
+                }
+            } catch (error) {
+                if (requestVersion !== floorRequestVersion) return;
+                console.error("[CONTRACT] Không tải được mặt bằng trống:", error);
+                setFloorSelectMessage("Không tải được mặt bằng. Nhấn thử lại.", true);
+                $("#contractFloorsLoading").classList.add("hidden");
+                $("#contractFloorsError").textContent = error.message || "Lỗi truy vấn mặt bằng.";
+                $("#contractFloorsError").classList.remove("hidden");
+            } finally {
+                if (requestVersion === floorRequestVersion) {
+                    state.isLoadingFloors = false;
+                    updateContractSubmitState();
+                }
+            }
+        }
+
+        async function openContractModal(company) {
+            if (!company) return;
+            state.pendingCompany = company;
+            $("#contractCompanyName").textContent = company.name;
+            $("#contractCompanyTax").textContent = company.taxCode || "Chưa cập nhật mã số thuế";
+            const today = localDateInput();
+            $("#contractStartDate").value = today;
+            $("#contractEndDate").value = "";
+            $("#contractEndDate").min = today;
+            setModal("contractModal", true);
+            await loadAvailableFloors();
+        }
+
+        function closeContractModal() {
+            floorRequestVersion++;
+            setModal("contractModal", false);
+            state.isLoadingFloors = false;
+            updateContractSubmitState();
+
+            if (state.pendingCompany) {
+                showToast("Đã lưu hồ sơ doanh nghiệp. Bạn có thể thiết lập hợp đồng sau.");
+            }
+        }
+
+        async function handleContractSubmit(event) {
+            event.preventDefault();
+            if (state.isSavingContract || !state.pendingCompany) return;
+
+            const companyId = state.pendingCompany.id;
+            const floorId = $("#contractFloorSelect").value;
+            const startDate = $("#contractStartDate").value;
+            const endDate = $("#contractEndDate").value;
+
+            if (!floorId) {
+                showToast("Vui lòng chọn một mặt bằng còn trống.", "error");
+                $("#contractFloorSelect").focus();
+                return;
+            }
+            if (!startDate || !endDate) {
+                showToast("Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp đồng.", "error");
+                return;
+            }
+            if (endDate <= startDate) {
+                showToast("Ngày kết thúc phải sau ngày bắt đầu.", "error");
+                $("#contractEndDate").focus();
+                return;
+            }
+
+            // HopDong trong QLToaNha gắn với MaCongTy hoặc MaCuDan.
+            // Ở luồng này chỉ gửi MaCongTy, không gửi MaCuDan.
+            const payload = {
+                MaCongTy: Number.isFinite(Number(companyId)) ? Number(companyId) : companyId,
+                MaMatBang: Number.isFinite(Number(floorId)) ? Number(floorId) : floorId,
+                NgayBatDau: startDate,
+                NgayKetThuc: endDate,
+                TrangThai: "HIEU_LUC"
+            };
+
+            const submitButton = $("#contractSubmitBtn");
+            state.isSavingContract = true;
+            setButtonLoading(submitButton, true, "Đang tạo hợp đồng...");
+
+            try {
+                await apiSend(API.contracts, "POST", payload);
+                const savedCompanyId = companyId;
+                state.pendingCompany = null;
+                setModal("contractModal", false);
+                await loadCompanyData(savedCompanyId);
+                state.profileTab = "lease";
+                renderCompanyList();
+                showToast("Đã tạo hợp đồng và gắn mặt bằng cho doanh nghiệp.");
+            } catch (error) {
+                console.error("[CONTRACT] Tạo hợp đồng thất bại:", error);
+                $("#contractSubmitError").textContent = error.message || "Không thể tạo hợp đồng.";
+                $("#contractSubmitError").classList.remove("hidden");
+                showToast("Không thể tạo hợp đồng. Kiểm tra mặt bằng và thông tin đã chọn.", "error");
+
+                // Mặt bằng có thể vừa được một người khác thuê; truy vấn lại để tránh chọn nhầm.
+                await loadAvailableFloors();
+            } finally {
+                state.isSavingContract = false;
+                setButtonLoading(submitButton, false);
+                updateContractSubmitState();
+            }
+        }
+
+        // -----------------------------------------------------
+        // DELETE COMPANY
+        // -----------------------------------------------------
+
+        function closeDeleteModal() {
+            setModal("deleteModal", false);
+            state.pendingDeleteId = null;
+        }
+
+        async function handleDeleteCompany() {
+            if (state.pendingDeleteId == null) return;
+            const id = state.pendingDeleteId;
+            const button = $("#confirmDelete");
+            setButtonLoading(button, true, "Đang xóa...");
+
+            try {
+                await apiSend(API.company(id), "DELETE");
+                closeDeleteModal();
+                await loadCompanyData(null);
+                showToast("Đã xóa doanh nghiệp.");
+            } catch (error) {
+                console.error("[COMPANY] Xóa doanh nghiệp thất bại:", error);
+                showToast(error.message || "Không thể xóa doanh nghiệp. Có thể doanh nghiệp đang có hợp đồng hoặc nghiệp vụ liên quan.", "error");
+            } finally {
+                setButtonLoading(button, false);
+            }
+        }
+
+        // -----------------------------------------------------
+        // EVENT LISTENERS
+        // -----------------------------------------------------
+
+        $("#statusStrip")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-status]");
+            if (!button) return;
+            state.status = button.dataset.status;
+            renderCompanyList();
+        });
+
+        $("#companyList")?.addEventListener("click", event => {
+            const row = event.target.closest("[data-company-id]");
+            if (!row) return;
+            state.selectedId = row.dataset.companyId;
+            state.profileTab = "overview";
+            renderCompanyList();
+        });
+
+        $("#companyProfile")?.addEventListener("click", event => {
+            const tab = event.target.closest("[data-profile-tab]");
+            if (tab) {
+                state.profileTab = tab.dataset.profileTab;
+                renderProfile();
+                return;
+            }
+
+            if (event.target.closest("#editCompanyBtn")) {
+                const company = state.companies.find(item => String(item.id) === String(state.selectedId));
+                if (company) openCompanyModal(company);
+                return;
+            }
+
+            if (event.target.closest("#createContractBtn")) {
+                const company = state.companies.find(item => String(item.id) === String(state.selectedId));
+                if (company) openContractModal(company);
+                return;
+            }
+
+            if (event.target.closest("#deleteCompanyBtn")) {
+                const company = state.companies.find(item => String(item.id) === String(state.selectedId));
+                if (!company) return;
+                state.pendingDeleteId = company.id;
+                $("#deleteCompanyMessage").textContent = `Bạn sắp xóa hồ sơ “${company.name}”. Nếu doanh nghiệp đã có hợp đồng hoặc nghiệp vụ liên quan, máy chủ có thể từ chối thao tác này.`;
+                setModal("deleteModal", true);
+            }
+        });
+
+        $("#companySearch")?.addEventListener("input", event => {
+            state.search = event.target.value;
+            renderCompanyList();
+        });
+
+        $("#floorFilter")?.addEventListener("change", event => {
+            state.floor = event.target.value;
+            renderCompanyList();
+        });
+
+        $("#clearFiltersBtn")?.addEventListener("click", () => {
+            state.status = "all";
+            state.search = "";
+            state.floor = "all";
+            $("#companySearch").value = "";
+            renderCompanyList();
+        });
+
+        $("#globalSearch")?.addEventListener("input", event => {
+            $("#companySearch").value = event.target.value;
+            state.search = event.target.value;
+            renderCompanyList();
+        });
+
+        $("#addCompanyBtn")?.addEventListener("click", () => openCompanyModal());
+        $("#companyForm")?.addEventListener("submit", handleCompanySubmit);
+        $("#closeCompanyModal")?.addEventListener("click", closeCompanyModal);
+        $("#cancelCompanyModal")?.addEventListener("click", closeCompanyModal);
+        $("#companyModal")?.addEventListener("click", event => {
+            if (event.target === $("#companyModal")) closeCompanyModal();
+        });
+
+        $("#contractForm")?.addEventListener("submit", handleContractSubmit);
+        $("#closeContractModal")?.addEventListener("click", closeContractModal);
+        $("#laterContractBtn")?.addEventListener("click", closeContractModal);
+        $("#contractModal")?.addEventListener("click", event => {
+            if (event.target === $("#contractModal")) closeContractModal();
+        });
+        $("#contractFloorSelect")?.addEventListener("change", () => {
+            updateSelectedFloorInfo();
+            updateContractSubmitState();
+            $("#contractSubmitError").classList.add("hidden");
+        });
+        $("#retryFloorLoad")?.addEventListener("click", loadAvailableFloors);
+        $("#contractStartDate")?.addEventListener("change", () => {
+            const start = $("#contractStartDate").value;
+            $("#contractEndDate").min = start || "";
+        });
+
+        $("#cancelDelete")?.addEventListener("click", closeDeleteModal);
+        $("#deleteModal")?.addEventListener("click", event => {
+            if (event.target === $("#deleteModal")) closeDeleteModal();
+        });
+        $("#confirmDelete")?.addEventListener("click", handleDeleteCompany);
+
+        document.addEventListener("keydown", event => {
+            if (event.key !== "Escape") return;
+            if (!$("#companyModal").classList.contains("hidden")) closeCompanyModal();
+            if (!$("#contractModal").classList.contains("hidden")) closeContractModal();
+            if (!$("#deleteModal").classList.contains("hidden")) closeDeleteModal();
+        });
+
+        // -----------------------------------------------------
+        // INITIALIZE
+        // -----------------------------------------------------
+
+        loadCompanyData().catch(error => {
+            console.error("[COMPANY] Lỗi khởi tạo trang:", error);
+            showToast("Không thể khởi tạo trang doanh nghiệp.", "error");
+        });
+        refreshIcons();
+    });
+})();

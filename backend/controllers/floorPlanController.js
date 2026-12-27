@@ -169,17 +169,22 @@ export const remindPayment = async (req, res) => {
         }
 
         // Gửi thông báo realtime qua Socket.IO
-        emitToAccounts({
+        console.log("[REMIND PAYMENT] Result:", result);
+console.log("[REMIND PAYMENT] Account IDs:", result.accountIds);
+
+const socketSent = emitToAccounts({
     accountIds: result.accountIds,
     event: "notification:new",
     data: {
-        MaThongBao: result.maThongBao,
-        TieuDe: result.title,
-        NoiDung: result.content,
-        LoaiThongBao: "THANH_TOAN",
-        NgayDang: new Date()
+        maThongBao: result.maThongBao,
+        tieuDe: result.title,
+        noiDung: result.content,
+        loaiThongBao: "THANH_TOAN",
+        ngayTao: new Date()
     }
 });
+
+console.log("[REMIND PAYMENT] Socket sent:", socketSent);
 
         return res.status(200).json({
             success: true,
