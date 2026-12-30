@@ -9,16 +9,19 @@
         // =====================================================
 
         const API = {
-            companies: "/api/admin/companies",
-            company: id => `/api/admin/companies/${encodeURIComponent(id)}`,
-            contracts: "/api/admin/contracts",
-            contractOptions: "/api/admin/contracts/options"
-        };
+    companies: "/api/admin/companies",
+    company: id => `/api/admin/companies/${encodeURIComponent(id)}`,
+    contracts: "/api/admin/contracts",
+    contractOptions: "/api/admin/companies/available-floors",
+    createCompanyWithContract: "/api/admin/companies/with-contract"
+};
 
         const $ = (selector, root = document) => root.querySelector(selector);
         const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
         const state = {
+            isCreatingCompanyContract: false,
+            pendingCompanyDraft: null,
             companies: [],
             contracts: [],
             availableFloors: [],
@@ -741,63 +744,83 @@
             ) || null;
         }
 
-        async function handleCompanySubmit(event) {
-            event.preventDefault();
-            if (state.isSavingCompany) return;
+        
+async function handleCompanySubmit(event) {
+    event.preventDefault();
 
-            const payload = readCompanyForm();
-            if (!payload.TenCongTy) {
-                showToast("Vui lòng nhập tên doanh nghiệp.", "error");
-                $("#companyName").focus();
-                return;
-            }
+    if (state.isSavingCompany) return;
 
-            const submitButton = $("#companySubmitBtn");
-            state.isSavingCompany = true;
-            setButtonLoading(submitButton, true, "Đang lưu...");
+    const payload = readCompanyForm();
 
-            try {
-                if (state.editingCompanyId !== null) {
-                    await apiSend(API.company(state.editingCompanyId), "PUT", payload);
-                    const updatedId = state.editingCompanyId;
-                    closeCompanyModal();
-                    await loadCompanyData(updatedId);
-                    showToast("Đã cập nhật thông tin doanh nghiệp.");
-                    return;
-                }
+    if (!payload.TenCongTy) {
+        showToast("Vui lòng nhập tên doanh nghiệp.", "error");
+        $("#companyName").focus();
+        return;
+    }
 
-                // Lưu CôngTy trước. Hợp đồng sẽ được tạo ở popup bước 2.
-                const response = await apiSend(API.companies, "POST", payload);
-                closeCompanyModal();
+    const submitButton = $("#companySubmitBtn");
 
-                // Nạp lại dữ liệu để lấy MaCongTy do SQL Server sinh.
-                await loadCompanyData(state.selectedId);
-                state.pendingCompany = findCreatedCompany(response, payload);
+    state.isSavingCompany = true;
+    setButtonLoading(submitButton, true, "Đang xử lý...");
 
-                if (!state.pendingCompany) {
-                    // Thử tải lại lần cuối khi API POST không trả MaCongTy.
-                    await loadCompanyData(null);
-                    state.pendingCompany = findCreatedCompany(response, payload);
-                }
+    try {
+        // =================================
+        // TRƯỜNG HỢP CHỈNH SỬA DOANH NGHIỆP
+        // =================================
 
-                if (!state.pendingCompany) {
-                    throw new Error("Doanh nghiệp đã được gửi lưu, nhưng API chưa trả MaCongTy và không tìm thấy hồ sơ vừa tạo. Hãy kiểm tra response POST /api/admin/companies.");
-                }
+        if (state.editingCompanyId !== null) {
+            await apiSend(
+                API.company(state.editingCompanyId),
+                "PUT",
+                payload
+            );
 
-                state.selectedId = state.pendingCompany.id;
-                state.status = "all";
-                state.search = "";
-                $("#companySearch").value = "";
-                renderCompanyList();
-                await openContractModal(state.pendingCompany);
-            } catch (error) {
-                console.error("[COMPANY] Lưu doanh nghiệp thất bại:", error);
-                showToast(error.message || "Không thể lưu thông tin doanh nghiệp.", "error");
-            } finally {
-                state.isSavingCompany = false;
-                setButtonLoading(submitButton, false);
-            }
+            const updatedId = state.editingCompanyId;
+
+            closeCompanyModal();
+
+            await loadCompanyData(updatedId);
+
+            showToast("Đã cập nhật thông tin doanh nghiệp.");
+            return;
         }
+
+        // =================================
+        // TRƯỜNG HỢP THÊM DOANH NGHIỆP MỚI
+        // CHƯA GHI DATABASE
+        // =================================
+
+        state.pendingCompanyDraft = {
+            ...payload
+        };
+
+        state.pendingCompany = {
+            name: payload.TenCongTy,
+            taxCode: payload.MaSoThue,
+            representative: payload.NguoiDaiDien,
+            phone: payload.SoDienThoai
+        };
+
+        state.isCreatingCompanyContract = true;
+
+        closeCompanyModal();
+
+        await openContractModal(state.pendingCompany);
+
+    } catch (error) {
+        console.error("[COMPANY] Submit failed:", error);
+
+        showToast(
+            error.message || "Không thể xử lý thông tin doanh nghiệp.",
+            "error"
+        );
+
+    } finally {
+        state.isSavingCompany = false;
+        setButtonLoading(submitButton, false);
+    }
+}
+
 
         // -----------------------------------------------------
         // CONTRACT MODAL - STEP 2
@@ -930,91 +953,223 @@
             }
         }
 
-        async function openContractModal(company) {
-            if (!company) return;
-            state.pendingCompany = company;
-            $("#contractCompanyName").textContent = company.name;
-            $("#contractCompanyTax").textContent = company.taxCode || "Chưa cập nhật mã số thuế";
-            const today = localDateInput();
-            $("#contractStartDate").value = today;
-            $("#contractEndDate").value = "";
-            $("#contractEndDate").min = today;
-            setModal("contractModal", true);
-            await loadAvailableFloors();
-        }
+        async function openContractModal(company, isNewCompany = false) {
+    if (!company) return;
+
+    state.pendingCompany = company;
+    state.isCreatingCompanyContract = isNewCompany;
+
+    $("#contractCompanyName").textContent = company.name;
+    $("#contractCompanyTax").textContent =
+        company.taxCode || "Chưa cập nhật mã số thuế";
+
+    $("#contractStartDate").value = localDateInput();
+    $("#contractEndDate").value = "";
+    $("#contractEndDate").min = localDateInput();
+
+    $("#laterContractBtn")?.classList.toggle("hidden", isNewCompany);
+
+    $("#contractSubmitText").textContent = isNewCompany
+        ? "Tạo doanh nghiệp và hợp đồng"
+        : "Tạo hợp đồng";
+
+    $("#contractSubmitError").classList.add("hidden");
+
+    setModal("contractModal", true);
+
+    await loadAvailableFloors();
+}
 
         function closeContractModal() {
-            floorRequestVersion++;
-            setModal("contractModal", false);
-            state.isLoadingFloors = false;
-            updateContractSubmitState();
+    if (state.isCreatingCompanyContract) {
+        showToast(
+            "Bạn bắt buộc phải thiết lập hợp đồng trước khi hoàn tất đăng ký doanh nghiệp.",
+            "error"
+        );
+        return;
+    }
 
-            if (state.pendingCompany) {
-                showToast("Đã lưu hồ sơ doanh nghiệp. Bạn có thể thiết lập hợp đồng sau.");
+    floorRequestVersion++;
+
+    setModal("contractModal", false);
+
+    state.isLoadingFloors = false;
+
+    updateContractSubmitState();
+
+    if (state.pendingCompany) {
+        showToast(
+            "Doanh nghiệp đã có hồ sơ. Bạn có thể thiết lập hợp đồng sau."
+        );
+    }
+}
+
+        
+async function handleContractSubmit(event) {
+    event.preventDefault();
+
+    if (state.isSavingContract || !state.pendingCompany) {
+        return;
+    }
+
+    const floorId = $("#contractFloorSelect").value;
+    const startDate = $("#contractStartDate").value;
+    const endDate = $("#contractEndDate").value;
+
+    if (!floorId) {
+        showToast("Vui lòng chọn mặt bằng còn trống.", "error");
+        $("#contractFloorSelect").focus();
+        return;
+    }
+
+    if (!startDate || !endDate) {
+        showToast(
+            "Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp đồng.",
+            "error"
+        );
+        return;
+    }
+
+    if (endDate <= startDate) {
+        showToast(
+            "Ngày kết thúc phải sau ngày bắt đầu.",
+            "error"
+        );
+        $("#contractEndDate").focus();
+        return;
+    }
+
+    const submitButton = $("#contractSubmitBtn");
+
+    state.isSavingContract = true;
+
+    setButtonLoading(
+        submitButton,
+        true,
+        "Đang tạo doanh nghiệp và hợp đồng..."
+    );
+
+    try {
+        // =====================================
+        // TRƯỜNG HỢP THÊM DOANH NGHIỆP MỚI
+        // =====================================
+
+        if (state.isCreatingCompanyContract) {
+            if (!state.pendingCompanyDraft) {
+                throw new Error(
+                    "Không tìm thấy thông tin doanh nghiệp."
+                );
             }
-        }
 
-        async function handleContractSubmit(event) {
-            event.preventDefault();
-            if (state.isSavingContract || !state.pendingCompany) return;
-
-            const companyId = state.pendingCompany.id;
-            const floorId = $("#contractFloorSelect").value;
-            const startDate = $("#contractStartDate").value;
-            const endDate = $("#contractEndDate").value;
-
-            if (!floorId) {
-                showToast("Vui lòng chọn một mặt bằng còn trống.", "error");
-                $("#contractFloorSelect").focus();
-                return;
-            }
-            if (!startDate || !endDate) {
-                showToast("Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp đồng.", "error");
-                return;
-            }
-            if (endDate <= startDate) {
-                showToast("Ngày kết thúc phải sau ngày bắt đầu.", "error");
-                $("#contractEndDate").focus();
-                return;
-            }
-
-            // HopDong trong QLToaNha gắn với MaCongTy hoặc MaCuDan.
-            // Ở luồng này chỉ gửi MaCongTy, không gửi MaCuDan.
             const payload = {
-                MaCongTy: Number.isFinite(Number(companyId)) ? Number(companyId) : companyId,
-                MaMatBang: Number.isFinite(Number(floorId)) ? Number(floorId) : floorId,
-                NgayBatDau: startDate,
-                NgayKetThuc: endDate,
-                TrangThai: "HIEU_LUC"
+                company: {
+                    TenCongTy: state.pendingCompanyDraft.TenCongTy,
+                    MaSoThue: state.pendingCompanyDraft.MaSoThue,
+                    NguoiDaiDien: state.pendingCompanyDraft.NguoiDaiDien,
+                    SDT: state.pendingCompanyDraft.SoDienThoai,
+                    Email: state.pendingCompanyDraft.Email,
+                    DiaChi: state.pendingCompanyDraft.DiaChi || ""
+                },
+
+                contract: {
+                    MaMatBang: Number(floorId),
+                    NgayBatDau: startDate,
+                    NgayKetThuc: endDate,
+                    TrangThai: "HIEU_LUC"
+                }
             };
 
-            const submitButton = $("#contractSubmitBtn");
-            state.isSavingContract = true;
-            setButtonLoading(submitButton, true, "Đang tạo hợp đồng...");
+            const response = await apiSend(
+                API.createCompanyWithContract,
+                "POST",
+                payload
+            );
 
-            try {
-                await apiSend(API.contracts, "POST", payload);
-                const savedCompanyId = companyId;
-                state.pendingCompany = null;
-                setModal("contractModal", false);
-                await loadCompanyData(savedCompanyId);
-                state.profileTab = "lease";
-                renderCompanyList();
-                showToast("Đã tạo hợp đồng và gắn mặt bằng cho doanh nghiệp.");
-            } catch (error) {
-                console.error("[CONTRACT] Tạo hợp đồng thất bại:", error);
-                $("#contractSubmitError").textContent = error.message || "Không thể tạo hợp đồng.";
-                $("#contractSubmitError").classList.remove("hidden");
-                showToast("Không thể tạo hợp đồng. Kiểm tra mặt bằng và thông tin đã chọn.", "error");
+            const result = unwrapObject(response);
+            const createdCompany = result.company || {};
+            const companyId = firstValue(
+                createdCompany,
+                ["MaCongTy", "maCongTy", "id", "Id"]
+            );
 
-                // Mặt bằng có thể vừa được một người khác thuê; truy vấn lại để tránh chọn nhầm.
-                await loadAvailableFloors();
-            } finally {
-                state.isSavingContract = false;
-                setButtonLoading(submitButton, false);
-                updateContractSubmitState();
-            }
+            state.isCreatingCompanyContract = false;
+            state.pendingCompanyDraft = null;
+            state.pendingCompany = null;
+
+            setModal("contractModal", false);
+
+            await loadCompanyData(companyId);
+
+            state.selectedId = companyId;
+            state.profileTab = "lease";
+
+            renderCompanyList();
+
+            showToast(
+                "Đã tạo doanh nghiệp và hợp đồng thành công."
+            );
+
+            return;
         }
+
+        // =====================================
+        // TRƯỜNG HỢP DOANH NGHIỆP ĐÃ TỒN TẠI
+        // THIẾT LẬP HỢP ĐỒNG BỔ SUNG
+        // =====================================
+
+        const companyId = state.pendingCompany.id;
+
+        const payload = {
+            MaCongTy: Number(companyId),
+            MaMatBang: Number(floorId),
+            NgayBatDau: startDate,
+            NgayKetThuc: endDate,
+            TrangThai: "HIEU_LUC"
+        };
+
+        await apiSend(
+            API.contracts,
+            "POST",
+            payload
+        );
+
+        state.pendingCompany = null;
+
+        setModal("contractModal", false);
+
+        await loadCompanyData(companyId);
+
+        state.profileTab = "lease";
+
+        renderCompanyList();
+
+        showToast("Đã tạo hợp đồng thành công.");
+
+    } catch (error) {
+        console.error("[CONTRACT] Submit failed:", error);
+
+        $("#contractSubmitError").textContent =
+            error.message || "Không thể tạo hợp đồng.";
+
+        $("#contractSubmitError").classList.remove("hidden");
+
+        showToast(
+            error.message || "Không thể tạo hợp đồng.",
+            "error"
+        );
+
+        // Truy vấn lại mặt bằng nếu có lỗi.
+        await loadAvailableFloors();
+
+    } finally {
+        state.isSavingContract = false;
+
+        setButtonLoading(submitButton, false);
+
+        updateContractSubmitState();
+    }
+}
+
 
         // -----------------------------------------------------
         // DELETE COMPANY

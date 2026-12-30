@@ -1,24 +1,32 @@
+
 import { connectDB, sql } from "../config/database.js";
 
-export const createCompanyWithContractDAO = async ({ company, contract }) => {
+// ==========================================
+// 1. TẠO DOANH NGHIỆP KÈM HỢP ĐỒNG
+// POST /api/admin/companies/with-contract
+// ==========================================
+
+export const createCompanyWithContractDAO = async ({
+    company,
+    contract
+}) => {
     const pool = await connectDB();
     const transaction = new sql.Transaction(pool);
-    let transactionStarted = false;
 
     try {
-        // SERIALIZABLE + UPDLOCK/HOLDLOCK giúp tránh hai admin cùng lấy một mặt bằng.
         await transaction.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
-        transactionStarted = true;
 
-        // 1. Khóa và kiểm tra mặt bằng ngay trong transaction.
+        // --------------------------------------
+        // BƯỚC 1: Kiểm tra và khóa mặt bằng
+        // --------------------------------------
+
         const floorResult = await new sql.Request(transaction)
             .input("MaMatBang", sql.Int, contract.MaMatBang)
             .query(`
-                SELECT TOP 1
+                SELECT
                     MaMatBang,
                     MaSo,
                     LoaiMatBang,
-                    DienTich,
                     GiaThue,
                     TrangThai
                 FROM MatBang WITH (UPDLOCK, HOLDLOCK)
@@ -26,6 +34,7 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
             `);
 
         const floor = floorResult.recordset[0];
+
         if (!floor) {
             const error = new Error("Mặt bằng không tồn tại.");
             error.statusCode = 404;
@@ -33,18 +42,25 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
         }
 
         if (floor.LoaiMatBang !== "VAN_PHONG") {
-            const error = new Error("Doanh nghiệp chỉ được chọn mặt bằng văn phòng.");
+            const error = new Error(
+                "Chỉ được phép thuê mặt bằng loại văn phòng."
+            );
             error.statusCode = 400;
             throw error;
         }
 
         if (floor.TrangThai !== "TRONG") {
-            const error = new Error("Mặt bằng vừa được sử dụng hoặc không còn trống. Vui lòng chọn mặt bằng khác.");
+            const error = new Error(
+                "Mặt bằng này hiện không còn trống."
+            );
             error.statusCode = 409;
             throw error;
         }
 
-        // 2. Kiểm tra trùng thời hạn thuê. Giữ khóa dải dữ liệu đến khi transaction kết thúc.
+        // --------------------------------------
+        // BƯỚC 2: Kiểm tra hợp đồng bị trùng
+        // --------------------------------------
+
         const overlapResult = await new sql.Request(transaction)
             .input("MaMatBang", sql.Int, contract.MaMatBang)
             .input("NgayBatDau", sql.Date, contract.NgayBatDau)
@@ -54,25 +70,43 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
                 FROM HopDong WITH (UPDLOCK, HOLDLOCK)
                 WHERE MaMatBang = @MaMatBang
                   AND TrangThai <> 'DA_HUY'
-                  AND NgayBatDau < @NgayKetThuc
-                  AND NgayKetThuc > @NgayBatDau;
+                  AND NgayBatDau <= @NgayKetThuc
+                  AND NgayKetThuc >= @NgayBatDau;
             `);
 
         if (overlapResult.recordset.length > 0) {
-            const error = new Error("Mặt bằng đã có hợp đồng trong khoảng thời gian bạn chọn.");
+            const error = new Error(
+                "Mặt bằng đã có hợp đồng trong khoảng thời gian này."
+            );
             error.statusCode = 409;
             throw error;
         }
 
-        // 3. Giá thuê lấy từ popup hợp đồng; nếu không gửi thì dùng giá niêm yết của mặt bằng.
-        const giaThue = contract.GiaThue ?? floor.GiaThue;
-        if (giaThue === null || giaThue === undefined || !Number.isFinite(Number(giaThue)) || Number(giaThue) < 0) {
-            const error = new Error("Mặt bằng chưa có giá thuê hợp lệ. Vui lòng nhập giá thuê trong hợp đồng.");
+        // --------------------------------------
+        // BƯỚC 3: Xác định giá thuê
+        // --------------------------------------
+
+        const giaThue =
+            contract.GiaThue !== null &&
+            contract.GiaThue !== undefined
+                ? contract.GiaThue
+                : floor.GiaThue;
+
+        if (
+            giaThue === null ||
+            giaThue === undefined ||
+            !Number.isFinite(Number(giaThue)) ||
+            Number(giaThue) < 0
+        ) {
+            const error = new Error("Giá thuê mặt bằng không hợp lệ.");
             error.statusCode = 400;
             throw error;
         }
 
-        // 4. Tạo hồ sơ doanh nghiệp.
+        // --------------------------------------
+        // BƯỚC 4: Tạo doanh nghiệp
+        // --------------------------------------
+
         const companyResult = await new sql.Request(transaction)
             .input("TenCongTy", sql.NVarChar(200), company.TenCongTy)
             .input("MaSoThue", sql.VarChar(30), company.MaSoThue || null)
@@ -82,20 +116,41 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
             .input("DiaChi", sql.NVarChar(255), company.DiaChi || null)
             .query(`
                 INSERT INTO CongTy (
-                    TenCongTy, MaSoThue, NguoiDaiDien, SDT, Email, DiaChi
+                    TenCongTy,
+                    MaSoThue,
+                    NguoiDaiDien,
+                    SDT,
+                    Email,
+                    DiaChi
                 )
-                OUTPUT INSERTED.MaCongTy, INSERTED.TenCongTy
+                OUTPUT
+                    INSERTED.MaCongTy,
+                    INSERTED.TenCongTy,
+                    INSERTED.MaSoThue,
+                    INSERTED.NguoiDaiDien,
+                    INSERTED.SDT,
+                    INSERTED.Email,
+                    INSERTED.DiaChi
                 VALUES (
-                    @TenCongTy, @MaSoThue, @NguoiDaiDien, @SDT, @Email, @DiaChi
+                    @TenCongTy,
+                    @MaSoThue,
+                    @NguoiDaiDien,
+                    @SDT,
+                    @Email,
+                    @DiaChi
                 );
             `);
 
         const createdCompany = companyResult.recordset[0];
+
         if (!createdCompany?.MaCongTy) {
             throw new Error("Không lấy được mã doanh nghiệp sau khi tạo.");
         }
 
-        // 5. Tạo hợp đồng cho chính doanh nghiệp vừa tạo.
+        // --------------------------------------
+        // BƯỚC 5: Tạo hợp đồng
+        // --------------------------------------
+
         const contractResult = await new sql.Request(transaction)
             .input("MaMatBang", sql.Int, contract.MaMatBang)
             .input("MaCongTy", sql.Int, createdCompany.MaCongTy)
@@ -109,7 +164,6 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
             .query(`
                 INSERT INTO HopDong (
                     MaMatBang,
-                    MaCuDan,
                     MaCongTy,
                     TenNguoiDaiDien,
                     SDTNguoiDaiDien,
@@ -121,14 +175,21 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
                     TrangThai,
                     GhiChu
                 )
-                OUTPUT INSERTED.MaHopDong, INSERTED.TrangThai
+                OUTPUT
+                    INSERTED.MaHopDong,
+                    INSERTED.MaMatBang,
+                    INSERTED.MaCongTy,
+                    INSERTED.NgayBatDau,
+                    INSERTED.NgayKetThuc,
+                    INSERTED.GiaThue,
+                    INSERTED.TienCoc,
+                    INSERTED.TrangThai
                 VALUES (
                     @MaMatBang,
-                    NULL,
                     @MaCongTy,
                     @TenNguoiDaiDien,
                     @SDTNguoiDaiDien,
-                    CONVERT(DATE, GETDATE()),
+                    GETDATE(),
                     @NgayBatDau,
                     @NgayKetThuc,
                     @GiaThue,
@@ -139,11 +200,15 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
             `);
 
         const createdContract = contractResult.recordset[0];
+
         if (!createdContract?.MaHopDong) {
-            throw new Error("Không tạo được hợp đồng.");
+            throw new Error("Không thể tạo hợp đồng doanh nghiệp.");
         }
 
-        // 6. Đánh dấu mặt bằng đã thuê. Nếu update không thành công thì cũng rollback.
+        // --------------------------------------
+        // BƯỚC 6: Cập nhật trạng thái mặt bằng
+        // --------------------------------------
+
         const updateFloorResult = await new sql.Request(transaction)
             .input("MaMatBang", sql.Int, contract.MaMatBang)
             .query(`
@@ -154,41 +219,37 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
             `);
 
         if (updateFloorResult.rowsAffected[0] !== 1) {
-            const error = new Error("Không thể cập nhật trạng thái mặt bằng. Giao dịch đã bị hủy.");
+            const error = new Error(
+                "Không thể cập nhật trạng thái mặt bằng."
+            );
             error.statusCode = 409;
             throw error;
         }
 
-        // Chỉ tại đây cả doanh nghiệp, hợp đồng và mặt bằng mới được lưu chính thức.
+        // --------------------------------------
+        // BƯỚC 7: Hoàn tất giao dịch
+        // --------------------------------------
+
         await transaction.commit();
-        transactionStarted = false;
 
         return {
             company: createdCompany,
             contract: {
-                MaHopDong: createdContract.MaHopDong,
-                TrangThai: createdContract.TrangThai,
-                MaMatBang: contract.MaMatBang,
-                MaSo: floor.MaSo,
-                GiaThue: giaThue,
-                TienCoc: contract.TienCoc ?? 0,
-                NgayBatDau: contract.NgayBatDau,
-                NgayKetThuc: contract.NgayKetThuc
+                ...createdContract,
+                MaSo: floor.MaSo
             }
         };
+
     } catch (error) {
-        if (transactionStarted) {
-            try {
-                await transaction.rollback();
-            } catch (rollbackError) {
-                console.error("Company registration rollback error:", rollbackError);
-            }
+        try {
+            await transaction.rollback();
+        } catch (rollbackError) {
+            console.error("Rollback transaction:", rollbackError);
         }
 
-        // Chuẩn hóa lỗi unique key để controller trả 409.
         if (error.number === 2627 || error.number === 2601) {
             error.statusCode = 409;
-            error.message = "Mã số thuế đã tồn tại hoặc dữ liệu bị trùng.";
+            error.message = "Mã số thuế doanh nghiệp đã tồn tại.";
         }
 
         throw error;
@@ -196,9 +257,14 @@ export const createCompanyWithContractDAO = async ({ company, contract }) => {
 };
 
 
-/** Danh sách mặt bằng văn phòng thực sự còn trống để doanh nghiệp chọn. */
+// ==========================================
+// 2. LẤY DANH SÁCH MẶT BẰNG VĂN PHÒNG TRỐNG
+// GET /api/admin/companies/available-floors
+// ==========================================
+
 export const getAvailableCompanyFloorsDAO = async () => {
     const pool = await connectDB();
+
     const result = await pool.request().query(`
         SELECT
             mb.MaMatBang,
@@ -210,10 +276,119 @@ export const getAvailableCompanyFloorsDAO = async () => {
             mb.TrangThai,
             t.SoTang
         FROM MatBang mb
-        INNER JOIN Tang t ON t.MaTang = mb.MaTang
+        INNER JOIN Tang t
+            ON t.MaTang = mb.MaTang
         WHERE mb.LoaiMatBang = 'VAN_PHONG'
           AND mb.TrangThai = 'TRONG'
-        ORDER BY t.SoTang, mb.MaSo;
+        ORDER BY
+            t.SoTang,
+            mb.MaSo;
     `);
+
     return result.recordset;
 };
+
+
+// ==========================================
+// 3. LẤY DANH SÁCH DOANH NGHIỆP
+// ==========================================
+
+export const getSummaryCompaniesDAO = async () => {
+    const pool = await connectDB();
+
+    const result = await pool.request().query(`
+        SELECT
+            ct.MaCongTy,
+            ct.TenCongTy,
+            ct.MaSoThue,
+            ct.NguoiDaiDien,
+            ct.SDT,
+            ct.Email,
+            ct.DiaChi,
+
+            hd.MaHopDong,
+            hd.MaMatBang,
+            hd.NgayKy,
+            hd.NgayBatDau,
+            hd.NgayKetThuc,
+            hd.GiaThue,
+            hd.TienCoc,
+            hd.TrangThai AS TrangThaiHopDong,
+
+            mb.MaSo,
+            mb.DienTich,
+            mb.ViTri,
+            mb.GiaThue AS GiaThueMatBang,
+            t.SoTang
+
+        FROM CongTy ct
+
+        OUTER APPLY (
+            SELECT TOP 1 *
+            FROM HopDong h
+            WHERE h.MaCongTy = ct.MaCongTy
+            ORDER BY h.NgayKy DESC, h.MaHopDong DESC
+        ) hd
+
+        LEFT JOIN MatBang mb
+            ON mb.MaMatBang = hd.MaMatBang
+
+        LEFT JOIN Tang t
+            ON t.MaTang = mb.MaTang
+
+        ORDER BY ct.MaCongTy DESC;
+    `);
+
+    return result.recordset;
+};
+
+
+// ==========================================
+// 4. CẬP NHẬT THÔNG TIN DOANH NGHIỆP
+// PUT /api/admin/companies/:id
+// ==========================================
+
+export const updateInfoCompanyDAO = async (id, company) => {
+    const pool = await connectDB();
+
+    try {
+        const result = await pool.request()
+            .input("MaCongTy", sql.Int, id)
+            .input("TenCongTy", sql.NVarChar(200), company.TenCongTy)
+            .input("MaSoThue", sql.VarChar(30), company.MaSoThue || null)
+            .input("NguoiDaiDien", sql.NVarChar(100), company.NguoiDaiDien || null)
+            .input("SDT", sql.VarChar(15), company.SDT || null)
+            .input("Email", sql.VarChar(100), company.Email || null)
+            .input("DiaChi", sql.NVarChar(255), company.DiaChi || null)
+            .query(`
+                UPDATE CongTy
+                SET
+                    TenCongTy = @TenCongTy,
+                    MaSoThue = @MaSoThue,
+                    NguoiDaiDien = @NguoiDaiDien,
+                    SDT = @SDT,
+                    Email = @Email,
+                    DiaChi = @DiaChi
+                OUTPUT
+                    INSERTED.MaCongTy,
+                    INSERTED.TenCongTy,
+                    INSERTED.MaSoThue,
+                    INSERTED.NguoiDaiDien,
+                    INSERTED.SDT,
+                    INSERTED.Email,
+                    INSERTED.DiaChi
+                WHERE MaCongTy = @MaCongTy;
+            `);
+
+        return result.recordset[0] || null;
+
+    } catch (error) {
+        if (error.number === 2627 || error.number === 2601) {
+            error.statusCode = 409;
+            error.message = "Mã số thuế doanh nghiệp đã tồn tại.";
+        }
+
+        throw error;
+    }
+};
+

@@ -1,297 +1,150 @@
 
-import sql from "mssql";
-import { connectDB } from "../config/database.js";
+import cron from "node-cron";
+import { emitToUser } from "../socket/socket.js";
 
-/**
- * Tạo dữ liệu điện nước tự động cho tháng trước.
- *
- * @param {Object} options
- * @param {number} options.month - Tháng cần tạo
- * @param {number} options.year - Năm cần tạo
- */
-export const generateMonthlyUtilityData = async ({ month, year }) => {
-    if (
-        !Number.isInteger(month) ||
-        month < 1 ||
-        month > 12 ||
-        !Number.isInteger(year)
-    ) {
-        throw new Error("Tháng hoặc năm không hợp lệ.");
+const TIME_ZONE = "Asia/Ho_Chi_Minh";
+const CHECK_INTERVAL = "0 */3 * * *";
+let isRunning = false;
+const completedPeriods = new Set();
+
+const getVietnamDate = () => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_ZONE,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+    }).formatToParts(new Date());
+    const result = {};
+    for (const part of parts) {
+        if (part.type !== "literal") {
+            result[part.type] = Number(part.value);
+        }
     }
+    return result;
+};
 
-    const pool = await connectDB();
-    const transaction = new sql.Transaction(pool);
 
-    const kyBatDau = new Date(Date.UTC(year, month - 1, 1));
-    const kyKetThuc = new Date(Date.UTC(year, month, 1));
+const getPreviousMonth = (year, month) => {
+    const date = new Date(Date.UTC(year, month - 2, 1));
 
-    let transactionStarted = false;
+    return {
+        month: date.getUTCMonth() + 1,
+        year: date.getUTCFullYear()
+    };
+};
 
-    try {
-        // SERIALIZABLE giúp hạn chế hai tiến trình cùng tạo một kỳ.
-        await transaction.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
-        transactionStarted = true;
 
-        // 1. Kiểm tra lịch sử tạo dữ liệu.
-        const historyRequest = new sql.Request(transaction);
+const getPeriodKey = (month, year) => {
+    return `${year}-${String(month).padStart(2, "0")}`;
+};
 
-        historyRequest.input("Thang", sql.Int, month);
-        historyRequest.input("Nam", sql.Int, year);
+const sendInvoiceNotifications = (invoiceResult, month, year) => {
+    const recipients = [
+        ...new Set(invoiceResult.recipients || [])
+    ];
+    for (const maTaiKhoan of recipients) {
+        emitToUser(maTaiKhoan, "new_notification", {
+            type: "NEW_INVOICE",
+            month,
+            year,
+            message: `Bạn có hóa đơn mới cần thanh toán của kỳ ${month}/${year}`,
+            createdAt: new Date().toISOString()
+        });
+    }
+    console.log(
+        `[MONTHLY SCHEDULER] Đã gửi thông báo realtime cho ${recipients.length} tài khoản.`
+    );
+};
 
-        const history = await historyRequest.query(`
-            SELECT MaLichSu, TrangThai
-            FROM LichSuTaoDuLieuDienNuoc
-                WITH (UPDLOCK, HOLDLOCK)
-            WHERE Thang = @Thang AND Nam = @Nam;
-        `);
 
-        if (history.recordset.length > 0) {
-            const oldHistory = history.recordset[0];
-
-            if (oldHistory.TrangThai === "THANH_CONG") {
-                await transaction.rollback();
-                transactionStarted = false;
-
-                return {
-                    success: true,
-                    skipped: true,
-                    message: `Dữ liệu tháng ${month}/${year} đã được tạo.`
-                };
-            }
-
-            if (oldHistory.TrangThai === "DANG_XU_LY") {
-                throw new Error(
-                    `Kỳ ${month}/${year} đang được xử lý.`
-                );
-            }
-
-            // Cho phép chạy lại kỳ đã thất bại.
-            const retryRequest = new sql.Request(transaction);
-
-            retryRequest.input(
-                "MaLichSu",
-                sql.Int,
-                oldHistory.MaLichSu
-            );
-
-            await retryRequest.query(`
-                UPDATE LichSuTaoDuLieuDienNuoc
-                SET TrangThai = N'DANG_XU_LY',
-                    NgayTao = SYSDATETIME(),
-                    NgayHoanThanh = NULL
-                WHERE MaLichSu = @MaLichSu;
-            `);
-
-        } else {
-            // 2. Tạo lịch sử lần đầu.
-            const insertHistory = new sql.Request(transaction);
-
-            insertHistory.input("Thang", sql.Int, month);
-            insertHistory.input("Nam", sql.Int, year);
-
-            await insertHistory.query(`
-                INSERT INTO LichSuTaoDuLieuDienNuoc
-                    (Thang, Nam, TrangThai, NgayTao)
-                VALUES
-                    (@Thang, @Nam, N'DANG_XU_LY', SYSDATETIME());
-            `);
+export const startUtilityScheduler = ({onGenerateUtility,onGenerateInvoices}) => {
+    //Tạo dữ liệu điện nước
+    const checkAndGenerate = async () => {
+        if (isRunning) {
+            return;
         }
 
-        // 3. Random chỉ số và lưu toàn bộ trong một transaction.
-        const generateRequest = new sql.Request(transaction);
+        const today = getVietnamDate();
+        if (today.day < 5) {
+            return;
+        }
 
-        generateRequest.input(
-            "KyBatDau",
-            sql.Date,
-            kyBatDau
+        const { month, year } = getPreviousMonth(
+            today.year,
+            today.month
         );
 
-        generateRequest.input(
-            "KyKetThuc",
-            sql.Date,
-            kyKetThuc
-        );
+        const periodKey = getPeriodKey(month, year);
+        if (completedPeriods.has(periodKey)) {
+            return;
+        }
 
-        const result = await generateRequest.query(`
-            ;WITH CongToHopLe AS (
-                SELECT
-                    ct.MaCongTo,
-                    ct.LoaiCongTo,
-                    hd.MaHopDong,
-                    bg.MaBangGia,
-                    bg.DonGia,
-
-                    ISNULL(
-                        cs.TrangThaiChiSoCu,
-                        CAST(
-                            FLOOR(RAND(CHECKSUM(NEWID())) * 900) + 100
-                            AS DECIMAL(18,3)
-                        )
-                    ) AS ChiSoCu,
-
-                    ISNULL(
-                        cs.TrangThaiChiSoCu,
-                        CAST(
-                            FLOOR(RAND(CHECKSUM(NEWID())) * 900) + 100
-                            AS DECIMAL(18,3)
-                        )
-                    ) AS ChiSoCuDuPhong
-
-                FROM CongToDienNuoc ct
-
-                INNER JOIN HopDong hd
-                    ON hd.MaMatBang = ct.MaMatBang
-                    AND hd.TrangThai <> 'DA_HUY'
-                    AND hd.NgayBatDau < @KyKetThuc
-                    AND hd.NgayKetThuc >= @KyBatDau
-
-                CROSS APPLY (
-                    SELECT TOP 1
-                        b.MaBangGia,
-                        b.DonGia
-                    FROM BangGiaDichVu b
-                    INNER JOIN DichVu d
-                        ON d.MaDichVu = b.MaDichVu
-                    WHERE d.LoaiDichVu = ct.LoaiCongTo
-                      AND d.TrangThai = 'HOAT_DONG'
-                      AND b.NgayHieuLuc <= @KyBatDau
-                      AND (
-                          b.NgayHetHieuLuc IS NULL
-                          OR b.NgayHetHieuLuc >= @KyBatDau
-                      )
-                    ORDER BY b.NgayHieuLuc DESC
-                ) bg
-
-                OUTER APPLY (
-                    SELECT TOP 1
-                        csm.ChiSoMoi AS TrangThaiChiSoCu
-                    FROM ChiSoDienNuoc csm
-                    WHERE csm.MaCongTo = ct.MaCongTo
-                      AND csm.KyBatDau < @KyBatDau
-                    ORDER BY csm.KyBatDau DESC
-                ) cs
-
-                WHERE ct.TrangThai = 'DANG_SU_DUNG'
-                  AND ct.NgayLapDat < @KyKetThuc
-                  AND (
-                      ct.NgayNgungSuDung IS NULL
-                      OR ct.NgayNgungSuDung >= @KyBatDau
-                  )
-            )
-
-            INSERT INTO ChiSoDienNuoc (
-                MaCongTo,
-                MaHopDong,
-                MaBangGia,
-                KyBatDau,
-                KyKetThuc,
-                NgayGhi,
-                ChiSoCu,
-                ChiSoMoi,
-                DonGiaApDung,
-                GhiChu
-            )
-            SELECT
-                c.MaCongTo,
-                c.MaHopDong,
-                c.MaBangGia,
-                @KyBatDau,
-                @KyKetThuc,
-                SYSDATETIME(),
-                c.ChiSoCu,
-                c.ChiSoCu + r.MucTieuThu,
-                c.DonGia,
-                N'Dữ liệu điện nước được tạo tự động'
-            FROM CongToHopLe c
-
-            CROSS APPLY (
-                SELECT
-                    CASE
-                        WHEN c.LoaiCongTo = 'DIEN'
-                            THEN FLOOR(RAND(CHECKSUM(NEWID())) * 251) + 50
-                        ELSE
-                            FLOOR(RAND(CHECKSUM(NEWID())) * 28) + 3
-                    END AS MucTieuThu
-            ) r;
-             `);
-
-            
-            const soBanGhi = result.rowsAffected.reduce(
-                (total, value) => total + value,
-                0
-            );
-
-            // 4. Cập nhật lịch sử thành công.
-            const completeRequest = new sql.Request(transaction);
-
-            completeRequest.input("Thang", sql.Int, month);
-            completeRequest.input("Nam", sql.Int, year);
-
-            await completeRequest.query(`
-                UPDATE LichSuTaoDuLieuDienNuoc
-                SET TrangThai = N'THANH_CONG',
-                    NgayHoanThanh = SYSDATETIME()
-                WHERE Thang = @Thang
-                  AND Nam = @Nam;
-            `);
-
-            // 5. Commit toàn bộ.
-            await transaction.commit();
-            transactionStarted = false;
+        isRunning = true;
+        try {
+            const utilityResult = await onGenerateUtility({month,year});
+            if (!utilityResult || utilityResult.success !== true) {
+                throw new Error(
+                    utilityResult?.message ||
+                    "Không thể tạo dữ liệu điện nước."
+                );
+            }
+            //tổng hợp hóa đơn
+            const invoiceResult = await onGenerateInvoices({month,year});
+            if (!invoiceResult ||invoiceResult.success !== true) {
+                throw new Error(
+                    invoiceResult?.message ||
+                    "Không thể tạo hóa đơn."
+                );
+            }
 
             console.log(
-                `[UTILITY] Đã tạo ${soBanGhi} chỉ số cho ${month}/${year}`
+                `[MONTHLY SCHEDULER] Tổng hợp thành công ${invoiceResult.total || 0} hóa đơn.`
             );
 
-            return {
-                success: true,
-                skipped: false,
-                month,
-                year,
-                total: soBanGhi,
-                message: "Tạo dữ liệu điện nước thành công."
-            };
-    } catch (error) {
+            sendInvoiceNotifications(invoiceResult,month,year);
 
-        if (transactionStarted) {
-            try {
-                await transaction.rollback();
-                transactionStarted = false;
-            } catch (rollbackError) {
-                console.error(
-                    "[UTILITY] Lỗi rollback:",
-                    rollbackError
-                );
-            }
+            //hoàn thành
+            completedPeriods.add(periodKey);
+
+        } catch (error) {
+            console.error(error);
+        } finally {
+            isRunning = false;
         }
+    };
 
-        // Ghi nhận thất bại sau rollback bằng transaction riêng.
-        try {
-            const failureRequest = pool.request();
+    //Kiểm tra khi khởi động
 
-            failureRequest.input("Thang", sql.Int, month);
-            failureRequest.input("Nam", sql.Int, year);
-
-            await failureRequest.query(`
-                UPDATE LichSuTaoDuLieuDienNuoc
-                SET TrangThai = N'THAT_BAI',
-                    NgayHoanThanh = SYSDATETIME()
-                WHERE Thang = @Thang
-                  AND Nam = @Nam
-                  AND TrangThai = N'DANG_XU_LY';
-            `);
-        } catch (historyError) {
-            console.error(
-                "[UTILITY] Không thể ghi lịch sử thất bại:",
-                historyError
-            );
-        }
-
+    checkAndGenerate().catch(error => {
         console.error(
-            "[UTILITY] Lỗi tạo dữ liệu điện nước:",
+            "[MONTHLY SCHEDULER] Lỗi kiểm tra khi khởi động:",
             error
         );
+    });
 
-        throw error;
-    }
+    // kiểm tra định kì
+
+    const task = cron.schedule(
+        CHECK_INTERVAL,
+        () => {
+            checkAndGenerate().catch(error => {
+                console.error(
+                    "[MONTHLY SCHEDULER] Lỗi cron:",
+                    error
+                );
+            });
+        },
+        {
+            timezone: TIME_ZONE
+        }
+    );
+
+    console.log(
+        "[MONTHLY SCHEDULER] Đã khởi động."
+    );
+
+    return task;
 };
+
+export const startMonthlyBillingScheduler =
+    startUtilityScheduler;

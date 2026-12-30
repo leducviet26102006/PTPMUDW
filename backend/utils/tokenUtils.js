@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 
 export const ACCESS_TOKEN_EXPIRES =
-    process.env.JWT_ACCESS_EXPIRES || "15m";
+    process.env.JWT_ACCESS_EXPIRES || "3h";
 
 export const REFRESH_TOKEN_DAYS = 7;
 

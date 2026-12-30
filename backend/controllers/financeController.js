@@ -123,16 +123,46 @@ export const getCashflow = async (req, res) => {
 // GET /api/admin/finance/revenue-breakdown?period=month
 // =====================================================
 
+
 export const getRevenueBreakdown = async (req, res) => {
     try {
         const period = req.query.period || "month";
 
+        // Lấy dữ liệu doanh thu chi tiết từ DAO
         const data = await getFinanceRevenueBreakdown(period);
+
+        // Gom nhóm doanh thu theo tên khoản thu
+        const revenueMap = new Map();
+
+        for (const item of data) {
+            // Lấy tên nhóm trước dấu " - "
+            // Ví dụ: "Tiền thuê mặt bằng - VP06"
+            // => "Tiền thuê mặt bằng"
+            const category = String(item.TenKhoanThu || "")
+                .split(" - ")[0]
+                .trim() || "Khác";
+
+            const revenue = Number(item.DoanhThu) || 0;
+
+            // Cộng dồn doanh thu cùng nhóm
+            revenueMap.set(
+                category,
+                (revenueMap.get(category) || 0) + revenue
+            );
+        }
+
+        // Chuyển Map thành mảng JSON và sắp xếp giảm dần
+        const categories = Array.from(revenueMap, 
+            ([TenKhoanThu, DoanhThu]) => ({
+                TenKhoanThu,
+                DoanhThu
+            })
+        ).sort((a, b) => b.DoanhThu - a.DoanhThu);
 
         return res.status(200).json({
             success: true,
             data: {
-                categories: data
+                categories
             }
         });
 

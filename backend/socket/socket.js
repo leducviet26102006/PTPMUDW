@@ -1,4 +1,3 @@
-
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 
@@ -49,10 +48,6 @@ export const initSocket = (server) => {
     io.on("connection", (socket) => {
         const { id, username, role } = socket.user;
 
-        console.log(
-            `[SOCKET] Tài khoản ${username} (role ${role}) đã kết nối Socket.IO`
-        );
-
         // Phân phòng theo vai trò
         switch (role) {
             case 1:
@@ -75,15 +70,9 @@ export const initSocket = (server) => {
                 break;
         }
 
-        // Ngắt kết nối
-        socket.on("disconnect", (reason) => {
-            console.log(
-                `[SOCKET] Tài khoản ${username} đã ngắt kết nối: ${reason}`
-            );
-        });
+        
     });
 
-    console.log("Socket.IO đã khởi tạo thành công");
 
     return io;
 };

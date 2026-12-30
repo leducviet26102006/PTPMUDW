@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Vehicles
         vehicleTableBody: $("vehicleTableBody"),
         searchVehicle: $("searchVehicle"),
-        filterApartment: $("filterApartment"),
+        filterExpiryStatus: $("filterStatus"),
         filterVehicleStatus: $("filterVehicleStatus"),
         filterVehicleType: $("filterVehicleType"),
 
@@ -1064,9 +1064,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const data = getData(result);
 
-            parkingData = getRows(data);
+parkingData = getRows(data);
 
-            renderParking();
+console.log("Dữ liệu API parking-map:", result);
+console.log("Dữ liệu parkingData:", parkingData);
+
+if (currentZone === "B1") {
+    console.table(parkingData);
+}
+
+renderParking();
 
         } catch (error) {
 
@@ -1148,204 +1155,209 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // =====================================================
-    // 14. B1 - MOTORBIKE PARKING OVERVIEW
-    // =====================================================
+   // =====================================================
+// 14. B1 - MOTORBIKE PARKING OVERVIEW
+// =====================================================
 
-    function renderBikeZone(zone, slots) {
+function renderBikeZone(zone, zoneData) {
 
-        const capacity = slots.length;
+    const capacity = Number(
+        zoneData?.Capacity ??
+        ZONE_CAPACITY[zone] ??
+        50
+    );
 
-        const occupied = slots.filter(
-            slot => getSlotStatus(slot) === "occupied"
-        ).length;
-
-        const maintenance = slots.filter(
-            slot => getSlotStatus(slot) === "maintenance"
-        ).length;
-
-        const inactive = slots.filter(
-            slot => getSlotStatus(slot) === "inactive"
-        ).length;
-
-        const used = occupied + maintenance + inactive;
-
-        const empty = Math.max(capacity - used, 0);
-
-        const percent = capacity > 0
-            ? Math.min(
-                Math.round((occupied / capacity) * 100),
-                100
+    const percent = Math.min(
+        100,
+        Math.max(
+            0,
+            Number(
+                zoneData?.UsagePercent ??
+                (
+                    capacity > 0
+                        ? Number(zoneData?.UsedCount || 0) * 100 / capacity
+                        : 0
+                )
             )
-            : 0;
+        )
+    );
 
-        return `
+    const roundedPercent = Math.round(percent);
 
-            <button
-                type="button"
-                data-zone-select="${zone}"
+    return `
+        <div class="bike-zone-card w-full rounded-2xl
+                    border border-gray-200 bg-white
+                    p-5 shadow-sm">
 
-                class="bike-zone-card w-full text-left
-                       rounded-2xl border border-gray-200
-                       bg-white p-5 shadow-sm
-                       hover:border-brand-500 hover:shadow-md
-                       hover:-translate-y-1
-                       transition-all duration-200">
+            <div class="flex items-center justify-between gap-3">
+
+                <div>
+                    <p class="text-xs font-semibold text-gray-400 uppercase">
+                        Bãi xe máy
+                    </p>
+
+                    <h3 class="text-xl font-bold text-gray-800 mt-1">
+                        Zone ${zone}
+                    </h3>
+                </div>
+
+                <div class="w-12 h-12 rounded-xl bg-brand-50
+                            text-brand-700 flex items-center justify-center">
+
+                    <i class="fa-solid fa-motorcycle text-xl"></i>
+
+                </div>
+
+            </div>
+
+            <div class="mt-6">
 
                 <div class="flex items-center justify-between gap-3">
 
-                    <div>
-
-                        <p class="text-xs font-semibold text-gray-400 uppercase">
-                            Bãi xe máy
-                        </p>
-
-                        <h3 class="text-xl font-bold text-gray-800 mt-1">
-                            Zone ${zone}
-                        </h3>
-
-                    </div>
-
-                    <div class="w-12 h-12 rounded-xl bg-brand-50
-                                text-brand-700 flex items-center justify-center">
-
-                        <i class="fa-solid fa-motorcycle text-xl"></i>
-
-                    </div>
-
-                </div>
-
-                <div class="mt-5">
-
-                    <div class="flex items-end justify-between">
-
-                        <div>
-
-                            <p class="text-3xl font-bold text-gray-800">
-
-                                ${occupied}
-
-                                <span class="text-sm font-medium text-gray-400">
-                                    / ${capacity}
-                                </span>
-
-                            </p>
-
-                            <p class="text-xs text-gray-500 mt-1">
-                                Xe đang gửi
-                            </p>
-
-                        </div>
-
-                        <span class="text-sm font-bold text-brand-700">
-                            ${percent}%
-                        </span>
-
-                    </div>
-
-                    <div class="h-2 rounded-full bg-gray-100 mt-3 overflow-hidden">
-
-                        <div
-                            class="h-full rounded-full bg-brand-600"
-                            style="width:${percent}%">
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 mt-5">
-
-                    <div class="rounded-xl bg-emerald-50 p-3">
-
-                        <p class="text-xs text-emerald-600">
-                            Còn trống
-                        </p>
-
-                        <p class="text-xl font-bold text-emerald-700 mt-1">
-                            ${empty}
-                        </p>
-
-                    </div>
-
-                    <div class="rounded-xl bg-gray-50 p-3">
-
-                        <p class="text-xs text-gray-500">
-                            Bảo trì / Ngừng
-                        </p>
-
-                        <p class="text-xl font-bold text-gray-700 mt-1">
-                            ${maintenance + inactive}
-                        </p>
-
-                    </div>
-
-                </div>
-
-                <div class="mt-4 flex items-center justify-between text-xs">
-
-                    <span class="text-gray-400">
-                        Sức chứa: ${capacity} xe
+                    <span class="text-sm font-medium text-gray-500">
+                        Mức độ sử dụng
                     </span>
 
-                    <span class="font-semibold text-brand-700">
-
-                        Xem vị trí
-
-                        <i class="fa-solid fa-arrow-right ml-1"></i>
-
+                    <span class="text-2xl font-bold text-brand-700">
+                        ${roundedPercent}%
                     </span>
 
                 </div>
 
-            </button>
-        `;
-    }
+                <div class="h-3 rounded-full bg-gray-100
+                            mt-3 overflow-hidden">
+
+                    <div
+                        class="h-full rounded-full bg-brand-600
+                               transition-all duration-500 ease-out"
+                        style="width: ${percent}%">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    `;
+}
 
 
-    function renderBikeParking() {
 
-        const zoneA = [];
-        const zoneB = [];
+function renderBikeParking() {
+    const zoneA = parkingData.find(
+        item => String(item.Zone).trim().toUpperCase() === "A"
+    );
 
-        parkingData.forEach((slot) => {
+    const zoneB = parkingData.find(
+        item => String(item.Zone).trim().toUpperCase() === "B"
+    );
 
-            const zone = getSlotZone(slot);
+    // Cập nhật trực tiếp hai thẻ xanh có sẵn trong HTML
+    function updateZoneCard(zone, zoneData) {
+        const capacity = Math.max(
+            0,
+            Number(zoneData?.Capacity ?? ZONE_CAPACITY[zone] ?? 50)
+        );
 
-            if (zone === "A") {
-                zoneA.push(slot);
-            }
+        const used = Math.min(
+            capacity,
+            Math.max(0, Number(zoneData?.UsedCount) || 0)
+        );
 
-            if (zone === "B") {
-                zoneB.push(slot);
-            }
-        });
+        const percent = Math.min(
+            100,
+            Math.max(
+                0,
+                Number(
+                    zoneData?.UsagePercent ??
+                    (capacity > 0 ? used * 100 / capacity : 0)
+                )
+            )
+        );
 
-        dom.parkingGrid.style.display = "grid";
+        const roundedPercent = Math.round(percent);
 
-        dom.parkingGrid.style.gridTemplateColumns =
-            "repeat(2, minmax(0, 1fr))";
+        const card = document.querySelector(
+            `[data-motorcycle-zone="${zone}"]`
+        );
 
-        dom.parkingGrid.style.gridTemplateRows = "auto";
-        dom.parkingGrid.style.gap = "16px";
-        dom.parkingGrid.style.minWidth = "0";
+        if (!card) {
+            console.warn(`Không tìm thấy thẻ Zone ${zone}`);
+            return;
+        }
 
-        dom.parkingGrid.innerHTML = `
+        // Số xe đang sử dụng
+        const usedElement = document.getElementById(
+            `zone${zone}Used`
+        );
 
-            ${renderBikeZone("A", zoneA)}
+        if (usedElement) {
+            usedElement.textContent = used;
+        }
 
-            ${renderBikeZone("B", zoneB)}
+        // Số chỗ còn trống
+        const emptyElement = document.getElementById(
+            `zone${zone}Empty`
+        );
 
-        `;
+        if (emptyElement) {
+            emptyElement.textContent = capacity - used;
+        }
 
-        if (dom.zoneSlotBadge) {
+        // Phần trăm trên nhãn góc phải
+        const percentElement = document.getElementById(
+            `zone${zone}Percent`
+        );
 
-            dom.zoneSlotBadge.textContent =
-                `2 khu vực · ${zoneA.length + zoneB.length} vị trí`;
+        if (percentElement) {
+            percentElement.textContent = `${roundedPercent}% lấp đầy`;
+        }
+
+        // Phần trăm cạnh thanh tiến trình
+        const progressText = document.getElementById(
+            `zone${zone}ProgressText`
+        );
+
+        if (progressText) {
+            progressText.textContent = `${roundedPercent}%`;
+        }
+
+        // Chiều dài thanh tiến trình
+        const progressBar = document.getElementById(
+            `zone${zone}Progress`
+        );
+
+        if (progressBar) {
+            progressBar.style.width = `${percent}%`;
+        }
+
+        // Thay đổi màu sắc theo mức độ sử dụng
+        card.classList.remove(
+            "fill-low",
+            "fill-medium",
+            "fill-high",
+            "fill-full"
+        );
+
+        if (percent >= 95) {
+            card.classList.add("fill-full");
+        } else if (percent >= 80) {
+            card.classList.add("fill-high");
+        } else if (percent >= 50) {
+            card.classList.add("fill-medium");
+        } else {
+            card.classList.add("fill-low");
         }
     }
 
+    updateZoneCard("A", zoneA);
+    updateZoneCard("B", zoneB);
+
+    // Giữ nguyên hai thẻ xanh, không tạo HTML mới trong parkingGrid
+    if (dom.zoneSlotBadge) {
+        dom.zoneSlotBadge.textContent = "2 khu vực";
+    }
+}
 
     // =====================================================
     // 15. B1 - SHOW SLOTS INSIDE MOTORBIKE ZONE
@@ -1874,23 +1886,27 @@ document.addEventListener("DOMContentLoaded", () => {
             // Các bộ lọc này chỉ gửi lên nếu HTML có phần tử tương ứng.
             // Backend có thể bỏ qua các tham số chưa hỗ trợ.
 
-            const apartment = dom.filterApartment?.value;
+            // Lọc thời hạn gửi xe
+// Lọc thời hạn gửi xe
+const expiryStatus = dom.filterExpiryStatus?.value;
 
-            const status = dom.filterVehicleStatus?.value;
+if (expiryStatus) {
+    params.set("expiryStatus", expiryStatus);
+}
 
-            const type = dom.filterVehicleType?.value;
+// Lọc trạng thái phương tiện
+const status = dom.filterVehicleStatus?.value;
 
-            if (apartment) {
-                params.set("apartment", apartment);
-            }
+if (status) {
+    params.set("status", status);
+}
 
-            if (status) {
-                params.set("status", status);
-            }
+// Lọc loại phương tiện
+const type = dom.filterVehicleType?.value;
 
-            if (type) {
-                params.set("type", type);
-            }
+if (type) {
+    params.set("type", type);
+}
 
             const result = await apiRequest(
                 `${API}/active?${params.toString()}`
@@ -2378,35 +2394,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
             // -------------------------------------------------
-            // Tìm vị trí cư dân đề xuất
-            // -------------------------------------------------
+// XỬ LÝ VỊ TRÍ CƯ DÂN ĐỀ XUẤT
+// -------------------------------------------------
 
-            const proposalId = getProposedSlotId(item);
+const proposalId = getProposedSlotId(item);
 
-            if (proposalId && motorcycle) {
+// B2: vẫn tìm vị trí đề xuất trên bản đồ ô tô.
+// B1: không tìm vị trí trong parkingData vì API
+// hiện chỉ trả về thống kê Zone A và Zone B.
 
-                // Ưu tiên xác định Zone từ dữ liệu vị trí.
-                const proposedSlot = parkingData.find(
-                    slot =>
-                        String(getSlotId(slot)) === String(proposalId)
-                );
+if (proposalId && car) {
 
-                let bikeZone = proposedSlot
-                    ? getSlotZone(proposedSlot)
-                    : null;
+    const proposedSlot = parkingData.find(
+        slot =>
+            String(getSlotId(slot)) === String(proposalId)
+    );
 
-                // Nếu API không trả khu vực, dùng số thứ tự vị trí.
-                if (!bikeZone) {
+    if (proposedSlot) {
 
-                    const numericCode = Number(
-                        String(proposedCode).match(/(\d+)$/)?.[1] || 0
-                    );
+        const target = dom.parkingGrid?.querySelector(
+            `[data-slot-id="${CSS.escape(String(proposalId))}"]`
+        );
 
-                    bikeZone = numericCode > 50 ? "B" : "A";
-                }
-
-                renderBikeZoneSlots(bikeZone);
-            }
+        target?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+            inline: "center"
+        });
+    }
+}
 
 
             // -------------------------------------------------
@@ -2907,24 +2923,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        // Bấm Zone A hoặc Zone B.
-        const zoneButton = event.target.closest(
-            "[data-zone-select]"
-        );
-
-        if (zoneButton) {
-
-            const zone = zoneButton.dataset.zoneSelect;
-
-            if (zone === "A" || zone === "B") {
-
-                closeSlotDetail();
-
-                renderBikeZoneSlots(zone);
-            }
-
-            return;
-        }
+        
 
 
         // Bấm một vị trí gửi xe.
@@ -3158,19 +3157,18 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     [
-        dom.filterApartment,
-        dom.filterVehicleStatus,
-        dom.filterVehicleType
-    ].forEach(element => {
+    dom.filterExpiryStatus,
+    dom.filterVehicleStatus,
+    dom.filterVehicleType
+].forEach(element => {
 
-        element?.addEventListener("change", () => {
+    element?.addEventListener("change", () => {
 
-            vehiclePage = 1;
+        vehiclePage = 1;
 
-            loadVehicles();
-        });
+        loadVehicles();
     });
-
+});
 
     // =====================================================
     // 36. EVENT - VEHICLE PAGINATION

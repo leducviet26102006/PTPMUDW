@@ -63,18 +63,32 @@ const addPeriodParams = (request, period, column) => {
 // =====================================================
 
 export const getFinanceOverview = async (period = "month") => {
-  const db = await connectDB();
-  const request = db.request();
+    const db = await connectDB();
+    const request = db.request();
 
-  const periodCondition = addPeriodParams(request, period, "hd.NgayLap");
+    // Điều kiện lọc hóa đơn theo kỳ
+    const periodCondition = addPeriodParams(
+        request,
+        period,
+        "hd.NgayLap"
+    );
 
-  const result = await request.query(`
+    // Điều kiện lọc chi phí theo cùng kỳ
+    const expensePeriodCondition = `
+        ${period === "all" ? "" : `
+            AND cvh.NgayChi >= @StartDate
+            AND cvh.NgayChi < @EndDate
+        `}
+    `;
+
+    const result = await request.query(`
         WITH InvoiceData AS (
             SELECT
                 hd.MaHoaDon,
                 hd.TongTien,
                 hd.HanThanhToan,
                 hd.TrangThai,
+
                 ISNULL(SUM(
                     CASE
                         WHEN tt.TrangThai = 'THANH_CONG'
@@ -82,60 +96,80 @@ export const getFinanceOverview = async (period = "month") => {
                         ELSE 0
                     END
                 ), 0) AS SoTienDaThanhToan
+
             FROM HoaDon hd
+
             LEFT JOIN ThanhToan tt
                 ON tt.MaHoaDon = hd.MaHoaDon
+
             WHERE hd.TrangThai <> 'DA_HUY'
                 ${periodCondition}
+
             GROUP BY
                 hd.MaHoaDon,
                 hd.TongTien,
                 hd.HanThanhToan,
                 hd.TrangThai
-        )
-        SELECT
-            ISNULL(SUM(SoTienDaThanhToan), 0) AS paidRevenue,
+        ),
 
-            ISNULL(SUM(TongTien), 0) AS totalRevenue,
+        ExpenseData AS (
+            SELECT
+                ISNULL(SUM(cvh.SoTien), 0) AS totalExpense
+
+            FROM ChiPhiVanHanh cvh
+
+            WHERE cvh.TrangThai = 'DA_THANH_TOAN'
+                ${expensePeriodCondition}
+        )
+
+        SELECT
+            ISNULL(SUM(i.SoTienDaThanhToan), 0)
+                AS paidRevenue,
+
+            ISNULL(SUM(i.TongTien), 0)
+                AS totalRevenue,
 
             ISNULL(SUM(
                 CASE
-                    WHEN TongTien > SoTienDaThanhToan
-                    THEN TongTien - SoTienDaThanhToan
+                    WHEN i.TongTien > i.SoTienDaThanhToan
+                    THEN i.TongTien - i.SoTienDaThanhToan
                     ELSE 0
                 END
             ), 0) AS unpaidRevenue,
 
-            CAST(0 AS DECIMAL(18,2)) AS totalExpense,
+            e.totalExpense,
 
             SUM(
                 CASE
-                    WHEN SoTienDaThanhToan < TongTien
+                    WHEN i.SoTienDaThanhToan < i.TongTien
                     THEN 1 ELSE 0
                 END
             ) AS pendingInvoiceCount,
 
             SUM(
                 CASE
-                    WHEN SoTienDaThanhToan < TongTien
-                         AND HanThanhToan < GETDATE()
+                    WHEN i.SoTienDaThanhToan < i.TongTien
+                         AND i.HanThanhToan < GETDATE()
                     THEN 1 ELSE 0
                 END
             ) AS overdueInvoiceCount
 
-        FROM InvoiceData
+        FROM InvoiceData i
+        CROSS JOIN ExpenseData e
+
+        GROUP BY e.totalExpense
     `);
 
-  const data = result.recordset[0];
+    const data = result.recordset[0];
 
-  return {
-    paidRevenue: Number(data.paidRevenue || 0),
-    totalRevenue: Number(data.totalRevenue || 0),
-    unpaidRevenue: Number(data.unpaidRevenue || 0),
-    totalExpense: 0,
-    pendingInvoiceCount: Number(data.pendingInvoiceCount || 0),
-    overdueInvoiceCount: Number(data.overdueInvoiceCount || 0),
-  };
+    return {
+        paidRevenue: Number(data.paidRevenue || 0),
+        totalRevenue: Number(data.totalRevenue || 0),
+        unpaidRevenue: Number(data.unpaidRevenue || 0),
+        totalExpense: Number(data.totalExpense || 0),
+        pendingInvoiceCount: Number(data.pendingInvoiceCount || 0),
+        overdueInvoiceCount: Number(data.overdueInvoiceCount || 0)
+    };
 };
 
 // =====================================================
@@ -264,17 +298,26 @@ export const getFinancePayments = async (period = "month") => {
 // =====================================================
 
 export const getFinanceCashflow = async (months = 6) => {
-  const db = await connectDB();
+    const db = await connectDB();
 
-  months = Math.min(Math.max(Number(months) || 6, 1), 24);
+    months = Math.min(
+        Math.max(Number(months) || 6, 1),
+        24
+    );
 
-  const result = await db.request().input("Months", sql.Int, months).query(`
+    const result = await db.request()
+        .input("Months", sql.Int, months)
+        .query(`
             WITH MonthList AS (
                 SELECT
                     DATEADD(
                         MONTH,
                         -(@Months - 1),
-                        DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)
+                        DATEFROMPARTS(
+                            YEAR(GETDATE()),
+                            MONTH(GETDATE()),
+                            1
+                        )
                     ) AS MonthDate
 
                 UNION ALL
@@ -287,6 +330,7 @@ export const getFinanceCashflow = async (months = 6) => {
                     1
                 )
             ),
+
             Revenue AS (
                 SELECT
                     DATEFROMPARTS(
@@ -294,38 +338,83 @@ export const getFinanceCashflow = async (months = 6) => {
                         MONTH(tt.NgayThanhToan),
                         1
                     ) AS MonthDate,
+
                     SUM(tt.SoTien) AS Revenue
+
                 FROM ThanhToan tt
+
                 WHERE tt.TrangThai = 'THANH_CONG'
-                  AND tt.NgayThanhToan >= DATEADD(
-                      MONTH,
-                      -(@Months - 1),
-                      DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)
-                  )
+                    AND tt.NgayThanhToan >= DATEADD(
+                        MONTH,
+                        -(@Months - 1),
+                        DATEFROMPARTS(
+                            YEAR(GETDATE()),
+                            MONTH(GETDATE()),
+                            1
+                        )
+                    )
+
                 GROUP BY
                     YEAR(tt.NgayThanhToan),
                     MONTH(tt.NgayThanhToan)
+            ),
+
+            Expense AS (
+                SELECT
+                    DATEFROMPARTS(
+                        YEAR(cvh.NgayChi),
+                        MONTH(cvh.NgayChi),
+                        1
+                    ) AS MonthDate,
+
+                    SUM(cvh.SoTien) AS Expense
+
+                FROM ChiPhiVanHanh cvh
+
+                WHERE cvh.TrangThai = 'DA_THANH_TOAN'
+                    AND cvh.NgayChi >= DATEADD(
+                        MONTH,
+                        -(@Months - 1),
+                        DATEFROMPARTS(
+                            YEAR(GETDATE()),
+                            MONTH(GETDATE()),
+                            1
+                        )
+                    )
+
+                GROUP BY
+                    YEAR(cvh.NgayChi),
+                    MONTH(cvh.NgayChi)
             )
+
             SELECT
                 FORMAT(m.MonthDate, 'MM/yyyy') AS label,
+
                 ISNULL(r.Revenue, 0) AS revenue,
-                CAST(0 AS DECIMAL(18,2)) AS expense
+
+                ISNULL(e.Expense, 0) AS expense
+
             FROM MonthList m
+
             LEFT JOIN Revenue r
                 ON r.MonthDate = m.MonthDate
+
+            LEFT JOIN Expense e
+                ON e.MonthDate = m.MonthDate
+
             ORDER BY m.MonthDate
+
             OPTION (MAXRECURSION 24)
         `);
 
-  const rows = result.recordset;
+    const rows = result.recordset;
 
-  return {
-    labels: rows.map((item) => item.label),
-    revenues: rows.map((item) => Number(item.revenue)),
-    expenses: rows.map((item) => Number(item.expense)),
-  };
+    return {
+        labels: rows.map(item => item.label),
+        revenues: rows.map(item => Number(item.revenue || 0)),
+        expenses: rows.map(item => Number(item.expense || 0))
+    };
 };
-
 // =====================================================
 // 5. CƠ CẤU DOANH THU
 // =====================================================

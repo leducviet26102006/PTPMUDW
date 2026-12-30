@@ -2,9 +2,7 @@
 import { connectDB } from "../config/database.js";
 import sql from "mssql";
 
-// ============================================================
 // 1. CONSTANTS
-// ============================================================
 
 // Các trạng thái phân công đang chiếm kỹ thuật viên
 const ACTIVE_ASSIGNMENT_STATUSES = [
@@ -57,9 +55,7 @@ const ALLOWED_ASSIGNMENT_TRANSITIONS = {
 };
 
 
-// ============================================================
 // 2. COMMON HELPERS
-// ============================================================
 
 const normalizeStatus = value =>
     String(value ?? "").trim().toUpperCase();
@@ -97,11 +93,20 @@ async function rollbackQuietly(transaction) {
 }
 
 
+// 3. REPAIR REQUEST - QUEUE
+
+
+
+
 // ============================================================
 // 3. REPAIR REQUEST - QUEUE
 // ============================================================
 
-// Lấy danh sách yêu cầu sửa chữa phục vụ AI và Queue
+// Lấy danh sách yêu cầu sửa chữa phục vụ AI và Queue.
+// Bao gồm thông tin người gửi yêu cầu:
+// - Nếu cư dân gửi: lấy HoTen và SDT từ bảng CuDan.
+// - Nếu công ty gửi: lấy NguoiDaiDien và SDT từ bảng CongTy.
+
 export const getRepairRequestsForQueue = async () => {
     const pool = await connectDB();
 
@@ -111,16 +116,57 @@ export const getRepairRequestsForQueue = async () => {
 
     const result = await request.query(`
         SELECT
+            -- =========================================
+            -- 1. THÔNG TIN YÊU CẦU
+            -- =========================================
+
             yc.MaYeuCau,
             yc.MaMatBang,
             yc.MaCuDan,
             yc.MaCongTy,
+
+            -- =========================================
+            -- 2. THÔNG TIN MẶT BẰNG
+            -- =========================================
+
             mb.MaSo,
+
+            -- =========================================
+            -- 3. THÔNG TIN NGƯỜI GỬI
+            -- =========================================
+
+            COALESCE(
+                cd.HoTen,
+                ct.NguoiDaiDien,
+                ct.TenCongTy
+            ) AS TenCuDan,
+
+            COALESCE(
+                cd.SDT,
+                ct.SDT
+            ) AS SoDienThoai,
+
+            ct.TenCongTy,
+
+            -- =========================================
+            -- 4. NỘI DUNG YÊU CẦU
+            -- =========================================
+
             yc.TieuDe,
             yc.MoTa,
             yc.LoaiSuCo,
+
+            -- =========================================
+            -- 5. THÔNG TIN AI
+            -- =========================================
+
             yc.MucDoUuTien,
             yc.DiemUuTienAI,
+
+            -- =========================================
+            -- 6. TRẠNG THÁI VÀ THỜI GIAN
+            -- =========================================
+
             yc.TrangThai,
             yc.NgayGui,
             pc.NgayPhanCong
@@ -130,6 +176,12 @@ export const getRepairRequestsForQueue = async () => {
         INNER JOIN MatBang mb
             ON yc.MaMatBang = mb.MaMatBang
 
+        LEFT JOIN CuDan cd
+            ON yc.MaCuDan = cd.MaCuDan
+
+        LEFT JOIN CongTy ct
+            ON yc.MaCongTy = ct.MaCongTy
+
         OUTER APPLY (
             SELECT TOP 1
                 p.NgayPhanCong
@@ -137,6 +189,7 @@ export const getRepairRequestsForQueue = async () => {
             FROM PhanCongKyThuat p
 
             WHERE p.MaYeuCau = yc.MaYeuCau
+
               AND p.TrangThai IN (
                   ${buildActiveStatusInClause()}
               )
@@ -144,6 +197,7 @@ export const getRepairRequestsForQueue = async () => {
             ORDER BY
                 p.NgayPhanCong DESC,
                 p.MaPhanCong DESC
+
         ) pc
 
         WHERE yc.TrangThai IN (
@@ -152,16 +206,14 @@ export const getRepairRequestsForQueue = async () => {
             'DANG_XU_LY'
         )
 
-        ORDER BY yc.MaYeuCau ASC;
+        ORDER BY
+            yc.MaYeuCau ASC;
     `);
 
     return result.recordset;
 };
 
-
-// ============================================================
 // 4. REPAIR REQUEST - AI PRIORITY
-// ============================================================
 
 // Cập nhật điểm AI và mức độ ưu tiên
 export const updateAIRepairPriority = async (
@@ -199,29 +251,65 @@ export const updateAIRepairPriority = async (
 };
 
 
+// 5. REPAIR REQUEST - DETAIL
+
+// Lấy chi tiết một yêu cầu sửa chữa
+
 // ============================================================
 // 5. REPAIR REQUEST - DETAIL
 // ============================================================
 
-// Lấy chi tiết một yêu cầu sửa chữa
+// Lấy chi tiết yêu cầu sửa chữa
+// Bao gồm thông tin cư dân hoặc công ty gửi yêu cầu.
+
 export const getRepairRequestById = async (id) => {
     const pool = await connectDB();
 
     const result = await pool.request()
         .input("MaYeuCau", sql.Int, Number(id))
         .query(`
-            SELECT *
-            FROM YeuCauSuaChua
-            WHERE MaYeuCau = @MaYeuCau;
+            SELECT
+                -- Thông tin yêu cầu
+                yc.*,
+
+                -- Thông tin mặt bằng
+                mb.MaSo,
+
+                -- Thông tin người gửi
+                COALESCE(
+                    cd.HoTen,
+                    ct.NguoiDaiDien,
+                    ct.TenCongTy
+                ) AS TenCuDan,
+
+                COALESCE(
+                    cd.SDT,
+                    ct.SDT
+                ) AS SoDienThoai,
+
+                -- Thông tin công ty
+                ct.TenCongTy
+
+            FROM YeuCauSuaChua yc
+
+            LEFT JOIN MatBang mb
+                ON yc.MaMatBang = mb.MaMatBang
+
+            LEFT JOIN CuDan cd
+                ON yc.MaCuDan = cd.MaCuDan
+
+            LEFT JOIN CongTy ct
+                ON yc.MaCongTy = ct.MaCongTy
+
+            WHERE yc.MaYeuCau = @MaYeuCau;
         `);
 
     return result.recordset[0] || null;
 };
 
 
-// ============================================================
+
 // 6. TECHNICIAN - AVAILABLE
-// ============================================================
 
 // Lấy kỹ thuật viên đang hoạt động và chưa có phân công
 export const getAvailableTechnicians = async () => {
@@ -262,9 +350,7 @@ export const getAvailableTechnicians = async () => {
 };
 
 
-// ============================================================
 // 7. ASSIGNMENT - LIST
-// ============================================================
 
 // Lấy phân công hiện hành của từng yêu cầu.
 // Hàm chỉ đọc dữ liệu, không tạo phân công.
@@ -334,9 +420,7 @@ export const getRepairAssignmentsForAdmin = async () => {
 };
 
 
-// ============================================================
 // 8. ASSIGNMENT - CREATE ATOMIC
-// ============================================================
 
 // Tạo phân công an toàn.
 //
@@ -645,9 +729,7 @@ export const createRepairAssignmentAtomic = async ({
 };
 
 
-// ============================================================
 // 9. ASSIGNMENT - UPDATE STATE ATOMIC
-// ============================================================
 
 // Cập nhật trạng thái phân công và yêu cầu
 // trong cùng một Transaction.

@@ -1,22 +1,4 @@
 
-/* =========================================================
-   AI MAINTENANCE CENTER
-   FRONTEND:
-   - Hiển thị yêu cầu mới trong ngày (lấy từ Database).
-   - Hiển thị nhật ký hoạt động (lấy từ Database).
-   - Hiển thị thống kê yêu cầu.
-   - Hiển thị Priority Queue.
-   - Hiển thị kỹ thuật viên được phân công.
-   - Nhận sự kiện Socket.IO realtime.
-   - Giữ hiệu ứng chuyển động Toast -> Cư dân -> AI.
-   
-   BACKEND:
-   - Phân tích và chấm điểm AI.
-   - Sắp xếp Priority Queue.
-   - Phân công kỹ thuật viên.
-   - Lưu nhật ký hoạt động vào Database.
-   - Thống kê số yêu cầu theo ngày và trạng thái.
-========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
     RepairRequest.init();
@@ -76,7 +58,6 @@ const RepairRequest = (() => {
 
     const REQUEST_STATUS = {
         CHO_TIEP_NHAN: "Chờ tiếp nhận",
-        DA_TIEP_NHAN: "Đã tiếp nhận",
         DANG_XU_LY: "Đang xử lý",
         HOAN_THANH: "Hoàn thành",
         TU_CHOI: "Đã từ chối"
@@ -123,6 +104,8 @@ const RepairRequest = (() => {
     let technicianTimer = null;
 
     let queueRequest = null;
+    let queueRefreshRunning = false;
+    let queueRefreshPending = false;
     let assignmentRequest = null;
     let statisticsRequest = null;
     let activityRequest = null;
@@ -1484,6 +1467,13 @@ const RepairRequest = (() => {
         try {
             selectedRequest = await getRequestDetail(id);
 
+// Đảm bảo đã có dữ liệu phân công
+try {
+    await loadAssignments();
+} catch (error) {
+    console.error("[DETAIL ASSIGNMENT]", error);
+}
+
             const data = selectedRequest;
 
             const setText = (elementId, value) => {
@@ -1543,6 +1533,7 @@ const RepairRequest = (() => {
                 data.soDienThoai
             );
 
+            renderDetailAssignment(id);
             DOM.requestDetailModal?.classList.remove("hidden");
             DOM.requestDetailModal?.classList.add("flex");
 
@@ -1562,79 +1553,246 @@ const RepairRequest = (() => {
         selectedRequest = null;
     }
 
+    function renderDetailAssignment(requestId) {
+    const container = $("detailAssignment");
+
+    if (!container) return;
+
+    const assignments = assignmentData.filter(item =>
+        getAssignmentRequestId(item) === String(requestId)
+    );
+
+    // Chưa có phân công
+    if (!assignments.length) {
+        container.innerHTML = `
+            <div class="flex items-center gap-2 text-sm opacity-50">
+                <i data-lucide="user-round-x" class="w-5 h-5"></i>
+                <span>Yêu cầu chưa được phân công kỹ thuật viên.</span>
+            </div>
+        `;
+
+        refreshIcons(container);
+        return;
+    }
+
+    // Lấy bản ghi phân công mới nhất
+    const assignment = assignments
+        .slice()
+        .sort((a, b) =>
+            new Date(b.NgayPhanCong ?? b.ngayPhanCong ?? 0) -
+            new Date(a.NgayPhanCong ?? a.ngayPhanCong ?? 0)
+        )[0];
+
+    const name = getTechnicianName(assignment);
+
+    const code = getTechnicianCode(assignment);
+
+    const specialty =
+        assignment.ChuyenMon ??
+        assignment.chuyenMon ??
+        assignment.ChuyenMonKyThuat ??
+        assignment.chuyenMonKyThuat ??
+        "Chưa cập nhật";
+
+    const status = getAssignmentStatusLabel(assignment);
+
+    const assignedAt = formatDate(
+        assignment.NgayPhanCong ??
+        assignment.ngayPhanCong
+    );
+
+    const statusCode = getAssignmentStatus(assignment);
+
+    const isAccepted = [
+        "DA_TIEP_NHAN",
+        "DA_XAC_NHAN",
+        "ACCEPTED",
+        "DANG_XU_LY",
+        "IN_PROGRESS"
+    ].includes(statusCode);
+
+    const statusColor = isAccepted
+        ? "#16a34a"
+        : "#d97706";
+
+    container.replaceChildren();
+
+    const header = document.createElement("div");
+    header.className = "flex items-center gap-3";
+
+    const avatar = document.createElement("div");
+    avatar.className =
+        "w-11 h-11 rounded-full flex items-center justify-center shrink-0";
+    avatar.style.background =
+        "var(--primary-light)";
+    avatar.style.color =
+        "var(--primary-color)";
+
+    const avatarIcon = document.createElement("i");
+    avatarIcon.setAttribute("data-lucide", "hard-hat");
+    avatar.appendChild(avatarIcon);
+
+    const info = document.createElement("div");
+    info.className = "min-w-0";
+
+    const nameElement = document.createElement("p");
+    nameElement.className = "font-semibold text-sm";
+    nameElement.textContent = name;
+
+    const codeElement = document.createElement("p");
+    codeElement.className = "text-xs opacity-50 mt-1";
+    codeElement.textContent = code
+        ? `Mã kỹ thuật: ${code}`
+        : "Nhân viên kỹ thuật";
+
+    info.append(nameElement, codeElement);
+    header.append(avatar, info);
+
+    const divider = document.createElement("div");
+    divider.className = "h-px";
+    divider.style.background = "var(--border-color)";
+
+    const details = document.createElement("div");
+    details.className = "space-y-2 text-xs";
+
+    const specialtyRow = document.createElement("div");
+    specialtyRow.className = "flex justify-between gap-3";
+
+    const specialtyLabel = document.createElement("span");
+    specialtyLabel.className = "opacity-50";
+    specialtyLabel.textContent = "Chuyên môn";
+
+    const specialtyValue = document.createElement("b");
+    specialtyValue.textContent = specialty;
+
+    specialtyRow.append(specialtyLabel, specialtyValue);
+
+    const dateRow = document.createElement("div");
+    dateRow.className = "flex justify-between gap-3";
+
+    const dateLabel = document.createElement("span");
+    dateLabel.className = "opacity-50";
+    dateLabel.textContent = "Ngày phân công";
+
+    const dateValue = document.createElement("b");
+    dateValue.textContent = assignedAt;
+
+    dateRow.append(dateLabel, dateValue);
+
+    const statusRow = document.createElement("div");
+    statusRow.className = "flex justify-between items-center gap-3";
+
+    const statusLabel = document.createElement("span");
+    statusLabel.className = "opacity-50";
+    statusLabel.textContent = "Trạng thái";
+
+    const statusValue = document.createElement("span");
+    statusValue.className = "font-semibold";
+    statusValue.textContent = status;
+    statusValue.style.color = statusColor;
+
+    statusRow.append(statusLabel, statusValue);
+
+    details.append(specialtyRow, dateRow, statusRow);
+
+    container.append(header, divider, details);
+
+    refreshIcons(container);
+}
     // =====================================================
     // 23. SOCKET - QUEUE UPDATED
     // =====================================================
 
-    async function handleQueueUpdated(payload) {
-        const id = String(
-            payload?.MaYeuCau ??
-            payload?.maYeuCau ??
-            payload?.id ??
-            currentWorkflowId ??
-            ""
-        );
+    async function handleQueueUpdated(payload = {}) {
+    const reason = payload?.reason ?? "UNKNOWN";
 
-        try {
-            await loadQueue();
-
-            setStep(
-                "aiStepAnalysis",
-                "analysisStatus",
-                "done",
-                "Hoàn thành"
-            );
-
-            setStep(
-                "aiStepPriority",
-                "priorityStatus",
-                "done",
-                "Hoàn thành"
-            );
-
-            setStep(
-                "aiStepQueue",
-                "queueStatus",
-                "done",
-                "Đã cập nhật"
-            );
-
-            setStep(
-                "aiStepAssignment",
-                "assignmentStatus",
-                "running",
-                "Đang điều phối"
-            );
-
-            DOM.analysisTask?.classList.remove("active");
-
-            if (DOM.analysisTaskStatus) {
-                DOM.analysisTaskStatus.textContent =
-                    id
-                        ? `Đã phân tích yêu cầu ${id}`
-                        : "Đã hoàn thành phân tích yêu cầu";
-            }
-
-            updateAIStatus(
-                "Đang điều phối kỹ thuật",
-                true
-            );
-
-            // Backend phải lưu nhật ký trước khi phát Socket.
-            await Promise.allSettled([
-                refreshActivityLogs(),
-                refreshStatistics()
-            ]);
-
-        } catch (error) {
-            console.error("[QUEUE UPDATED]", error);
-
-            showToast(
-                "Không thể đồng bộ Priority Queue"
-            );
-        }
+    // Nếu đang tải Queue mà có thêm sự kiện mới,
+    // đánh dấu cần tải lại sau khi lần hiện tại hoàn tất.
+    if (queueRefreshRunning) {
+        queueRefreshPending = true;
+        return;
     }
 
+    queueRefreshRunning = true;
+
+    try {
+        do {
+            queueRefreshPending = false;
+
+            // Lấy Queue mới và render lại giao diện.
+            await fetchQueue();
+
+        } while (queueRefreshPending);
+
+        console.log(
+            `[SOCKET] Queue đã đồng bộ. Lý do: ${reason}`
+        );
+
+        // Aging thay đổi: chỉ cần cập nhật Queue.
+        if (reason === "AGING_UPDATED") {
+            return;
+        }
+
+        // Pipeline thay đổi: đồng bộ thêm các dữ liệu liên quan.
+        await Promise.allSettled([
+            loadAssignments(),
+            refreshActivityLogs(),
+            refreshStatistics()
+        ]);
+
+        setStep(
+            "aiStepAnalysis",
+            "analysisStatus",
+            "done",
+            "Hoàn thành"
+        );
+
+        setStep(
+            "aiStepPriority",
+            "priorityStatus",
+            "done",
+            "Hoàn thành"
+        );
+
+        setStep(
+            "aiStepQueue",
+            "queueStatus",
+            "done",
+            "Đã cập nhật"
+        );
+
+        setStep(
+            "aiStepAssignment",
+            "assignmentStatus",
+            "done",
+            "Đã điều phối"
+        );
+
+        DOM.analysisTask?.classList.remove("active");
+
+        updateAIStatus(
+            "Đã cập nhật hàng đợi",
+            false
+        );
+
+    } catch (error) {
+        console.error("[QUEUE UPDATED]", error);
+
+        showToast(
+            "Không thể đồng bộ Priority Queue"
+        );
+
+    } finally {
+        queueRefreshRunning = false;
+
+        // Xử lý lại nếu có sự kiện mới đến sát lúc kết thúc.
+        if (queueRefreshPending) {
+            void handleQueueUpdated({
+                reason: "PENDING_UPDATE"
+            });
+        }
+    }
+}
     // =====================================================
     // 24. SOCKET - ASSIGNMENT UPDATED
     // =====================================================

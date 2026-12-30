@@ -1,5 +1,5 @@
 import { vehicleDao } from "../DAO/vehicleDAO.js";
-import { emitToAccounts, emitToAdmins } from "../socket/socket.js"; 
+import { emitToAccounts, emitToAdmins } from "../socket/socket.js";
 
 const ok = (res, data, message = "OK") =>
   res.json({ success: true, message, data });
@@ -77,29 +77,45 @@ export const vehicleController = {
   },
   active: async (req, res) => {
     try {
-      return ok(
-        res,
-        await vehicleDao.listActive({
-          page: req.query.page,
-          limit: req.query.limit,
-          keyword: String(req.query.keyword || ""),
-        }),
-      );
+        const expiryStatus = String(
+            req.query.expiryStatus || ""
+        ).trim().toUpperCase();
+
+        const allowedStatuses = [
+            "",
+            "TRONG_HAN",
+            "QUA_HAN"
+        ];
+
+        if (!allowedStatuses.includes(expiryStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "Trạng thái thời hạn không hợp lệ."
+            });
+        }
+
+        const result = await vehicleDao.listActive({
+            page: req.query.page,
+            limit: req.query.limit,
+            keyword: String(req.query.keyword || ""),
+            expiryStatus
+        });
+
+        return ok(res, result);
+
     } catch (e) {
-      return fail(res, e);
+        return fail(res, e);
     }
-  },
+},
   approve: async (req, res) => {
     try {
       const id = positiveInt(req.params.id),
         slotId = positiveInt(req.body?.maChoDo);
       if (!id || !slotId)
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Mã yêu cầu hoặc vị trí không hợp lệ.",
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Mã yêu cầu hoặc vị trí không hợp lệ.",
+        });
       const adminId = positiveInt(
         req.user?.id ?? req.user?.MaTaiKhoan ?? req.user?.maTaiKhoan,
       );
@@ -130,12 +146,10 @@ export const vehicleController = {
       const id = positiveInt(req.params.id),
         reason = String(req.body?.reason || "").trim();
       if (!id || !reason)
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Vui lòng cung cấp lý do từ chối.",
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Vui lòng cung cấp lý do từ chối.",
+        });
       const result = await vehicleDao.rejectRequest(id, reason);
       if (result.MaTaiKhoanChuSoHuu)
         emitToAccounts({
@@ -188,7 +202,6 @@ export const vehicleController = {
   },
 };
 
-// Goi ham nay tu controller tao dang ky cua cu dan, SAU KHI INSERT thanh cong.
 export function notifyNewVehicleRequest(request) {
   emitToAdmins("vehicle:request:new", {
     requestId: request.MaDangKyGuiXe,

@@ -1,12 +1,12 @@
+
 import { Router } from "express";
+
 import {
     getSummaryCompanies,
+    getAvailableCompanyFloors,
+    createCompanyWithContract,
     updateInfoCompany,
     deleteInfoCompany
-} from "../../controllers/companyController.js";
-import {
-    createCompanyWithContract,
-    getAvailableCompanyFloors
 } from "../../controllers/companyRegistrationController.js";
 
 const router = Router();

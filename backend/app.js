@@ -8,8 +8,9 @@ import cookieParser from "cookie-parser";
 import refreshTokenRouter from "./routes/refreshToken.js";
 import { connectDB } from "./config/database.js";
 import { initSocket } from "./socket/socket.js";
-import { startUtilityScheduler } from "./utils/utilityScheduler.js";
-import { generateMonthlyUtilityData } from "./controllers/utilityController.js";
+import { startUtilityScheduler } from "./controllers/utilityController.js";
+import { generateMonthlyUtilityData ,generateMonthlyInvoices} from "./utils/utilityScheduler.js";
+import {initializeRepairDispatch} from "./controllers/repairController.js";
 
 import { verifyToken } from "./middlewares/verifyToken.js";
 import { requireJWT } from "./middlewares/requireJWT.js";
@@ -338,18 +339,31 @@ app.use((err, req, res, next) => {
 
 const startServer = async () => {
     try {
+        // 1. Kết nối Database
         await connectDB();
 
-        // Khởi tạo Socket.IO
+        console.log("[DATABASE] Kết nối thành công.");
+
+        // 2. Khởi tạo Socket.IO
         initSocket(server);
 
-        // Chạy HTTP Server (Express + Socket.IO)
+        console.log("[SOCKET] Socket.IO đã khởi tạo.");
+
+        // 3. Khởi tạo hệ thống điều phối sửa chữa
+        // Bao gồm xử lý Queue và bật Aging Scheduler.
+        await initializeRepairDispatch();
+
+        console.log("[REPAIR] Hệ thống điều phối đã khởi tạo.");
+
+        // 4. Khởi chạy HTTP Server
         server.listen(PORT, () => {
             console.log("-----------------------------------");
             console.log("QLTN SERVER STARTED");
             console.log(`URL: http://localhost:${PORT}`);
             console.log(`Frontend: ${frontendPath}`);
             console.log("Socket.IO: ENABLED");
+            console.log("REPAIR QUEUE: ENABLED");
+            console.log("AGING SCHEDULER: ENABLED");
             console.log("-----------------------------------");
         });
 
@@ -362,8 +376,10 @@ const startServer = async () => {
         process.exit(1);
     }
 };
+
 startUtilityScheduler({
-    onGenerate: generateMonthlyUtilityData
+    onGenerateUtility: generateMonthlyUtilityData,
+    onGenerateInvoices : generateMonthlyInvoices
 });
 
 startServer();
